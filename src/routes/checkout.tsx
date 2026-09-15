@@ -816,7 +816,7 @@ function CheckoutPage() {
         {/* FOOTER FIXO */}
         <footer className="fixed bottom-0 left-1/2 z-40 w-full max-w-md -translate-x-1/2 bg-background shadow-[0_-2px_12px_rgba(0,0,0,.1)]">
           <div className="flex items-center gap-1.5 bg-brand-soft px-4 py-2">
-            <span className="flex items-center gap-1.5 text-[11px] text-brand">
+            <span className="flex items-center gap-1.5 text-[11px] font-medium text-destructive">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M20 12v10H4V12" />
                 <path d="M22 7H2v5h20V7z" />
@@ -897,7 +897,7 @@ function CheckoutPage() {
                     />
                   </div>
                   {errors.telefone && (
-                    <small className="mt-1 block text-[11px] text-brand">{errors.telefone}</small>
+                    <small className="mt-1 block text-[11px] font-medium text-destructive">{errors.telefone}</small>
                   )}
                 </div>
                 <Field
@@ -941,7 +941,7 @@ function CheckoutPage() {
                         cepMsg.kind === "ok"
                           ? "text-success"
                           : cepMsg.kind === "error"
-                            ? "text-brand"
+                            ? "text-destructive"
                             : "text-muted-foreground"
                       }`}
                     >
@@ -949,7 +949,7 @@ function CheckoutPage() {
                     </small>
                   )}
                   {errors.cep && (
-                    <small className="mt-1 block text-[11px] text-brand">{errors.cep}</small>
+                    <small className="mt-1 block text-[11px] font-medium text-destructive">{errors.cep}</small>
                   )}
                 </div>
                 <div className="grid grid-cols-2 gap-4 border-b border-muted px-4 py-3.5">
@@ -963,7 +963,7 @@ function CheckoutPage() {
                       onBlur={() => blurField("estado")}
                     />
                     {errors.estado && (
-                      <small className="block text-[11px] text-brand">{errors.estado}</small>
+                      <small className="block text-[11px] font-medium text-destructive">{errors.estado}</small>
                     )}
                   </div>
                   <div>
@@ -975,7 +975,7 @@ function CheckoutPage() {
                       onBlur={() => blurField("cidade")}
                     />
                     {errors.cidade && (
-                      <small className="block text-[11px] text-brand">{errors.cidade}</small>
+                      <small className="block text-[11px] font-medium text-destructive">{errors.cidade}</small>
                     )}
                   </div>
                 </div>
@@ -1027,7 +1027,7 @@ function CheckoutPage() {
                     onBlur={() => blurField("cpf")}
                   />
                   {errors.cpf && (
-                    <small className="block text-[11px] text-brand">{errors.cpf}</small>
+                    <small className="block text-[11px] font-medium text-destructive">{errors.cpf}</small>
                   )}
                 </div>
                 <div className="px-4 py-3">
@@ -1134,7 +1134,7 @@ function Field({
         onChange={(e) => onChange(e.target.value)}
         onBlur={onBlur}
       />
-      {error && <small className="mt-1 block text-[11px] text-brand">{error}</small>}
+      {error && <small className="mt-1 block text-[11px] font-medium text-destructive">{error}</small>}
     </div>
   );
 }
