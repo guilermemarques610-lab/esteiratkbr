@@ -3,6 +3,13 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { currency, orderBumps, product } from "@/data/products";
 import { useCart } from "@/lib/cart";
 import { registrarPixGerado, usePresence, type Stage } from "@/lib/analytics";
+import {
+  identifyTikTok,
+  readClickIds,
+  trackAddPaymentInfo,
+  trackCompletePayment,
+  trackPlaceAnOrder,
+} from "@/lib/tiktok";
 import ticketImg from "@/assets/ticket.png";
 import tagLoja from "@/assets/tag-loja.png";
 
@@ -324,6 +331,19 @@ function CheckoutPage() {
       return;
     }
     setProcessing(true);
+    const tracked = items.map((item) => ({
+      id: item.id,
+      title: item.title,
+      price: item.price,
+      quantity: item.quantity,
+    }));
+    void identifyTikTok({
+      email: form.email || saved?.email || undefined,
+      phone: form.telefone || saved?.telefone || undefined,
+    });
+    trackAddPaymentInfo(tracked, total, "Pix");
+    trackPlaceAnOrder(tracked, total);
+    trackCompletePayment(tracked, total);
     const pedido = {
       amount: total,
       items: items.map((item) => ({
@@ -337,6 +357,7 @@ function CheckoutPage() {
         cep: form.cep || saved?.cep || "",
         cidade: form.cidade || saved?.cidade || "",
         estado: form.estado || saved?.estado || "",
+        ...readClickIds(),
       },
     };
     void registrarPixGerado(pedido);

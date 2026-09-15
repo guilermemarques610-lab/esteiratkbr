@@ -28,6 +28,7 @@ import {
 } from "lucide-react";
 import { currency, product, type StoreProduct } from "@/data/products";
 import { useCart } from "@/lib/cart";
+import { trackAddToCart, trackClickButton } from "@/lib/tiktok";
 import priceBand from "@/assets/price-band.png";
 import ticketImg from "@/assets/ticket.png";
 import ticketDark from "@/assets/ticket-dark.png";
@@ -127,6 +128,7 @@ export function ProductPage() {
       },
       qty,
     );
+    trackAddToCart({ id: product.id, title: product.title, price: product.price, quantity: qty });
     setAdded(true);
     if (addedTimer.current) clearTimeout(addedTimer.current);
     addedTimer.current = setTimeout(() => setAdded(false), 2200);
@@ -135,8 +137,9 @@ export function ProductPage() {
   const buyNow = () => {
     if (busy) return;
     setBusy(true);
+    trackClickButton("Comprar agora");
     addCurrent(1);
-    void navigate({ to: "/carrinho" });
+    void navigate({ to: "/carrinho", search: (prev) => prev });
   };
 
   return (

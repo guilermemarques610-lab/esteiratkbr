@@ -4,6 +4,7 @@ import { ChevronRight, Check, X } from "lucide-react";
 import { currency, product } from "@/data/products";
 import { useCart } from "@/lib/cart";
 import { usePresence } from "@/lib/analytics";
+import { trackInitiateCheckout } from "@/lib/tiktok";
 import truckTeal from "@/assets/truck-teal.png";
 import ticketImg from "@/assets/ticket.png";
 import cartEmpty from "@/assets/cart-empty.png";
@@ -221,7 +222,17 @@ function CartPage() {
               <button
                 className="shrink-0 whitespace-nowrap rounded-full bg-brand px-5 py-3 text-sm font-bold text-brand-foreground disabled:opacity-50"
                 disabled={selectedCount === 0}
-                onClick={() => navigate({ to: "/checkout" })}
+                onClick={() => {
+                  trackInitiateCheckout(
+                    items.map((i) => ({
+                      id: i.id,
+                      title: i.title,
+                      price: i.price,
+                      quantity: i.quantity,
+                    })),
+                  );
+                  void navigate({ to: "/checkout", search: (prev) => prev });
+                }}
               >
                 Finalizar compra ({selectedCount})
               </button>
