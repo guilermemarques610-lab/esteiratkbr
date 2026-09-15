@@ -1,0 +1,43 @@
+/** Confirmação de pagamento: agenda os e-mails e envia a compra ao TikTok. */
+
+type AdminClient = Awaited<
+  typeof import("@/integrations/supabase/client.server")
+>["supabaseAdmin"];
+
+export async function confirmOrderPaid(supabaseAdmin: AdminClient, orderId: string) {
+  const { error: paidError } = await supabaseAdmin.rpc("mark_pix_paid", {
+    _order_id: orderId,
+  });
+  if (paidError) throw paidError;
+
+  const { data: order, error: orderError } = await supabaseAdmin
+    .from("pix_orders")
+    .select("id, amount, items, customer, email")
+    .eq("id", orderId)
+    .maybeSingle();
+  if (orderError) throw orderError;
+  if (!order) throw new Error("Pedido não encontrado.");
+
+  const { data: settings } = await supabaseAdmin
+    .from("tracking_settings")
+    .select("tiktok_pixel_id, tiktok_access_token, tiktok_events_api_enabled, tiktok_test_event_code")
+    .eq("id", "default")
+    .maybeSingle();
+
+  let tiktok = { sent: false, detail: "Configurações do pixel não encontradas." };
+  if (settings) {
+    const { sendPurchaseEvent } = await import("@/lib/tiktok-events.server");
+    tiktok = await sendPurchaseEvent(
+      {
+        id: order.id,
+        amount: Number(order.amount),
+        items: order.items,
+        customer: order.customer as Record<string, unknown> | null,
+        email: order.email ?? null,
+      },
+      settings,
+    );
+  }
+
+  return { ok: true as const, tiktok };
+}
