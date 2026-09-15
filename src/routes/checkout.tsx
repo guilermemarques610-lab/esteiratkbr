@@ -235,6 +235,7 @@ function CheckoutPage() {
   const [toast, setToast] = useState<string | null>(null);
   const [processing, setProcessing] = useState(false);
   const [placed, setPlaced] = useState(false);
+  const [orderId, setOrderId] = useState<string | null>(null);
   const [offerQuantities, setOfferQuantities] = useState<Record<string, number>>(() =>
     Object.fromEntries(CHECKOUT_OFFERS.map((offer) => [offer.id, 1])),
   );
