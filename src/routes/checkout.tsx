@@ -70,6 +70,9 @@ const SHIPPING_OPTIONS = [
   { id: "2", titulo: "Correio", preco: 0, dias: 7 },
 ];
 
+/* Frete grátis vem pré-selecionado para o cliente ver o preço oficial. */
+const DEFAULT_SHIPPING = "2";
+
 const CHECKOUT_OFFERS = orderBumps;
 
 const REQUIRED_FIELDS: FieldId[] = [
