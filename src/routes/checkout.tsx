@@ -277,7 +277,7 @@ function CheckoutPage() {
     setShippingLoading(true);
     setTimeout(() => {
       setShippingLoading(false);
-      setShipping((cur) => cur ?? SHIPPING_OPTIONS[0].id);
+      setShipping((cur) => cur ?? SHIPPING_OPTIONS[0]?.id ?? null);
     }, 500);
   };
 
