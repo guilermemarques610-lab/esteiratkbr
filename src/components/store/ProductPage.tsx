@@ -833,6 +833,7 @@ export function ProductPage() {
             </div>
 
             <button
+              data-testid="sheet-add-to-cart"
               className="mt-5 w-full rounded-full bg-brand py-3 text-sm font-bold text-brand-foreground"
               onClick={() => {
                 addCurrent(sheetQty);
