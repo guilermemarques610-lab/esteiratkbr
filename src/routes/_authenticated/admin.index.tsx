@@ -30,7 +30,17 @@ function hora(value: string) {
 }
 
 function AdminOverview() {
+  const admin = useQuery({
+    queryKey: ["admin", "claim"],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("claim_admin");
+      if (error) throw error;
+      return data === true;
+    },
+  });
+
   const presence = useQuery({
+    enabled: admin.data === true,
     queryKey: ["admin", "presence"],
     refetchInterval: 8000,
     queryFn: async (): Promise<PresenceRow[]> => {
