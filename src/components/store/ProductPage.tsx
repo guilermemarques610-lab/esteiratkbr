@@ -70,7 +70,7 @@ export function ProductPage() {
       {
         id: product.id,
         title: product.title,
-        image: product.images[0],
+        image: product.images[0] ?? "",
         price: product.price,
         originalPrice: product.originalPrice,
       },
@@ -500,7 +500,7 @@ export function ProductPage() {
               addItem({
                 id: product.id,
                 title: product.title,
-                image: product.images[0],
+                image: product.images[0] ?? "",
                 price: product.price,
                 originalPrice: product.originalPrice,
               });
