@@ -61,7 +61,7 @@ export async function registrarPixGerado(input: {
       _amount: input.amount,
       _items: input.items,
       _customer: input.customer ?? {},
-      _provider: input.provider ?? null,
+      _provider: input.provider ?? undefined,
     });
     if (error) return null;
     return (data as string | null) ?? null;
