@@ -272,7 +272,7 @@ function CheckoutPage() {
 
   // Confere na plataforma de pagamento se o Pix já foi pago.
   useEffect(() => {
-    if (!placed || !orderId || !pixCode || pago) return;
+    if (!placed || !orderId || pago) return;
     let ativo = true;
     const checar = async () => {
       try {
@@ -288,7 +288,7 @@ function CheckoutPage() {
       ativo = false;
       window.clearInterval(timer);
     };
-  }, [placed, orderId, pixCode, pago, conferirPix]);
+  }, [placed, orderId, pago, conferirPix]);
 
   const copiarPix = async () => {
     if (!pixCode) return;
