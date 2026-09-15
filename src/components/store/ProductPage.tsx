@@ -752,7 +752,7 @@ export function ProductPage() {
         {/* Feedback: adicionado ao carrinho */}
         {added && (
           <div className="pointer-events-none fixed bottom-24 left-1/2 z-40 -translate-x-1/2 px-4">
-            <div className="flex items-center gap-2 rounded-xl bg-toast px-4 py-2.5 text-[13px] font-semibold text-toast-foreground shadow-lg">
+            <div className="flex w-max items-center gap-2 whitespace-nowrap rounded-xl bg-toast px-4 py-2.5 text-[13px] font-semibold text-toast-foreground shadow-lg">
               <Check className="h-4 w-4 text-success" />
               Produto adicionado ao carrinho
             </div>
