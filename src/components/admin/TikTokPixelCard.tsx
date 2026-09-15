@@ -1,0 +1,148 @@
+import { useEffect, useState } from "react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { useTrackingSettings } from "@/components/Tracking";
+import { isPixelReady, trackClickButton } from "@/lib/tiktok";
+
+const EVENTS = [
+  { name: "Pageview", when: "Sempre que alguém abre qualquer página da loja" },
+  { name: "ViewContent", when: "Ao abrir a página do produto" },
+  { name: "ClickButton", when: 'Ao clicar em "Comprar agora"' },
+  { name: "AddToCart", when: "Ao adicionar o produto ao carrinho" },
+  { name: "InitiateCheckout", when: 'Ao clicar em "Finalizar compra" no carrinho' },
+  { name: "AddPaymentInfo", when: "Ao confirmar o pedido no Pix" },
+  { name: "PlaceAnOrder", when: "Quando o pedido é criado" },
+  { name: "CompletePayment", when: "Quando o Pix é registrado como pagamento" },
+];
+
+export function TikTokPixelCard() {
+  const queryClient = useQueryClient();
+  const settings = useTrackingSettings();
+  const [pixelId, setPixelId] = useState("");
+  const [testCode, setTestCode] = useState("");
+  const [enabled, setEnabled] = useState(true);
+  const [message, setMessage] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!settings.data) return;
+    setPixelId(settings.data.tiktok_pixel_id ?? "");
+    setTestCode(settings.data.tiktok_test_event_code ?? "");
+    setEnabled(settings.data.tiktok_enabled);
+  }, [settings.data]);
+
+  const save = useMutation({
+    mutationFn: async () => {
+      const id = pixelId.trim();
+      if (id && !/^[A-Za-z0-9]{10,32}$/.test(id)) {
+        throw new Error("ID do pixel inválido. Copie o código exato do TikTok Ads (só letras e números).");
+      }
+      const { error: upsertError } = await supabase.from("tracking_settings").upsert({
+        id: "default",
+        tiktok_pixel_id: id || null,
+        tiktok_test_event_code: testCode.trim() || null,
+        tiktok_enabled: enabled,
+        updated_at: new Date().toISOString(),
+      });
+      if (upsertError) throw upsertError;
+    },
+    onSuccess: () => {
+      setError(null);
+      setMessage("Pixel salvo. Recarregue a loja para começar a rastrear.");
+      void queryClient.invalidateQueries({ queryKey: ["tracking-settings"] });
+    },
+    onError: (err) => {
+      setMessage(null);
+      setError(err instanceof Error ? err.message : "Não foi possível salvar o pixel.");
+    },
+  });
+
+  return (
+    <section className="rounded-xl border border-border bg-background p-4">
+      <h2 className="text-base font-bold">Pixel do TikTok Ads</h2>
+      <p className="mt-1 text-[13px] text-muted-foreground">
+        Cole aqui o ID do seu pixel. A loja passa a enviar todos os eventos de venda para o TikTok,
+        do primeiro clique até o pagamento.
+      </p>
+
+      <form
+        className="mt-3 grid gap-3 sm:grid-cols-2"
+        onSubmit={(event) => {
+          event.preventDefault();
+          save.mutate();
+        }}
+      >
+        <label className="text-sm font-medium">
+          ID do pixel
+          <input
+            value={pixelId}
+            onChange={(e) => setPixelId(e.target.value)}
+            maxLength={40}
+            placeholder="Ex: CQ1A2B3C4D5E6F7G8H"
+            className="mt-1 w-full rounded-lg border border-input bg-background px-3 py-2 text-[14px] outline-none focus:border-brand"
+          />
+        </label>
+        <label className="text-sm font-medium">
+          Código de teste (opcional)
+          <input
+            value={testCode}
+            onChange={(e) => setTestCode(e.target.value)}
+            maxLength={40}
+            placeholder="TEST12345"
+            className="mt-1 w-full rounded-lg border border-input bg-background px-3 py-2 text-[14px] outline-none focus:border-brand"
+          />
+        </label>
+        <label className="flex items-center gap-2 text-sm font-medium sm:col-span-2">
+          <input
+            type="checkbox"
+            checked={enabled}
+            onChange={(e) => setEnabled(e.target.checked)}
+            className="h-4 w-4 accent-brand"
+          />
+          Rastreamento ativo
+        </label>
+        {error && <p className="text-[13px] font-medium text-destructive sm:col-span-2">{error}</p>}
+        {message && <p className="text-[13px] font-medium text-foreground sm:col-span-2">{message}</p>}
+        <div className="flex flex-wrap gap-2 sm:col-span-2">
+          <button
+            type="submit"
+            disabled={save.isPending}
+            className="rounded-full bg-brand px-5 py-2.5 text-[13px] font-bold text-brand-foreground disabled:opacity-60"
+          >
+            {save.isPending ? "Salvando..." : "Salvar pixel"}
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              trackClickButton("Teste do painel");
+              setError(null);
+              setMessage(
+                isPixelReady()
+                  ? "Evento de teste enviado. Confira em Gerenciador de eventos › Testar eventos."
+                  : "O pixel ainda não carregou nesta página. Salve o ID e recarregue o painel.",
+              );
+            }}
+            className="rounded-full border border-border px-5 py-2.5 text-[13px] font-semibold"
+          >
+            Enviar evento de teste
+          </button>
+        </div>
+      </form>
+
+      <div className="mt-4 rounded-lg bg-muted/60 p-3">
+        <p className="text-[13px] font-bold">Eventos enviados automaticamente</p>
+        <ul className="mt-2 space-y-1 text-[12px] text-muted-foreground">
+          {EVENTS.map((event) => (
+            <li key={event.name}>
+              <strong className="text-foreground">{event.name}</strong> — {event.when}
+            </li>
+          ))}
+        </ul>
+        <p className="mt-2 text-[12px] text-muted-foreground">
+          O identificador de clique do TikTok (ttclid) e os parâmetros de campanha são guardados
+          automaticamente, mesmo quando o visitante chega por encurtador, cloaker ou redirecionamento.
+        </p>
+      </div>
+    </section>
+  );
+}
