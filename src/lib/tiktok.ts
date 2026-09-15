@@ -294,9 +294,9 @@ async function sha256(value: string): Promise<string | undefined> {
 
 /** Envia e-mail/telefone com hash para melhorar a atribuição do TikTok Ads. */
 export async function identifyTikTok(input: {
-  email?: string;
-  phone?: string;
-  externalId?: string;
+  email?: string | undefined;
+  phone?: string | undefined;
+  externalId?: string | undefined;
 }) {
   if (typeof window === "undefined") return;
   const payload: Record<string, unknown> = {};
