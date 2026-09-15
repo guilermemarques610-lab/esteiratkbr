@@ -4,6 +4,7 @@ import {
   ArrowUp,
   BadgeCheck,
   Bookmark,
+  Check,
   ChevronDown,
   ChevronRight,
   Copy,
@@ -88,10 +89,13 @@ export function ProductPage() {
   const [showTop, setShowTop] = useState(false);
   const [videoOpen, setVideoOpen] = useState<number | null>(null);
   const [photoOpen, setPhotoOpen] = useState<string | null>(null);
+  const [added, setAdded] = useState(false);
+  const [busy, setBusy] = useState(false);
   const { items, count, subtotal, addItem, removeItem, setQuantity } = useCart();
   const navigate = useNavigate();
   const sectionRefs = useRef<Record<string, HTMLElement | null>>({});
   const galleryRef = useRef<HTMLDivElement | null>(null);
+  const addedTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const timer = useCountdown(19 * 60 + 50);
 
   useEffect(() => {
@@ -121,11 +125,16 @@ export function ProductPage() {
       },
       qty,
     );
+    setAdded(true);
+    if (addedTimer.current) clearTimeout(addedTimer.current);
+    addedTimer.current = setTimeout(() => setAdded(false), 2200);
   };
 
   const buyNow = () => {
+    if (busy) return;
+    setBusy(true);
     addCurrent(1);
-    navigate({ to: "/carrinho" });
+    void navigate({ to: "/carrinho" });
   };
 
   return (
@@ -724,19 +733,31 @@ export function ProductPage() {
             Chat
           </button>
           <button
-            className="h-11 min-w-0 flex-1 rounded-full bg-muted text-[13px] font-bold leading-tight"
+            data-testid="bar-add-to-cart"
+            className="h-11 min-w-0 flex-1 rounded-full bg-muted text-[13px] font-bold leading-tight active:scale-[0.98]"
             onClick={() => setSheetOpen(true)}
           >
             Adicionar ao carrinho
           </button>
           <button
-            className="h-11 min-w-0 flex-1 rounded-full bg-brand text-[13px] font-bold text-brand-foreground"
+            className="h-11 min-w-0 flex-1 rounded-full bg-brand text-[13px] font-bold text-brand-foreground transition active:scale-[0.98] disabled:opacity-70"
             onClick={buyNow}
+            disabled={busy}
           >
-            Comprar agora
+            {busy ? "Indo ao carrinho..." : "Comprar agora"}
             <span className="block text-[10px] font-normal opacity-90">Sem juros</span>
           </button>
         </div>
+
+        {/* Feedback: adicionado ao carrinho */}
+        {added && (
+          <div className="pointer-events-none fixed bottom-24 left-1/2 z-40 -translate-x-1/2 px-4">
+            <div className="flex w-max items-center gap-2 whitespace-nowrap rounded-xl bg-toast px-4 py-2.5 text-[13px] font-semibold text-toast-foreground shadow-lg">
+              <Check className="h-4 w-4 text-success" />
+              Produto adicionado ao carrinho
+            </div>
+          </div>
+        )}
 
         {/* Back to top */}
         {showTop && (
@@ -843,11 +864,11 @@ export function ProductPage() {
 
             <button
               data-testid="sheet-add-to-cart"
-              className="mt-5 w-full rounded-full bg-brand py-3 text-sm font-bold text-brand-foreground"
+              className="mt-5 w-full rounded-full bg-brand py-3 text-sm font-bold text-brand-foreground transition active:scale-[0.99]"
               onClick={() => {
                 addCurrent(sheetQty);
                 setSheetOpen(false);
-                navigate({ to: "/carrinho" });
+                setSheetQty(1);
               }}
             >
               Adicionar ao carrinho

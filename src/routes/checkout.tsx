@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { currency, product } from "@/data/products";
+import { currency, orderBumps, product } from "@/data/products";
 import { useCart } from "@/lib/cart";
 import ticketImg from "@/assets/ticket.png";
 import tagLoja from "@/assets/tag-loja.png";
@@ -62,29 +62,7 @@ const SHIPPING_OPTIONS = [
   { id: "2", titulo: "Correio", preco: 0, dias: 7 },
 ];
 
-const CHECKOUT_OFFERS = [
-  {
-    id: "necessaire-creamy",
-    title: "Nécessaire Creamy Skincare",
-    originalPrice: 60,
-    price: 24.9,
-    image: product.images[1] ?? product.images[0] ?? "",
-  },
-  {
-    id: "pore-refiner-pads",
-    title: "[Últimas Unidades] Creamy Skincare Pore Refiner 70 Pads",
-    originalPrice: 123,
-    price: 23.75,
-    image: product.images[2] ?? product.images[0] ?? "",
-  },
-  {
-    id: "duo-poros-extra",
-    title: "[Extra⚡] Duo para Poros - Ácido Glicólico + Ácido Mandélico",
-    originalPrice: 121,
-    price: 23.75,
-    image: product.images[1] ?? product.images[0] ?? "",
-  },
-];
+const CHECKOUT_OFFERS = orderBumps;
 
 const REQUIRED_FIELDS: FieldId[] = [
   "nome",
@@ -188,9 +166,23 @@ function validarCampo(id: FieldId, raw: string): string | null {
       if (!validarCPF(nums)) return "CPF inválido. Verifique o número.";
     } else if (!validarCNPJ(nums)) return "CNPJ inválido. Verifique o número.";
   } else if (id === "cep") {
-    if (v.replace(/\D/g, "").length !== 8) return "CEP deve ter 8 dígitos.";
+    if (!v) return "Informe seu CEP.";
+    if (v.replace(/\D/g, "").length !== 8) return "CEP inválido. O CEP deve ter 8 dígitos.";
   } else if (id === "numero") {
-    if (!v) return "Informe o número.";
+    if (!v) return 'Adicione o número da casa. Se não tem número, escreva "SN".';
+    if (v.length > 10) return "Número inválido. Informe apenas o número da casa.";
+  } else if (id === "endereco") {
+    if (!v) return "Endereço inválido. Informe o nome da rua ou avenida.";
+    if (v.length < 4) return "Endereço incompleto. Informe o nome completo da rua ou avenida.";
+  } else if (id === "estado") {
+    if (!v) return "Informe o estado (UF).";
+    if (!/^[A-Za-z]{2}$/.test(v)) return "Estado inválido. Use a sigla, ex: SP.";
+  } else if (id === "cidade") {
+    if (!v) return "Informe a cidade.";
+    if (v.length < 3) return "Cidade inválida. Verifique o nome da cidade.";
+  } else if (id === "bairro") {
+    if (!v) return "Informe o bairro.";
+    if (v.length < 3) return "Bairro inválido. Verifique o nome do bairro.";
   } else if (id !== "complemento") {
     if (!v) return `Informe ${FIELD_LABEL[id] ?? "o campo"}.`;
   }
@@ -816,7 +808,7 @@ function CheckoutPage() {
         {/* FOOTER FIXO */}
         <footer className="fixed bottom-0 left-1/2 z-40 w-full max-w-md -translate-x-1/2 bg-background shadow-[0_-2px_12px_rgba(0,0,0,.1)]">
           <div className="flex items-center gap-1.5 bg-brand-soft px-4 py-2">
-            <span className="flex items-center gap-1.5 text-[11px] text-brand">
+            <span className="flex items-center gap-1.5 text-[11px] font-medium text-destructive">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M20 12v10H4V12" />
                 <path d="M22 7H2v5h20V7z" />
@@ -897,7 +889,7 @@ function CheckoutPage() {
                     />
                   </div>
                   {errors.telefone && (
-                    <small className="mt-1 block text-[11px] text-brand">{errors.telefone}</small>
+                    <small className="mt-1 block text-[11px] font-medium text-destructive">{errors.telefone}</small>
                   )}
                 </div>
                 <Field
@@ -941,7 +933,7 @@ function CheckoutPage() {
                         cepMsg.kind === "ok"
                           ? "text-success"
                           : cepMsg.kind === "error"
-                            ? "text-brand"
+                            ? "text-destructive"
                             : "text-muted-foreground"
                       }`}
                     >
@@ -949,7 +941,7 @@ function CheckoutPage() {
                     </small>
                   )}
                   {errors.cep && (
-                    <small className="mt-1 block text-[11px] text-brand">{errors.cep}</small>
+                    <small className="mt-1 block text-[11px] font-medium text-destructive">{errors.cep}</small>
                   )}
                 </div>
                 <div className="grid grid-cols-2 gap-4 border-b border-muted px-4 py-3.5">
@@ -963,7 +955,7 @@ function CheckoutPage() {
                       onBlur={() => blurField("estado")}
                     />
                     {errors.estado && (
-                      <small className="block text-[11px] text-brand">{errors.estado}</small>
+                      <small className="block text-[11px] font-medium text-destructive">{errors.estado}</small>
                     )}
                   </div>
                   <div>
@@ -975,7 +967,7 @@ function CheckoutPage() {
                       onBlur={() => blurField("cidade")}
                     />
                     {errors.cidade && (
-                      <small className="block text-[11px] text-brand">{errors.cidade}</small>
+                      <small className="block text-[11px] font-medium text-destructive">{errors.cidade}</small>
                     )}
                   </div>
                 </div>
@@ -1027,7 +1019,7 @@ function CheckoutPage() {
                     onBlur={() => blurField("cpf")}
                   />
                   {errors.cpf && (
-                    <small className="block text-[11px] text-brand">{errors.cpf}</small>
+                    <small className="block text-[11px] font-medium text-destructive">{errors.cpf}</small>
                   )}
                 </div>
                 <div className="px-4 py-3">
@@ -1134,7 +1126,7 @@ function Field({
         onChange={(e) => onChange(e.target.value)}
         onBlur={onBlur}
       />
-      {error && <small className="mt-1 block text-[11px] text-brand">{error}</small>}
+      {error && <small className="mt-1 block text-[11px] font-medium text-destructive">{error}</small>}
     </div>
   );
 }
