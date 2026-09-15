@@ -1,10 +1,9 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useEffect, useMemo, useState } from "react";
-import { ChevronDown, ChevronRight, MapPin, Plus, Shield, X } from "lucide-react";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { currency, product } from "@/data/products";
 import { useCart } from "@/lib/cart";
 import ticketImg from "@/assets/ticket.png";
-import truckTeal from "@/assets/truck-teal.png";
+import tagLoja from "@/assets/tag-loja.png";
 
 export const Route = createFileRoute("/checkout")({
   head: () => ({
@@ -27,19 +26,21 @@ export const Route = createFileRoute("/checkout")({
   component: CheckoutPage,
 });
 
-interface Address {
-  nome: string;
-  telefone: string;
-  email: string;
-  cep: string;
-  estado: string;
-  cidade: string;
-  bairro: string;
-  endereco: string;
-  numero: string;
-  complemento: string;
-  cpf: string;
-}
+/* ── Tipos ─────────────────────────────────────────────── */
+type FieldId =
+  | "nome"
+  | "telefone"
+  | "email"
+  | "cep"
+  | "estado"
+  | "cidade"
+  | "bairro"
+  | "endereco"
+  | "numero"
+  | "complemento"
+  | "cpf";
+
+type Address = Record<FieldId, string>;
 
 const emptyAddress: Address = {
   nome: "",
@@ -56,59 +57,161 @@ const emptyAddress: Address = {
 };
 
 const SHIPPING_OPTIONS = [
-  { id: "jadlog", titulo: "JadLog", preco: 25.5, dias: 2 },
-  { id: "sedex", titulo: "Sedex-Express", preco: 17.5, dias: 4 },
-  { id: "correio", titulo: "Correio", preco: 0, dias: 7 },
+  { id: "0", titulo: "JadLog", preco: 25.5, dias: 2 },
+  { id: "1", titulo: "Sedex-Express", preco: 17.5, dias: 4 },
+  { id: "2", titulo: "Correio", preco: 0, dias: 7 },
 ];
 
-const maskPhone = (v: string) => {
+const REQUIRED_FIELDS: FieldId[] = [
+  "nome",
+  "telefone",
+  "email",
+  "cep",
+  "endereco",
+  "numero",
+  "bairro",
+  "cidade",
+  "estado",
+  "cpf",
+];
+
+/* ── Máscaras ──────────────────────────────────────────── */
+const maskTelefone = (v: string) => {
   const d = v.replace(/\D/g, "").slice(0, 11);
   if (d.length <= 10)
-    return d.replace(/(\d{0,2})(\d{0,4})(\d{0,4})/, (_, a, b, c) =>
-      [a && `(${a}`, a.length === 2 ? ") " : "", b, c && `-${c}`].join(""),
-    );
-  return d.replace(/(\d{2})(\d{5})(\d{0,4})/, "($1) $2-$3");
+    return d.replace(/(\d{2})(\d{4})(\d{0,4})/, "($1) $2-$3").replace(/-$/, "");
+  return d.replace(/(\d{2})(\d{5})(\d{0,4})/, "($1) $2-$3").replace(/-$/, "");
 };
 
-const maskCep = (v: string) => v.replace(/\D/g, "").slice(0, 8).replace(/(\d{5})(\d)/, "$1-$2");
+const maskCep = (v: string) => {
+  const d = v.replace(/\D/g, "").slice(0, 8);
+  return d.length <= 5 ? d : `${d.slice(0, 5)}-${d.slice(5)}`;
+};
 
-const maskCpf = (v: string) => {
-  const d = v.replace(/\D/g, "").slice(0, 11);
+const maskCpfCnpj = (v: string) => {
+  const d = v.replace(/\D/g, "").slice(0, 14);
+  if (d.length <= 11) {
+    return d
+      .replace(/(\d{3})(\d)/, "$1.$2")
+      .replace(/(\d{3})\.(\d{3})(\d)/, "$1.$2.$3")
+      .replace(/(\d{3})\.(\d{3})\.(\d{3})(\d{1,2})$/, "$1.$2.$3-$4");
+  }
   return d
-    .replace(/(\d{3})(\d)/, "$1.$2")
-    .replace(/(\d{3})\.(\d{3})(\d)/, "$1.$2.$3")
-    .replace(/(\d{3})\.(\d{3})\.(\d{3})(\d{1,2})$/, "$1.$2.$3-$4");
+    .replace(/^(\d{2})(\d)/, "$1.$2")
+    .replace(/^(\d{2})\.(\d{3})(\d)/, "$1.$2.$3")
+    .replace(/\.(\d{3})(\d)/, ".$1/$2")
+    .replace(/(\d{4})(\d{1,2})$/, "$1-$2");
 };
 
+/* ── Validação de documentos ───────────────────────────── */
+const validarCPF = (s: string) => {
+  const raw = s.replace(/\D/g, "");
+  if (raw.length !== 11 || /^(\d)\1{10}$/.test(raw)) return false;
+  const d = raw.split("").map(Number);
+  let s1 = 0;
+  for (let i = 0; i < 9; i++) s1 += (d[i] ?? 0) * (10 - i);
+  let r1 = (s1 * 10) % 11;
+  if (r1 >= 10) r1 = 0;
+  if (r1 !== (d[9] ?? -1)) return false;
+  let s2 = 0;
+  for (let i = 0; i < 10; i++) s2 += (d[i] ?? 0) * (11 - i);
+  let r2 = (s2 * 10) % 11;
+  if (r2 >= 10) r2 = 0;
+  return r2 === (d[10] ?? -1);
+};
+
+const validarCNPJ = (s: string) => {
+  const raw = s.replace(/\D/g, "");
+  if (raw.length !== 14 || /^(\d)\1{13}$/.test(raw)) return false;
+  const d = raw.split("").map(Number);
+  const calc = (len: number) => {
+    let sum = 0;
+    let pos = len - 7;
+    for (let i = len; i >= 1; i--) {
+      sum += (d[len - i] ?? 0) * pos--;
+      if (pos < 2) pos = 9;
+    }
+    const r = sum % 11;
+    return r < 2 ? 0 : 11 - r;
+  };
+  return calc(12) === (d[12] ?? -1) && calc(13) === (d[13] ?? -1);
+};
+
+const FIELD_LABEL: Partial<Record<FieldId, string>> = {
+  estado: "o estado",
+  cidade: "a cidade",
+  bairro: "o bairro",
+  endereco: "o endereço",
+};
+
+function validarCampo(id: FieldId, raw: string): string | null {
+  const v = raw.trim();
+  if (id === "email") {
+    if (!v) return "Informe seu e-mail.";
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) return "E-mail inválido. Ex: nome@dominio.com";
+  } else if (id === "telefone") {
+    const nums = v.replace(/\D/g, "");
+    if (!nums) return "Informe seu telefone.";
+    if (nums.length < 10 || nums.length > 11) return "Telefone incompleto. Use (DDD) + número.";
+    if (+nums.slice(0, 2) < 11) return "DDD inválido.";
+  } else if (id === "nome") {
+    if (!v) return "Informe seu nome completo.";
+    if (v.split(/\s+/).filter((p) => p.length >= 2).length < 2) return "Digite nome e sobrenome.";
+  } else if (id === "cpf") {
+    const nums = v.replace(/\D/g, "");
+    if (!nums) return "Informe CPF ou CNPJ.";
+    if (nums.length <= 11) {
+      if (!validarCPF(nums)) return "CPF inválido. Verifique o número.";
+    } else if (!validarCNPJ(nums)) return "CNPJ inválido. Verifique o número.";
+  } else if (id === "cep") {
+    if (v.replace(/\D/g, "").length !== 8) return "CEP deve ter 8 dígitos.";
+  } else if (id === "numero") {
+    if (!v) return "Informe o número.";
+  } else if (id !== "complemento") {
+    if (!v) return `Informe ${FIELD_LABEL[id] ?? "o campo"}.`;
+  }
+  return null;
+}
+
+/* ── Contador do cupom ─────────────────────────────────── */
 function useCouponCountdown(seconds: number) {
   const [left, setLeft] = useState(seconds);
   useEffect(() => {
     const id = setInterval(() => setLeft((v) => (v > 0 ? v - 1 : 0)), 1000);
     return () => clearInterval(id);
   }, []);
+  if (left <= 0) return null;
   const hh = String(Math.floor(left / 3600)).padStart(2, "0");
   const mm = String(Math.floor((left % 3600) / 60)).padStart(2, "0");
   const ss = String(left % 60).padStart(2, "0");
   return `${hh}:${mm}:${ss}`;
 }
 
-const inputClass =
-  "w-full rounded-lg border border-input bg-background px-3 py-3 text-[15px] outline-none placeholder:text-muted-foreground focus:border-ring";
+const ttkInput =
+  "w-full border-0 border-b border-input bg-transparent py-2.5 text-[15px] outline-none transition-colors placeholder:text-border focus:border-brand";
 
 function CheckoutPage() {
-  const { items, subtotal, count, clear } = useCart();
-  const navigate = useNavigate();
+  const { items, subtotal, count, setQuantity, removeItem, clear } = useCart();
   const coupon = useCouponCountdown(5 * 60 * 60);
 
-  const [address, setAddress] = useState<Address | null>(null);
   const [form, setForm] = useState<Address>(emptyAddress);
+  const [saved, setSaved] = useState<Address | null>(null);
+  const [errors, setErrors] = useState<Partial<Record<FieldId, string>>>({});
   const [addressOpen, setAddressOpen] = useState(false);
-  const [cepLoading, setCepLoading] = useState(false);
-  const [cepError, setCepError] = useState<string | null>(null);
+  const [cepMsg, setCepMsg] = useState<{ text: string; kind: "info" | "ok" | "error" } | null>(null);
   const [shipping, setShipping] = useState<string | null>(null);
+  const [shippingLoading, setShippingLoading] = useState(false);
   const [summaryOpen, setSummaryOpen] = useState(true);
   const [cardModal, setCardModal] = useState(false);
+  const [toast, setToast] = useState<string | null>(null);
+  const [processing, setProcessing] = useState(false);
   const [placed, setPlaced] = useState(false);
+  const lastCep = useRef("");
+
+  const showToast = (message: string) => {
+    setToast(message);
+    setTimeout(() => setToast(null), 2000);
+  };
 
   const originalTotal = useMemo(
     () => items.reduce((acc, i) => acc + i.originalPrice * i.quantity, 0),
@@ -118,12 +221,25 @@ function CheckoutPage() {
   const shippingOption = SHIPPING_OPTIONS.find((o) => o.id === shipping) ?? null;
   const shippingCost = shippingOption ? shippingOption.preco : 0;
   const total = subtotal + shippingCost;
+  const itemsLabel = `${count} ${count === 1 ? "item" : "itens"}`;
+
+  const setField = (id: FieldId, value: string) => {
+    setForm((f) => ({ ...f, [id]: value }));
+    setErrors((e) => ({ ...e, [id]: undefined }));
+  };
+
+  const blurField = (id: FieldId) =>
+    setErrors((e) => ({ ...e, [id]: validarCampo(id, form[id]) ?? undefined }));
 
   const lookupCep = async (raw: string) => {
     const digits = raw.replace(/\D/g, "");
-    if (digits.length !== 8) return;
-    setCepLoading(true);
-    setCepError(null);
+    if (digits.length !== 8) {
+      setCepMsg(null);
+      return;
+    }
+    if (digits === lastCep.current) return;
+    lastCep.current = digits;
+    setCepMsg({ text: "Buscando CEP...", kind: "info" });
     try {
       const res = await fetch(`https://viacep.com.br/ws/${digits}/json/`);
       const data = (await res.json()) as {
@@ -133,39 +249,81 @@ function CheckoutPage() {
         bairro?: string;
         logradouro?: string;
       };
-      if (data.erro) {
-        setCepError("CEP não encontrado. Confira o número.");
-      } else {
-        setForm((f) => ({
-          ...f,
-          estado: data.uf ?? f.estado,
-          cidade: data.localidade ?? f.cidade,
-          bairro: data.bairro ?? f.bairro,
-          endereco: data.logradouro ?? f.endereco,
-        }));
-      }
+      if (!res.ok || data.erro) throw new Error("CEP não encontrado");
+      setForm((f) => ({
+        ...f,
+        endereco: (data.logradouro ?? "").trim() || f.endereco,
+        bairro: (data.bairro ?? "").trim() || f.bairro,
+        cidade: (data.localidade ?? "").trim() || f.cidade,
+        estado: (data.uf ?? "").trim().toUpperCase() || f.estado,
+      }));
+      setCepMsg({ text: "Endereço preenchido automaticamente.", kind: "ok" });
     } catch {
-      setCepError("Não foi possível consultar o CEP agora.");
-    } finally {
-      setCepLoading(false);
+      setCepMsg({ text: "CEP inválido ou não encontrado.", kind: "error" });
     }
   };
 
-  const canSave =
-    form.nome.trim() !== "" &&
-    form.telefone.replace(/\D/g, "").length >= 10 &&
-    form.cep.replace(/\D/g, "").length === 8 &&
-    form.estado.trim() !== "" &&
-    form.cidade.trim() !== "" &&
-    form.endereco.trim() !== "" &&
-    form.numero.trim() !== "";
+  const validarTudo = () => {
+    const next: Partial<Record<FieldId, string>> = {};
+    for (const id of REQUIRED_FIELDS) {
+      const msg = validarCampo(id, form[id]);
+      if (msg) next[id] = msg;
+    }
+    setErrors(next);
+    return Object.keys(next).length === 0;
+  };
+
+  const carregarFretes = () => {
+    setShippingLoading(true);
+    setTimeout(() => {
+      setShippingLoading(false);
+      setShipping((cur) => cur ?? SHIPPING_OPTIONS[0]?.id ?? null);
+    }, 500);
+  };
+
+  const salvarEndereco = () => {
+    if (!validarTudo()) return;
+    setSaved({ ...form });
+    setAddressOpen(false);
+    carregarFretes();
+  };
+
+  const finalizarCompra = () => {
+    if (!validarTudo()) {
+      setAddressOpen(true);
+      return;
+    }
+    if (items.length === 0) {
+      showToast("Seu carrinho está vazio");
+      return;
+    }
+    if (!shippingOption) {
+      showToast("Selecione um frete antes de finalizar.");
+      return;
+    }
+    setProcessing(true);
+    setTimeout(() => {
+      clear();
+      setProcessing(false);
+      setPlaced(true);
+      window.scrollTo(0, 0);
+    }, 700);
+  };
+
+  const maskedPhone = (() => {
+    const digits = (saved?.telefone ?? "").replace(/\D/g, "");
+    if (digits.length <= 4) return saved?.telefone ?? "";
+    return `(${digits.slice(0, 2)}) ${digits.slice(2, -4).replace(/\d/g, "*")}${digits.slice(-4)}`;
+  })();
 
   if (placed) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-muted/60 px-4">
+      <div className="flex min-h-screen items-center justify-center bg-page px-4">
         <div className="w-full max-w-md rounded-2xl bg-background p-8 text-center shadow-sm">
-          <span className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-teal-soft">
-            <Shield className="h-8 w-8 text-teal-strong" />
+          <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-brand-soft text-brand">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M20 6L9 17l-5-5" />
+            </svg>
           </span>
           <h1 className="mt-4 text-lg font-bold">Pedido realizado!</h1>
           <p className="mt-1 text-sm text-muted-foreground">
@@ -173,7 +331,7 @@ function CheckoutPage() {
           </p>
           <Link
             to="/"
-            className="mt-6 block rounded-full bg-brand py-3 text-sm font-bold text-brand-foreground"
+            className="mt-6 block rounded-full bg-brand py-3.5 text-sm font-bold text-brand-foreground"
           >
             Voltar à loja
           </Link>
@@ -183,398 +341,673 @@ function CheckoutPage() {
   }
 
   return (
-    <div className="min-h-screen bg-muted/60">
-      <div className="mx-auto max-w-md bg-muted/40 pb-40">
-        <header className="sticky top-0 z-30 flex items-center gap-2 border-b border-border bg-background px-3 py-3">
-          <Link to="/carrinho" aria-label="Voltar">
-            <ChevronRight className="h-5 w-5 rotate-180" />
+    <div className="min-h-screen bg-page text-[14px]">
+      <div className="mx-auto max-w-md">
+        {/* HEADER */}
+        <header className="fixed left-1/2 top-0 z-40 flex h-12 w-full max-w-md -translate-x-1/2 items-center bg-background shadow-[0_1px_4px_rgba(0,0,0,.08)]">
+          <Link to="/carrinho" aria-label="Voltar" className="grid h-12 w-11 place-items-center">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M15 18l-6-6 6-6" />
+            </svg>
           </Link>
-          <h1 className="text-base font-bold">Resumo do pedido</h1>
+          <h1 className="flex-1 text-center text-[15px] font-semibold">Resumo do pedido</h1>
+          <div className="w-11" />
         </header>
 
-        {/* Endereço de envio */}
-        <section className="bg-background px-4 py-4">
-          <button
-            className="flex w-full items-start gap-2.5 text-left"
-            onClick={() => setAddressOpen(true)}
-          >
-            <MapPin className="mt-0.5 h-4 w-4 shrink-0" />
-            <span className="min-w-0 flex-1">
-              <span className="block text-sm font-bold">Endereço de envio</span>
-              {address ? (
-                <span className="mt-0.5 block text-xs leading-relaxed text-muted-foreground">
-                  {address.nome} · {address.telefone}
-                  <br />
-                  {address.endereco}, {address.numero}
-                  {address.complemento ? ` — ${address.complemento}` : ""}
-                  <br />
-                  {address.bairro ? `${address.bairro}, ` : ""}
-                  {address.cidade} - {address.estado} · {address.cep}
+        <main className="pb-44 pt-12">
+          {/* ENDEREÇO */}
+          <section className="mt-2 bg-background">
+            {!saved ? (
+              <button
+                onClick={() => setAddressOpen(true)}
+                className="flex w-full items-center justify-between p-4 text-left"
+              >
+                <span className="flex items-center gap-2.5">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z" />
+                    <circle cx="12" cy="10" r="3" />
+                  </svg>
+                  <span className="text-sm font-semibold">Endereço de envio</span>
                 </span>
-              ) : (
-                <span className="mt-0.5 flex items-center gap-1 text-xs text-brand">
-                  <Plus className="h-3.5 w-3.5" /> Adicionar endereço
+                <span className="flex items-center gap-1 text-sm font-semibold text-brand">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
+                    <line x1="12" y1="5" x2="12" y2="19" />
+                    <line x1="5" y1="12" x2="19" y2="12" />
+                  </svg>
+                  Adicionar endereço
                 </span>
-              )}
-            </span>
-            <ChevronRight className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
-          </button>
-        </section>
+              </button>
+            ) : (
+              <button
+                onClick={() => setAddressOpen(true)}
+                className="flex w-full items-center gap-3 p-4 text-left"
+              >
+                <span className="shrink-0 text-brand">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z" />
+                  </svg>
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-[13px] font-semibold">
+                    {saved.nome.split(" ")[0]} • {maskedPhone}
+                  </span>
+                  <span className="mt-0.5 block truncate text-xs text-muted-foreground">
+                    {saved.endereco}
+                    {saved.numero ? `, ${saved.numero}` : ""}
+                    {saved.bairro ? ` - ${saved.bairro}` : ""}
+                    {saved.cidade ? `, ${saved.cidade}` : ""}
+                  </span>
+                </span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="shrink-0 text-border">
+                  <path d="M9 18l6-6-6-6" />
+                </svg>
+              </button>
+            )}
+          </section>
 
-        <div className="h-[3px] bg-gradient-to-r from-brand via-star to-teal-strong" />
+          {/* SEPARADOR COLORIDO */}
+          <div
+            className="h-[5px]"
+            style={{
+              background:
+                "repeating-linear-gradient(90deg,#ff4f8b 0,#ff4f8b 35%,transparent 35%,transparent 45%,#3cc8f1 45%,#3cc8f1 80%,transparent 80%,transparent 100%)",
+              backgroundSize: "32px 5px",
+            }}
+          />
 
-        {/* Itens */}
-        <section className="bg-background px-4 py-4">
-          <div className="flex items-center gap-2">
-            <span className="text-sm font-bold">{product.store.name}</span>
-            <span className="ml-auto text-xs text-muted-foreground">Adicionar nota ›</span>
-          </div>
+          {/* PRODUTOS */}
+          <section className="mt-2 bg-background">
+            <div className="flex items-center justify-between border-b border-muted px-4 py-3">
+              <div className="flex items-center gap-2">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-muted-foreground">
+                  <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z" />
+                  <polyline points="9 22 9 12 15 12 15 22" />
+                </svg>
+                <span className="text-[13px] font-semibold">
+                  {product.store.name} ({itemsLabel})
+                </span>
+                <img src={tagLoja} alt="Loja Estrela" className="h-4 w-auto shrink-0" />
+              </div>
+              <span className="text-xs text-brand">Adicionar nota ›</span>
+            </div>
 
-          {items.length === 0 ? (
-            <p className="mt-3 text-sm text-muted-foreground">
-              Seu carrinho está vazio.{" "}
-              <Link to="/" className="font-semibold text-brand">
-                Voltar à loja
-              </Link>
-            </p>
-          ) : (
-            <ul className="mt-3 space-y-3">
-              {items.map((item) => (
-                <li key={item.id} className="flex gap-2.5">
-                  <img
-                    src={item.image}
-                    alt={item.title}
-                    className="h-20 w-20 shrink-0 rounded-lg bg-muted object-contain"
-                  />
-                  <div className="min-w-0 flex-1">
-                    <p className="line-clamp-2 text-[13px] leading-snug">{item.title}</p>
-                    <div className="mt-1 flex flex-wrap items-center gap-1.5">
-                      <span className="text-base font-extrabold text-brand">
-                        {currency(item.price)}
-                      </span>
-                      <img src={ticketImg} alt="" className="h-3.5 w-3.5 object-contain" />
-                      <span className="text-[11px] text-muted-foreground line-through">
-                        {currency(item.originalPrice)}
-                      </span>
-                      <span className="ml-auto text-xs text-muted-foreground">
-                        x{item.quantity}
-                      </span>
+            {items.length === 0 ? (
+              <p className="px-4 py-6 text-sm text-muted-foreground">
+                Seu carrinho está vazio.{" "}
+                <Link to="/" className="font-semibold text-brand">
+                  Voltar à loja
+                </Link>
+              </p>
+            ) : (
+              items.map((item) => {
+                const off =
+                  item.originalPrice > item.price
+                    ? Math.round((1 - item.price / item.originalPrice) * 100)
+                    : 0;
+                return (
+                  <div key={item.id} className="border-b border-muted px-4 py-3.5">
+                    <div className="flex gap-3">
+                      <div className="h-20 w-20 shrink-0 overflow-hidden rounded-[10px] bg-muted">
+                        <img
+                          src={item.image}
+                          alt={item.title}
+                          className="h-full w-full object-cover"
+                          loading="lazy"
+                        />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-start justify-between gap-2">
+                          <h3 className="line-clamp-2 flex-1 text-[13px] font-semibold leading-snug">
+                            {item.title}
+                          </h3>
+                          <button
+                            aria-label="Remover item"
+                            onClick={() => removeItem(item.id)}
+                            className="shrink-0 text-border"
+                          >
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
+                              <line x1="18" y1="6" x2="6" y2="18" />
+                              <line x1="6" y1="6" x2="18" y2="18" />
+                            </svg>
+                          </button>
+                        </div>
+                        <div className="mt-1.5 inline-flex items-center gap-1 rounded bg-muted px-1.5 py-0.5">
+                          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-muted-foreground">
+                            <polyline points="1 4 1 10 7 10" />
+                            <path d="M3.51 15a9 9 0 1 0 .49-3.5" />
+                          </svg>
+                          <span className="text-[10px] font-medium text-muted-foreground">
+                            Devolução gratuita
+                          </span>
+                        </div>
+                        <div className="mt-2 flex items-center justify-between">
+                          <div className="flex items-center gap-1">
+                            <span className="text-base font-extrabold text-brand">
+                              {currency(item.price)}
+                            </span>
+                            {off > 0 && (
+                              <>
+                                <span className="text-[11px] text-muted-foreground line-through">
+                                  {currency(item.originalPrice)}
+                                </span>
+                                <span className="rounded-[3px] bg-brand px-1.5 py-px text-[10px] font-bold text-brand-foreground">
+                                  {off}%OFF
+                                </span>
+                              </>
+                            )}
+                          </div>
+                          <div className="flex items-center overflow-hidden rounded-full border border-border">
+                            <button
+                              aria-label="Diminuir"
+                              onClick={() => setQuantity(item.id, item.quantity - 1)}
+                              className="grid h-7 w-[30px] place-items-center border-r border-border text-lg font-light"
+                            >
+                              −
+                            </button>
+                            <span className="px-2.5 text-[13px] font-bold">{item.quantity}</span>
+                            <button
+                              aria-label="Aumentar"
+                              onClick={() => setQuantity(item.id, item.quantity + 1)}
+                              className="grid h-7 w-[30px] place-items-center border-l border-border text-lg font-bold text-brand"
+                            >
+                              +
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="mt-2.5 flex items-center gap-1.5 text-[11px] text-muted-foreground">
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                        <rect x="1" y="3" width="15" height="13" />
+                        <polygon points="16 8 20 8 23 11 23 16 16 16 16 8" />
+                        <circle cx="5.5" cy="18.5" r="2.5" />
+                        <circle cx="18.5" cy="18.5" r="2.5" />
+                      </svg>
+                      <span>Chega em 3 a 7 dias úteis, com envio padrão</span>
                     </div>
                   </div>
-                </li>
-              ))}
-            </ul>
-          )}
+                );
+              })
+            )}
+          </section>
 
-          <div className="mt-4 flex items-center gap-2 border-t border-muted pt-3">
-            <img src={ticketImg} alt="" className="h-4 w-4 object-contain" />
-            <span className="text-[13px] font-semibold">Desconto da loja</span>
-            <span className="ml-auto text-[13px] font-semibold text-brand">
-              -{currency(discount)}
+          {/* DESCONTO */}
+          <section className="mt-2 flex items-center gap-3 bg-background px-4 py-3">
+            <img src={ticketImg} alt="" className="h-5 w-5 shrink-0 object-contain" />
+            <span className="flex-1 text-[13px] text-muted-foreground">Desconto da loja</span>
+            <span className="rounded-full bg-brand px-3 py-[3px] text-xs font-bold text-brand-foreground">
+              {currency(discount)}
             </span>
-          </div>
-        </section>
+          </section>
 
-        {/* Resumo financeiro */}
-        <section className="mt-2.5 bg-background px-4 py-4">
-          <button
-            className="flex w-full items-center text-left text-sm font-bold"
-            onClick={() => setSummaryOpen((v) => !v)}
-          >
-            Resumo do pedido
-            <ChevronDown
-              className={`ml-auto h-4 w-4 transition-transform ${summaryOpen ? "rotate-180" : ""}`}
-            />
-          </button>
-          {summaryOpen && (
-            <div className="mt-3 space-y-1.5 text-[13px]">
-              <div className="flex justify-between">
-                <span className="text-muted-foreground">Subtotal produto</span>
-                <span>{currency(subtotal)}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-muted-foreground">Preço original</span>
-                <span className="text-muted-foreground line-through">
-                  {currency(originalTotal)}
-                </span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-muted-foreground">Desconto</span>
-                <span className="text-brand">-{currency(discount)}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-muted-foreground">Frete</span>
-                <span>
-                  {shippingOption
-                    ? shippingCost === 0
-                      ? "Grátis"
-                      : currency(shippingCost)
-                    : "A calcular"}
-                </span>
-              </div>
-              <div className="flex items-end justify-between border-t border-muted pt-2">
-                <span>
-                  <span className="block font-bold">Total</span>
-                  <span className="block text-[11px] text-muted-foreground">Impostos inclusos</span>
-                </span>
-                <span className="text-base font-extrabold text-brand">{currency(total)}</span>
-              </div>
-            </div>
-          )}
-        </section>
-
-        {/* Método de entrega */}
-        <section className="mt-2.5 bg-background px-4 py-4">
-          <h2 className="flex items-center gap-2 text-sm font-bold">
-            <img src={truckTeal} alt="" className="h-4 w-5 object-contain" /> Método de entrega
-          </h2>
-          {!address ? (
-            <p className="mt-2 text-xs text-muted-foreground">
-              Preencha o endereço para ver as opções
-            </p>
-          ) : (
-            <div className="mt-3 space-y-2">
-              {SHIPPING_OPTIONS.map((opt) => (
-                <button
-                  key={opt.id}
-                  className={`flex w-full items-center gap-3 rounded-xl border p-3 text-left ${
-                    shipping === opt.id ? "border-brand bg-brand-soft" : "border-border"
-                  }`}
-                  onClick={() => setShipping(opt.id)}
-                >
-                  <span
-                    className={`grid h-4 w-4 shrink-0 place-items-center rounded-full border-2 ${
-                      shipping === opt.id ? "border-brand" : "border-border"
-                    }`}
-                  >
-                    {shipping === opt.id && <span className="h-2 w-2 rounded-full bg-brand" />}
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-[13px] font-semibold">{opt.titulo}</span>
-                    <span className="block text-[11px] text-muted-foreground">
-                      Entrega em até {opt.dias} dia{opt.dias > 1 ? "s" : ""} úteis
-                    </span>
-                  </span>
-                  <span
-                    className={`text-[13px] font-bold ${opt.preco === 0 ? "text-teal-strong" : ""}`}
-                  >
-                    {opt.preco === 0 ? "Grátis" : currency(opt.preco)}
-                  </span>
-                </button>
-              ))}
-            </div>
-          )}
-        </section>
-
-        {/* Método de pagamento */}
-        <section className="mt-2.5 bg-background px-4 py-4">
-          <h2 className="text-sm font-bold">Método de pagamento</h2>
-          <div className="mt-3 space-y-2">
-            <div className="flex items-center gap-3 rounded-xl border border-brand bg-brand-soft p-3">
-              <span className="grid h-4 w-4 shrink-0 place-items-center rounded-full border-2 border-brand">
-                <span className="h-2 w-2 rounded-full bg-brand" />
-              </span>
-              <span className="flex-1">
-                <span className="block text-[13px] font-semibold">Pix</span>
-                <span className="block text-[11px] text-teal-strong">Aprovação imediata</span>
-              </span>
-            </div>
-
+          {/* RESUMO FINANCEIRO */}
+          <section className="mt-2 bg-background p-4">
             <button
-              className="flex w-full items-center gap-3 rounded-xl border border-border p-3 text-left opacity-60"
-              onClick={() => setCardModal(true)}
+              onClick={() => setSummaryOpen((v) => !v)}
+              className="flex w-full items-center justify-between"
             >
-              <span className="h-4 w-4 shrink-0 rounded-full border-2 border-border" />
+              <span className="text-sm font-bold">Resumo do carrinho ({itemsLabel})</span>
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                className={`text-muted-foreground transition-transform ${summaryOpen ? "" : "rotate-180"}`}
+              >
+                <path d="M18 15l-6-6-6 6" />
+              </svg>
+            </button>
+
+            {summaryOpen && (
+              <div className="mt-3">
+                <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                  Subtotal produto
+                </p>
+                <div className="mb-1.5 flex justify-between text-[13px]">
+                  <span className="text-muted-foreground">Preço original</span>
+                  <span>{currency(subtotal)}</span>
+                </div>
+                <div className="mb-3.5 flex justify-between text-[13px] font-medium text-brand">
+                  <span>Desconto</span>
+                  <span>-{currency(discount)}</span>
+                </div>
+                {shippingOption && (
+                  <div className="mb-1 flex justify-between text-[13px]">
+                    <span className="text-muted-foreground">Frete</span>
+                    <span className="font-medium">{currency(shippingCost)}</span>
+                  </div>
+                )}
+              </div>
+            )}
+
+            <div className="mt-3.5 flex items-end justify-between border-t border-muted pt-3.5">
+              <div>
+                <p className="text-[15px] font-bold">Total</p>
+                <p className="text-[11px] text-muted-foreground">Impostos inclusos</p>
+              </div>
+              <p className="text-[20px] font-extrabold">{currency(total)}</p>
+            </div>
+          </section>
+
+          {/* MÉTODO DE ENTREGA */}
+          {saved && (
+            <section className="mt-2 bg-background">
+              <div className="flex items-center gap-2 border-b border-muted px-4 pb-2 pt-3">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <rect x="1" y="3" width="15" height="13" />
+                  <polygon points="16 8 20 8 23 11 23 16 16 16 16 8" />
+                  <circle cx="5.5" cy="18.5" r="2.5" />
+                  <circle cx="18.5" cy="18.5" r="2.5" />
+                </svg>
+                <span className="text-sm font-bold">Método de entrega</span>
+              </div>
+              <div className="flex flex-col gap-2 px-4 pb-3 pt-2">
+                {shippingLoading ? (
+                  <div className="flex items-center gap-2 py-3 text-[13px] text-muted-foreground">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                      <circle cx="12" cy="12" r="10" />
+                      <line x1="12" y1="8" x2="12" y2="12" />
+                    </svg>
+                    Carregando fretes…
+                  </div>
+                ) : (
+                  SHIPPING_OPTIONS.map((opt) => {
+                    const active = shipping === opt.id;
+                    return (
+                      <button
+                        key={opt.id}
+                        onClick={() => setShipping(opt.id)}
+                        className={`flex items-center justify-between gap-3 rounded-xl border-2 px-3.5 py-3 text-left transition-colors ${
+                          active ? "border-brand bg-brand-soft" : "border-border bg-background"
+                        }`}
+                      >
+                        <span className="flex min-w-0 flex-1 items-center gap-3">
+                          <span
+                            className={`grid h-4 w-4 shrink-0 place-items-center rounded-full border-2 ${
+                              active ? "border-brand" : "border-border"
+                            }`}
+                          >
+                            {active && <span className="h-2 w-2 rounded-full bg-brand" />}
+                          </span>
+                          <span className="min-w-0">
+                            <span className="block truncate text-[13px] font-bold">
+                              {opt.titulo}
+                            </span>
+                            <span className="mt-px block truncate text-[11px] text-muted-foreground">
+                              Entrega em até {opt.dias} dia{opt.dias > 1 ? "s" : ""} úteis
+                            </span>
+                          </span>
+                        </span>
+                        <span className="shrink-0 text-sm font-bold">{currency(opt.preco)}</span>
+                      </button>
+                    );
+                  })
+                )}
+              </div>
+            </section>
+          )}
+          {!saved && (
+            <section className="mt-2 bg-background">
+              <div className="flex items-center gap-2 border-b border-muted px-4 pb-2 pt-3">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <rect x="1" y="3" width="15" height="13" />
+                  <polygon points="16 8 20 8 23 11 23 16 16 16 16 8" />
+                  <circle cx="5.5" cy="18.5" r="2.5" />
+                  <circle cx="18.5" cy="18.5" r="2.5" />
+                </svg>
+                <span className="text-sm font-bold">Método de entrega</span>
+              </div>
+              <div className="flex items-center gap-2 px-4 py-3 text-[13px] text-muted-foreground">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                  <circle cx="12" cy="12" r="10" />
+                  <line x1="12" y1="8" x2="12" y2="12" />
+                  <line x1="12" y1="16" x2="12.01" y2="16" />
+                </svg>
+                Preencha o endereço para ver as opções
+              </div>
+            </section>
+          )}
+
+          {/* PAGAMENTO */}
+          <section className="mt-2 bg-background p-4">
+            <h3 className="mb-4 text-sm font-bold">Método de pagamento</h3>
+
+            {/* Pix */}
+            <label className="flex cursor-pointer items-center gap-3 border-b border-muted py-3.5">
+              <span className="grid h-10 w-10 shrink-0 place-items-center">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="38" height="38" aria-hidden="true" className="text-pix">
+                  <path fill="currentColor" d="M11.9,12h-0.68l8.04-8.04c2.62-2.61,6.86-2.61,9.48,0L36.78,12H36.1c-1.6,0-3.11,0.62-4.24,1.76 l-6.8,6.77c-0.59,0.59-1.53,0.59-2.12,0l-6.8-6.77C15.01,12.62,13.5,12,11.9,12z" />
+                  <path fill="currentColor" d="M36.1,36h0.68l-8.04,8.04c-2.62,2.61-6.86,2.61-9.48,0L11.22,36h0.68c1.6,0,3.11-0.62,4.24-1.76 l6.8-6.77c0.59-0.59,1.53-0.59,2.12,0l6.8,6.77C32.99,35.38,34.5,36,36.1,36z" />
+                  <path fill="currentColor" d="M44.04,28.74L38.78,34H36.1c-1.07,0-2.07-0.42-2.83-1.17l-6.8-6.78c-1.36-1.36-3.58-1.36-4.94,0 l-6.8,6.78C13.97,33.58,12.97,34,11.9,34H9.22l-5.26-5.26c-2.61-2.62-2.61-6.86,0-9.48L9.22,14h2.68c1.07,0,2.07-0.42,2.83,1.17 l6.8,6.78c0.68,0.68,1.58,1.02,2.47,1.02s1.79-0.34,2.47-1.02l6.8-6.78C34.03,14.42,35.03,14,36.1,14h2.68l5.26,5.26 C46.65,21.88,46.65,26.12,44.04,28.74z" />
+                </svg>
+              </span>
               <span className="flex-1">
-                <span className="block text-[13px] font-semibold">Cartão de crédito</span>
-                <span className="block text-[11px] text-muted-foreground">
+                <span className="block text-sm font-semibold">Pix</span>
+                <span className="mt-0.5 block text-[11px] text-muted-foreground">
+                  Aprovação imediata
+                </span>
+              </span>
+              <input
+                type="radio"
+                name="pagamento"
+                defaultChecked
+                className="h-4 w-4 accent-brand"
+                readOnly
+              />
+            </label>
+
+            {/* Cartão de crédito */}
+            <button
+              onClick={() => setCardModal(true)}
+              className="flex w-full items-center gap-3 border-b border-muted py-3.5 text-left"
+            >
+              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-[10px] bg-muted text-muted-foreground">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                  <rect x="1" y="4" width="22" height="16" rx="2" />
+                  <line x1="1" y1="10" x2="23" y2="10" />
+                </svg>
+              </span>
+              <span className="flex-1">
+                <span className="block text-sm font-semibold">Cartão de crédito</span>
+                <span className="mt-[3px] inline-block rounded-full bg-info px-2 py-0.5 text-[10px] font-bold text-info-foreground">
                   Sem juros em até 12 parcelas
                 </span>
+                <span className="mt-1.5 flex items-center gap-1">
+                  <svg width="34" height="22" viewBox="0 0 34 22" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="34" height="22" rx="3" fill="#1A1F71" />
+                    <text x="17" y="15" textAnchor="middle" fill="#fff" fontSize="9" fontWeight="bold" fontFamily="Arial,sans-serif" letterSpacing="0.5">VISA</text>
+                  </svg>
+                  <svg width="34" height="22" viewBox="0 0 34 22" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="34" height="22" rx="3" fill="#252525" />
+                    <circle cx="13" cy="11" r="7" fill="#EB001B" opacity=".95" />
+                    <circle cx="21" cy="11" r="7" fill="#F79E1B" opacity=".95" />
+                    <ellipse cx="17" cy="11" rx="3.2" ry="7" fill="#FF5F00" />
+                  </svg>
+                  <svg width="34" height="22" viewBox="0 0 34 22" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="34" height="22" rx="3" fill="#000" />
+                    <text x="17" y="15" textAnchor="middle" fill="#FFD700" fontSize="10" fontWeight="bold" fontFamily="Arial,sans-serif">elo</text>
+                  </svg>
+                  <svg width="34" height="22" viewBox="0 0 34 22" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="34" height="22" rx="3" fill="#B12029" />
+                    <text x="17" y="15" textAnchor="middle" fill="#fff" fontSize="7.5" fontWeight="bold" fontFamily="Arial,sans-serif">hiper</text>
+                  </svg>
+                  <svg width="34" height="22" viewBox="0 0 34 22" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="34" height="22" rx="3" fill="#007BC1" />
+                    <text x="17" y="15" textAnchor="middle" fill="#fff" fontSize="7.5" fontWeight="bold" fontFamily="Arial,sans-serif">AMEX</text>
+                  </svg>
+                </span>
               </span>
-              <span className="flex shrink-0 gap-1 text-[9px] font-bold text-muted-foreground">
-                <span className="rounded border border-border px-1 py-0.5">VISA</span>
-                <span className="rounded border border-border px-1 py-0.5">elo</span>
-                <span className="rounded border border-border px-1 py-0.5">AMEX</span>
-              </span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="shrink-0 text-border">
+                <path d="M9 18l6-6-6-6" />
+              </svg>
             </button>
+
+            {/* Boleto */}
+            <label className="flex items-center gap-3 py-3.5 opacity-50">
+              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-[10px] bg-muted">
+                <img src={ticketImg} alt="" className="h-[22px] w-[22px] object-contain" />
+              </span>
+              <span className="flex-1">
+                <span className="block text-sm font-semibold">Boleto Bancário</span>
+                <span className="mt-0.5 block text-[11px] text-muted-foreground">
+                  Até 2 dias úteis
+                </span>
+              </span>
+              <input type="radio" name="pagamento" disabled className="h-4 w-4" />
+            </label>
 
             <button
-              className="flex w-full items-center gap-3 rounded-xl border border-border p-3 text-left opacity-60"
               onClick={() => setCardModal(true)}
+              className="mt-3 text-xs font-medium text-info"
             >
-              <span className="h-4 w-4 shrink-0 rounded-full border-2 border-border" />
-              <span className="flex-1">
-                <span className="block text-[13px] font-semibold">Boleto Bancário</span>
-                <span className="block text-[11px] text-muted-foreground">Até 2 dias úteis</span>
-              </span>
+              Ver todos os métodos ›
+            </button>
+          </section>
+
+          {/* TERMOS */}
+          <p className="px-8 py-5 text-center text-[11px] leading-relaxed text-muted-foreground">
+            Ao continuar, você concorda com os <span className="underline">Termos de Serviços</span>{" "}
+            e a <span className="underline">Política de Privacidade</span>.
+          </p>
+        </main>
+
+        {/* FOOTER FIXO */}
+        <footer className="fixed bottom-0 left-1/2 z-40 w-full max-w-md -translate-x-1/2 bg-background shadow-[0_-2px_12px_rgba(0,0,0,.1)]">
+          <div className="flex items-center gap-1.5 bg-brand-soft px-4 py-2">
+            <span className="flex items-center gap-1.5 text-[11px] text-brand">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M20 12v10H4V12" />
+                <path d="M22 7H2v5h20V7z" />
+                <path d="M12 22V7" />
+                <path d="M12 7H7.5a2.5 2.5 0 010-5C11 2 12 7 12 7z" />
+                <path d="M12 7h4.5a2.5 2.5 0 000-5C13 2 12 7 12 7z" />
+              </svg>
+              Você está economizando <strong>{currency(discount)}</strong> neste pedido
+            </span>
+          </div>
+          <div className="flex items-center justify-between gap-3 px-4 py-2.5">
+            <div className="min-w-0">
+              <p className="text-[11px] text-muted-foreground">Total ({itemsLabel})</p>
+              <p className="text-[19px] font-extrabold leading-tight">{currency(total)}</p>
+            </div>
+            <button
+              onClick={finalizarCompra}
+              disabled={processing}
+              className="shrink-0 rounded-full bg-brand px-7 py-3.5 text-[15px] font-bold text-brand-foreground disabled:opacity-70"
+            >
+              {processing ? "Processando..." : "Fazer pedido"}
             </button>
           </div>
-          <p className="mt-3 text-xs text-muted-foreground">Ver todos os métodos ›</p>
-          <p className="mt-3 text-[11px] leading-relaxed text-muted-foreground">
-            Ao continuar, você concorda com os{" "}
-            <span className="font-semibold text-foreground">Termos de Serviços</span> e a{" "}
-            <span className="font-semibold text-foreground">Política de Privacidade</span>.
-          </p>
-        </section>
-
-        {/* Footer fixo */}
-        <footer className="fixed bottom-0 left-1/2 z-30 w-full max-w-md -translate-x-1/2 border-t border-border bg-background">
-          <div className="px-4 py-2.5">
-            <p className="text-[11px] text-muted-foreground">
-              Você está economizando{" "}
-              <span className="font-bold text-brand">{currency(discount)}</span> neste pedido
+          <div className="border-t border-muted px-4 py-1.5">
+            <p className="text-center text-[11px] font-semibold text-countdown">
+              {coupon ? `O cupom expira em ${coupon}` : "O cupom expirou"}
             </p>
-            <div className="mt-1.5 flex items-center gap-3">
-              <span className="min-w-0 flex-1">
-                <span className="block text-[11px] text-muted-foreground">
-                  Total ({count} {count === 1 ? "item" : "itens"})
-                </span>
-                <span className="block text-[20px] font-extrabold leading-none text-brand">
-                  {currency(total)}
-                </span>
-              </span>
-              <button
-                className="shrink-0 rounded-full bg-brand px-7 py-3 text-sm font-bold text-brand-foreground disabled:opacity-50"
-                disabled={items.length === 0 || !address || !shipping}
-                onClick={() => {
-                  clear();
-                  setPlaced(true);
-                  window.scrollTo(0, 0);
-                }}
-              >
-                Fazer pedido
-              </button>
-            </div>
-          </div>
-          <div className="bg-brand-soft px-4 py-1.5 text-center text-[11px] font-semibold text-brand">
-            O cupom expira em {coupon}
           </div>
         </footer>
       </div>
 
-      {/* Modal endereço */}
+      {/* TELA DE ENDEREÇO */}
       {addressOpen && (
-        <div className="fixed inset-0 z-50 bg-background">
+        <div className="fixed inset-0 z-[300] bg-page">
           <div className="mx-auto flex h-full max-w-md flex-col">
-            <header className="flex items-center gap-2 border-b border-border px-3 py-3">
-              <button aria-label="Fechar" onClick={() => setAddressOpen(false)}>
-                <X className="h-5 w-5" />
+            <div className="flex h-12 shrink-0 items-center border-b border-muted bg-background px-4">
+              <button
+                aria-label="Fechar"
+                onClick={() => setAddressOpen(false)}
+                className="py-2 pr-2"
+              >
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
+                  <path d="M15 18l-6-6 6-6" />
+                </svg>
               </button>
-              <h2 className="text-base font-bold">Adicionar o novo endereço</h2>
-            </header>
-            <div className="flex-1 overflow-y-auto px-4 py-4">
-              <h3 className="text-[13px] font-bold">Informações de contato</h3>
-              <div className="mt-2 space-y-2">
-                <input
-                  className={inputClass}
+              <h2 className="mr-7 flex-1 text-center text-[15px] font-bold">
+                Adicionar o novo endereço
+              </h2>
+            </div>
+
+            <div className="flex-1 overflow-y-auto pb-5">
+              <div className="px-4 pb-1.5 pt-3">
+                <p className="text-xs font-medium text-muted-foreground">
+                  Informações de contato
+                </p>
+              </div>
+              <div className="bg-background">
+                <Field
+                  id="nome"
                   placeholder="Nome completo"
-                  autoComplete="name"
                   value={form.nome}
-                  onChange={(e) => setForm({ ...form, nome: e.target.value })}
+                  error={errors.nome}
+                  onChange={(v) => setField("nome", v)}
+                  onBlur={() => blurField("nome")}
                 />
-                <div className="flex items-center gap-2 rounded-lg border border-input px-3">
-                  <span className="shrink-0 text-[15px] text-muted-foreground">BR +55</span>
-                  <input
-                    className="w-full bg-transparent py-3 text-[15px] outline-none"
-                    placeholder="Número de telefone"
-                    inputMode="numeric"
-                    value={form.telefone}
-                    onChange={(e) => setForm({ ...form, telefone: maskPhone(e.target.value) })}
-                  />
+                <div className="border-b border-muted px-4 py-3.5">
+                  <div className="flex items-center gap-2">
+                    <span className="shrink-0 text-sm font-medium">BR +55</span>
+                    <span className="h-5 w-px shrink-0 bg-border" />
+                    <input
+                      type="tel"
+                      inputMode="numeric"
+                      placeholder="Número de telefone"
+                      className="w-full border-0 bg-transparent p-0 text-[15px] outline-none placeholder:text-border"
+                      value={form.telefone}
+                      onChange={(e) => setField("telefone", maskTelefone(e.target.value))}
+                      onBlur={() => blurField("telefone")}
+                    />
+                  </div>
+                  {errors.telefone && (
+                    <small className="mt-1 block text-[11px] text-brand">{errors.telefone}</small>
+                  )}
                 </div>
-                <input
-                  className={inputClass}
-                  placeholder="E-mail"
+                <Field
+                  id="email"
                   type="email"
-                  autoComplete="email"
+                  placeholder="E-mail"
                   value={form.email}
-                  onChange={(e) => setForm({ ...form, email: e.target.value })}
+                  error={errors.email}
+                  onChange={(v) => setField("email", v)}
+                  onBlur={() => blurField("email")}
+                  last
                 />
               </div>
 
-              <h3 className="mt-5 text-[13px] font-bold">Informações de endereço</h3>
-              <div className="mt-2 space-y-2">
-                <input
-                  className={inputClass}
-                  placeholder="CEP / Código postal"
-                  inputMode="numeric"
-                  value={form.cep}
-                  onChange={(e) => {
-                    const v = maskCep(e.target.value);
-                    setForm({ ...form, cep: v });
-                    if (v.replace(/\D/g, "").length === 8) void lookupCep(v);
-                  }}
-                />
-                {cepLoading && (
-                  <p className="text-[11px] text-muted-foreground">Buscando endereço…</p>
-                )}
-                {cepError && <p className="text-[11px] text-brand">{cepError}</p>}
-                <div className="grid grid-cols-3 gap-2">
+              <div className="px-4 pb-1.5 pt-3">
+                <p className="text-xs font-medium text-muted-foreground">
+                  Informações de endereço
+                </p>
+              </div>
+              <div className="bg-background">
+                <div className="border-b border-muted px-4 py-3.5">
                   <input
-                    className={`${inputClass} uppercase`}
-                    placeholder="Estado / UF"
-                    maxLength={2}
-                    value={form.estado}
-                    onChange={(e) => setForm({ ...form, estado: e.target.value.toUpperCase() })}
+                    inputMode="numeric"
+                    maxLength={9}
+                    placeholder="CEP / Código postal"
+                    className={ttkInput}
+                    value={form.cep}
+                    onChange={(e) => {
+                      const masked = maskCep(e.target.value);
+                      setField("cep", masked);
+                      void lookupCep(masked);
+                    }}
+                    onBlur={() => {
+                      blurField("cep");
+                      void lookupCep(form.cep);
+                    }}
                   />
-                  <input
-                    className={`${inputClass} col-span-2`}
-                    placeholder="Cidade"
-                    value={form.cidade}
-                    onChange={(e) => setForm({ ...form, cidade: e.target.value })}
-                  />
+                  {cepMsg && (
+                    <small
+                      className={`mt-1 block text-[11px] ${
+                        cepMsg.kind === "ok"
+                          ? "text-success"
+                          : cepMsg.kind === "error"
+                            ? "text-brand"
+                            : "text-muted-foreground"
+                      }`}
+                    >
+                      {cepMsg.text}
+                    </small>
+                  )}
+                  {errors.cep && (
+                    <small className="mt-1 block text-[11px] text-brand">{errors.cep}</small>
+                  )}
                 </div>
-                <input
-                  className={inputClass}
+                <div className="grid grid-cols-2 gap-4 border-b border-muted px-4 py-3.5">
+                  <div>
+                    <input
+                      maxLength={2}
+                      placeholder="Estado / UF"
+                      className={`${ttkInput} uppercase`}
+                      value={form.estado}
+                      onChange={(e) => setField("estado", e.target.value.toUpperCase())}
+                      onBlur={() => blurField("estado")}
+                    />
+                    {errors.estado && (
+                      <small className="block text-[11px] text-brand">{errors.estado}</small>
+                    )}
+                  </div>
+                  <div>
+                    <input
+                      placeholder="Cidade"
+                      className={ttkInput}
+                      value={form.cidade}
+                      onChange={(e) => setField("cidade", e.target.value)}
+                      onBlur={() => blurField("cidade")}
+                    />
+                    {errors.cidade && (
+                      <small className="block text-[11px] text-brand">{errors.cidade}</small>
+                    )}
+                  </div>
+                </div>
+                <Field
+                  id="bairro"
                   placeholder="Bairro / Distrito"
                   value={form.bairro}
-                  onChange={(e) => setForm({ ...form, bairro: e.target.value })}
+                  error={errors.bairro}
+                  onChange={(v) => setField("bairro", v)}
+                  onBlur={() => blurField("bairro")}
                 />
-                <input
-                  className={inputClass}
+                <Field
+                  id="endereco"
                   placeholder="Endereço"
                   value={form.endereco}
-                  onChange={(e) => setForm({ ...form, endereco: e.target.value })}
+                  error={errors.endereco}
+                  onChange={(v) => setField("endereco", v)}
+                  onBlur={() => blurField("endereco")}
                 />
-                <input
-                  className={inputClass}
-                  placeholder='Nº da residência. Use "s/n" se nenhum'
+                <Field
+                  id="numero"
+                  placeholder={'Nº da residência. Use "s/n" se nenhum'}
                   value={form.numero}
-                  onChange={(e) => setForm({ ...form, numero: e.target.value })}
+                  error={errors.numero}
+                  onChange={(v) => setField("numero", v)}
+                  onBlur={() => blurField("numero")}
                 />
-                <input
-                  className={inputClass}
+                <Field
+                  id="complemento"
                   placeholder="Apartamento, bloco, unidade etc. (opcional)"
                   value={form.complemento}
-                  onChange={(e) => setForm({ ...form, complemento: e.target.value })}
+                  onChange={(v) => setField("complemento", v)}
+                  last
                 />
               </div>
 
-              <h3 className="mt-5 text-[13px] font-bold">Informações fiscais</h3>
-              <input
-                className={`${inputClass} mt-2`}
-                placeholder="CPF / CNPJ"
-                inputMode="numeric"
-                value={form.cpf}
-                onChange={(e) => setForm({ ...form, cpf: maskCpf(e.target.value) })}
-              />
-              <p className="mt-1.5 text-[11px] text-muted-foreground">
-                O CPF será usado para emitir faturas.
-              </p>
-              <p className="mt-1 text-[11px] text-muted-foreground">
-                Leia a <span className="font-semibold text-foreground">Política de privacidade</span>{" "}
-                para saber mais sobre como usamos suas informações pessoais.
+              <div className="px-4 pb-1.5 pt-3">
+                <p className="text-xs font-medium text-muted-foreground">Informações fiscais</p>
+              </div>
+              <div className="bg-background">
+                <div className="border-b border-muted px-4 py-3.5">
+                  <input
+                    inputMode="numeric"
+                    maxLength={18}
+                    placeholder="CPF / CNPJ"
+                    className={ttkInput}
+                    value={form.cpf}
+                    onChange={(e) => setField("cpf", maskCpfCnpj(e.target.value))}
+                    onBlur={() => blurField("cpf")}
+                  />
+                  {errors.cpf && (
+                    <small className="block text-[11px] text-brand">{errors.cpf}</small>
+                  )}
+                </div>
+                <div className="px-4 py-3">
+                  <p className="text-xs text-muted-foreground">
+                    O CPF será usado para emitir faturas.
+                  </p>
+                </div>
+              </div>
+
+              <p className="px-6 py-4 text-center text-xs leading-relaxed text-muted-foreground">
+                Leia a <strong>Política de privacidade</strong> para saber mais sobre como usamos
+                suas informações pessoais.
               </p>
             </div>
-            <div className="border-t border-border px-4 py-3">
+
+            <div className="shrink-0 bg-background px-4 pb-7 pt-3 shadow-[0_-2px_12px_rgba(0,0,0,.08)]">
               <button
-                className="w-full rounded-full bg-brand py-3.5 text-sm font-bold text-brand-foreground disabled:opacity-50"
-                disabled={!canSave}
-                onClick={() => {
-                  setAddress(form);
-                  setAddressOpen(false);
-                  setShipping((s) => s ?? "correio");
-                }}
+                onClick={salvarEndereco}
+                className="w-full rounded-full bg-brand py-4 text-base font-bold text-brand-foreground"
               >
                 Salvar
               </button>
@@ -583,24 +1016,86 @@ function CheckoutPage() {
         </div>
       )}
 
-      {/* Modal cartão indisponível */}
+      {/* MODAL CARTÃO INDISPONÍVEL */}
       {cardModal && (
-        <div className="fixed inset-0 z-50 grid place-items-center bg-foreground/50 px-6">
-          <div className="w-full max-w-xs rounded-2xl bg-background p-6 text-center">
-            <h3 className="text-base font-bold">Cartão indisponível</h3>
-            <p className="mt-2 text-[13px] leading-relaxed text-muted-foreground">
-              Esta promoção é válida apenas para pagamento via{" "}
-              <span className="font-bold text-brand">Pix</span>.
-            </p>
-            <button
-              className="mt-5 w-full rounded-full bg-brand py-3 text-sm font-bold text-brand-foreground"
-              onClick={() => setCardModal(false)}
-            >
-              Entendido, usar Pix
-            </button>
+        <>
+          <button
+            aria-label="Fechar"
+            onClick={() => setCardModal(false)}
+            className="fixed inset-0 z-[200] bg-foreground/45"
+          />
+          <div className="fixed bottom-0 left-1/2 z-[201] w-full max-w-md -translate-x-1/2 rounded-t-[20px] bg-background px-5 pb-9 pt-6">
+            <div className="mx-auto mb-5 h-1 w-9 rounded-full bg-border" />
+            <div className="flex flex-col items-center gap-3 text-center">
+              <div className="grid h-[52px] w-[52px] place-items-center rounded-full bg-brand-soft text-brand">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <circle cx="12" cy="12" r="10" />
+                  <line x1="12" y1="8" x2="12" y2="12" />
+                  <line x1="12" y1="16" x2="12.01" y2="16" />
+                </svg>
+              </div>
+              <p className="text-base font-bold">Cartão indisponível</p>
+              <p className="text-[13px] leading-relaxed text-muted-foreground">
+                Esta promoção é válida
+                <br />
+                apenas para pagamento via <strong className="text-pix">Pix</strong>.
+              </p>
+              <button
+                onClick={() => setCardModal(false)}
+                className="mt-2 w-full rounded-full bg-brand py-3.5 text-[15px] font-bold text-brand-foreground"
+              >
+                Entendido, usar Pix
+              </button>
+            </div>
           </div>
+        </>
+      )}
+
+      {/* TOAST */}
+      {toast && (
+        <div className="fixed left-1/2 top-1/2 z-[9999] inline-flex min-w-[240px] max-w-[90vw] -translate-x-1/2 -translate-y-1/2 items-center gap-3 rounded-[14px] bg-toast px-5 py-4 text-toast-foreground shadow-lg">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+            <circle cx="12" cy="12" r="10" />
+            <path d="M8 12l3 3 5-5" />
+          </svg>
+          <span className="text-sm">{toast}</span>
         </div>
       )}
+    </div>
+  );
+}
+
+function Field({
+  id,
+  type = "text",
+  placeholder,
+  value,
+  error,
+  onChange,
+  onBlur,
+  last,
+}: {
+  id: FieldId;
+  type?: string;
+  placeholder: string;
+  value: string;
+  error?: string | undefined;
+  onChange: (v: string) => void;
+  onBlur?: () => void;
+  last?: boolean;
+}) {
+  return (
+    <div className={`px-4 py-3.5 ${last ? "" : "border-b border-muted"}`}>
+      <input
+        id={id}
+        type={type}
+        placeholder={placeholder}
+        className={ttkInput}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        onBlur={onBlur}
+      />
+      {error && <small className="mt-1 block text-[11px] text-brand">{error}</small>}
     </div>
   );
 }
