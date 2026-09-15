@@ -167,6 +167,16 @@ export type Database = {
     }
     Functions: {
       claim_admin: { Args: never; Returns: boolean }
+      create_pix_order: {
+        Args: {
+          _amount: number
+          _customer?: Json
+          _items: Json
+          _provider?: string
+          _session_id: string
+        }
+        Returns: string
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -174,6 +184,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      mark_pix_paid: { Args: { _order_id: string }; Returns: undefined }
       touch_presence: {
         Args: {
           _path: string
