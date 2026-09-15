@@ -518,7 +518,7 @@ function CheckoutPage() {
               <button
                 type="button"
                 onClick={copiarPix}
-                className="mt-3 w-full rounded-full bg-pix py-3 text-sm font-bold text-white"
+                className="mt-3 w-full rounded-full bg-pix py-3 text-sm font-bold text-pix-foreground"
               >
                 {pixCopiado ? "Código copiado!" : "Copiar código Pix"}
               </button>
