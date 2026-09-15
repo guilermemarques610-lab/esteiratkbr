@@ -9,3 +9,6 @@
 - [x] Parâmetros de campanha (ttclid, utm_*) preservados do primeiro clique ao pedido
 - [x] Pixel do TikTok configurável no painel (/admin/pagamentos) com todos os eventos do funil
 - [x] Pedido Pix registrado por função segura (visitante anônimo)
+- [x] Painel admin em modo noturno com textura (abas Visão geral, Checkout e Pix, API de pagamentos, E-mails e rastreio)
+- [x] Pixel: escolher entre enviar eventos completos ou somente compras pagas
+- [x] Aba "API de pagamentos": cadastro de APIs (Iron Pay, Speed Pag e outras) com chave secreta só no servidor
