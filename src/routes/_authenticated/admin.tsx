@@ -30,42 +30,46 @@ function AdminLayout() {
   const tabs = [
     { to: "/admin", label: "Visão geral" },
     { to: "/admin/pagamentos", label: "Checkout e Pix" },
+    { to: "/admin/api", label: "API de pagamentos" },
     { to: "/admin/emails", label: "E-mails e rastreio" },
   ] as const;
 
   return (
-    <div className="min-h-screen bg-page">
-      <header className="sticky top-0 z-20 border-b border-border bg-background">
+    <div className="dark admin-night admin-texture min-h-screen text-foreground">
+      <header className="sticky top-0 z-20 border-b border-border bg-background/70 backdrop-blur-xl">
         <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">
           <div>
-            <h1 className="text-base font-bold">Painel da loja</h1>
-            <p className="text-[11px] text-muted-foreground">Atualiza automaticamente</p>
+            <h1 className="text-base font-bold tracking-tight">Painel da loja</h1>
+            <p className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+              <span className="inline-block h-1.5 w-1.5 rounded-full bg-brand" />
+              Atualiza automaticamente
+            </p>
           </div>
           <div className="flex items-center gap-2">
             <Link
               to="/"
-              className="rounded-full border border-border px-3 py-1.5 text-[12px] font-semibold"
+              className="rounded-full border border-border px-3 py-1.5 text-[12px] font-semibold text-foreground/90 hover:bg-muted"
             >
               Ver loja
             </Link>
             <button
               type="button"
               onClick={() => void sair()}
-              className="rounded-full bg-muted px-3 py-1.5 text-[12px] font-semibold"
+              className="rounded-full bg-muted px-3 py-1.5 text-[12px] font-semibold hover:bg-muted/70"
             >
               Sair
             </button>
           </div>
         </div>
-        <nav className="mx-auto flex max-w-5xl gap-1 px-4">
+        <nav className="mx-auto flex max-w-5xl gap-1 overflow-x-auto px-4 no-scrollbar">
           {tabs.map((tab) => {
             const active = pathname === tab.to;
             return (
               <Link
                 key={tab.to}
                 to={tab.to}
-                className={`border-b-2 px-3 pb-2 pt-1 text-[13px] font-semibold ${
-                  active ? "border-brand text-brand" : "border-transparent text-muted-foreground"
+                className={`whitespace-nowrap border-b-2 px-3 pb-2 pt-1 text-[13px] font-semibold transition-colors ${
+                  active ? "border-brand text-brand" : "border-transparent text-muted-foreground hover:text-foreground"
                 }`}
               >
                 {tab.label}

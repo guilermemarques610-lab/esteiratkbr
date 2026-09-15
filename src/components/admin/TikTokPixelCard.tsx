@@ -25,6 +25,7 @@ export function TikTokPixelCard() {
   const [pixelId, setPixelId] = useState("");
   const [testCode, setTestCode] = useState("");
   const [enabled, setEnabled] = useState(true);
+  const [scope, setScope] = useState<"all" | "purchases">("all");
   const [accessToken, setAccessToken] = useState("");
   const [eventsApi, setEventsApi] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
@@ -45,6 +46,7 @@ export function TikTokPixelCard() {
     setPixelId(settings.data.tiktok_pixel_id ?? "");
     setTestCode(settings.data.tiktok_test_event_code ?? "");
     setEnabled(settings.data.tiktok_enabled);
+    setScope(settings.data.tiktok_event_scope === "purchases" ? "purchases" : "all");
   }, [settings.data]);
 
   const save = useMutation({
@@ -58,6 +60,7 @@ export function TikTokPixelCard() {
         tiktok_pixel_id: id || null,
         tiktok_test_event_code: testCode.trim() || null,
         tiktok_enabled: enabled,
+        tiktok_event_scope: scope,
         updated_at: new Date().toISOString(),
       });
       if (upsertError) throw upsertError;
@@ -77,7 +80,7 @@ export function TikTokPixelCard() {
 
 
   return (
-    <section className="rounded-xl border border-border bg-background p-4">
+    <section className="admin-card p-5">
       <h2 className="text-base font-bold">Pixel do TikTok Ads</h2>
       <p className="mt-1 text-[13px] text-muted-foreground">
         Cole aqui o ID do seu pixel. A loja passa a enviar todos os eventos de venda para o TikTok,
@@ -98,7 +101,7 @@ export function TikTokPixelCard() {
             onChange={(e) => setPixelId(e.target.value)}
             maxLength={40}
             placeholder="Ex: CQ1A2B3C4D5E6F7G8H"
-            className="mt-1 w-full rounded-lg border border-input bg-background px-3 py-2 text-[14px] outline-none focus:border-brand"
+            className="mt-1 w-full rounded-lg border border-input bg-background/60 px-3 py-2 text-[14px] outline-none focus:border-brand"
           />
         </label>
         <label className="text-sm font-medium">
@@ -108,7 +111,7 @@ export function TikTokPixelCard() {
             onChange={(e) => setTestCode(e.target.value)}
             maxLength={40}
             placeholder="TEST12345"
-            className="mt-1 w-full rounded-lg border border-input bg-background px-3 py-2 text-[14px] outline-none focus:border-brand"
+            className="mt-1 w-full rounded-lg border border-input bg-background/60 px-3 py-2 text-[14px] outline-none focus:border-brand"
           />
         </label>
         <label className="text-sm font-medium sm:col-span-2">
@@ -122,7 +125,7 @@ export function TikTokPixelCard() {
                 ? "Token já salvo — cole um novo só se quiser trocar"
                 : "Cole o Access Token do Gerenciador de Eventos"
             }
-            className="mt-1 w-full rounded-lg border border-input bg-background px-3 py-2 text-[14px] outline-none focus:border-brand"
+            className="mt-1 w-full rounded-lg border border-input bg-background/60 px-3 py-2 text-[14px] outline-none focus:border-brand"
           />
           <span className="mt-1 block text-[12px] font-normal text-muted-foreground">
             Com ele, cada pagamento confirmado é enviado direto ao TikTok pelo servidor, sem depender
@@ -131,6 +134,40 @@ export function TikTokPixelCard() {
           </span>
 
         </label>
+        <fieldset className="sm:col-span-2 rounded-xl border border-border bg-muted/30 p-3">
+          <legend className="px-1 text-[13px] font-bold">O que enviar para o TikTok</legend>
+          <label className="flex cursor-pointer items-start gap-2 rounded-lg p-2 hover:bg-muted/40">
+            <input
+              type="radio"
+              name="tiktok-scope"
+              checked={scope === "all"}
+              onChange={() => setScope("all")}
+              className="mt-0.5 h-4 w-4 accent-brand"
+            />
+            <span className="text-[13px]">
+              <strong className="block text-foreground">Enviar eventos completos</strong>
+              <span className="text-muted-foreground">
+                Todo o funil: visita, clique, carrinho, checkout, pedido e pagamento. Aquece o pixel
+                mais rápido e monta públicos maiores.
+              </span>
+            </span>
+          </label>
+          <label className="flex cursor-pointer items-start gap-2 rounded-lg p-2 hover:bg-muted/40">
+            <input
+              type="radio"
+              name="tiktok-scope"
+              checked={scope === "purchases"}
+              onChange={() => setScope("purchases")}
+              className="mt-0.5 h-4 w-4 accent-brand"
+            />
+            <span className="text-[13px]">
+              <strong className="block text-foreground">Enviar somente compras pagas</strong>
+              <span className="text-muted-foreground">
+                Só pedido criado e pagamento confirmado. Otimização 100% focada em conversão de venda.
+              </span>
+            </span>
+          </label>
+        </fieldset>
         <label className="flex items-center gap-2 text-sm font-medium sm:col-span-2">
           <input
             type="checkbox"
@@ -177,7 +214,7 @@ export function TikTokPixelCard() {
         </div>
       </form>
 
-      <div className="mt-4 rounded-lg bg-muted/60 p-3">
+      <div className="mt-4 rounded-xl border border-border bg-muted/40 p-3">
         <p className="text-[13px] font-bold">Eventos enviados automaticamente</p>
         <ul className="mt-2 space-y-1 text-[12px] text-muted-foreground">
           {EVENTS.map((event) => (

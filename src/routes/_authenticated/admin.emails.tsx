@@ -269,7 +269,7 @@ function TemplateCard({
 }) {
   const [draft, setDraft] = useState(template);
   return (
-    <article className="rounded-xl border border-border bg-background p-4">
+    <article className="admin-card p-5">
       <div className="flex flex-wrap items-center gap-3">
         <input
           className="flex-1 rounded-lg border border-input px-3 py-2 text-[13px] font-semibold"
@@ -337,7 +337,7 @@ function OrderCard({
   const email = order.email ?? (order.customer?.["email"] as string | undefined) ?? "sem e-mail";
 
   return (
-    <article className="rounded-xl border border-border bg-background p-4">
+    <article className="admin-card p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <p className="text-[13px] font-semibold">

@@ -183,7 +183,7 @@ function AdminOverview() {
 
 function Card({ title, value, hint }: { title: string; value: string; hint: string }) {
   return (
-    <div className="rounded-xl border border-border bg-background p-3">
+    <div className="admin-card p-3">
       <p className="text-[11px] font-semibold uppercase text-muted-foreground">{title}</p>
       <p className="mt-1 text-2xl font-bold">{value}</p>
       <p className="text-[11px] text-muted-foreground">{hint}</p>

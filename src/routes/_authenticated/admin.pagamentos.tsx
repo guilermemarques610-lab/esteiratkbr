@@ -107,7 +107,7 @@ function AdminPagamentos() {
     <div className="space-y-6">
       <TikTokPixelCard />
 
-      <section className="rounded-xl border border-border bg-background p-4">
+      <section className="admin-card p-5">
         <h2 className="text-base font-bold">Como o checkout está hoje</h2>
         <ul className="mt-2 space-y-1 text-[13px] text-muted-foreground">
           <li>• Pix é a única forma de pagamento liberada.</li>
@@ -116,7 +116,7 @@ function AdminPagamentos() {
         </ul>
       </section>
 
-      <section className="rounded-xl border border-border bg-background p-4">
+      <section className="admin-card p-5">
         <h2 className="text-base font-bold">Cadastrar plataforma de Pix</h2>
         <p className="mt-1 text-[13px] text-muted-foreground">
           Cadastre aqui a plataforma que vai gerar os Pix. Quando você escolher qual usar, eu ligo o
@@ -136,7 +136,7 @@ function AdminPagamentos() {
               onChange={(e) => setForm({ ...form, name: e.target.value })}
               maxLength={60}
               placeholder="Mercado Pago"
-              className="mt-1 w-full rounded-lg border border-input bg-background px-3 py-2 text-[14px] outline-none focus:border-brand"
+              className="mt-1 w-full rounded-lg border border-input bg-background/60 px-3 py-2 text-[14px] outline-none focus:border-brand"
             />
           </label>
           <label className="text-sm font-medium">
@@ -144,7 +144,7 @@ function AdminPagamentos() {
             <select
               value={form.kind}
               onChange={(e) => setForm({ ...form, kind: e.target.value })}
-              className="mt-1 w-full rounded-lg border border-input bg-background px-3 py-2 text-[14px] outline-none focus:border-brand"
+              className="mt-1 w-full rounded-lg border border-input bg-background/60 px-3 py-2 text-[14px] outline-none focus:border-brand"
             >
               {KINDS.map((kind) => (
                 <option key={kind.id} value={kind.id}>
@@ -160,7 +160,7 @@ function AdminPagamentos() {
               onChange={(e) => setForm({ ...form, api_key: e.target.value })}
               maxLength={500}
               placeholder="Cole aqui a chave da plataforma"
-              className="mt-1 w-full rounded-lg border border-input bg-background px-3 py-2 text-[14px] outline-none focus:border-brand"
+              className="mt-1 w-full rounded-lg border border-input bg-background/60 px-3 py-2 text-[14px] outline-none focus:border-brand"
             />
           </label>
           <label className="text-sm font-medium">
@@ -170,7 +170,7 @@ function AdminPagamentos() {
               onChange={(e) => setForm({ ...form, api_url: e.target.value })}
               maxLength={300}
               placeholder="https://api.plataforma.com"
-              className="mt-1 w-full rounded-lg border border-input bg-background px-3 py-2 text-[14px] outline-none focus:border-brand"
+              className="mt-1 w-full rounded-lg border border-input bg-background/60 px-3 py-2 text-[14px] outline-none focus:border-brand"
             />
           </label>
           <label className="text-sm font-medium sm:col-span-2">
@@ -180,7 +180,7 @@ function AdminPagamentos() {
               onChange={(e) => setForm({ ...form, notes: e.target.value })}
               maxLength={300}
               placeholder="Conta usada, taxas, etc."
-              className="mt-1 w-full rounded-lg border border-input bg-background px-3 py-2 text-[14px] outline-none focus:border-brand"
+              className="mt-1 w-full rounded-lg border border-input bg-background/60 px-3 py-2 text-[14px] outline-none focus:border-brand"
             />
           </label>
           {error && <p className="text-[13px] font-medium text-destructive sm:col-span-2">{error}</p>}
@@ -202,7 +202,7 @@ function AdminPagamentos() {
           Plataformas cadastradas
         </h2>
         {list.length === 0 ? (
-          <p className="mt-3 rounded-xl border border-dashed border-border p-6 text-center text-[13px] text-muted-foreground">
+          <p className="mt-3 rounded-2xl border border-dashed border-border p-6 text-center text-[13px] text-muted-foreground">
             Nenhuma plataforma cadastrada ainda.
           </p>
         ) : (
@@ -210,7 +210,7 @@ function AdminPagamentos() {
             {list.map((provider) => (
               <li
                 key={provider.id}
-                className="flex items-center gap-3 rounded-xl border border-border bg-background p-3"
+                className="admin-card flex items-center gap-3 p-3"
               >
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-[14px] font-bold">{provider.name}</p>
@@ -224,7 +224,7 @@ function AdminPagamentos() {
                   onClick={() => toggle.mutate(provider)}
                   className={`rounded-full px-3 py-1.5 text-[12px] font-bold ${
                     provider.enabled
-                      ? "bg-emerald-500/15 text-emerald-600"
+                      ? "bg-emerald-500/20 text-emerald-300"
                       : "bg-muted text-muted-foreground"
                   }`}
                 >
