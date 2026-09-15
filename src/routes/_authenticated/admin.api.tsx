@@ -89,6 +89,9 @@ function AdminApiPagamentos() {
   });
 
   const list = apis.data ?? [];
+  const webhookUrl =
+    (typeof window === "undefined" ? "" : window.location.origin) +
+    "/api/public/webhooks/speedpag";
 
   return (
     <div className="space-y-6">
