@@ -208,6 +208,8 @@ const ttkInput =
 
 function CheckoutPage() {
   const { items, subtotal, count, setQuantity, removeItem, addItem, clear } = useCart();
+  const [placedStage, setPlacedStage] = useState<Stage>("checkout");
+  usePresence(placedStage);
   const coupon = useCouponCountdown(5 * 60 * 60);
 
   const [form, setForm] = useState<Address>(emptyAddress);
@@ -321,10 +323,27 @@ function CheckoutPage() {
       return;
     }
     setProcessing(true);
+    const pedido = {
+      amount: total,
+      items: items.map((item) => ({
+        title: item.title,
+        quantity: item.quantity,
+        price: item.price,
+      })),
+      customer: {
+        nome: form.nome || saved?.nome || "",
+        telefone: form.telefone || saved?.telefone || "",
+        cep: form.cep || saved?.cep || "",
+        cidade: form.cidade || saved?.cidade || "",
+        estado: form.estado || saved?.estado || "",
+      },
+    };
+    void registrarPixGerado(pedido);
     setTimeout(() => {
       clear();
       setProcessing(false);
       setPlaced(true);
+      setPlacedStage("pagamento");
       window.scrollTo(0, 0);
     }, 700);
   };

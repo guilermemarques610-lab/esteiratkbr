@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { ChevronRight, Check, X } from "lucide-react";
 import { currency, product } from "@/data/products";
 import { useCart } from "@/lib/cart";
+import { usePresence } from "@/lib/analytics";
 import truckTeal from "@/assets/truck-teal.png";
 import ticketImg from "@/assets/ticket.png";
 import cartEmpty from "@/assets/cart-empty.png";
@@ -47,6 +48,7 @@ function Checkbox({ checked, onClick }: { checked: boolean; onClick: () => void 
 }
 
 function CartPage() {
+  usePresence("carrinho");
   const { items, count, removeItem, setQuantity } = useCart();
   const navigate = useNavigate();
   const [selected, setSelected] = useState<string[]>([]);
