@@ -106,6 +106,28 @@ function AdminApiPagamentos() {
           </span>
         </div>
 
+        <div className="mt-4 rounded-xl border border-border bg-muted/30 p-4 text-[13px]">
+          <p className="font-semibold">Speed Pag já está integrada ao checkout</p>
+          <p className="mt-1 text-muted-foreground">
+            Cadastre a chave pública e a chave secreta da Speed Pag e deixe a API ativa: o checkout
+            passa a gerar o Pix de verdade (QR Code e copia e cola) e confirma o pagamento sozinho.
+            Cole o endereço abaixo no campo de aviso de pagamento (postback) da Speed Pag.
+          </p>
+          <div className="mt-2 flex flex-wrap items-center gap-2">
+            <code className="break-all rounded-lg bg-background/60 px-2.5 py-1.5 text-[12px]">
+              {webhookUrl}
+            </code>
+            <button
+              type="button"
+              onClick={() => setForm({ ...form, provider: "speedpag", webhook_url: webhookUrl })}
+              className="rounded-full border border-border px-3 py-1.5 text-[12px] font-semibold"
+            >
+              Usar este endereço
+            </button>
+          </div>
+        </div>
+
+
         <form
           className="mt-4 grid gap-3 sm:grid-cols-2"
           onSubmit={(event) => {
