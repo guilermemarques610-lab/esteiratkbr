@@ -155,12 +155,15 @@ export type Database = {
       pix_orders: {
         Row: {
           amount: number
+          charge_id: string | null
           created_at: string
           customer: Json
           email: string | null
           id: string
           items: Json
           paid_at: string | null
+          pix_expires_at: string | null
+          pix_qrcode: string | null
           provider: string | null
           session_id: string | null
           status: string
@@ -169,12 +172,15 @@ export type Database = {
         }
         Insert: {
           amount?: number
+          charge_id?: string | null
           created_at?: string
           customer?: Json
           email?: string | null
           id?: string
           items?: Json
           paid_at?: string | null
+          pix_expires_at?: string | null
+          pix_qrcode?: string | null
           provider?: string | null
           session_id?: string | null
           status?: string
@@ -183,12 +189,15 @@ export type Database = {
         }
         Update: {
           amount?: number
+          charge_id?: string | null
           created_at?: string
           customer?: Json
           email?: string | null
           id?: string
           items?: Json
           paid_at?: string | null
+          pix_expires_at?: string | null
+          pix_qrcode?: string | null
           provider?: string | null
           session_id?: string | null
           status?: string
@@ -342,6 +351,7 @@ export type Database = {
         Returns: boolean
       }
       mark_pix_paid: { Args: { _order_id: string }; Returns: undefined }
+      mark_pix_paid_by_charge: { Args: { _charge_id: string }; Returns: string }
       touch_presence: {
         Args: {
           _path: string
