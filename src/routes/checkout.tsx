@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { currency, product } from "@/data/products";
+import { currency, orderBumps, product } from "@/data/products";
 import { useCart } from "@/lib/cart";
 import ticketImg from "@/assets/ticket.png";
 import tagLoja from "@/assets/tag-loja.png";
@@ -62,29 +62,7 @@ const SHIPPING_OPTIONS = [
   { id: "2", titulo: "Correio", preco: 0, dias: 7 },
 ];
 
-const CHECKOUT_OFFERS = [
-  {
-    id: "necessaire-creamy",
-    title: "Nécessaire Creamy Skincare",
-    originalPrice: 60,
-    price: 24.9,
-    image: product.images[1] ?? product.images[0] ?? "",
-  },
-  {
-    id: "pore-refiner-pads",
-    title: "[Últimas Unidades] Creamy Skincare Pore Refiner 70 Pads",
-    originalPrice: 123,
-    price: 23.75,
-    image: product.images[2] ?? product.images[0] ?? "",
-  },
-  {
-    id: "duo-poros-extra",
-    title: "[Extra⚡] Duo para Poros - Ácido Glicólico + Ácido Mandélico",
-    originalPrice: 121,
-    price: 23.75,
-    image: product.images[1] ?? product.images[0] ?? "",
-  },
-];
+const CHECKOUT_OFFERS = orderBumps;
 
 const REQUIRED_FIELDS: FieldId[] = [
   "nome",
