@@ -121,11 +121,16 @@ export function ProductPage() {
       },
       qty,
     );
+    setAdded(true);
+    if (addedTimer.current) clearTimeout(addedTimer.current);
+    addedTimer.current = setTimeout(() => setAdded(false), 2200);
   };
 
   const buyNow = () => {
+    if (busy) return;
+    setBusy(true);
     addCurrent(1);
-    navigate({ to: "/carrinho" });
+    void navigate({ to: "/carrinho" });
   };
 
   return (
