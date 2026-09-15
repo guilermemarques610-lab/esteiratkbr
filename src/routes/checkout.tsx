@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { currency, orderBumps, product } from "@/data/products";
 import { useCart } from "@/lib/cart";
+import { registrarPixGerado, usePresence, type Stage } from "@/lib/analytics";
 import ticketImg from "@/assets/ticket.png";
 import tagLoja from "@/assets/tag-loja.png";
 
