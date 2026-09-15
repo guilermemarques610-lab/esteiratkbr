@@ -88,6 +88,7 @@
   --color-coupon-fg: var(--coupon-fg);
   --color-info: var(--info);
   --color-info-foreground: var(--info-foreground);
+  --color-band-cream: var(--band-cream);
   --color-countdown: var(--countdown);
   --color-pix: var(--pix);
   --color-page: var(--page);
@@ -157,6 +158,7 @@
   --protect-fg: oklch(0.451 0.08 85);
   --coupon-bg: oklch(0.947 0.024 5);
   --coupon-fg: oklch(0.494 0.196 10);
+  --band-cream: #fae7d0;
   --info: oklch(0.617 0.181 256);
   --info-foreground: oklch(1 0 0);
   --countdown: oklch(0.573 0.185 45);

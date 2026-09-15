@@ -201,7 +201,7 @@ export function ProductPage() {
               <span className="shrink-0 whitespace-nowrap text-[3.5cqw] font-extrabold leading-none text-deal-badge-foreground">
                 -{product.discountPercent}%
               </span>
-              <span className="whitespace-nowrap text-[4.5cqw] font-bold text-deal-foreground">
+              <span className="whitespace-nowrap text-[4.5cqw] font-bold text-band-cream">
                 {currency(product.price)}
               </span>
               <img
@@ -1113,12 +1113,7 @@ function RecommendationCard({ item }: { item: StoreProduct }) {
       </div>
       <div className="p-2">
         <div className="flex gap-1">
-          <span className="rounded bg-tag-official px-1 py-px text-[9px] font-bold text-background">
-            Oficial
-          </span>
-          <span className="rounded bg-tag-hot px-1 py-px text-[9px] font-bold text-background">
-            Torcer
-          </span>
+          <OfficialTags />
         </div>
         <p className="mt-1 line-clamp-2 text-[12px] font-semibold leading-snug">{item.title}</p>
         <span className="mt-1 inline-flex items-center gap-1 rounded bg-brand-soft px-1.5 py-0.5 text-[10px] font-bold text-brand">
