@@ -183,16 +183,16 @@ function validarCampo(id: FieldId, raw: string): string | null {
     if (v.length > 10) return "Número inválido. Informe apenas o número da casa.";
   } else if (id === "endereco") {
     if (!v) return "Endereço inválido. Informe o nome da rua ou avenida.";
-    if (v.length < 4) return "Endereço incompleto. Informe o nome completo da rua ou avenida.";
+    if (v.length < 3) return "Endereço incompleto. Informe o nome completo da rua ou avenida.";
   } else if (id === "estado") {
     if (!v) return "Informe o estado (UF).";
     if (!/^[A-Za-z]{2}$/.test(v)) return "Estado inválido. Use a sigla, ex: SP.";
   } else if (id === "cidade") {
     if (!v) return "Informe a cidade.";
-    if (v.length < 3) return "Cidade inválida. Verifique o nome da cidade.";
+    if (v.length < 2) return "Cidade inválida. Verifique o nome da cidade.";
   } else if (id === "bairro") {
     if (!v) return "Informe o bairro.";
-    if (v.length < 3) return "Bairro inválido. Verifique o nome do bairro.";
+    if (v.length < 2) return "Bairro inválido. Verifique o nome do bairro.";
   } else if (id !== "complemento") {
     if (!v) return `Informe ${FIELD_LABEL[id] ?? "o campo"}.`;
   }
