@@ -7,7 +7,6 @@ import {
   identifyTikTok,
   readClickIds,
   trackAddPaymentInfo,
-  trackCompletePayment,
   trackPlaceAnOrder,
 } from "@/lib/tiktok";
 import ticketImg from "@/assets/ticket.png";
@@ -776,12 +775,21 @@ function CheckoutPage() {
                          </div>
                        </div>
                      </div>
-                     <button
-                       className="mt-2.5 w-full rounded-md bg-success py-2.5 text-sm font-semibold text-brand-foreground"
-                       onClick={() => addItem({ id: offer.id, title: offer.title, image: offer.image, price: offer.price, originalPrice: offer.originalPrice }, quantity)}
-                     >
-                       Adicionar item
-                     </button>
+                     {inCart ? (
+                       <button
+                         className="mt-2.5 w-full rounded-md border border-border py-2.5 text-sm font-semibold"
+                         onClick={() => removeItem(offer.id)}
+                       >
+                         Remover item
+                       </button>
+                     ) : (
+                       <button
+                         className="mt-2.5 w-full rounded-md bg-success py-2.5 text-sm font-semibold text-brand-foreground"
+                         onClick={() => addItem({ id: offer.id, title: offer.title, image: offer.image, price: offer.price, originalPrice: offer.originalPrice }, quantity)}
+                       >
+                         Adicionar item
+                       </button>
+                     )}
                    </article>
                  );
                })}
@@ -911,7 +919,7 @@ function CheckoutPage() {
               <p className="text-[19px] font-extrabold leading-tight">{currency(total)}</p>
             </div>
             <button
-              onClick={finalizarCompra}
+              onClick={() => void finalizarCompra()}
               disabled={processing}
               className="shrink-0 rounded-full bg-brand px-7 py-3.5 text-[15px] font-bold text-brand-foreground disabled:opacity-70"
             >
