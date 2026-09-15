@@ -70,6 +70,17 @@ function AdminOverview() {
     },
   });
 
+  if (admin.isLoading) {
+    return <p className="text-[13px] text-muted-foreground">Carregando o painel...</p>;
+  }
+  if (admin.data !== true) {
+    return (
+      <p className="rounded-xl border border-dashed border-border p-6 text-center text-[13px] text-muted-foreground">
+        Sua conta ainda não tem permissão de administrador. Peça para quem criou o painel liberar seu acesso.
+      </p>
+    );
+  }
+
   const online = presence.data ?? [];
   const list = orders.data ?? [];
   const startOfDay = new Date();
