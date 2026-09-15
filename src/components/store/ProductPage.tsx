@@ -1,26 +1,28 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import {
   ArrowUp,
   BadgeCheck,
   Bookmark,
-  Check,
   ChevronDown,
   ChevronRight,
   Copy,
   MessageCircle,
   Minus,
   MoreHorizontal,
+  Play,
   Plus,
   Search,
   Share2,
   Shield,
+  ShoppingBag,
   ShoppingCart,
   Star,
   Store,
   Ticket,
   Trash2,
   Truck,
+  Video,
   X,
 } from "lucide-react";
 import { currency, product, type StoreProduct } from "@/data/products";
@@ -34,11 +36,39 @@ function Stars({ value, className }: { value: number; className?: string }) {
       {Array.from({ length: 5 }).map((_, i) => (
         <Star
           key={i}
-          className={`h-3.5 w-3.5 ${i < Math.round(value) ? "fill-star text-star" : "text-muted-foreground/40"}`}
+          className={`h-3 w-3 ${i < Math.round(value) ? "fill-star text-star" : "text-muted-foreground/30"}`}
         />
       ))}
     </span>
   );
+}
+
+function TicketIcon({ className }: { className?: string }) {
+  return <Ticket className={className} />;
+}
+
+function OfficialTags() {
+  return (
+    <span className="mr-1 inline-flex shrink-0 items-center gap-1 align-middle">
+      <span className="rounded bg-tag-official px-1 py-px text-[10px] font-bold text-background">
+        Oficial
+      </span>
+      <span className="rounded bg-tag-hot px-1 py-px text-[10px] font-bold text-background">
+        Torcer
+      </span>
+    </span>
+  );
+}
+
+function useCountdown(seconds: number) {
+  const [left, setLeft] = useState(seconds);
+  useEffect(() => {
+    const id = setInterval(() => setLeft((v) => (v > 0 ? v - 1 : 0)), 1000);
+    return () => clearInterval(id);
+  }, []);
+  const mm = String(Math.floor(left / 60)).padStart(2, "0");
+  const ss = String(left % 60).padStart(2, "0");
+  return `00:${mm}:${ss}`;
 }
 
 export function ProductPage() {
@@ -46,13 +76,21 @@ export function ProductPage() {
   const [cartOpen, setCartOpen] = useState(false);
   const [protectionOpen, setProtectionOpen] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const [sheetQty, setSheetQty] = useState(1);
+  const [variation, setVariation] = useState(0);
   const [descExpanded, setDescExpanded] = useState(false);
+  const [reviewsExpanded, setReviewsExpanded] = useState(false);
   const [openSection, setOpenSection] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState(TABS[0]);
   const [showTop, setShowTop] = useState(false);
+  const [videoOpen, setVideoOpen] = useState<number | null>(null);
+  const [photoOpen, setPhotoOpen] = useState<string | null>(null);
   const { items, count, subtotal, addItem, removeItem, setQuantity } = useCart();
   const navigate = useNavigate();
   const sectionRefs = useRef<Record<string, HTMLElement | null>>({});
+  const galleryRef = useRef<HTMLDivElement | null>(null);
+  const timer = useCountdown(19 * 60 + 50);
 
   useEffect(() => {
     const onScroll = () => setShowTop(window.scrollY > 600);
@@ -60,12 +98,17 @@ export function ProductPage() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  const visibleReviews = useMemo(
+    () => (reviewsExpanded ? product.reviews : product.reviews.slice(0, 4)),
+    [reviewsExpanded],
+  );
+
   const scrollTo = (tab: string) => {
     setActiveTab(tab);
     sectionRefs.current[tab]?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
-  const buyNow = () => {
+  const addCurrent = (qty = 1) => {
     addItem(
       {
         id: product.id,
@@ -74,8 +117,12 @@ export function ProductPage() {
         price: product.price,
         originalPrice: product.originalPrice,
       },
-      1,
+      qty,
     );
+  };
+
+  const buyNow = () => {
+    addCurrent(1);
     navigate({ to: "/checkout" });
   };
 
@@ -94,11 +141,7 @@ export function ProductPage() {
           <button aria-label="Compartilhar" className="p-1" onClick={() => setShareOpen(true)}>
             <Share2 className="h-5 w-5" />
           </button>
-          <button
-            aria-label="Carrinho"
-            className="relative p-1"
-            onClick={() => setCartOpen(true)}
-          >
+          <button aria-label="Carrinho" className="relative p-1" onClick={() => setCartOpen(true)}>
             <ShoppingCart className="h-5 w-5" />
             {count > 0 && (
               <span className="absolute -right-1 -top-1 grid h-4 min-w-4 place-items-center rounded-full bg-brand px-1 text-[10px] font-bold text-brand-foreground">
@@ -112,58 +155,62 @@ export function ProductPage() {
         </header>
 
         {/* Gallery */}
-        <div className="relative bg-muted/40">
-          <div className="grid aspect-square place-items-center overflow-hidden">
-            <img
-              src={product.images[slide]}
-              alt={product.title}
-              className="h-full w-full object-contain"
-              width={1024}
-              height={1024}
-            />
-          </div>
-          <span className="absolute bottom-3 right-3 rounded-full bg-foreground/70 px-2 py-0.5 text-[11px] text-background">
-            {slide + 1}/{product.images.length}
-          </span>
-          <div className="flex justify-center gap-1.5 pb-2">
-            {product.images.map((_, i) => (
+        <div className="relative bg-background">
+          <div
+            ref={galleryRef}
+            className="no-scrollbar flex snap-x snap-mandatory overflow-x-auto"
+            onScroll={(e) => {
+              const el = e.currentTarget;
+              setSlide(Math.round(el.scrollLeft / el.clientWidth));
+            }}
+          >
+            {product.images.map((src, i) => (
               <button
                 key={i}
-                aria-label={`Imagem ${i + 1}`}
-                onClick={() => setSlide(i)}
-                className={`h-1.5 rounded-full transition-all ${i === slide ? "w-4 bg-foreground" : "w-1.5 bg-foreground/30"}`}
-              />
+                className="aspect-square w-full shrink-0 snap-center"
+                onClick={() => setPhotoOpen(src)}
+                aria-label={`Ampliar imagem ${i + 1}`}
+              >
+                <img
+                  src={src}
+                  alt={product.title}
+                  className="h-full w-full object-contain"
+                  width={1024}
+                  height={1024}
+                />
+              </button>
             ))}
           </div>
+          <span className="absolute bottom-3 right-3 rounded-full bg-foreground/60 px-2 py-0.5 text-[11px] text-background">
+            {slide + 1}/{product.images.length}
+          </span>
         </div>
 
         {/* Price banner */}
-        <section className="bg-deal px-4 py-3 text-deal-foreground">
-          <div className="flex items-start justify-between gap-3">
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="rounded bg-deal-foreground px-1.5 py-0.5 text-sm font-extrabold text-deal">
-                  -{product.discountPercent}.00%
+        <section className="bg-deal-gradient px-3 py-2 text-deal-foreground">
+          <div className="flex items-center justify-between gap-2">
+            <div className="min-w-0">
+              <div className="flex items-center gap-1.5">
+                <span className="rounded bg-deal-badge px-1.5 py-0.5 text-[13px] font-extrabold text-deal-badge-foreground">
+                  -{product.discountPercent}%
                 </span>
-                <span className="text-3xl font-extrabold tracking-tight">
+                <span className="text-2xl font-extrabold leading-none tracking-tight">
                   {currency(product.price)}
                 </span>
-                <span className="grid h-7 w-7 place-items-center rounded-full border-2 border-deal-foreground">
-                  <Check className="h-4 w-4" />
-                </span>
+                <TicketIcon className="h-5 w-5 shrink-0" />
               </div>
-              <p className="mt-1 text-lg text-deal-muted line-through">
+              <p className="mt-1 text-xs text-deal-muted line-through">
                 {currency(product.originalPrice)}
               </p>
             </div>
             <button
-              className="flex flex-col items-end gap-1 text-right"
+              className="flex shrink-0 flex-col items-end text-right"
               onClick={() => setProtectionOpen(true)}
             >
-              <span className="flex items-center gap-1 text-xl font-bold">
-                <BadgeCheck className="h-6 w-6" /> Oficial
+              <span className="flex items-center gap-1 text-base font-bold leading-none">
+                <ShoppingBag className="h-4 w-4" /> Oficial
               </span>
-              <span className="text-xs text-deal-muted">
+              <span className="mt-1 whitespace-nowrap text-[10px] text-deal-muted">
                 100% autêntico · Devoluções gratuitas ›
               </span>
             </button>
@@ -171,95 +218,142 @@ export function ProductPage() {
         </section>
 
         {/* Coupons strip */}
-        <div className="flex gap-2 overflow-x-auto px-3 py-2">
-          <span className="flex shrink-0 items-center gap-1 rounded bg-brand-soft px-2 py-1 text-sm font-medium text-brand-soft-foreground">
-            <Ticket className="h-4 w-4" />
+        <div className="no-scrollbar flex gap-2 overflow-x-auto px-3 py-2">
+          <span className="flex shrink-0 items-center gap-1 rounded bg-brand-soft px-2 py-1 text-[11px] font-semibold text-brand">
+            <TicketIcon className="h-3 w-3" />
             {product.couponText}
           </span>
-          <span className="flex shrink-0 items-center rounded bg-brand-soft px-2 py-1 text-sm font-medium text-brand-soft-foreground">
+          <span className="flex shrink-0 items-center rounded bg-brand-soft px-2 py-1 text-[11px] font-semibold text-brand">
             {product.bonusText} ›
           </span>
         </div>
 
         {/* Title */}
-        <section className="border-b border-border px-4 pb-3">
+        <section className="px-4 pb-2">
           <div className="flex items-start justify-between gap-3">
-            <h1 className="text-sm font-semibold leading-snug">{product.title}</h1>
+            <h1 className="text-[15px] font-bold leading-snug">
+              <OfficialTags />
+              {product.title}
+            </h1>
             <button aria-label="Salvar" className="shrink-0 p-1">
               <Bookmark className="h-5 w-5" />
             </button>
           </div>
-          <p className="mt-1 flex items-center gap-1 text-xs text-muted-foreground">
+          <p className="mt-1.5 flex items-center gap-1 text-xs text-muted-foreground">
             <Star className="h-3.5 w-3.5 fill-star text-star" />
-            {product.rating.toFixed(1)} ({product.ratingCount}) · {product.soldCount} vendidos
+            <span className="text-foreground">{product.rating.toFixed(1)}</span>
+            <span className="text-brand">({product.ratingCount})</span>
+            <span>{product.soldCount} vendidos</span>
           </p>
         </section>
 
+        <div className="h-px bg-border" />
+
         {/* Shipping */}
-        <section className="border-b border-border px-4 py-3">
+        <section className="px-4 py-3">
           <div className="flex items-center gap-2 text-xs">
             <Truck className="h-4 w-4 shrink-0" />
-            <span className="rounded bg-brand-soft px-1.5 py-0.5 font-semibold text-brand-soft-foreground">
+            <span className="rounded bg-mint px-1.5 py-0.5 text-[11px] font-bold text-mint-foreground">
               Frete grátis
             </span>
             <span>Receba até {product.deliveryDate}</span>
           </div>
-          <p className="ml-6 mt-0.5 text-[11px] text-muted-foreground">
+          <p className="ml-6 mt-1 text-[11px] text-muted-foreground line-through">
             Taxa de envio: {currency(product.shippingFee)}
           </p>
-          <button
-            className="mt-3 flex w-full items-center gap-2 text-left text-xs"
-            onClick={() => setProtectionOpen(true)}
-          >
-            <Shield className="h-4 w-4 shrink-0" />
-            <span className="min-w-0 flex-1 truncate">
-              Devoluções gratuitas em 30 dias • Cancelamento fácil
-            </span>
-            <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
-          </button>
         </section>
 
+        <div className="mx-4 h-px bg-border" />
+
+        <button
+          className="flex w-full items-center gap-2 px-4 py-3 text-left text-xs"
+          onClick={() => setProtectionOpen(true)}
+        >
+          <Shield className="h-4 w-4 shrink-0" />
+          <span className="min-w-0 flex-1">Devoluções gratuitas em 30 dias • Cancelamento fácil</span>
+        </button>
+
+        {/* Variações */}
+        <button
+          className="flex w-full items-center gap-3 px-4 pb-2 pt-1 text-left"
+          onClick={() => setSheetOpen(true)}
+        >
+          <span className="grid h-4 w-4 shrink-0 grid-cols-2 gap-0.5 opacity-60">
+            {Array.from({ length: 4 }).map((_, i) => (
+              <span key={i} className="rounded-[1px] bg-foreground" />
+            ))}
+          </span>
+          <span className="flex gap-1.5">
+            {product.variations.map((v) => (
+              <img
+                key={v.name}
+                src={v.image}
+                alt={v.name}
+                className="h-10 w-10 rounded-lg bg-muted object-cover"
+              />
+            ))}
+          </span>
+          <span className="text-sm text-muted-foreground">
+            {product.variations.length} opções disponíveis
+          </span>
+          <ChevronRight className="ml-auto h-5 w-5 shrink-0 text-muted-foreground" />
+        </button>
+
+        <div className="mx-4 h-px bg-border" />
+
         {/* Proteção do cliente */}
-        <section className="border-b border-border px-4 py-3">
+        <section className="px-4 py-3">
           <button
-            className="flex w-full items-center gap-2 text-left"
+            className="flex w-full items-center gap-1.5 text-left"
             onClick={() => setProtectionOpen(true)}
           >
-            <span className="grid h-4 w-4 grid-cols-2 gap-0.5">
-              {Array.from({ length: 4 }).map((_, i) => (
-                <span key={i} className="rounded-[2px] bg-foreground/70" />
-              ))}
-            </span>
-            <span className="text-sm font-semibold">Proteção do cliente</span>
+            <Shield className="h-4 w-4 shrink-0 text-star" />
+            <span className="text-sm font-bold text-star">Proteção do cliente</span>
             <ChevronRight className="ml-auto h-4 w-4 text-muted-foreground" />
           </button>
-          <ul className="mt-2 space-y-1 text-xs text-muted-foreground">
-            <li>✓ Devolução gratuita</li>
-            <li>✓ Reembolso se algo der errado</li>
-            <li>✓ Pagamento 100% seguro</li>
-            <li>✓ Se o seu pedido não for enviado no prazo</li>
+          <ul className="mt-2 grid grid-cols-2 gap-x-3 gap-y-2 text-[11px] text-muted-foreground">
+            {[
+              "Devolução gratuita",
+              "Reembolso se algo der errado",
+              "Pagamento 100% seguro",
+              "Se o seu pedido não for enviado no prazo",
+            ].map((t) => (
+              <li key={t} className="flex gap-1">
+                <span className="text-star">✓</span>
+                <span>{t}</span>
+              </li>
+            ))}
           </ul>
         </section>
 
+        <div className="h-px bg-border" />
+
         {/* Ofertas */}
         <section
-          className="border-b border-border px-4 py-3"
+          className="px-4 py-3"
           ref={(el) => {
             sectionRefs.current["Visão geral"] = el;
           }}
         >
-          <h2 className="text-sm font-semibold">Ofertas</h2>
-          <div className="mt-2 space-y-2">
+          <button className="flex w-full items-center text-left">
+            <h2 className="text-sm font-bold">Ofertas</h2>
+            <ChevronRight className="ml-auto h-4 w-4 text-muted-foreground" />
+          </button>
+          <div className="no-scrollbar mt-2 flex gap-2 overflow-x-auto">
             {product.offers.map((offer) => (
               <div
                 key={offer.title}
-                className="flex items-center justify-between rounded-lg border border-border p-3"
+                className={`flex w-[74%] shrink-0 items-center justify-between gap-2 rounded-lg p-3 ${
+                  offer.tone === "mint" ? "bg-mint/60" : "bg-brand-soft"
+                }`}
               >
-                <div>
-                  <p className="text-sm font-medium">{offer.title}</p>
-                  <p className="text-xs text-muted-foreground">{offer.description}</p>
+                <div className="min-w-0">
+                  <p className="text-[13px] font-bold">{offer.title}</p>
+                  <p className="text-[11px] leading-snug text-muted-foreground">
+                    {offer.description}
+                  </p>
                 </div>
-                <button className="rounded-full border border-brand px-3 py-1 text-xs font-semibold text-brand">
+                <button className="shrink-0 rounded-full border border-brand px-3 py-1 text-[11px] font-bold text-brand">
                   Usar
                 </button>
               </div>
@@ -268,14 +362,14 @@ export function ProductPage() {
         </section>
 
         {/* Tabs */}
-        <nav className="sticky top-[53px] z-20 flex gap-4 overflow-x-auto border-b border-border bg-background px-4 py-2">
+        <nav className="no-scrollbar sticky top-[53px] z-20 flex gap-5 overflow-x-auto border-b border-border bg-background px-4 pt-2">
           {TABS.map((tab) => (
             <button
               key={tab}
               onClick={() => scrollTo(tab)}
-              className={`shrink-0 whitespace-nowrap pb-1 text-sm ${
+              className={`shrink-0 whitespace-nowrap pb-2 text-[13px] ${
                 activeTab === tab
-                  ? "border-b-2 border-brand font-semibold text-brand"
+                  ? "border-b-2 border-foreground font-bold text-foreground"
                   : "text-muted-foreground"
               }`}
             >
@@ -286,112 +380,205 @@ export function ProductPage() {
 
         {/* Vídeos dos criadores */}
         <section
-          className="border-b border-border px-4 py-4"
+          className="px-4 py-4"
           ref={(el) => {
             sectionRefs.current["Vídeos dos criadores"] = el;
           }}
         >
-          <h2 className="text-sm font-semibold">Vídeos dos criadores</h2>
-          <p className="text-xs text-muted-foreground">Conteúdo enviado por quem testou</p>
-          <div className="mt-3 flex gap-4 overflow-x-auto pb-1">
+          <div className="flex items-start gap-2">
+            <Video className="mt-0.5 h-4 w-4 shrink-0" />
+            <h2 className="max-w-[45%] text-base font-bold leading-snug">Vídeos dos criadores</h2>
+            <p className="mt-0.5 text-xs text-muted-foreground">Conteúdo enviado por quem testou</p>
+          </div>
+          <div className="no-scrollbar mt-3 flex gap-2 overflow-x-auto">
             {product.creatorVideos.map((c, i) => (
-              <div key={`${c.name}-${i}`} className="flex w-16 shrink-0 flex-col items-center gap-1">
-                <span
-                  className="grid h-14 w-14 place-items-center rounded-full text-lg font-bold text-white"
-                  style={{ backgroundColor: c.avatarColor }}
-                >
-                  {c.name[0]}
+              <button
+                key={`${c.name}-${i}`}
+                className="relative h-52 w-[130px] shrink-0 overflow-hidden rounded-lg bg-foreground"
+                onClick={() => setVideoOpen(i)}
+              >
+                <img
+                  src={c.thumb}
+                  alt={c.name}
+                  loading="lazy"
+                  className="h-full w-full object-cover opacity-90"
+                />
+                <span className="absolute inset-0 grid place-items-center">
+                  <Play className="h-8 w-8 fill-background/80 text-background/80" />
                 </span>
-                <span className="w-full truncate text-center text-[11px]">{c.name}</span>
-              </div>
+                <span className="absolute inset-x-0 bottom-0 flex items-center gap-1.5 bg-gradient-to-t from-foreground/80 to-transparent p-2 text-left">
+                  <span
+                    className="grid h-5 w-5 shrink-0 place-items-center rounded-full text-[10px] font-bold text-background"
+                    style={{ backgroundColor: c.avatarColor }}
+                  >
+                    {c.name[0]}
+                  </span>
+                  <span className="min-w-0 truncate text-[10px] font-medium text-background">
+                    {c.name}
+                  </span>
+                </span>
+              </button>
             ))}
           </div>
         </section>
 
+        <div className="h-px bg-border" />
+
         {/* Opiniões */}
         <section
-          className="border-b border-border px-4 py-4"
+          className="px-4 py-4"
           ref={(el) => {
             sectionRefs.current["Opiniões"] = el;
           }}
         >
-          <div className="flex items-center justify-between">
-            <h2 className="text-sm font-semibold">
-              Avaliações dos clientes ({product.reviewsTotal})
-            </h2>
-            <span className="text-sm font-semibold text-brand">4.7/5</span>
-          </div>
-          <div className="mt-2 flex items-center gap-2 text-xs text-muted-foreground">
+          <h2 className="text-base font-bold">Avaliações dos clientes ({product.reviewsTotal})</h2>
+          <div className="mt-1 flex items-center gap-2">
+            <span className="text-xl font-bold">
+              {product.reviewsAverage.toFixed(1)}
+              <span className="text-xs font-normal text-muted-foreground">/5</span>
+            </span>
             <Stars value={5} />
-            <span>Resumo e classificação dos clientes</span>
           </div>
-          <p className="mt-1 text-xs text-muted-foreground">
-            Inclui imagens ou vídeos ({product.reviewsWithMedia})
-          </p>
-          <div className="mt-2 space-y-1">
-            {product.reviewsBreakdown.map((row) => (
-              <div key={row.stars} className="flex items-center gap-2 text-xs">
-                <span className="w-3">{row.stars}</span>
-                <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted">
-                  <div
-                    className="h-full rounded-full bg-star"
-                    style={{ width: row.stars === 5 ? "93%" : "7%" }}
-                  />
+
+          <ul className="mt-4 space-y-5">
+            {visibleReviews.map((r, idx) => (
+              <li key={`${r.name}-${idx}`}>
+                <div className="flex items-center gap-2">
+                  <span
+                    className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-xs font-bold text-background"
+                    style={{ backgroundColor: r.avatarColor }}
+                  >
+                    {r.name[0]?.toUpperCase()}
+                  </span>
+                  <div className="min-w-0">
+                    <p className="truncate text-[13px] font-bold">{r.name}</p>
+                    <p className="text-[11px] text-review-date">{r.date}</p>
+                  </div>
                 </div>
+                <Stars value={r.stars} className="mt-1.5" />
+                <p className="mt-1.5 text-[13px] leading-relaxed">{r.text}</p>
+                {r.photos.length > 0 && (
+                  <div className="mt-2 grid grid-cols-4 gap-1.5">
+                    {r.photos.map((p, i) => (
+                      <button
+                        key={i}
+                        onClick={() => setPhotoOpen(p)}
+                        aria-label={`Foto ${i + 1} da avaliação`}
+                      >
+                        <img
+                          src={p}
+                          alt={`Foto ${i + 1} da avaliação de ${r.name}`}
+                          loading="lazy"
+                          className="aspect-square w-full rounded-md bg-muted object-cover"
+                        />
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </li>
+            ))}
+          </ul>
+          {!reviewsExpanded && (
+            <button
+              className="mt-4 w-full rounded-full border border-border py-2 text-[13px] font-semibold"
+              onClick={() => setReviewsExpanded(true)}
+            >
+              Ver todas as {product.reviewsTotal} avaliações
+            </button>
+          )}
+        </section>
+
+        {/* Avaliações da loja */}
+        <section className="px-4 pb-4">
+          <button className="flex w-full items-center text-left">
+            <div>
+              <h2 className="text-[15px] font-bold">
+                Avaliações da loja ({product.store.storeReviews})
+              </h2>
+              <p className="text-[11px] text-muted-foreground">
+                Resumo e classificação dos clientes
+              </p>
+            </div>
+            <ChevronRight className="ml-auto h-4 w-4 shrink-0 text-muted-foreground" />
+          </button>
+          <div className="no-scrollbar mt-3 flex gap-2 overflow-x-auto">
+            <span className="flex shrink-0 items-center gap-1 rounded-md border border-border px-3 py-1.5 text-[11px]">
+              Inclui imagens ou vídeos
+              <strong>({product.reviewsWithMedia})</strong>
+            </span>
+            {product.reviewsBreakdown.map((row) => (
+              <span
+                key={row.stars}
+                className="flex shrink-0 items-center gap-1 rounded-md border border-border px-3 py-1.5 text-[11px]"
+              >
+                <Star className="h-3 w-3 fill-star text-star" />
+                {row.stars}
                 <span className="text-muted-foreground">({row.count})</span>
-              </div>
+              </span>
             ))}
           </div>
 
           {/* Store card */}
-          <div className="mt-4 rounded-lg border border-border p-3">
-            <p className="text-xs text-muted-foreground">
-              Avaliações da loja (13,9 mil) · Devoluções gratuitas · Frete grátis
-            </p>
-            <div className="mt-3 flex items-center gap-3">
+          <div className="mt-3 overflow-hidden rounded-xl border border-border">
+            <button
+              className="flex w-full items-center gap-2 bg-deal-gradient px-3 py-2 text-left text-deal-foreground"
+              onClick={() => setProtectionOpen(true)}
+            >
+              <span className="flex items-center gap-1 text-[11px] font-bold">
+                <ShoppingBag className="h-3.5 w-3.5" /> Oficial
+              </span>
+              <span className="ml-auto text-[11px] text-deal-muted">
+                Devoluções gratuitas · Frete grátis ›
+              </span>
+            </button>
+            <div className="flex items-center gap-3 p-3">
               <span
-                className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-lg font-bold text-white"
+                className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-lg font-bold text-background"
                 style={{ backgroundColor: product.store.avatarColor }}
               >
                 {product.store.name[0]}
               </span>
               <div className="min-w-0 flex-1">
-                <p className="flex items-center gap-1 truncate text-sm font-semibold">
+                <p className="flex items-center gap-1 truncate text-[13px] font-bold">
                   {product.store.name}
                   <BadgeCheck className="h-4 w-4 shrink-0 text-brand" />
                 </p>
-                <p className="text-xs text-muted-foreground">
+                <p className="mt-0.5 flex items-center gap-1 text-[11px] text-muted-foreground">
+                  <Star className="h-3 w-3 fill-star text-star" />
                   {product.store.soldCount} vendido(s)
                 </p>
               </div>
-              <button className="shrink-0 rounded-full bg-foreground px-4 py-1.5 text-xs font-semibold text-background">
+              <button className="shrink-0 rounded-full bg-muted px-4 py-1.5 text-[11px] font-bold">
                 Visitar
               </button>
             </div>
-            <p className="mt-2 text-xs text-muted-foreground">
+            <div className="mx-3 h-px bg-border" />
+            <p className="p-3 text-[11px] text-muted-foreground">
               <strong className="text-foreground">{product.store.responseRate}</strong> responde em
-              24h · <strong className="text-foreground">{product.store.onTimeRate}</strong> envios
-              pontuais
+              24h &nbsp;&nbsp;
+              <strong className="text-foreground">{product.store.onTimeRate}</strong> envios pontuais
             </p>
           </div>
         </section>
 
         {/* Mais desta loja */}
-        <section className="border-b border-border px-4 py-4">
-          <h2 className="text-sm font-semibold">Mais desta loja</h2>
-          <div className="mt-3 flex gap-3 overflow-x-auto pb-1">
+        <section className="px-4 pb-4">
+          <h2 className="text-base font-bold">Mais desta loja</h2>
+          <div className="no-scrollbar mt-3 flex gap-2 overflow-x-auto">
             {product.moreFromStore.map((item) => (
-              <div key={item.id} className="w-28 shrink-0">
+              <div key={item.id} className="w-[125px] shrink-0">
                 <img
                   src={item.image}
                   alt={item.title}
                   loading="lazy"
                   width={1024}
                   height={1024}
-                  className="aspect-square w-full rounded-lg object-cover"
+                  className="aspect-square w-full rounded-lg bg-muted object-cover"
                 />
-                <p className="mt-1 text-xs font-semibold">{currency(item.price)}</p>
-                <span className="rounded bg-brand-soft px-1 text-[10px] font-semibold text-brand-soft-foreground">
+                <p className="mt-1.5 text-[15px] font-bold">
+                  R$ {item.price.toFixed(2)}
+                </p>
+                <span className="mt-0.5 inline-block rounded bg-brand-soft px-1 text-[10px] font-bold text-brand">
                   {item.tag}
                 </span>
               </div>
@@ -399,27 +586,39 @@ export function ProductPage() {
           </div>
         </section>
 
+        <div className="h-2 bg-muted" />
+
         {/* Descrição */}
         <section
-          className="border-b border-border px-4 py-4"
+          className="px-4 py-4"
           ref={(el) => {
             sectionRefs.current["Descrição"] = el;
           }}
         >
-          <h2 className="text-sm font-semibold">Descrição</h2>
-          <div
-            className={`mt-2 space-y-2 text-xs leading-relaxed text-muted-foreground ${descExpanded ? "" : "line-clamp-6"}`}
-          >
-            {product.description.map((p, i) => (
-              <p key={i}>{p}</p>
-            ))}
+          <h2 className="flex items-center gap-2 text-[15px] font-bold">
+            <span className="h-4 w-1 rounded-full bg-brand" />
+            Descrição
+          </h2>
+          <div className="relative mt-3 rounded-xl bg-muted/70 p-4">
+            <div
+              className={`space-y-3 text-[13px] leading-relaxed ${descExpanded ? "" : "max-h-44 overflow-hidden"}`}
+            >
+              {product.description.map((p, i) => (
+                <p key={i}>{p}</p>
+              ))}
+            </div>
+            {!descExpanded && (
+              <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 rounded-b-xl bg-gradient-to-t from-muted/95 to-transparent" />
+            )}
           </div>
           <button
-            className="mt-2 flex items-center gap-1 text-xs font-semibold text-brand"
+            className="mx-auto mt-2 flex items-center gap-1 text-[13px] font-medium"
             onClick={() => setDescExpanded((v) => !v)}
           >
             {descExpanded ? "Ver menos" : "Ver mais"}
-            <ChevronDown className={`h-3.5 w-3.5 transition-transform ${descExpanded ? "rotate-180" : ""}`} />
+            <ChevronDown
+              className={`h-4 w-4 transition-transform ${descExpanded ? "rotate-180" : ""}`}
+            />
           </button>
 
           {[
@@ -427,9 +626,9 @@ export function ProductPage() {
             { id: "differentials", label: "Diferenciais" },
             { id: "warranty", label: "Garantia" },
           ].map((sec) => (
-            <div key={sec.id} className="mt-2 border-t border-border">
+            <div key={sec.id} className="mt-3 border-t border-border">
               <button
-                className="flex w-full items-center justify-between py-3 text-sm font-semibold"
+                className="flex w-full items-center justify-between py-3 text-[15px] font-bold"
                 onClick={() => setOpenSection(openSection === sec.id ? null : sec.id)}
               >
                 {sec.label}
@@ -438,7 +637,7 @@ export function ProductPage() {
                 />
               </button>
               {openSection === sec.id && (
-                <div className="pb-3 text-xs text-muted-foreground">
+                <div className="pb-3 text-[13px] text-muted-foreground">
                   {sec.id === "specs" && (
                     <dl className="space-y-1">
                       {product.specs.map((s) => (
@@ -457,9 +656,11 @@ export function ProductPage() {
                     </ul>
                   )}
                   {sec.id === "warranty" && (
-                    <ul className="list-disc space-y-1 pl-4">
+                    <ul className="space-y-1">
                       {product.warranty.map((w) => (
-                        <li key={w}>{w}</li>
+                        <li key={w} className="text-foreground">
+                          {w}
+                        </li>
                       ))}
                     </ul>
                   )}
@@ -469,6 +670,8 @@ export function ProductPage() {
           ))}
         </section>
 
+        <div className="h-2 bg-muted" />
+
         {/* Recomendações */}
         <section
           className="px-4 py-4"
@@ -476,7 +679,10 @@ export function ProductPage() {
             sectionRefs.current["Recomendações"] = el;
           }}
         >
-          <h2 className="text-sm font-semibold">Você também pode gostar</h2>
+          <h2 className="flex items-center gap-2 text-[15px] font-bold">
+            <span className="h-4 w-1 rounded-full bg-brand" />
+            Você também pode gostar
+          </h2>
           <div className="mt-3 grid grid-cols-2 gap-3">
             {product.recommendations.map((item) => (
               <RecommendationCard key={item.id} item={item} />
@@ -484,8 +690,18 @@ export function ProductPage() {
           </div>
         </section>
 
+        {/* Footer */}
+        <footer className="border-t border-border px-6 py-6 text-center">
+          <p className="text-[13px] font-bold">Políticas e Privacidade</p>
+          <p className="mt-1 text-[13px] font-medium text-brand underline">Política de Privacidade</p>
+          <p className="mt-2 text-[11px] leading-relaxed text-muted-foreground">
+            Seus dados são tratados conforme a legislação vigente e usados apenas para processar
+            pedidos e atendimento.
+          </p>
+        </footer>
+
         {/* Sticky bottom bar */}
-        <footer className="fixed bottom-0 left-1/2 z-30 flex w-full max-w-md -translate-x-1/2 items-center gap-2 border-t border-border bg-background px-3 py-2">
+        <div className="fixed bottom-0 left-1/2 z-30 flex w-full max-w-md -translate-x-1/2 items-center gap-2 border-t border-border bg-background px-3 py-2">
           <button className="flex flex-col items-center gap-0.5 px-1 text-[10px]">
             <Store className="h-5 w-5" />
             Loja
@@ -495,28 +711,19 @@ export function ProductPage() {
             Chat
           </button>
           <button
-            className="h-11 min-w-0 flex-1 rounded-full bg-muted text-sm font-semibold"
-            onClick={() => {
-              addItem({
-                id: product.id,
-                title: product.title,
-                image: product.images[0] ?? "",
-                price: product.price,
-                originalPrice: product.originalPrice,
-              });
-              setCartOpen(true);
-            }}
+            className="h-11 min-w-0 flex-1 rounded-full bg-muted text-[13px] font-bold leading-tight"
+            onClick={() => setSheetOpen(true)}
           >
             Adicionar ao carrinho
           </button>
           <button
-            className="h-11 min-w-0 flex-1 rounded-full bg-brand text-sm font-semibold text-brand-foreground"
+            className="h-11 min-w-0 flex-1 rounded-full bg-brand text-[13px] font-bold text-brand-foreground"
             onClick={buyNow}
           >
             Comprar agora
             <span className="block text-[10px] font-normal opacity-90">Sem juros</span>
           </button>
-        </footer>
+        </div>
 
         {/* Back to top */}
         {showTop && (
@@ -529,6 +736,111 @@ export function ProductPage() {
           </button>
         )}
       </div>
+
+      {/* Add-to-cart sheet (variações) */}
+      {sheetOpen && (
+        <div className="fixed inset-0 z-50">
+          <button
+            aria-label="Fechar"
+            className="absolute inset-0 bg-foreground/50"
+            onClick={() => setSheetOpen(false)}
+          />
+          <div className="absolute bottom-0 left-1/2 max-h-[85vh] w-full max-w-md -translate-x-1/2 overflow-y-auto rounded-t-2xl bg-background p-4">
+            <button
+              aria-label="Fechar"
+              className="absolute right-3 top-3 p-1"
+              onClick={() => setSheetOpen(false)}
+            >
+              <X className="h-5 w-5" />
+            </button>
+            <div className="flex gap-3 pr-8">
+              <img
+                src={product.variations[variation]?.image ?? product.images[0]}
+                alt={product.title}
+                className="h-20 w-20 shrink-0 rounded-lg bg-muted object-contain"
+              />
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="rounded-md bg-brand px-1.5 py-0.5 text-[13px] font-bold text-brand-foreground">
+                    -{product.discountPercent}%
+                  </span>
+                  <span className="text-[13px] text-brand">A partir de</span>
+                  <span className="text-xl font-extrabold leading-none text-brand">
+                    {currency(product.price)}
+                  </span>
+                </div>
+                <p className="mt-1 text-[13px] text-muted-foreground line-through">
+                  {currency(product.originalPrice)}
+                </p>
+                <span className="mt-1.5 inline-flex items-center gap-1 rounded bg-brand-soft px-2 py-0.5 text-[11px] font-bold text-brand">
+                  <TicketIcon className="h-3 w-3" /> Desconto exclusivo
+                </span>
+              </div>
+            </div>
+
+            <div className="mt-3 inline-flex items-center overflow-hidden rounded">
+              <span className="bg-chart-1 px-2 py-1 text-[11px] font-bold text-background">
+                Oferta relâmpago
+              </span>
+              <span className="bg-chart-1/15 px-2 py-1 text-[11px] font-extrabold text-chart-1">
+                {timer}
+              </span>
+            </div>
+
+            <div className="mt-4">
+              <p className="text-[13px] font-bold">
+                Opções <span className="font-normal text-muted-foreground">(1)</span>
+              </p>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {product.variations.map((v, i) => (
+                  <button
+                    key={v.name}
+                    onClick={() => setVariation(i)}
+                    className={`flex items-center gap-2 rounded-lg border p-1.5 pr-3 text-left text-[11px] ${
+                      variation === i ? "border-brand text-brand" : "border-border"
+                    }`}
+                  >
+                    <img src={v.image} alt={v.name} className="h-10 w-10 rounded object-cover" />
+                    <span className="max-w-[140px]">{v.name}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="mt-4 flex items-center justify-between">
+              <span className="text-[13px] font-bold">Quantidade</span>
+              <div className="flex items-center gap-3">
+                <button
+                  aria-label="Diminuir"
+                  className="grid h-7 w-7 place-items-center rounded-full bg-muted"
+                  onClick={() => setSheetQty((q) => Math.max(1, q - 1))}
+                >
+                  <Minus className="h-3.5 w-3.5" />
+                </button>
+                <span className="text-sm">{sheetQty}</span>
+                <button
+                  aria-label="Aumentar"
+                  className="grid h-7 w-7 place-items-center rounded-full bg-muted"
+                  onClick={() => setSheetQty((q) => q + 1)}
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            </div>
+
+            <button
+              className="mt-5 w-full rounded-full bg-brand py-3 text-sm font-bold text-brand-foreground"
+              onClick={() => {
+                addCurrent(sheetQty);
+                setSheetOpen(false);
+                setCartOpen(true);
+              }}
+            >
+              Adicionar ao carrinho
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Cart drawer */}
       {cartOpen && (
@@ -612,6 +924,61 @@ export function ProductPage() {
         </div>
       )}
 
+      {/* Creator video overlay */}
+      {videoOpen !== null && (
+        <div className="fixed inset-0 z-50 bg-foreground">
+          <button
+            aria-label="Fechar"
+            className="absolute right-4 top-4 z-10 text-background"
+            onClick={() => setVideoOpen(null)}
+          >
+            <X className="h-6 w-6" />
+          </button>
+          <div className="grid h-full place-items-center p-6 text-center">
+            <div>
+              <img
+                src={product.creatorVideos[videoOpen]?.thumb}
+                alt={product.creatorVideos[videoOpen]?.name ?? "Criador"}
+                className="mx-auto max-h-[60vh] rounded-xl object-contain"
+              />
+              <p className="mt-3 text-sm font-semibold text-background">
+                {product.creatorVideos[videoOpen]?.name}
+              </p>
+              <p className="text-[11px] text-background/60">Criador</p>
+              <button
+                className="mt-4 rounded-full bg-brand px-8 py-2.5 text-sm font-bold text-brand-foreground"
+                onClick={() => {
+                  setVideoOpen(null);
+                  setSheetOpen(true);
+                }}
+              >
+                Comprar
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Fullscreen photo */}
+      {photoOpen && (
+        <div className="fixed inset-0 z-50 bg-foreground">
+          <button
+            aria-label="Fechar"
+            className="absolute right-4 top-4 z-10 text-background"
+            onClick={() => setPhotoOpen(null)}
+          >
+            <X className="h-6 w-6" />
+          </button>
+          <div className="grid h-full place-items-center p-4">
+            <img
+              src={photoOpen}
+              alt="Imagem do produto em tela cheia"
+              className="max-h-full w-full object-contain"
+            />
+          </div>
+        </div>
+      )}
+
       {/* Protection modal */}
       {protectionOpen && (
         <div className="fixed inset-0 z-50">
@@ -622,15 +989,22 @@ export function ProductPage() {
           />
           <div className="absolute bottom-0 left-1/2 w-full max-w-md -translate-x-1/2 rounded-t-2xl bg-background p-5">
             <div className="flex items-center justify-between">
-              <h2 className="text-base font-bold">Loja Oficial</h2>
+              <h2 className="flex items-center gap-1 text-base font-bold">
+                <ShoppingBag className="h-4 w-4" /> Loja Oficial
+              </h2>
               <button aria-label="Fechar" onClick={() => setProtectionOpen(false)}>
                 <X className="h-5 w-5" />
               </button>
             </div>
-            <p className="mt-2 text-xs text-muted-foreground">
+            <div className="mt-3 flex gap-2 text-[11px] font-semibold">
+              <span className="rounded bg-muted px-2 py-1">100% autêntico</span>
+              <span className="rounded bg-muted px-2 py-1">Devolução gratuita em 30 dias</span>
+              <span className="rounded bg-muted px-2 py-1">Frete grátis</span>
+            </div>
+            <p className="mt-3 text-xs text-muted-foreground">
               Produtos com o selo Oficial vêm diretamente dos proprietários das marcas ou de
-              revendedores autorizados, oferecendo benefícios como autenticidade, frete grátis e
-              devoluções gratuitas.
+              revendedores autorizados, oferecendo benefícios como 100% de autenticidade, frete
+              grátis e devoluções gratuitas.
             </p>
             <ul className="mt-4 space-y-3 text-sm">
               <li className="flex gap-2">
@@ -639,8 +1013,8 @@ export function ProductPage() {
                   <strong>100% autêntico</strong>
                   <br />
                   <span className="text-xs text-muted-foreground">
-                    Produtos fornecidos diretamente por proprietários de marcas ou revendedores
-                    autorizados.
+                    Produtos com este selo são 100% autênticos, fornecidos diretamente por
+                    proprietários de marcas ou revendedores autorizados.
                   </span>
                 </span>
               </li>
@@ -650,7 +1024,8 @@ export function ProductPage() {
                   <strong>Devolução gratuita em 30 dias</strong>
                   <br />
                   <span className="text-xs text-muted-foreground">
-                    Devoluções gratuitas no período de 30 dias após receber seu produto.
+                    Devoluções gratuitas no período de 30 dias após receber seu produto. Mudança de
+                    ideia é aplicável.
                   </span>
                 </span>
               </li>
@@ -660,7 +1035,7 @@ export function ProductPage() {
                   <strong>Frete grátis</strong>
                   <br />
                   <span className="text-xs text-muted-foreground">
-                    Garantido para produtos elegíveis com um gasto mínimo.
+                    O frete grátis é garantido para produtos elegíveis com um gasto mínimo.
                   </span>
                 </span>
               </li>
@@ -678,20 +1053,30 @@ export function ProductPage() {
             onClick={() => setShareOpen(false)}
           />
           <div className="absolute bottom-0 left-1/2 w-full max-w-md -translate-x-1/2 rounded-t-2xl bg-background p-5">
-            <h2 className="text-base font-bold">Compartilhar</h2>
-            <div className="mt-4 flex gap-4">
-              {["Copiar Link", "WhatsApp", "Instagram", "Facebook", "Telegram"].map((label) => (
-                <button key={label} className="flex w-14 flex-col items-center gap-1 text-[10px]">
-                  <span className="grid h-12 w-12 place-items-center rounded-full bg-muted">
-                    {label === "Copiar Link" ? (
-                      <Copy className="h-5 w-5" />
-                    ) : (
-                      <Share2 className="h-5 w-5" />
-                    )}
-                  </span>
-                  {label}
-                </button>
-              ))}
+            <div className="flex items-center justify-between">
+              <h2 className="text-base font-bold">Compartilhar</h2>
+              <button aria-label="Fechar" onClick={() => setShareOpen(false)}>
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            <div className="no-scrollbar mt-4 flex gap-4 overflow-x-auto">
+              {["Copiar Link", "WhatsApp", "Instagram Direct", "Facebook", "Telegram"].map(
+                (label) => (
+                  <button
+                    key={label}
+                    className="flex w-14 shrink-0 flex-col items-center gap-1 text-[10px]"
+                  >
+                    <span className="grid h-12 w-12 place-items-center rounded-full bg-muted">
+                      {label === "Copiar Link" ? (
+                        <Copy className="h-5 w-5" />
+                      ) : (
+                        <Share2 className="h-5 w-5" />
+                      )}
+                    </span>
+                    {label}
+                  </button>
+                ),
+              )}
             </div>
             <button
               className="mt-4 w-full rounded-full border border-border py-2.5 text-sm font-semibold"
@@ -699,6 +1084,7 @@ export function ProductPage() {
             >
               Cancelar
             </button>
+            <button className="mt-2 w-full py-1 text-xs text-muted-foreground">Denunciar</button>
           </div>
         </div>
       )}
@@ -709,35 +1095,50 @@ export function ProductPage() {
 function RecommendationCard({ item }: { item: StoreProduct }) {
   const { addItem } = useCart();
   return (
-    <article className="overflow-hidden rounded-lg border border-border">
-      <img
-        src={item.image}
-        alt={item.title}
-        loading="lazy"
-        width={1024}
-        height={1024}
-        className="aspect-square w-full object-cover"
-      />
+    <article className="overflow-hidden rounded-xl border border-border">
+      <div className="grid aspect-square place-items-center bg-muted/60 p-2">
+        <img
+          src={item.image}
+          alt={item.title}
+          loading="lazy"
+          width={1024}
+          height={1024}
+          className="h-full w-full object-contain"
+        />
+      </div>
       <div className="p-2">
         <div className="flex gap-1">
-          <span className="rounded bg-brand-soft px-1 text-[10px] font-semibold text-brand-soft-foreground">
+          <span className="rounded bg-tag-official px-1 py-px text-[9px] font-bold text-background">
             Oficial
           </span>
-          <span className="rounded bg-muted px-1 text-[10px]">{item.tag}</span>
+          <span className="rounded bg-tag-hot px-1 py-px text-[9px] font-bold text-background">
+            Torcer
+          </span>
         </div>
-        <p className="mt-1 line-clamp-2 text-xs">{item.title}</p>
-        <p className="mt-1 text-[10px] text-muted-foreground">Frete grátis</p>
-        <p className="text-[10px] text-muted-foreground">{item.soldLabel}</p>
+        <p className="mt-1 line-clamp-2 text-[12px] font-semibold leading-snug">{item.title}</p>
+        <span className="mt-1 inline-flex items-center gap-1 rounded bg-brand-soft px-1.5 py-0.5 text-[10px] font-bold text-brand">
+          <Ticket className="h-2.5 w-2.5" />
+          {item.offLabel}
+        </span>
+        <p className="mt-1">
+          <span className="rounded bg-mint px-1.5 py-0.5 text-[10px] font-bold text-mint-foreground">
+            Frete grátis
+          </span>
+        </p>
+        <p className="mt-1 flex items-center gap-1 text-[10px] text-muted-foreground">
+          <Star className="h-2.5 w-2.5 fill-star text-star" />
+          {item.soldLabel}
+        </p>
         <div className="mt-1 flex items-end justify-between">
           <div>
-            <p className="text-sm font-bold text-brand">{currency(item.price)}</p>
+            <p className="text-[15px] font-extrabold text-brand">{currency(item.price)}</p>
             <p className="text-[10px] text-muted-foreground line-through">
               {currency(item.originalPrice)}
             </p>
           </div>
           <button
             aria-label="Adicionar ao carrinho"
-            className="grid h-8 w-8 place-items-center rounded-full bg-brand text-brand-foreground"
+            className="grid h-8 w-8 place-items-center rounded-full bg-brand-soft text-brand"
             onClick={() =>
               addItem({
                 id: item.id,
