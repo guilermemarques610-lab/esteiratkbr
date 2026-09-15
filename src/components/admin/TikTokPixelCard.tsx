@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
 import { useTrackingSettings } from "@/components/Tracking";
 import { isPixelReady, trackClickButton } from "@/lib/tiktok";
+import { getTikTokTokenStatus, saveTikTokServerSettings } from "@/lib/tracking.functions";
 
 const EVENTS = [
   { name: "Pageview", when: "Sempre que alguém abre qualquer página da loja" },
@@ -18,6 +20,8 @@ const EVENTS = [
 export function TikTokPixelCard() {
   const queryClient = useQueryClient();
   const settings = useTrackingSettings();
+  const tokenStatusFn = useServerFn(getTikTokTokenStatus);
+  const saveServerFn = useServerFn(saveTikTokServerSettings);
   const [pixelId, setPixelId] = useState("");
   const [testCode, setTestCode] = useState("");
   const [enabled, setEnabled] = useState(true);
@@ -28,21 +32,12 @@ export function TikTokPixelCard() {
 
   const serverSide = useQuery({
     queryKey: ["tracking-settings", "server"],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from("tracking_settings")
-        .select("tiktok_access_token, tiktok_events_api_enabled")
-        .eq("id", "default")
-        .maybeSingle();
-      if (error) throw error;
-      return data;
-    },
+    queryFn: () => tokenStatusFn({ data: undefined as never }),
   });
 
   useEffect(() => {
     if (!serverSide.data) return;
-    setAccessToken(serverSide.data.tiktok_access_token ?? "");
-    setEventsApi(serverSide.data.tiktok_events_api_enabled ?? false);
+    setEventsApi(serverSide.data.eventsApiEnabled);
   }, [serverSide.data]);
 
   useEffect(() => {
@@ -63,14 +58,14 @@ export function TikTokPixelCard() {
         tiktok_pixel_id: id || null,
         tiktok_test_event_code: testCode.trim() || null,
         tiktok_enabled: enabled,
-        tiktok_access_token: accessToken.trim() || null,
-        tiktok_events_api_enabled: eventsApi,
         updated_at: new Date().toISOString(),
       });
       if (upsertError) throw upsertError;
+      await saveServerFn({ data: { accessToken: accessToken.trim() || null, eventsApiEnabled: eventsApi } });
     },
     onSuccess: () => {
       setError(null);
+      setAccessToken("");
       setMessage("Pixel salvo. Recarregue a loja para começar a rastrear.");
       void queryClient.invalidateQueries({ queryKey: ["tracking-settings"] });
     },
@@ -79,6 +74,7 @@ export function TikTokPixelCard() {
       setError(err instanceof Error ? err.message : "Não foi possível salvar o pixel.");
     },
   });
+
 
   return (
     <section className="rounded-xl border border-border bg-background p-4">
