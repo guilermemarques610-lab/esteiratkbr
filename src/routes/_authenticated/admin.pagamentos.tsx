@@ -2,6 +2,7 @@ import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { TikTokPixelCard } from "@/components/admin/TikTokPixelCard";
 
 export const Route = createFileRoute("/_authenticated/admin/pagamentos")({
   component: AdminPagamentos,
@@ -104,6 +105,8 @@ function AdminPagamentos() {
 
   return (
     <div className="space-y-6">
+      <TikTokPixelCard />
+
       <section className="rounded-xl border border-border bg-background p-4">
         <h2 className="text-base font-bold">Como o checkout está hoje</h2>
         <ul className="mt-2 space-y-1 text-[13px] text-muted-foreground">
