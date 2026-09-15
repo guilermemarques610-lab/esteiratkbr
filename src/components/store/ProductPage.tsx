@@ -27,6 +27,12 @@ import {
 } from "lucide-react";
 import { currency, product, type StoreProduct } from "@/data/products";
 import { useCart } from "@/lib/cart";
+import priceBand from "@/assets/price-band.png";
+import ticketImg from "@/assets/ticket.png";
+import ticketDark from "@/assets/ticket-dark.png";
+import tagOficial from "@/assets/tag-oficial.png";
+import tagTorcer from "@/assets/tag-torcer.png";
+import truckTeal from "@/assets/truck-teal.png";
 
 const TABS = ["Visão geral", "Vídeos dos criadores", "Opiniões", "Descrição", "Recomendações"];
 
@@ -44,18 +50,14 @@ function Stars({ value, className }: { value: number; className?: string }) {
 }
 
 function TicketIcon({ className }: { className?: string }) {
-  return <Ticket className={className} />;
+  return <img src={ticketImg} alt="" aria-hidden className={`object-contain ${className ?? ""}`} />;
 }
 
 function OfficialTags() {
   return (
     <span className="mr-1 inline-flex shrink-0 items-center gap-1 align-middle">
-      <span className="rounded bg-tag-official px-1 py-px text-[10px] font-bold text-background">
-        Oficial
-      </span>
-      <span className="rounded bg-tag-hot px-1 py-px text-[10px] font-bold text-background">
-        Torcer
-      </span>
+      <img src={tagOficial} alt="Oficial" className="h-[15px] w-auto object-contain" />
+      <img src={tagTorcer} alt="Torcer" className="h-[15px] w-auto object-contain" />
     </span>
   );
 }
@@ -141,14 +143,14 @@ export function ProductPage() {
           <button aria-label="Compartilhar" className="p-1" onClick={() => setShareOpen(true)}>
             <Share2 className="h-5 w-5" />
           </button>
-          <button aria-label="Carrinho" className="relative p-1" onClick={() => setCartOpen(true)}>
+          <Link to="/carrinho" aria-label="Carrinho" className="relative p-1">
             <ShoppingCart className="h-5 w-5" />
             {count > 0 && (
               <span className="absolute -right-1 -top-1 grid h-4 min-w-4 place-items-center rounded-full bg-brand px-1 text-[10px] font-bold text-brand-foreground">
                 {count}
               </span>
             )}
-          </button>
+          </Link>
           <button aria-label="Mais opções" className="p-1">
             <MoreHorizontal className="h-5 w-5" />
           </button>
@@ -186,47 +188,49 @@ export function ProductPage() {
           </span>
         </div>
 
-        {/* Price banner */}
-        <section className="bg-deal-gradient px-3 py-2 text-deal-foreground">
-          <div className="flex items-center justify-between gap-2">
-            <div className="min-w-0">
-              <div className="flex items-center gap-1.5">
-                <span className="rounded bg-deal-badge px-1.5 py-0.5 text-[13px] font-extrabold text-deal-badge-foreground">
-                  -{product.discountPercent}%
-                </span>
-                <span className="text-2xl font-extrabold leading-none tracking-tight">
-                  {currency(product.price)}
-                </span>
-                <TicketIcon className="h-5 w-5 shrink-0" />
-              </div>
-              <p className="mt-1 text-xs text-deal-muted line-through">
-                {currency(product.originalPrice)}
-              </p>
+        {/* Price banner: imagem full width + preços por cima */}
+        <div className="@container relative block overflow-hidden rounded-[10px]">
+          <img src={priceBand} alt="" className="block h-auto w-full" />
+          <button
+            className="absolute inset-0 h-full w-full"
+            aria-label="Oficial · 100% autêntico · Devoluções gratuitas"
+            onClick={() => setProtectionOpen(true)}
+          />
+          <div className="pointer-events-none absolute left-[4%] top-[46%] flex -translate-y-1/2 flex-col gap-[2px] leading-tight">
+            <div className="flex flex-nowrap items-center gap-[20px]">
+              <span className="shrink-0 whitespace-nowrap text-[3.5cqw] font-extrabold leading-none text-deal-badge-foreground">
+                -{product.discountPercent}%
+              </span>
+              <span className="whitespace-nowrap text-[4.5cqw] font-bold text-deal-badge-foreground">
+                {currency(product.price)}
+              </span>
+              <img
+                src={ticketDark}
+                alt=""
+                className="-ml-[24px] mt-[2px] h-[11cqw] w-[11cqw] shrink-0 object-contain"
+              />
             </div>
-            <button
-              className="flex shrink-0 flex-col items-end text-right"
-              onClick={() => setProtectionOpen(true)}
-            >
-              <span className="flex items-center gap-1 text-base font-bold leading-none">
-                <ShoppingBag className="h-4 w-4" /> Oficial
-              </span>
-              <span className="mt-1 whitespace-nowrap text-[10px] text-deal-muted">
-                100% autêntico · Devoluções gratuitas ›
-              </span>
-            </button>
+            <span className="-mt-[3px] text-[3.2cqw] text-muted-foreground line-through">
+              {currency(product.originalPrice)}
+            </span>
           </div>
-        </section>
+        </div>
 
         {/* Coupons strip */}
-        <div className="no-scrollbar flex gap-2 overflow-x-auto px-3 py-2">
-          <span className="flex shrink-0 items-center gap-1 rounded bg-brand-soft px-2 py-1 text-[11px] font-semibold text-brand">
-            <TicketIcon className="h-3 w-3" />
-            {product.couponText}
+        <div className="@container no-scrollbar flex items-center gap-2 overflow-x-auto px-3 py-1.5">
+          <span className="flex shrink-0 items-center gap-1.5 rounded-[3px] bg-coupon-bg px-2 py-0.5">
+            <TicketIcon className="h-[2.8cqw] w-[2.8cqw] shrink-0" />
+            <span className="whitespace-nowrap text-[3cqw] font-medium text-coupon-fg">
+              {product.couponText}
+            </span>
           </span>
-          <span className="flex shrink-0 items-center rounded bg-brand-soft px-2 py-1 text-[11px] font-semibold text-brand">
-            {product.bonusText} ›
+          <span className="flex shrink-0 items-center gap-1 rounded-[3px] bg-coupon-bg px-2 py-0.5">
+            <span className="whitespace-nowrap text-[3cqw] font-medium text-coupon-fg">
+              {product.bonusText} ›
+            </span>
           </span>
         </div>
+
 
         {/* Title */}
         <section className="px-4 pb-2">
@@ -252,7 +256,7 @@ export function ProductPage() {
         {/* Shipping */}
         <section className="px-4 py-3">
           <div className="flex items-center gap-2 text-xs">
-            <Truck className="h-4 w-4 shrink-0" />
+            <img src={truckTeal} alt="" className="h-4 w-5 shrink-0 object-contain" />
             <span className="rounded bg-mint px-1.5 py-0.5 text-[11px] font-bold text-mint-foreground">
               Frete grátis
             </span>
@@ -829,11 +833,12 @@ export function ProductPage() {
             </div>
 
             <button
+              data-testid="sheet-add-to-cart"
               className="mt-5 w-full rounded-full bg-brand py-3 text-sm font-bold text-brand-foreground"
               onClick={() => {
                 addCurrent(sheetQty);
                 setSheetOpen(false);
-                setCartOpen(true);
+                navigate({ to: "/carrinho" });
               }}
             >
               Adicionar ao carrinho
