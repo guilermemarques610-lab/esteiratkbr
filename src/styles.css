@@ -86,6 +86,13 @@
   --color-protect-fg: var(--protect-fg);
   --color-coupon-bg: var(--coupon-bg);
   --color-coupon-fg: var(--coupon-fg);
+  --color-info: var(--info);
+  --color-info-foreground: var(--info-foreground);
+  --color-countdown: var(--countdown);
+  --color-pix: var(--pix);
+  --color-page: var(--page);
+  --color-toast: var(--toast);
+  --color-toast-foreground: var(--toast-foreground);
 }
 
 
@@ -150,6 +157,13 @@
   --protect-fg: oklch(0.451 0.08 85);
   --coupon-bg: oklch(0.947 0.024 5);
   --coupon-fg: oklch(0.494 0.196 10);
+  --info: oklch(0.617 0.181 256);
+  --info-foreground: oklch(1 0 0);
+  --countdown: oklch(0.573 0.185 45);
+  --pix: oklch(0.72 0.084 180);
+  --page: oklch(0.955 0 0);
+  --toast: oklch(0.35 0 0);
+  --toast-foreground: oklch(1 0 0);
 
   --deal-gradient: linear-gradient(
     100deg,
