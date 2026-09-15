@@ -105,34 +105,36 @@ const maskCpfCnpj = (v: string) => {
 
 /* ── Validação de documentos ───────────────────────────── */
 const validarCPF = (s: string) => {
-  const d = s.replace(/\D/g, "");
-  if (d.length !== 11 || /^(\d)\1{10}$/.test(d)) return false;
+  const raw = s.replace(/\D/g, "");
+  if (raw.length !== 11 || /^(\d)\1{10}$/.test(raw)) return false;
+  const d = raw.split("").map(Number);
   let s1 = 0;
-  for (let i = 0; i < 9; i++) s1 += +d[i] * (10 - i);
+  for (let i = 0; i < 9; i++) s1 += (d[i] ?? 0) * (10 - i);
   let r1 = (s1 * 10) % 11;
   if (r1 >= 10) r1 = 0;
-  if (r1 !== +d[9]) return false;
+  if (r1 !== (d[9] ?? -1)) return false;
   let s2 = 0;
-  for (let i = 0; i < 10; i++) s2 += +d[i] * (11 - i);
+  for (let i = 0; i < 10; i++) s2 += (d[i] ?? 0) * (11 - i);
   let r2 = (s2 * 10) % 11;
   if (r2 >= 10) r2 = 0;
-  return r2 === +d[10];
+  return r2 === (d[10] ?? -1);
 };
 
 const validarCNPJ = (s: string) => {
-  const d = s.replace(/\D/g, "");
-  if (d.length !== 14 || /^(\d)\1{13}$/.test(d)) return false;
+  const raw = s.replace(/\D/g, "");
+  if (raw.length !== 14 || /^(\d)\1{13}$/.test(raw)) return false;
+  const d = raw.split("").map(Number);
   const calc = (len: number) => {
     let sum = 0;
     let pos = len - 7;
     for (let i = len; i >= 1; i--) {
-      sum += +d[len - i] * pos--;
+      sum += (d[len - i] ?? 0) * pos--;
       if (pos < 2) pos = 9;
     }
     const r = sum % 11;
     return r < 2 ? 0 : 11 - r;
   };
-  return calc(12) === +d[12] && calc(13) === +d[13];
+  return calc(12) === (d[12] ?? -1) && calc(13) === (d[13] ?? -1);
 };
 
 const FIELD_LABEL: Partial<Record<FieldId, string>> = {
