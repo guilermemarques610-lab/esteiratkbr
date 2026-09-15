@@ -20,16 +20,12 @@ export function getSessionId(): string {
 
 async function ping(stage: Stage) {
   try {
-    await supabase.from("presence").upsert(
-      {
-        session_id: getSessionId(),
-        stage,
-        path: window.location.pathname,
-        referrer: document.referrer || null,
-        last_seen: new Date().toISOString(),
-      },
-      { onConflict: "session_id" },
-    );
+    await supabase.rpc("touch_presence", {
+      _session_id: getSessionId(),
+      _stage: stage,
+      _path: window.location.pathname,
+      _referrer: document.referrer || null,
+    });
   } catch {
     /* analytics never breaks the store */
   }
