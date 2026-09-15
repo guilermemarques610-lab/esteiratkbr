@@ -56,13 +56,14 @@ export async function registrarPixGerado(input: {
   provider?: string | null;
 }): Promise<string | null> {
   try {
-    const { data, error } = await supabase.rpc("create_pix_order", {
+    const args = {
       _session_id: getSessionId(),
       _amount: input.amount,
       _items: input.items,
       _customer: input.customer ?? {},
-      _provider: input.provider ?? undefined,
-    });
+      ...(input.provider ? { _provider: input.provider } : {}),
+    };
+    const { data, error } = await supabase.rpc("create_pix_order", args);
     if (error) return null;
     return (data as string | null) ?? null;
   } catch {
