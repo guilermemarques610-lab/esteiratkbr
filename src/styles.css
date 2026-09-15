@@ -75,7 +75,19 @@
   --color-tag-official: var(--tag-official);
   --color-tag-hot: var(--tag-hot);
   --color-review-date: var(--review-date);
+  --color-teal-soft: var(--teal-soft);
+  --color-teal-border: var(--teal-border);
+  --color-teal-fg: var(--teal-fg);
+  --color-teal-strong: var(--teal-strong);
+  --color-teal-banner: var(--teal-banner);
+  --color-teal-banner-border: var(--teal-banner-border);
+  --color-protect-bg: var(--protect-bg);
+  --color-protect-border: var(--protect-border);
+  --color-protect-fg: var(--protect-fg);
+  --color-coupon-bg: var(--coupon-bg);
+  --color-coupon-fg: var(--coupon-fg);
 }
+
 
 :root {
   --radius: 0.625rem;
@@ -127,6 +139,18 @@
   --tag-official: oklch(0.42 0.07 90);
   --tag-hot: oklch(0.3 0.02 40);
   --review-date: oklch(0.64 0.14 165);
+  --teal-soft: oklch(0.977 0.019 185);
+  --teal-border: oklch(0.886 0.043 185);
+  --teal-fg: oklch(0.478 0.083 180);
+  --teal-strong: oklch(0.575 0.098 178);
+  --teal-banner: oklch(0.965 0.026 183);
+  --teal-banner-border: oklch(0.795 0.062 183);
+  --protect-bg: oklch(0.982 0.01 85);
+  --protect-border: oklch(0.895 0.028 85);
+  --protect-fg: oklch(0.451 0.08 85);
+  --coupon-bg: oklch(0.947 0.024 5);
+  --coupon-fg: oklch(0.494 0.196 10);
+
   --deal-gradient: linear-gradient(
     100deg,
     oklch(0.24 0.05 55) 0%,
