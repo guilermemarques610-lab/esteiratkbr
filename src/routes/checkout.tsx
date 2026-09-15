@@ -237,10 +237,70 @@ function CheckoutPage() {
   const [processing, setProcessing] = useState(false);
   const [placed, setPlaced] = useState(false);
   const [orderId, setOrderId] = useState<string | null>(null);
+  const [pixCode, setPixCode] = useState<string | null>(null);
+  const [pixImage, setPixImage] = useState<string | null>(null);
+  const [pixAviso, setPixAviso] = useState<string | null>(null);
+  const [pixCopiado, setPixCopiado] = useState(false);
+  const [pago, setPago] = useState(false);
   const [offerQuantities, setOfferQuantities] = useState<Record<string, number>>(() =>
     Object.fromEntries(CHECKOUT_OFFERS.map((offer) => [offer.id, 1])),
   );
   const lastCep = useRef("");
+  const gerarPix = useServerFn(criarCobrancaPix);
+  const conferirPix = useServerFn(consultarPagamentoPix);
+
+  // Gera a imagem do QR Code do copia e cola (só no navegador).
+  useEffect(() => {
+    if (!pixCode) {
+      setPixImage(null);
+      return;
+    }
+    let ativo = true;
+    void (async () => {
+      try {
+        const QR = await import("qrcode");
+        const url = await QR.toDataURL(pixCode, { width: 460, margin: 1 });
+        if (ativo) setPixImage(url);
+      } catch {
+        /* sem imagem, o copia e cola continua funcionando */
+      }
+    })();
+    return () => {
+      ativo = false;
+    };
+  }, [pixCode]);
+
+  // Confere na plataforma de pagamento se o Pix já foi pago.
+  useEffect(() => {
+    if (!placed || !orderId || !pixCode || pago) return;
+    let ativo = true;
+    const checar = async () => {
+      try {
+        const res = await conferirPix({ data: { orderId } });
+        if (ativo && res.paid) setPago(true);
+      } catch {
+        /* silencioso: o cliente continua vendo o Pix */
+      }
+    };
+    void checar();
+    const timer = window.setInterval(() => void checar(), 6000);
+    return () => {
+      ativo = false;
+      window.clearInterval(timer);
+    };
+  }, [placed, orderId, pixCode, pago, conferirPix]);
+
+  const copiarPix = async () => {
+    if (!pixCode) return;
+    try {
+      await navigator.clipboard.writeText(pixCode);
+    } catch {
+      /* alguns navegadores bloqueiam: o código fica visível para copiar à mão */
+    }
+    setPixCopiado(true);
+    showToast("Código Pix copiado");
+    setTimeout(() => setPixCopiado(false), 2500);
+  };
 
   const showToast = (message: string) => {
     setToast(message);
