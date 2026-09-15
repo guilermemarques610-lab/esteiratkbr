@@ -24,7 +24,7 @@ async function ping(stage: Stage) {
       _session_id: getSessionId(),
       _stage: stage,
       _path: window.location.pathname,
-      _referrer: document.referrer || undefined,
+      _referrer: document.referrer || "",
     });
   } catch {
     /* analytics never breaks the store */
