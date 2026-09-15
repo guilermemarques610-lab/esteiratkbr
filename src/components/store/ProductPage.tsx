@@ -553,27 +553,27 @@ export function ProductPage() {
                 Devoluções gratuitas · Frete grátis ›
               </span>
             </button>
-            <div className="flex items-center gap-3 p-3">
-              <span
-                className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-lg font-bold text-background"
-                style={{ backgroundColor: product.store.avatarColor }}
-              >
-                {product.store.name[0]}
-              </span>
+            <div className="flex items-center gap-3.5 p-3">
+              <img
+                src={storeLogo}
+                alt={product.store.name}
+                width={56}
+                height={56}
+                loading="lazy"
+                className="h-14 w-14 shrink-0 rounded-full bg-muted object-cover"
+              />
               <div className="min-w-0 flex-1">
-                <p className="flex items-center gap-1 truncate text-[13px] font-bold">
-                  {product.store.name}
-                  <BadgeCheck className="h-4 w-4 shrink-0 text-brand" />
-                </p>
-                <p className="mt-0.5 flex items-center gap-1 text-[11px] text-muted-foreground">
-                  <Star className="h-3 w-3 fill-star text-star" />
+                <p className="truncate text-base font-bold leading-tight">{product.store.name}</p>
+                <p className="mt-[3px] flex items-center gap-1.5 text-xs text-muted-foreground">
+                  <img src={tagEstrela} alt="" className="h-[15px] w-auto max-w-[70px]" />
                   {product.store.soldCount} vendido(s)
                 </p>
               </div>
-              <button className="shrink-0 rounded-full bg-muted px-4 py-1.5 text-[11px] font-bold">
+              <button className="shrink-0 whitespace-nowrap rounded-full bg-brand px-[22px] py-2 text-sm font-semibold text-brand-foreground">
                 Visitar
               </button>
             </div>
+
             <div className="mx-3 h-px bg-border" />
             <p className="p-3 text-[11px] text-muted-foreground">
               <strong className="text-foreground">{product.store.responseRate}</strong> responde em
