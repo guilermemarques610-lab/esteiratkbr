@@ -288,7 +288,7 @@ function CheckoutPage() {
       ativo = false;
       window.clearInterval(timer);
     };
-  }, [placed, orderId, pixCode, pago, conferirPix]);
+  }, [placed, orderId, pago, conferirPix]);
 
   const copiarPix = async () => {
     if (!pixCode) return;
