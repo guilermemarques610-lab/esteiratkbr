@@ -1,8 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { currency, orderBumps, product } from "@/data/products";
 import { useCart } from "@/lib/cart";
-import { registrarPixGerado, usePresence, type Stage } from "@/lib/analytics";
+import { getSessionId, usePresence, type Stage } from "@/lib/analytics";
+import { criarCobrancaPix, consultarPagamentoPix } from "@/lib/pix.functions";
 import {
   identifyTikTok,
   readClickIds,
@@ -235,10 +237,70 @@ function CheckoutPage() {
   const [processing, setProcessing] = useState(false);
   const [placed, setPlaced] = useState(false);
   const [orderId, setOrderId] = useState<string | null>(null);
+  const [pixCode, setPixCode] = useState<string | null>(null);
+  const [pixImage, setPixImage] = useState<string | null>(null);
+  const [pixAviso, setPixAviso] = useState<string | null>(null);
+  const [pixCopiado, setPixCopiado] = useState(false);
+  const [pago, setPago] = useState(false);
   const [offerQuantities, setOfferQuantities] = useState<Record<string, number>>(() =>
     Object.fromEntries(CHECKOUT_OFFERS.map((offer) => [offer.id, 1])),
   );
   const lastCep = useRef("");
+  const gerarPix = useServerFn(criarCobrancaPix);
+  const conferirPix = useServerFn(consultarPagamentoPix);
+
+  // Gera a imagem do QR Code do copia e cola (só no navegador).
+  useEffect(() => {
+    if (!pixCode) {
+      setPixImage(null);
+      return;
+    }
+    let ativo = true;
+    void (async () => {
+      try {
+        const QR = await import("qrcode");
+        const url = await QR.toDataURL(pixCode, { width: 460, margin: 1 });
+        if (ativo) setPixImage(url);
+      } catch {
+        /* sem imagem, o copia e cola continua funcionando */
+      }
+    })();
+    return () => {
+      ativo = false;
+    };
+  }, [pixCode]);
+
+  // Confere na plataforma de pagamento se o Pix já foi pago.
+  useEffect(() => {
+    if (!placed || !orderId || !pixCode || pago) return;
+    let ativo = true;
+    const checar = async () => {
+      try {
+        const res = await conferirPix({ data: { orderId } });
+        if (ativo && res.paid) setPago(true);
+      } catch {
+        /* silencioso: o cliente continua vendo o Pix */
+      }
+    };
+    void checar();
+    const timer = window.setInterval(() => void checar(), 6000);
+    return () => {
+      ativo = false;
+      window.clearInterval(timer);
+    };
+  }, [placed, orderId, pixCode, pago, conferirPix]);
+
+  const copiarPix = async () => {
+    if (!pixCode) return;
+    try {
+      await navigator.clipboard.writeText(pixCode);
+    } catch {
+      /* alguns navegadores bloqueiam: o código fica visível para copiar à mão */
+    }
+    setPixCopiado(true);
+    showToast("Código Pix copiado");
+    setTimeout(() => setPixCopiado(false), 2500);
+  };
 
   const showToast = (message: string) => {
     setToast(message);
@@ -348,7 +410,9 @@ function CheckoutPage() {
     trackAddPaymentInfo(tracked, total, "Pix");
     trackPlaceAnOrder(tracked, total);
     const pedido = {
+      sessionId: getSessionId(),
       amount: total,
+      shippingFee: shippingCost,
       items: items.map((item) => ({
         title: item.title,
         quantity: item.quantity,
@@ -358,7 +422,12 @@ function CheckoutPage() {
         nome: form.nome || saved?.nome || "",
         telefone: form.telefone || saved?.telefone || "",
         email: form.email || saved?.email || "",
+        documento: form.cpf || saved?.cpf || "",
         cep: form.cep || saved?.cep || "",
+        endereco: form.endereco || saved?.endereco || "",
+        numero: form.numero || saved?.numero || "",
+        complemento: form.complemento || saved?.complemento || "",
+        bairro: form.bairro || saved?.bairro || "",
         cidade: form.cidade || saved?.cidade || "",
         estado: form.estado || saved?.estado || "",
         frete: shippingOption.titulo,
@@ -366,10 +435,13 @@ function CheckoutPage() {
       },
     };
     try {
-      const id = await registrarPixGerado(pedido);
-      setOrderId(id);
+      const res = await gerarPix({ data: pedido });
+      setOrderId(res.orderId);
+      setPixCode(res.qrcode);
+      setPixAviso(res.aviso);
     } catch {
       // o pedido continua editável mesmo se o registro falhar
+      setPixAviso("Não foi possível gerar o Pix agora. Tente novamente em instantes.");
     } finally {
       setProcessing(false);
       setPlaced(true);
@@ -381,6 +453,9 @@ function CheckoutPage() {
   const editarPedido = () => {
     setPlaced(false);
     setOrderId(null);
+    setPixCode(null);
+    setPixAviso(null);
+    setPago(false);
     setPlacedStage("checkout");
     window.scrollTo(0, 0);
   };
@@ -400,14 +475,62 @@ function CheckoutPage() {
               <path d="M20 6L9 17l-5-5" />
             </svg>
           </span>
-          <h1 className="mt-4 text-lg font-bold">Pedido gerado!</h1>
+          <h1 className="mt-4 text-lg font-bold">
+            {pago ? "Pagamento confirmado!" : "Pedido gerado!"}
+          </h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Pague o Pix de <strong className="text-foreground">{currency(total)}</strong> para confirmar
-            sua compra. Você recebe as atualizações e o código de rastreio por e-mail.
+            {pago ? (
+              <>
+                Recebemos seu pagamento de{" "}
+                <strong className="text-foreground">{currency(total)}</strong>. Em instantes você
+                recebe a confirmação e o código de rastreio por e-mail.
+              </>
+            ) : (
+              <>
+                Pague o Pix de <strong className="text-foreground">{currency(total)}</strong> para
+                confirmar sua compra. Você recebe as atualizações e o código de rastreio por e-mail.
+              </>
+            )}
           </p>
           {orderId && (
             <p className="mt-2 text-[11px] text-muted-foreground">
               Pedido {orderId.slice(0, 8).toUpperCase()}
+            </p>
+          )}
+
+          {!pago && pixCode && (
+            <div className="mt-5 rounded-xl border border-border p-4">
+              {pixImage ? (
+                <img
+                  src={pixImage}
+                  alt="QR Code do Pix para pagar o pedido"
+                  className="mx-auto h-44 w-44 rounded-lg"
+                />
+              ) : (
+                <p className="text-[12px] text-muted-foreground">Gerando o QR Code...</p>
+              )}
+              <p className="mt-3 text-[12px] font-semibold">
+                Escaneie o QR Code no app do seu banco ou use o Pix copia e cola:
+              </p>
+              <p className="mt-2 break-all rounded-lg bg-page p-2.5 text-left text-[10px] leading-relaxed text-muted-foreground">
+                {pixCode}
+              </p>
+              <button
+                type="button"
+                onClick={copiarPix}
+                className="mt-3 w-full rounded-full bg-pix py-3 text-sm font-bold text-pix-foreground"
+              >
+                {pixCopiado ? "Código copiado!" : "Copiar código Pix"}
+              </button>
+              <p className="mt-2 text-[11px] text-muted-foreground">
+                A confirmação é automática — deixe esta tela aberta após pagar.
+              </p>
+            </div>
+          )}
+
+          {!pago && pixAviso && (
+            <p className="mt-4 rounded-lg bg-page p-3 text-[12px] text-muted-foreground">
+              {pixAviso}
             </p>
           )}
 
@@ -425,13 +548,16 @@ function CheckoutPage() {
             </ul>
           </div>
 
-          <button
-            type="button"
-            onClick={editarPedido}
-            className="mt-5 w-full rounded-full bg-brand py-3.5 text-sm font-bold text-brand-foreground"
-          >
-            Mudei de ideia — editar meu pedido
-          </button>
+
+          {!pago && (
+            <button
+              type="button"
+              onClick={editarPedido}
+              className="mt-5 w-full rounded-full bg-brand py-3.5 text-sm font-bold text-brand-foreground"
+            >
+              Mudei de ideia — editar meu pedido
+            </button>
+          )}
           <Link
             to="/"
             className="mt-2.5 block rounded-full border border-border py-3.5 text-sm font-bold"

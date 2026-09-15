@@ -21,6 +21,7 @@ import { Route as AuthenticatedAdminApiRouteImport } from './routes/_authenticat
 import { Route as AuthenticatedAdminEmailsRouteImport } from './routes/_authenticated/admin.emails'
 import { Route as AuthenticatedAdminPagamentosRouteImport } from './routes/_authenticated/admin.pagamentos'
 import { Route as ApiPublicCronEmailsRouteImport } from './routes/api/public/cron/emails'
+import { Route as ApiPublicWebhooksSpeedpagRouteImport } from './routes/api/public/webhooks/speedpag'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -83,6 +84,12 @@ const ApiPublicCronEmailsRoute = ApiPublicCronEmailsRouteImport.update({
   path: '/api/public/cron/emails',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicWebhooksSpeedpagRoute =
+  ApiPublicWebhooksSpeedpagRouteImport.update({
+    id: '/api/public/webhooks/speedpag',
+    path: '/api/public/webhooks/speedpag',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -96,6 +103,7 @@ export interface FileRoutesByFullPath {
   '/admin/pagamentos': typeof AuthenticatedAdminPagamentosRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
   '/api/public/cron/emails': typeof ApiPublicCronEmailsRoute
+  '/api/public/webhooks/speedpag': typeof ApiPublicWebhooksSpeedpagRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -108,6 +116,7 @@ export interface FileRoutesByTo {
   '/admin/pagamentos': typeof AuthenticatedAdminPagamentosRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
   '/api/public/cron/emails': typeof ApiPublicCronEmailsRoute
+  '/api/public/webhooks/speedpag': typeof ApiPublicWebhooksSpeedpagRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -123,6 +132,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/pagamentos': typeof AuthenticatedAdminPagamentosRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
   '/api/public/cron/emails': typeof ApiPublicCronEmailsRoute
+  '/api/public/webhooks/speedpag': typeof ApiPublicWebhooksSpeedpagRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -138,6 +148,7 @@ export interface FileRouteTypes {
     | '/admin/pagamentos'
     | '/admin/'
     | '/api/public/cron/emails'
+    | '/api/public/webhooks/speedpag'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -150,6 +161,7 @@ export interface FileRouteTypes {
     | '/admin/pagamentos'
     | '/admin'
     | '/api/public/cron/emails'
+    | '/api/public/webhooks/speedpag'
   id:
     | '__root__'
     | '/'
@@ -164,6 +176,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/pagamentos'
     | '/_authenticated/admin/'
     | '/api/public/cron/emails'
+    | '/api/public/webhooks/speedpag'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -174,6 +187,7 @@ export interface RootRouteChildren {
   CarrinhoRoute: typeof CarrinhoRoute
   CheckoutRoute: typeof CheckoutRoute
   ApiPublicCronEmailsRoute: typeof ApiPublicCronEmailsRoute
+  ApiPublicWebhooksSpeedpagRoute: typeof ApiPublicWebhooksSpeedpagRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -262,6 +276,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicCronEmailsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/webhooks/speedpag': {
+      id: '/api/public/webhooks/speedpag'
+      path: '/api/public/webhooks/speedpag'
+      fullPath: '/api/public/webhooks/speedpag'
+      preLoaderRoute: typeof ApiPublicWebhooksSpeedpagRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -301,6 +322,7 @@ const rootRouteChildren: RootRouteChildren = {
   CarrinhoRoute: CarrinhoRoute,
   CheckoutRoute: CheckoutRoute,
   ApiPublicCronEmailsRoute: ApiPublicCronEmailsRoute,
+  ApiPublicWebhooksSpeedpagRoute: ApiPublicWebhooksSpeedpagRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

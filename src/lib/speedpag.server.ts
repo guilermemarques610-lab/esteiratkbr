@@ -1,0 +1,203 @@
+/**
+ * Integração com a API de pagamentos SpeedPag (Pix).
+ * Docs: https://app.speedpag.com.br/docs/intro/first-steps
+ *
+ * - Base: https://api.speedpag.com.br/v1
+ * - Autenticação: HTTP Basic (chave pública = usuário, chave secreta = senha)
+ * - Todos os valores são inteiros em centavos
+ *
+ * Este arquivo é server-only: as chaves nunca chegam ao navegador.
+ */
+
+const DEFAULT_BASE = "https://api.speedpag.com.br/v1";
+
+export type SpeedpagCredentials = {
+  id: string;
+  name: string;
+  baseUrl: string;
+  publicKey: string;
+  secretKey: string;
+  environment: string;
+  webhookUrl: string | null;
+};
+
+type AdminClient = Awaited<
+  typeof import("@/integrations/supabase/client.server")
+>["supabaseAdmin"];
+
+/** Busca a API de pagamento ativa da SpeedPag cadastrada no painel. */
+export async function getSpeedpagCredentials(
+  supabaseAdmin: AdminClient,
+): Promise<SpeedpagCredentials | null> {
+  const { data } = await supabaseAdmin
+    .from("payment_apis")
+    .select("id, name, provider, environment, api_url, public_key, secret_key, webhook_url, enabled")
+    .eq("provider", "speedpag")
+    .eq("enabled", true)
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
+  if (!data?.public_key || !data?.secret_key) return null;
+  return {
+    id: String(data.id),
+    name: String(data.name),
+    baseUrl: (data.api_url ? String(data.api_url) : DEFAULT_BASE).replace(/\/+$/, ""),
+    publicKey: String(data.public_key),
+    secretKey: String(data.secret_key),
+    environment: String(data.environment ?? "producao"),
+    webhookUrl: data.webhook_url ? String(data.webhook_url) : null,
+  };
+}
+
+function authHeader(creds: SpeedpagCredentials) {
+  const raw = `${creds.publicKey}:${creds.secretKey}`;
+  const encoded =
+    typeof btoa === "function"
+      ? btoa(raw)
+      : Buffer.from(raw, "utf-8").toString("base64");
+  return `Basic ${encoded}`;
+}
+
+async function request(
+  creds: SpeedpagCredentials,
+  path: string,
+  init: { method: string; body?: unknown },
+) {
+  const response = await fetch(`${creds.baseUrl}${path}`, {
+    method: init.method,
+    headers: {
+      Authorization: authHeader(creds),
+      "Content-Type": "application/json",
+      Accept: "application/json",
+    },
+    ...(init.body === undefined ? {} : { body: JSON.stringify(init.body) }),
+  });
+  const text = await response.text();
+  let payload: any = null;
+  try {
+    payload = text ? JSON.parse(text) : null;
+  } catch {
+    payload = { message: text };
+  }
+  if (!response.ok) {
+    const message =
+      payload?.message ??
+      payload?.error ??
+      (Array.isArray(payload?.errors) ? payload.errors.join(", ") : null) ??
+      `SpeedPag respondeu ${response.status}`;
+    throw new Error(String(message));
+  }
+  return payload;
+}
+
+export type PixChargeItem = { title: string; quantity: number; price: number };
+
+export type PixChargeInput = {
+  amount: number; // em reais
+  items: PixChargeItem[];
+  customer: {
+    nome?: string;
+    email?: string;
+    telefone?: string;
+    documento?: string;
+    cep?: string;
+    endereco?: string;
+    numero?: string;
+    complemento?: string;
+    bairro?: string;
+    cidade?: string;
+    estado?: string;
+  };
+  shippingFee?: number; // em reais
+  postbackUrl?: string | null;
+  externalRef?: string | null;
+  ip?: string | null;
+  expiresInMinutes?: number;
+};
+
+export type PixChargeResult = {
+  chargeId: string;
+  qrcode: string;
+  expiresAt: string | null;
+  status: string;
+};
+
+const cents = (value: number) => Math.max(0, Math.round(Number(value) * 100));
+const digits = (value?: string) => (value ?? "").replace(/\D/g, "");
+
+/** Cria uma cobrança Pix real na SpeedPag e devolve o copia e cola. */
+export async function createPixCharge(
+  creds: SpeedpagCredentials,
+  input: PixChargeInput,
+): Promise<PixChargeResult> {
+  const doc = digits(input.customer.documento);
+  const items = input.items.map((item) => ({
+    title: item.title.slice(0, 120),
+    quantity: Math.max(1, Math.round(item.quantity)),
+    unitPrice: cents(item.price),
+    tangible: true,
+  }));
+
+  const body: Record<string, unknown> = {
+    amount: cents(input.amount),
+    paymentMethod: "pix",
+    pix: { expiresInDays: 1 },
+    items,
+    customer: {
+      name: (input.customer.nome || "Cliente").slice(0, 120),
+      email: (input.customer.email || "cliente@example.com").slice(0, 160),
+      phone: digits(input.customer.telefone) || "11999999999",
+      document: {
+        number: doc || "00000000000",
+        type: doc.length > 11 ? "cnpj" : "cpf",
+      },
+    },
+    shipping: {
+      fee: cents(input.shippingFee ?? 0),
+      address: {
+        street: input.customer.endereco ?? "",
+        streetNumber: input.customer.numero ?? "SN",
+        complement: input.customer.complemento ?? "",
+        zipCode: digits(input.customer.cep),
+        neighborhood: input.customer.bairro ?? "",
+        city: input.customer.cidade ?? "",
+        state: input.customer.estado ?? "",
+        country: "BR",
+      },
+    },
+  };
+  if (input.postbackUrl) body['postbackUrl'] = input.postbackUrl;
+  if (input.externalRef) body['externalRef'] = input.externalRef;
+  if (input.ip) body['ip'] = input.ip;
+
+  const data = await request(creds, "/transactions", { method: "POST", body });
+  const qrcode = data?.pix?.qrcode ?? data?.data?.pix?.qrcode;
+  const id = data?.id ?? data?.data?.id;
+  if (!qrcode || !id) throw new Error("A SpeedPag não devolveu o código Pix.");
+
+  return {
+    chargeId: String(id),
+    qrcode: String(qrcode),
+    expiresAt: data?.pix?.expirationDate ? String(data.pix.expirationDate) : null,
+    status: String(data?.status ?? "waiting_payment"),
+  };
+}
+
+const PAID = new Set(["paid", "approved"]);
+
+/** Consulta a cobrança na SpeedPag (fonte da verdade, mesmo com postback). */
+export async function findPixCharge(creds: SpeedpagCredentials, chargeId: string) {
+  const data = await request(creds, `/transactions/${encodeURIComponent(chargeId)}`, {
+    method: "GET",
+  });
+  const status = String(data?.status ?? data?.data?.status ?? "");
+  return {
+    status,
+    paid: PAID.has(status),
+    amount: Number(data?.amount ?? data?.data?.amount ?? 0) / 100,
+    raw: data,
+  };
+}
+
+export { PAID as PAID_STATUSES };
