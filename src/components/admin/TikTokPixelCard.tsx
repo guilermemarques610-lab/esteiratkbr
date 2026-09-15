@@ -117,13 +117,19 @@ export function TikTokPixelCard() {
             value={accessToken}
             onChange={(e) => setAccessToken(e.target.value)}
             type="password"
-            placeholder="Cole o Access Token do Gerenciador de Eventos"
+            placeholder={
+              serverSide.data?.hasToken
+                ? "Token já salvo — cole um novo só se quiser trocar"
+                : "Cole o Access Token do Gerenciador de Eventos"
+            }
             className="mt-1 w-full rounded-lg border border-input bg-background px-3 py-2 text-[14px] outline-none focus:border-brand"
           />
           <span className="mt-1 block text-[12px] font-normal text-muted-foreground">
             Com ele, cada pagamento confirmado é enviado direto ao TikTok pelo servidor, sem depender
-            do navegador da cliente.
+            do navegador da cliente. Por segurança o token nunca é exibido de volta; escreva
+            <strong> remover</strong> para apagá-lo.
           </span>
+
         </label>
         <label className="flex items-center gap-2 text-sm font-medium sm:col-span-2">
           <input
