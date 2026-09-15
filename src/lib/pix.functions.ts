@@ -66,7 +66,7 @@ export const criarCobrancaPix = createServerFn({ method: "POST" })
     const id = orderId ? String(orderId) : null;
 
     if (data.customer['email']) {
-      await supabaseAdmin.from("pix_orders").update({ email: data.customer['email'] }).eq("id", id);
+      await supabaseAdmin.from("pix_orders").update({ email: data.customer['email'] }).eq("id", id as string);
     }
 
     const { getSpeedpagCredentials, createPixCharge } = await import("@/lib/speedpag.server");
@@ -88,17 +88,17 @@ export const criarCobrancaPix = createServerFn({ method: "POST" })
         items: data.items,
         shippingFee: data.shippingFee,
         customer: {
-          nome: data.customer['nome'],
-          email: data.customer['email'],
-          telefone: data.customer['telefone'],
-          documento: data.customer['documento'] ?? data.customer['cpf'],
-          cep: data.customer['cep'],
-          endereco: data.customer['endereco'],
-          numero: data.customer['numero'],
-          complemento: data.customer['complemento'],
-          bairro: data.customer['bairro'],
-          cidade: data.customer['cidade'],
-          estado: data.customer['estado'],
+          nome: data.customer['nome'] ?? "",
+          email: data.customer['email'] ?? "",
+          telefone: data.customer['telefone'] ?? "",
+          documento: data.customer['documento'] ?? data.customer['cpf'] ?? "",
+          cep: data.customer['cep'] ?? "",
+          endereco: data.customer['endereco'] ?? "",
+          numero: data.customer['numero'] ?? "",
+          complemento: data.customer['complemento'] ?? "",
+          bairro: data.customer['bairro'] ?? "",
+          cidade: data.customer['cidade'] ?? "",
+          estado: data.customer['estado'] ?? "",
         },
         externalRef: id,
         postbackUrl:
