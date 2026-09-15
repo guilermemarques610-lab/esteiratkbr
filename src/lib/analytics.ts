@@ -56,19 +56,15 @@ export async function registrarPixGerado(input: {
   provider?: string | null;
 }): Promise<string | null> {
   try {
-    const { data } = await supabase
-      .from("pix_orders")
-      .insert({
-        session_id: getSessionId(),
-        status: "gerado",
-        amount: input.amount,
-        items: input.items,
-        customer: input.customer ?? {},
-        provider: input.provider ?? null,
-      })
-      .select("id")
-      .maybeSingle();
-    return data?.id ?? null;
+    const { data, error } = await supabase.rpc("create_pix_order", {
+      _session_id: getSessionId(),
+      _amount: input.amount,
+      _items: input.items,
+      _customer: input.customer ?? {},
+      _provider: input.provider ?? null,
+    });
+    if (error) return null;
+    return (data as string | null) ?? null;
   } catch {
     return null;
   }
@@ -76,10 +72,7 @@ export async function registrarPixGerado(input: {
 
 export async function marcarPixPago(orderId: string) {
   try {
-    await supabase
-      .from("pix_orders")
-      .update({ status: "pago", paid_at: new Date().toISOString() })
-      .eq("id", orderId);
+    await supabase.rpc("mark_pix_paid", { _order_id: orderId });
   } catch {
     /* ignore */
   }
