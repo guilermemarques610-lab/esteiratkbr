@@ -34,6 +34,8 @@ import ticketDark from "@/assets/ticket-dark.png";
 import tagOficial from "@/assets/tag-oficial.png";
 import tagTorcer from "@/assets/tag-torcer.png";
 import truckTeal from "@/assets/truck-teal.png";
+import storeLogo from "@/assets/store-logo.png";
+import tagEstrela from "@/assets/tag-loja.png";
 
 const TABS = ["Visão geral", "Vídeos dos criadores", "Opiniões", "Descrição", "Recomendações"];
 

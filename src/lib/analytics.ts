@@ -56,7 +56,7 @@ export type PixItem = { title: string; quantity: number; price: number };
 export async function registrarPixGerado(input: {
   amount: number;
   items: PixItem[];
-  customer?: Record<string, unknown>;
+  customer?: Record<string, string>;
   provider?: string | null;
 }): Promise<string | null> {
   try {
