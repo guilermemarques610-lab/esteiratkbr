@@ -125,7 +125,7 @@ export function ProductPage() {
 
   const buyNow = () => {
     addCurrent(1);
-    navigate({ to: "/checkout" });
+    navigate({ to: "/carrinho" });
   };
 
   return (
