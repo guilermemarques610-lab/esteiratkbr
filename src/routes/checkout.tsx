@@ -228,7 +228,7 @@ function CheckoutPage() {
   const [errors, setErrors] = useState<Partial<Record<FieldId, string>>>({});
   const [addressOpen, setAddressOpen] = useState(false);
   const [cepMsg, setCepMsg] = useState<{ text: string; kind: "info" | "ok" | "error" } | null>(null);
-  const [shipping, setShipping] = useState<string | null>(SHIPPING_OPTIONS[0]?.id ?? null);
+  const [shipping, setShipping] = useState<string | null>(DEFAULT_SHIPPING);
   const [shippingLoading, setShippingLoading] = useState(false);
   const [summaryOpen, setSummaryOpen] = useState(true);
   const [cardModal, setCardModal] = useState(false);
@@ -309,7 +309,7 @@ function CheckoutPage() {
     setShippingLoading(true);
     setTimeout(() => {
       setShippingLoading(false);
-      setShipping((cur) => cur ?? SHIPPING_OPTIONS[0]?.id ?? null);
+      setShipping((cur) => cur ?? DEFAULT_SHIPPING);
     }, 500);
   };
 
