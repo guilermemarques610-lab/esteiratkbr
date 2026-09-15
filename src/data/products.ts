@@ -9,12 +9,28 @@ export interface StoreProduct {
   originalPrice: number;
   image: string;
   tag?: string;
+  offLabel?: string;
   soldLabel: string;
 }
 
 export interface CreatorVideo {
   name: string;
   avatarColor: string;
+  thumb: string;
+}
+
+export interface Review {
+  name: string;
+  date: string;
+  stars: number;
+  text: string;
+  avatarColor: string;
+  photos: string[];
+}
+
+export interface Variation {
+  name: string;
+  image: string;
 }
 
 export interface Product {
@@ -32,13 +48,17 @@ export interface Product {
   deliveryDate: string;
   shippingFee: number;
   freeShipping: boolean;
-  offers: { title: string; description: string }[];
+  variations: Variation[];
+  offers: { title: string; description: string; tone: "mint" | "pink" }[];
   creatorVideos: CreatorVideo[];
   reviewsTotal: number;
+  reviewsAverage: number;
   reviewsWithMedia: string;
   reviewsBreakdown: { stars: number; count: string }[];
+  reviews: Review[];
   store: {
     name: string;
+    storeReviews: string;
     soldCount: string;
     responseRate: string;
     onTimeRate: string;
@@ -63,8 +83,9 @@ const related: StoreProduct[] = [
     price: 228.0,
     originalPrice: 292.81,
     image: productMain,
-    tag: "-22%",
-    soldLabel: "★5 | 0 vendido(s)",
+    tag: "-20%",
+    offLabel: "22% OFF",
+    soldLabel: "5 | 0 vendido(s)",
   },
   {
     id: "kit-controle",
@@ -72,8 +93,9 @@ const related: StoreProduct[] = [
     price: 162.0,
     originalPrice: 180.18,
     image: product2,
-    tag: "-10%",
-    soldLabel: "★5 | 0 vendido(s)",
+    tag: "-20%",
+    offLabel: "10% OFF",
+    soldLabel: "5 | 0 vendido(s)",
   },
   {
     id: "duo-hidrata",
@@ -81,8 +103,9 @@ const related: StoreProduct[] = [
     price: 162.0,
     originalPrice: 180.18,
     image: product3,
-    tag: "-10%",
-    soldLabel: "★5 | 0 vendido(s)",
+    tag: "-20%",
+    offLabel: "10% OFF",
+    soldLabel: "5 | 0 vendido(s)",
   },
   {
     id: "duo-poros",
@@ -90,8 +113,9 @@ const related: StoreProduct[] = [
     price: 135.98,
     originalPrice: 168.4,
     image: productMain,
-    tag: "-19%",
-    soldLabel: "★5 | 0 vendido(s)",
+    tag: "-20%",
+    offLabel: "19% OFF",
+    soldLabel: "5 | 0 vendido(s)",
   },
 ];
 
@@ -108,28 +132,143 @@ export const product: Product = {
   rating: 5.0,
   ratingCount: 13,
   soldCount: 3141,
-  deliveryDate: "22 de set.",
+  deliveryDate: "22/09",
   shippingFee: 20.9,
   freeShipping: true,
+  variations: [{ name: "Kit Completo Equilíbrio da Pele", image: productMain }],
   offers: [
-    { title: "Cupom de envio", description: "Desconto de R$ 5 no frete em pedidos acima de R$ 109" },
-    { title: "25% OFF", description: "nos pedidos acima de R$ 80" },
+    {
+      title: "Cupom de envio",
+      description: "Desconto de R$ 5 no frete em pedidos acima de R$ 109",
+      tone: "mint",
+    },
+    { title: "25% OFF", description: "nos pedidos acima de R$ 80", tone: "pink" },
   ],
   creatorVideos: [
-    { name: "Mariana Beauty", avatarColor: "oklch(0.7 0.15 350)" },
-    { name: "By.juliana", avatarColor: "oklch(0.7 0.15 200)" },
-    { name: "Gabriela S.", avatarColor: "oklch(0.7 0.15 150)" },
-    { name: "Top Ofertas", avatarColor: "oklch(0.7 0.15 60)" },
-    { name: "Leticia Nunes", avatarColor: "oklch(0.7 0.15 280)" },
+    { name: "Goxtosa Consumista", avatarColor: "oklch(0.7 0.15 350)", thumb: productMain },
+    { name: "By.marianam", avatarColor: "oklch(0.7 0.15 200)", thumb: product2 },
+    { name: "Wallessa Gabriela", avatarColor: "oklch(0.7 0.15 150)", thumb: product3 },
+    { name: "Top Ofertas", avatarColor: "oklch(0.7 0.15 60)", thumb: productMain },
+    { name: "Leticia Nunes", avatarColor: "oklch(0.7 0.15 280)", thumb: product2 },
+    { name: "Top Ofertas", avatarColor: "oklch(0.7 0.15 30)", thumb: product3 },
+    { name: "Goxtosa Consumista", avatarColor: "oklch(0.7 0.15 320)", thumb: productMain },
   ],
   reviewsTotal: 207,
+  reviewsAverage: 4.7,
   reviewsWithMedia: "2,5 mil",
   reviewsBreakdown: [
     { stars: 5, count: "12,3 mil" },
     { stars: 4, count: "857" },
   ],
+  reviews: [
+    {
+      name: "B**s",
+      date: "2026-07-22 03:04:43",
+      stars: 5,
+      text: "promoção Maravilhosa, e o kit é perfeito uma semana já mudou minha pele Tipo de pele: Mista, oleosa no nariz e testa",
+      avatarColor: "oklch(0.7 0.14 350)",
+      photos: [productMain, product2, product3, productMain, product2, product3],
+    },
+    {
+      name: "D**a G**s",
+      date: "2026-07-22 03:03:20",
+      stars: 5,
+      text: "Chegou super rápido, são meus primeiros produtos da marca, só deu pra comprar nessa promoção de 59,90 kkkkkkkkk",
+      avatarColor: "oklch(0.7 0.14 300)",
+      photos: [product2, product3, productMain, product2],
+    },
+    {
+      name: "n**a d** l**ê",
+      date: "2026-07-22 03:02:14",
+      stars: 5,
+      text: "Eu ainda não usei, mas gostei muito, vieram bem embalados pode. O hidratante veio com a caixinha aberta um pouco amassada mas fora isso adorei",
+      avatarColor: "oklch(0.7 0.14 250)",
+      photos: [product3, productMain, product2, product3],
+    },
+    {
+      name: "N**a D**e",
+      date: "2026-07-22 03:01:33",
+      stars: 5,
+      text: "Muito bom amei muito! Comprem sem medo, vou comprar de novo",
+      avatarColor: "oklch(0.7 0.14 200)",
+      photos: [productMain, product2],
+    },
+    {
+      name: "T**a P**s",
+      date: "2026-07-22 03:00:45",
+      stars: 5,
+      text: "Entrega super rápida, amei os produtos, são pequeno mas cabem em qualquer lugar",
+      avatarColor: "oklch(0.7 0.14 160)",
+      photos: [product2, product3, productMain, product2],
+    },
+    {
+      name: "K**n",
+      date: "2026-07-22 02:59:48",
+      stars: 5,
+      text: "Amei, chegou super rapidinho comprei na promoção, produtos maravilhos bem embalados... 🥰",
+      avatarColor: "oklch(0.7 0.14 120)",
+      photos: [product3, productMain, product2, product3],
+    },
+    {
+      name: "s**_",
+      date: "2026-07-22 02:59:12",
+      stars: 5,
+      text: "O kit completo venho certinho qualidade maravilhos",
+      avatarColor: "oklch(0.7 0.14 80)",
+      photos: [productMain, product2],
+    },
+    {
+      name: "A**✨",
+      date: "2026-07-22 02:57:30",
+      stars: 5,
+      text: "Gostei bastante estou fazendo tratamento facial minha pele já deu uma melhorada",
+      avatarColor: "oklch(0.7 0.14 40)",
+      photos: [product2, product3, productMain, product2, product3],
+    },
+    {
+      name: "is**a",
+      date: "2026-07-22 02:55:36",
+      stars: 5,
+      text: "Vamos ver se vai trazer melhorias para meu rosto, eu espero que sim de verdade. Porque essa marca só ouvi elogios.",
+      avatarColor: "oklch(0.7 0.14 20)",
+      photos: [product3, productMain, product2],
+    },
+    {
+      name: "e**",
+      date: "2026-07-22 02:54:51",
+      stars: 5,
+      text: "Aí na foto ele está junto com mais algumas coisas q ganhei no dia do meu aniversário, mas muito bons todos os produtos recomendo!",
+      avatarColor: "oklch(0.7 0.14 340)",
+      photos: [productMain, product2, product3],
+    },
+    {
+      name: "A**e B**a",
+      date: "2026-07-22 02:51:27",
+      stars: 4,
+      text: "Chegou super rápido! Só achei pouca a proteção para os produtos como está na foto. A caixa do hidratante veio danificada, mas tirando isso veio tudo certinho e estou bem feliz com minhas compras e voltarei para comprar mais!!!",
+      avatarColor: "oklch(0.7 0.14 290)",
+      photos: [product2, product3, productMain],
+    },
+    {
+      name: "ju***a",
+      date: "2026-07-22 02:50:31",
+      stars: 5,
+      text: "Amei, peguei em uma promoção maravilhosa, chegou super rápido ❤️",
+      avatarColor: "oklch(0.7 0.14 230)",
+      photos: [product3, productMain, product2, product3],
+    },
+    {
+      name: "fe****a",
+      date: "2026-07-22 02:49:04",
+      stars: 5,
+      text: "Tipo de pele: Meu tipo de pele é oleoso. Então, vou começar a testar os produtos e ver como ele se comporta na minha pele. Eu não consegui colocar fotos do meu rosto pra mostrar como está, mas eu volto pra contar! E gente chegou em apenas três dias. Foi muito rápido.. Muito rápido mesmo, vale a pena!!",
+      avatarColor: "oklch(0.7 0.14 180)",
+      photos: [productMain, product2, product3, productMain, product2],
+    },
+  ],
   store: {
     name: "Minha Loja Oficial",
+    storeReviews: "13,9 mil",
     soldCount: "15705",
     responseRate: "94%",
     onTimeRate: "95%",
