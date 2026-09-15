@@ -2,6 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { product } from "@/data/products";
 import { ProductPage } from "@/components/store/ProductPage";
 import { usePresence } from "@/lib/analytics";
+import { useEffect } from "react";
+import { trackViewContent } from "@/lib/tiktok";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -19,5 +21,8 @@ export const Route = createFileRoute("/")({
 
 function Index() {
   usePresence("produto");
+  useEffect(() => {
+    trackViewContent({ id: product.id, title: product.title, price: product.price });
+  }, []);
   return <ProductPage />;
 }

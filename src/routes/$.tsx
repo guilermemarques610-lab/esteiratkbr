@@ -2,6 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { product } from "@/data/products";
 import { ProductPage } from "@/components/store/ProductPage";
 import { usePresence } from "@/lib/analytics";
+import { useEffect } from "react";
+import { trackViewContent } from "@/lib/tiktok";
 
 /**
  * Rota "pega-tudo": qualquer endereço desconhecido (links de encurtador,
@@ -31,5 +33,8 @@ export const Route = createFileRoute("/$")({
 
 function CatchAll() {
   usePresence("produto");
+  useEffect(() => {
+    trackViewContent({ id: product.id, title: product.title, price: product.price });
+  }, []);
   return <ProductPage />;
 }
