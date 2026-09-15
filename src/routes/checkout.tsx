@@ -166,9 +166,23 @@ function validarCampo(id: FieldId, raw: string): string | null {
       if (!validarCPF(nums)) return "CPF inválido. Verifique o número.";
     } else if (!validarCNPJ(nums)) return "CNPJ inválido. Verifique o número.";
   } else if (id === "cep") {
-    if (v.replace(/\D/g, "").length !== 8) return "CEP deve ter 8 dígitos.";
+    if (!v) return "Informe seu CEP.";
+    if (v.replace(/\D/g, "").length !== 8) return "CEP inválido. O CEP deve ter 8 dígitos.";
   } else if (id === "numero") {
-    if (!v) return "Informe o número.";
+    if (!v) return 'Adicione o número da casa. Se não tem número, escreva "SN".';
+    if (v.length > 10) return "Número inválido. Informe apenas o número da casa.";
+  } else if (id === "endereco") {
+    if (!v) return "Endereço inválido. Informe o nome da rua ou avenida.";
+    if (v.length < 4) return "Endereço incompleto. Informe o nome completo da rua ou avenida.";
+  } else if (id === "estado") {
+    if (!v) return "Informe o estado (UF).";
+    if (!/^[A-Za-z]{2}$/.test(v)) return "Estado inválido. Use a sigla, ex: SP.";
+  } else if (id === "cidade") {
+    if (!v) return "Informe a cidade.";
+    if (v.length < 3) return "Cidade inválida. Verifique o nome da cidade.";
+  } else if (id === "bairro") {
+    if (!v) return "Informe o bairro.";
+    if (v.length < 3) return "Bairro inválido. Verifique o nome do bairro.";
   } else if (id !== "complemento") {
     if (!v) return `Informe ${FIELD_LABEL[id] ?? "o campo"}.`;
   }
