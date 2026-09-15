@@ -7,7 +7,6 @@ import {
   identifyTikTok,
   readClickIds,
   trackAddPaymentInfo,
-  trackCompletePayment,
   trackPlaceAnOrder,
 } from "@/lib/tiktok";
 import ticketImg from "@/assets/ticket.png";
@@ -69,6 +68,9 @@ const SHIPPING_OPTIONS = [
   { id: "1", titulo: "Sedex-Express", preco: 17.5, dias: 4 },
   { id: "2", titulo: "Correio", preco: 0, dias: 7 },
 ];
+
+/* Frete grátis vem pré-selecionado para o cliente ver o preço oficial. */
+const DEFAULT_SHIPPING = "2";
 
 const CHECKOUT_OFFERS = orderBumps;
 
@@ -181,16 +183,16 @@ function validarCampo(id: FieldId, raw: string): string | null {
     if (v.length > 10) return "Número inválido. Informe apenas o número da casa.";
   } else if (id === "endereco") {
     if (!v) return "Endereço inválido. Informe o nome da rua ou avenida.";
-    if (v.length < 4) return "Endereço incompleto. Informe o nome completo da rua ou avenida.";
+    if (v.length < 3) return "Endereço incompleto. Informe o nome completo da rua ou avenida.";
   } else if (id === "estado") {
     if (!v) return "Informe o estado (UF).";
     if (!/^[A-Za-z]{2}$/.test(v)) return "Estado inválido. Use a sigla, ex: SP.";
   } else if (id === "cidade") {
     if (!v) return "Informe a cidade.";
-    if (v.length < 3) return "Cidade inválida. Verifique o nome da cidade.";
+    if (v.length < 2) return "Cidade inválida. Verifique o nome da cidade.";
   } else if (id === "bairro") {
     if (!v) return "Informe o bairro.";
-    if (v.length < 3) return "Bairro inválido. Verifique o nome do bairro.";
+    if (v.length < 2) return "Bairro inválido. Verifique o nome do bairro.";
   } else if (id !== "complemento") {
     if (!v) return `Informe ${FIELD_LABEL[id] ?? "o campo"}.`;
   }
@@ -215,7 +217,7 @@ const ttkInput =
   "w-full border-0 border-b border-input bg-transparent py-2.5 text-[15px] outline-none transition-colors placeholder:text-border focus:border-brand";
 
 function CheckoutPage() {
-  const { items, subtotal, count, setQuantity, removeItem, addItem, clear } = useCart();
+  const { items, subtotal, count, setQuantity, removeItem, addItem } = useCart();
   const [placedStage, setPlacedStage] = useState<Stage>("checkout");
   usePresence(placedStage);
   const coupon = useCouponCountdown(5 * 60 * 60);
@@ -225,13 +227,14 @@ function CheckoutPage() {
   const [errors, setErrors] = useState<Partial<Record<FieldId, string>>>({});
   const [addressOpen, setAddressOpen] = useState(false);
   const [cepMsg, setCepMsg] = useState<{ text: string; kind: "info" | "ok" | "error" } | null>(null);
-  const [shipping, setShipping] = useState<string | null>(SHIPPING_OPTIONS[0]?.id ?? null);
+  const [shipping, setShipping] = useState<string | null>(DEFAULT_SHIPPING);
   const [shippingLoading, setShippingLoading] = useState(false);
   const [summaryOpen, setSummaryOpen] = useState(true);
   const [cardModal, setCardModal] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const [processing, setProcessing] = useState(false);
   const [placed, setPlaced] = useState(false);
+  const [orderId, setOrderId] = useState<string | null>(null);
   const [offerQuantities, setOfferQuantities] = useState<Record<string, number>>(() =>
     Object.fromEntries(CHECKOUT_OFFERS.map((offer) => [offer.id, 1])),
   );
@@ -306,7 +309,7 @@ function CheckoutPage() {
     setShippingLoading(true);
     setTimeout(() => {
       setShippingLoading(false);
-      setShipping((cur) => cur ?? SHIPPING_OPTIONS[0]?.id ?? null);
+      setShipping((cur) => cur ?? DEFAULT_SHIPPING);
     }, 500);
   };
 
@@ -317,7 +320,8 @@ function CheckoutPage() {
     carregarFretes();
   };
 
-  const finalizarCompra = () => {
+  const finalizarCompra = async () => {
+    if (processing) return;
     if (!validarTudo()) {
       setAddressOpen(true);
       return;
@@ -343,7 +347,6 @@ function CheckoutPage() {
     });
     trackAddPaymentInfo(tracked, total, "Pix");
     trackPlaceAnOrder(tracked, total);
-    trackCompletePayment(tracked, total);
     const pedido = {
       amount: total,
       items: items.map((item) => ({
@@ -354,20 +357,32 @@ function CheckoutPage() {
       customer: {
         nome: form.nome || saved?.nome || "",
         telefone: form.telefone || saved?.telefone || "",
+        email: form.email || saved?.email || "",
         cep: form.cep || saved?.cep || "",
         cidade: form.cidade || saved?.cidade || "",
         estado: form.estado || saved?.estado || "",
+        frete: shippingOption.titulo,
         ...readClickIds(),
       },
     };
-    void registrarPixGerado(pedido);
-    setTimeout(() => {
-      clear();
+    try {
+      const id = await registrarPixGerado(pedido);
+      setOrderId(id);
+    } catch {
+      // o pedido continua editável mesmo se o registro falhar
+    } finally {
       setProcessing(false);
       setPlaced(true);
       setPlacedStage("pagamento");
       window.scrollTo(0, 0);
-    }, 700);
+    }
+  };
+
+  const editarPedido = () => {
+    setPlaced(false);
+    setOrderId(null);
+    setPlacedStage("checkout");
+    window.scrollTo(0, 0);
   };
 
   const maskedPhone = (() => {
@@ -378,20 +393,48 @@ function CheckoutPage() {
 
   if (placed) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-page px-4">
-        <div className="w-full max-w-md rounded-2xl bg-background p-8 text-center shadow-sm">
+      <div className="min-h-screen bg-page px-4 py-8">
+        <div className="mx-auto w-full max-w-md rounded-2xl bg-background p-6 text-center shadow-sm">
           <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-brand-soft text-brand">
             <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M20 6L9 17l-5-5" />
             </svg>
           </span>
-          <h1 className="mt-4 text-lg font-bold">Pedido realizado!</h1>
+          <h1 className="mt-4 text-lg font-bold">Pedido gerado!</h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Obrigado pela compra. Você receberá as atualizações do pedido por e-mail.
+            Pague o Pix de <strong className="text-foreground">{currency(total)}</strong> para confirmar
+            sua compra. Você recebe as atualizações e o código de rastreio por e-mail.
           </p>
+          {orderId && (
+            <p className="mt-2 text-[11px] text-muted-foreground">
+              Pedido {orderId.slice(0, 8).toUpperCase()}
+            </p>
+          )}
+
+          <div className="mt-5 rounded-xl border border-dashed border-border p-4 text-left">
+            <p className="text-[13px] font-bold">Itens do pedido</p>
+            <ul className="mt-2 space-y-1">
+              {items.map((item) => (
+                <li key={item.id} className="flex justify-between gap-3 text-[12px]">
+                  <span className="min-w-0 flex-1 truncate text-muted-foreground">
+                    {item.title} × {item.quantity}
+                  </span>
+                  <span className="font-semibold">{currency(item.price * item.quantity)}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <button
+            type="button"
+            onClick={editarPedido}
+            className="mt-5 w-full rounded-full bg-brand py-3.5 text-sm font-bold text-brand-foreground"
+          >
+            Mudei de ideia — editar meu pedido
+          </button>
           <Link
             to="/"
-            className="mt-6 block rounded-full bg-brand py-3.5 text-sm font-bold text-brand-foreground"
+            className="mt-2.5 block rounded-full border border-border py-3.5 text-sm font-bold"
           >
             Voltar à loja
           </Link>
@@ -399,6 +442,7 @@ function CheckoutPage() {
       </div>
     );
   }
+
 
   return (
     <div className="min-h-screen bg-page text-[14px]">
@@ -731,12 +775,21 @@ function CheckoutPage() {
                          </div>
                        </div>
                      </div>
-                     <button
-                       className="mt-2.5 w-full rounded-md bg-success py-2.5 text-sm font-semibold text-brand-foreground"
-                       onClick={() => addItem({ id: offer.id, title: offer.title, image: offer.image, price: offer.price, originalPrice: offer.originalPrice }, quantity)}
-                     >
-                       Adicionar item
-                     </button>
+                     {inCart ? (
+                       <button
+                         className="mt-2.5 w-full rounded-md border border-border py-2.5 text-sm font-semibold"
+                         onClick={() => removeItem(offer.id)}
+                       >
+                         Remover item
+                       </button>
+                     ) : (
+                       <button
+                         className="mt-2.5 w-full rounded-md bg-success py-2.5 text-sm font-semibold text-brand-foreground"
+                         onClick={() => addItem({ id: offer.id, title: offer.title, image: offer.image, price: offer.price, originalPrice: offer.originalPrice }, quantity)}
+                       >
+                         Adicionar item
+                       </button>
+                     )}
                    </article>
                  );
                })}
@@ -866,7 +919,7 @@ function CheckoutPage() {
               <p className="text-[19px] font-extrabold leading-tight">{currency(total)}</p>
             </div>
             <button
-              onClick={finalizarCompra}
+              onClick={() => void finalizarCompra()}
               disabled={processing}
               className="shrink-0 rounded-full bg-brand px-7 py-3.5 text-[15px] font-bold text-brand-foreground disabled:opacity-70"
             >

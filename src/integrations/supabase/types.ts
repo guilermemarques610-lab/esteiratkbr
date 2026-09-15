@@ -14,39 +14,141 @@ export type Database = {
   }
   public: {
     Tables: {
+      email_queue: {
+        Row: {
+          body: string
+          created_at: string
+          error: string | null
+          id: string
+          order_id: string | null
+          send_at: string
+          sent_at: string | null
+          status: string
+          subject: string
+          template_id: string | null
+          to_email: string
+        }
+        Insert: {
+          body: string
+          created_at?: string
+          error?: string | null
+          id?: string
+          order_id?: string | null
+          send_at?: string
+          sent_at?: string | null
+          status?: string
+          subject: string
+          template_id?: string | null
+          to_email: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          error?: string | null
+          id?: string
+          order_id?: string | null
+          send_at?: string
+          sent_at?: string | null
+          status?: string
+          subject?: string
+          template_id?: string | null
+          to_email?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "email_queue_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "pix_orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "email_queue_template_id_fkey"
+            columns: ["template_id"]
+            isOneToOne: false
+            referencedRelation: "email_templates"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      email_templates: {
+        Row: {
+          body: string
+          created_at: string
+          delay_hours: number
+          enabled: boolean
+          id: string
+          name: string
+          position: number
+          subject: string
+          updated_at: string
+        }
+        Insert: {
+          body: string
+          created_at?: string
+          delay_hours?: number
+          enabled?: boolean
+          id?: string
+          name: string
+          position?: number
+          subject: string
+          updated_at?: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          delay_hours?: number
+          enabled?: boolean
+          id?: string
+          name?: string
+          position?: number
+          subject?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       pix_orders: {
         Row: {
           amount: number
           created_at: string
           customer: Json
+          email: string | null
           id: string
           items: Json
           paid_at: string | null
           provider: string | null
           session_id: string | null
           status: string
+          tracking_code: string | null
+          tracking_url: string | null
         }
         Insert: {
           amount?: number
           created_at?: string
           customer?: Json
+          email?: string | null
           id?: string
           items?: Json
           paid_at?: string | null
           provider?: string | null
           session_id?: string | null
           status?: string
+          tracking_code?: string | null
+          tracking_url?: string | null
         }
         Update: {
           amount?: number
           created_at?: string
           customer?: Json
+          email?: string | null
           id?: string
           items?: Json
           paid_at?: string | null
           provider?: string | null
           session_id?: string | null
           status?: string
+          tracking_code?: string | null
+          tracking_url?: string | null
         }
         Relationships: []
       }
@@ -119,21 +221,27 @@ export type Database = {
       tracking_settings: {
         Row: {
           id: string
+          tiktok_access_token: string | null
           tiktok_enabled: boolean
+          tiktok_events_api_enabled: boolean
           tiktok_pixel_id: string | null
           tiktok_test_event_code: string | null
           updated_at: string
         }
         Insert: {
           id?: string
+          tiktok_access_token?: string | null
           tiktok_enabled?: boolean
+          tiktok_events_api_enabled?: boolean
           tiktok_pixel_id?: string | null
           tiktok_test_event_code?: string | null
           updated_at?: string
         }
         Update: {
           id?: string
+          tiktok_access_token?: string | null
           tiktok_enabled?: boolean
+          tiktok_events_api_enabled?: boolean
           tiktok_pixel_id?: string | null
           tiktok_test_event_code?: string | null
           updated_at?: string
@@ -177,6 +285,7 @@ export type Database = {
         }
         Returns: string
       }
+      enqueue_order_emails: { Args: { _order_id: string }; Returns: number }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]

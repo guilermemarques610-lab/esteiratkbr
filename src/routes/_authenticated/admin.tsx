@@ -30,6 +30,7 @@ function AdminLayout() {
   const tabs = [
     { to: "/admin", label: "Visão geral" },
     { to: "/admin/pagamentos", label: "Checkout e Pix" },
+    { to: "/admin/emails", label: "E-mails e rastreio" },
   ] as const;
 
   return (

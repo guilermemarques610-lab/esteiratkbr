@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useTrackingSettings } from "@/components/Tracking";
 import { isPixelReady, trackClickButton } from "@/lib/tiktok";
@@ -12,7 +12,7 @@ const EVENTS = [
   { name: "InitiateCheckout", when: 'Ao clicar em "Finalizar compra" no carrinho' },
   { name: "AddPaymentInfo", when: "Ao confirmar o pedido no Pix" },
   { name: "PlaceAnOrder", when: "Quando o pedido é criado" },
-  { name: "CompletePayment", when: "Quando o Pix é registrado como pagamento" },
+  { name: "CompletePayment", when: "Quando o pagamento é confirmado — enviado pelo servidor" },
 ];
 
 export function TikTokPixelCard() {
@@ -21,8 +21,29 @@ export function TikTokPixelCard() {
   const [pixelId, setPixelId] = useState("");
   const [testCode, setTestCode] = useState("");
   const [enabled, setEnabled] = useState(true);
+  const [accessToken, setAccessToken] = useState("");
+  const [eventsApi, setEventsApi] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+
+  const serverSide = useQuery({
+    queryKey: ["tracking-settings", "server"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("tracking_settings")
+        .select("tiktok_access_token, tiktok_events_api_enabled")
+        .eq("id", "default")
+        .maybeSingle();
+      if (error) throw error;
+      return data;
+    },
+  });
+
+  useEffect(() => {
+    if (!serverSide.data) return;
+    setAccessToken(serverSide.data.tiktok_access_token ?? "");
+    setEventsApi(serverSide.data.tiktok_events_api_enabled ?? false);
+  }, [serverSide.data]);
 
   useEffect(() => {
     if (!settings.data) return;
@@ -42,6 +63,8 @@ export function TikTokPixelCard() {
         tiktok_pixel_id: id || null,
         tiktok_test_event_code: testCode.trim() || null,
         tiktok_enabled: enabled,
+        tiktok_access_token: accessToken.trim() || null,
+        tiktok_events_api_enabled: eventsApi,
         updated_at: new Date().toISOString(),
       });
       if (upsertError) throw upsertError;
@@ -91,6 +114,29 @@ export function TikTokPixelCard() {
             placeholder="TEST12345"
             className="mt-1 w-full rounded-lg border border-input bg-background px-3 py-2 text-[14px] outline-none focus:border-brand"
           />
+        </label>
+        <label className="text-sm font-medium sm:col-span-2">
+          Token da API de eventos (envio pelo servidor)
+          <input
+            value={accessToken}
+            onChange={(e) => setAccessToken(e.target.value)}
+            type="password"
+            placeholder="Cole o Access Token do Gerenciador de Eventos"
+            className="mt-1 w-full rounded-lg border border-input bg-background px-3 py-2 text-[14px] outline-none focus:border-brand"
+          />
+          <span className="mt-1 block text-[12px] font-normal text-muted-foreground">
+            Com ele, cada pagamento confirmado é enviado direto ao TikTok pelo servidor, sem depender
+            do navegador da cliente.
+          </span>
+        </label>
+        <label className="flex items-center gap-2 text-sm font-medium sm:col-span-2">
+          <input
+            type="checkbox"
+            checked={eventsApi}
+            onChange={(e) => setEventsApi(e.target.checked)}
+            className="h-4 w-4 accent-brand"
+          />
+          Enviar compras pagas pelo servidor
         </label>
         <label className="flex items-center gap-2 text-sm font-medium sm:col-span-2">
           <input
