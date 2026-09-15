@@ -56,6 +56,7 @@ function AdminOverview() {
   });
 
   const orders = useQuery({
+    enabled: admin.data === true,
     queryKey: ["admin", "orders"],
     refetchInterval: 10_000,
     queryFn: async (): Promise<OrderRow[]> => {
