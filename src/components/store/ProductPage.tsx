@@ -411,12 +411,12 @@ export function ProductPage() {
                   <Play className="h-8 w-8 fill-background/80 text-background/80" />
                 </span>
                 <span className="absolute inset-x-0 bottom-0 flex items-center gap-1.5 bg-gradient-to-t from-foreground/80 to-transparent p-2 text-left">
-                  <span
-                    className="grid h-5 w-5 shrink-0 place-items-center rounded-full text-[10px] font-bold text-background"
-                    style={{ backgroundColor: c.avatarColor }}
-                  >
-                    {c.name[0]}
-                  </span>
+                  <img
+                    src={c.avatar}
+                    alt={c.name}
+                    loading="lazy"
+                    className="h-5 w-5 shrink-0 rounded-full object-cover"
+                  />
                   <span className="min-w-0 truncate text-[10px] font-medium text-background">
                     {c.name}
                   </span>
@@ -448,12 +448,21 @@ export function ProductPage() {
             {visibleReviews.map((r, idx) => (
               <li key={`${r.name}-${idx}`}>
                 <div className="flex items-center gap-2">
-                  <span
-                    className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-xs font-bold text-background"
-                    style={{ backgroundColor: r.avatarColor }}
-                  >
-                    {r.name[0]?.toUpperCase()}
-                  </span>
+                  {r.avatar ? (
+                    <img
+                      src={r.avatar}
+                      alt={r.name}
+                      loading="lazy"
+                      className="h-8 w-8 shrink-0 rounded-full object-cover"
+                    />
+                  ) : (
+                    <span
+                      className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-xs font-bold text-background"
+                      style={{ backgroundColor: r.avatarColor }}
+                    >
+                      {r.name[0]?.toUpperCase()}
+                    </span>
+                  )}
                   <div className="min-w-0">
                     <p className="truncate text-[13px] font-bold">{r.name}</p>
                     <p className="text-[11px] text-review-date">{r.date}</p>
@@ -941,10 +950,16 @@ export function ProductPage() {
           </button>
           <div className="grid h-full place-items-center p-6 text-center">
             <div>
-              <img
-                src={product.creatorVideos[videoOpen]?.thumb}
-                alt={product.creatorVideos[videoOpen]?.name ?? "Criador"}
-                className="mx-auto max-h-[60vh] rounded-xl object-contain"
+              <video
+                key={product.creatorVideos[videoOpen]?.video}
+                src={product.creatorVideos[videoOpen]?.video}
+                poster={product.creatorVideos[videoOpen]?.thumb}
+                autoPlay
+                controls
+                loop
+                playsInline
+                preload="auto"
+                className="mx-auto max-h-[65vh] rounded-xl bg-foreground object-contain"
               />
               <p className="mt-3 text-sm font-semibold text-background">
                 {product.creatorVideos[videoOpen]?.name}
