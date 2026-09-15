@@ -837,7 +837,7 @@ export function ProductPage() {
               onClick={() => {
                 addCurrent(sheetQty);
                 setSheetOpen(false);
-                setCartOpen(true);
+                navigate({ to: "/carrinho" });
               }}
             >
               Adicionar ao carrinho
