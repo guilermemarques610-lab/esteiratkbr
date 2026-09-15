@@ -49,6 +49,22 @@ const CURRENCY = "BRL";
 let loadedPixelId: string | null = null;
 let testEventCode: string | null = null;
 
+/* ── Quais eventos vão para o TikTok ───────────────────────────────── */
+
+export type EventScope = "all" | "purchases";
+
+const PURCHASE_EVENTS = new Set<TikTokEvent>(["PlaceAnOrder", "CompletePayment"]);
+let eventScope: EventScope = "all";
+
+/** Define se o pixel envia o funil inteiro ou somente as compras. */
+export function setEventScope(scope: EventScope) {
+  eventScope = scope === "purchases" ? "purchases" : "all";
+}
+
+function allowed(event: TikTokEvent) {
+  return eventScope === "all" || PURCHASE_EVENTS.has(event);
+}
+
 /* ── Parâmetros de clique / anúncio (ttclid, utm, etc.) ─────────────── */
 
 export type ClickIds = Record<string, string>;
@@ -258,6 +274,7 @@ function send(event: TikTokEvent, params: Record<string, unknown>) {
 /** Dispara um evento padrão do TikTok Ads (guarda na fila se o pixel ainda não carregou). */
 export function trackTikTok(event: TikTokEvent, params: Record<string, unknown> = {}) {
   if (typeof window === "undefined") return;
+  if (!allowed(event)) return;
   const payload = { currency: CURRENCY, ...params };
   if (!isPixelReady()) {
     const item = { event, params: payload };

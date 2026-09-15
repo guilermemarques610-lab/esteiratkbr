@@ -2,12 +2,13 @@ import { useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useRouterState } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
-import { captureClickIds, loadTikTokPixel, trackPageView } from "@/lib/tiktok";
+import { captureClickIds, loadTikTokPixel, setEventScope, trackPageView } from "@/lib/tiktok";
 
 type Settings = {
   tiktok_pixel_id: string | null;
   tiktok_enabled: boolean;
   tiktok_test_event_code: string | null;
+  tiktok_event_scope: string | null;
 };
 
 export function useTrackingSettings() {
@@ -17,7 +18,7 @@ export function useTrackingSettings() {
     queryFn: async (): Promise<Settings | null> => {
       const { data, error } = await supabase
         .from("tracking_settings")
-        .select("tiktok_pixel_id, tiktok_enabled, tiktok_test_event_code")
+        .select("tiktok_pixel_id, tiktok_enabled, tiktok_test_event_code, tiktok_event_scope")
         .eq("id", "default")
         .maybeSingle();
       if (error) return null;
@@ -36,6 +37,11 @@ export function Tracking() {
   }, []);
 
   const pixelId = settings.data?.tiktok_enabled ? settings.data.tiktok_pixel_id : null;
+  const scope = settings.data?.tiktok_event_scope === "purchases" ? "purchases" : "all";
+
+  useEffect(() => {
+    setEventScope(scope);
+  }, [scope]);
 
   useEffect(() => {
     if (!pixelId) return;
