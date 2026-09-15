@@ -125,7 +125,7 @@ export function ProductPage() {
 
   const buyNow = () => {
     addCurrent(1);
-    navigate({ to: "/checkout" });
+    navigate({ to: "/carrinho" });
   };
 
   return (
@@ -201,7 +201,7 @@ export function ProductPage() {
               <span className="shrink-0 whitespace-nowrap text-[3.5cqw] font-extrabold leading-none text-deal-badge-foreground">
                 -{product.discountPercent}%
               </span>
-              <span className="whitespace-nowrap text-[4.5cqw] font-bold text-deal-badge-foreground">
+              <span className="whitespace-nowrap text-[4.5cqw] font-bold text-deal-foreground">
                 {currency(product.price)}
               </span>
               <img
@@ -210,7 +210,7 @@ export function ProductPage() {
                 className="-ml-[24px] mt-[2px] h-[11cqw] w-[11cqw] shrink-0 object-contain"
               />
             </div>
-            <span className="-mt-[3px] text-[3.2cqw] text-muted-foreground line-through">
+            <span className="-mt-[3px] text-[3.2cqw] text-white line-through">
               {currency(product.originalPrice)}
             </span>
           </div>
