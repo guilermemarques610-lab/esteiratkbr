@@ -149,6 +149,15 @@ export type Database = {
         }
         Returns: boolean
       }
+      touch_presence: {
+        Args: {
+          _path: string
+          _referrer?: string
+          _session_id: string
+          _stage: string
+        }
+        Returns: undefined
+      }
     }
     Enums: {
       app_role: "admin" | "user"
