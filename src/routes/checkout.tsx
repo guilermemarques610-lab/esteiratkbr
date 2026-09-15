@@ -549,13 +549,15 @@ function CheckoutPage() {
           </div>
 
 
-          <button
-            type="button"
-            onClick={editarPedido}
-            className="mt-5 w-full rounded-full bg-brand py-3.5 text-sm font-bold text-brand-foreground"
-          >
-            Mudei de ideia — editar meu pedido
-          </button>
+          {!pago && (
+            <button
+              type="button"
+              onClick={editarPedido}
+              className="mt-5 w-full rounded-full bg-brand py-3.5 text-sm font-bold text-brand-foreground"
+            >
+              Mudei de ideia — editar meu pedido
+            </button>
+          )}
           <Link
             to="/"
             className="mt-2.5 block rounded-full border border-border py-3.5 text-sm font-bold"
