@@ -410,7 +410,9 @@ function CheckoutPage() {
     trackAddPaymentInfo(tracked, total, "Pix");
     trackPlaceAnOrder(tracked, total);
     const pedido = {
+      sessionId: getSessionId(),
       amount: total,
+      shippingFee: shippingCost,
       items: items.map((item) => ({
         title: item.title,
         quantity: item.quantity,
@@ -420,7 +422,12 @@ function CheckoutPage() {
         nome: form.nome || saved?.nome || "",
         telefone: form.telefone || saved?.telefone || "",
         email: form.email || saved?.email || "",
+        documento: form.cpf || saved?.cpf || "",
         cep: form.cep || saved?.cep || "",
+        endereco: form.endereco || saved?.endereco || "",
+        numero: form.numero || saved?.numero || "",
+        complemento: form.complemento || saved?.complemento || "",
+        bairro: form.bairro || saved?.bairro || "",
         cidade: form.cidade || saved?.cidade || "",
         estado: form.estado || saved?.estado || "",
         frete: shippingOption.titulo,
@@ -428,10 +435,13 @@ function CheckoutPage() {
       },
     };
     try {
-      const id = await registrarPixGerado(pedido);
-      setOrderId(id);
+      const res = await gerarPix({ data: pedido });
+      setOrderId(res.orderId);
+      setPixCode(res.qrcode);
+      setPixAviso(res.aviso);
     } catch {
       // o pedido continua editável mesmo se o registro falhar
+      setPixAviso("Não foi possível gerar o Pix agora. Tente novamente em instantes.");
     } finally {
       setProcessing(false);
       setPlaced(true);
@@ -443,6 +453,9 @@ function CheckoutPage() {
   const editarPedido = () => {
     setPlaced(false);
     setOrderId(null);
+    setPixCode(null);
+    setPixAviso(null);
+    setPago(false);
     setPlacedStage("checkout");
     window.scrollTo(0, 0);
   };
