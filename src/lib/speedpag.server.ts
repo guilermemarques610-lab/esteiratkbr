@@ -18,6 +18,7 @@ export type SpeedpagCredentials = {
   publicKey: string;
   secretKey: string;
   environment: string;
+  webhookUrl: string | null;
 };
 
 type AdminClient = Awaited<
@@ -30,7 +31,7 @@ export async function getSpeedpagCredentials(
 ): Promise<SpeedpagCredentials | null> {
   const { data } = await supabaseAdmin
     .from("payment_apis")
-    .select("id, name, provider, environment, api_url, public_key, secret_key, enabled")
+    .select("id, name, provider, environment, api_url, public_key, secret_key, webhook_url, enabled")
     .eq("provider", "speedpag")
     .eq("enabled", true)
     .order("created_at", { ascending: false })
@@ -45,6 +46,7 @@ export async function getSpeedpagCredentials(
     publicKey: String(data.public_key),
     secretKey: String(data.secret_key),
     environment: String(data.environment ?? "producao"),
+    webhookUrl: data.webhook_url ? String(data.webhook_url) : null,
   };
 }
 

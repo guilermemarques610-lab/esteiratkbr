@@ -101,7 +101,9 @@ export const criarCobrancaPix = createServerFn({ method: "POST" })
           estado: data.customer['estado'],
         },
         externalRef: id,
-        postbackUrl: site ? `${site.replace(/\/+$/, "")}/api/public/webhooks/speedpag` : null,
+        postbackUrl:
+          creds.webhookUrl ??
+          (site ? `${site.replace(/\/+$/, "")}/api/public/webhooks/speedpag` : null),
       });
 
       await supabaseAdmin
