@@ -116,6 +116,30 @@ export type Database = {
         }
         Relationships: []
       }
+      tracking_settings: {
+        Row: {
+          id: string
+          tiktok_enabled: boolean
+          tiktok_pixel_id: string | null
+          tiktok_test_event_code: string | null
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          tiktok_enabled?: boolean
+          tiktok_pixel_id?: string | null
+          tiktok_test_event_code?: string | null
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          tiktok_enabled?: boolean
+          tiktok_pixel_id?: string | null
+          tiktok_test_event_code?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           created_at: string
