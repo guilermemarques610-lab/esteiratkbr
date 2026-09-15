@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { product } from "@/data/products";
 import { ProductPage } from "@/components/store/ProductPage";
+import { usePresence } from "@/lib/analytics";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -17,5 +18,6 @@ export const Route = createFileRoute("/")({
 });
 
 function Index() {
+  usePresence("produto");
   return <ProductPage />;
 }
