@@ -8,7 +8,7 @@ import tagLoja from "@/assets/tag-loja.png";
 export const Route = createFileRoute("/checkout")({
   head: () => ({
     meta: [
-      { title: "Resumo do pedido — Minha Loja Oficial" },
+      { title: "Finalização de Compra" },
       {
         name: "description",
         content:
@@ -60,6 +60,30 @@ const SHIPPING_OPTIONS = [
   { id: "0", titulo: "JadLog", preco: 25.5, dias: 2 },
   { id: "1", titulo: "Sedex-Express", preco: 17.5, dias: 4 },
   { id: "2", titulo: "Correio", preco: 0, dias: 7 },
+];
+
+const CHECKOUT_OFFERS = [
+  {
+    id: "necessaire-creamy",
+    title: "Nécessaire Creamy Skincare",
+    originalPrice: 60,
+    price: 24.9,
+    image: product.images[1] ?? product.images[0] ?? "",
+  },
+  {
+    id: "pore-refiner-pads",
+    title: "[Últimas Unidades] Creamy Skincare Pore Refiner 70 Pads",
+    originalPrice: 123,
+    price: 23.75,
+    image: product.images[2] ?? product.images[0] ?? "",
+  },
+  {
+    id: "duo-poros-extra",
+    title: "[Extra⚡] Duo para Poros - Ácido Glicólico + Ácido Mandélico",
+    originalPrice: 121,
+    price: 23.75,
+    image: product.images[1] ?? product.images[0] ?? "",
+  },
 ];
 
 const REQUIRED_FIELDS: FieldId[] = [
@@ -191,7 +215,7 @@ const ttkInput =
   "w-full border-0 border-b border-input bg-transparent py-2.5 text-[15px] outline-none transition-colors placeholder:text-border focus:border-brand";
 
 function CheckoutPage() {
-  const { items, subtotal, count, setQuantity, removeItem, clear } = useCart();
+  const { items, subtotal, count, setQuantity, removeItem, addItem, clear } = useCart();
   const coupon = useCouponCountdown(5 * 60 * 60);
 
   const [form, setForm] = useState<Address>(emptyAddress);
@@ -199,13 +223,16 @@ function CheckoutPage() {
   const [errors, setErrors] = useState<Partial<Record<FieldId, string>>>({});
   const [addressOpen, setAddressOpen] = useState(false);
   const [cepMsg, setCepMsg] = useState<{ text: string; kind: "info" | "ok" | "error" } | null>(null);
-  const [shipping, setShipping] = useState<string | null>(null);
+  const [shipping, setShipping] = useState<string | null>(SHIPPING_OPTIONS[0]?.id ?? null);
   const [shippingLoading, setShippingLoading] = useState(false);
   const [summaryOpen, setSummaryOpen] = useState(true);
   const [cardModal, setCardModal] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const [processing, setProcessing] = useState(false);
   const [placed, setPlaced] = useState(false);
+  const [offerQuantities, setOfferQuantities] = useState<Record<string, number>>(() =>
+    Object.fromEntries(CHECKOUT_OFFERS.map((offer) => [offer.id, 1])),
+  );
   const lastCep = useRef("");
 
   const showToast = (message: string) => {
@@ -424,7 +451,7 @@ function CheckoutPage() {
                   <polyline points="9 22 9 12 15 12 15 22" />
                 </svg>
                 <span className="text-[13px] font-semibold">
-                  {product.store.name} ({itemsLabel})
+                   Minha Loja ({itemsLabel})
                 </span>
                 <img src={tagLoja} alt="Loja Estrela" className="h-4 w-auto shrink-0" />
               </div>
@@ -433,10 +460,7 @@ function CheckoutPage() {
 
             {items.length === 0 ? (
               <p className="px-4 py-6 text-sm text-muted-foreground">
-                Seu carrinho está vazio.{" "}
-                <Link to="/" className="font-semibold text-brand">
-                  Voltar à loja
-                </Link>
+                 Seu carrinho está vazio.
               </p>
             ) : (
               items.map((item) => {
@@ -534,7 +558,7 @@ function CheckoutPage() {
           {/* DESCONTO */}
           <section className="mt-2 flex items-center gap-3 bg-background px-4 py-3">
             <img src={ticketImg} alt="" className="h-5 w-5 shrink-0 object-contain" />
-            <span className="flex-1 text-[13px] text-muted-foreground">Desconto da loja</span>
+             <span className="flex-1 text-[13px] text-muted-foreground">Desconto do TikTok Shop</span>
             <span className="rounded-full bg-brand px-3 py-[3px] text-xs font-bold text-brand-foreground">
               {currency(discount)}
             </span>
@@ -546,7 +570,7 @@ function CheckoutPage() {
               onClick={() => setSummaryOpen((v) => !v)}
               className="flex w-full items-center justify-between"
             >
-              <span className="text-sm font-bold">Resumo do carrinho ({itemsLabel})</span>
+               <span className="text-sm font-bold">Resumo do carrinho ({itemsLabel})</span>
               <svg
                 width="16"
                 height="16"
@@ -568,18 +592,16 @@ function CheckoutPage() {
                 </p>
                 <div className="mb-1.5 flex justify-between text-[13px]">
                   <span className="text-muted-foreground">Preço original</span>
-                  <span>{currency(subtotal)}</span>
+                   <span>{currency(originalTotal)}</span>
                 </div>
                 <div className="mb-3.5 flex justify-between text-[13px] font-medium text-brand">
                   <span>Desconto</span>
-                  <span>-{currency(discount)}</span>
+                   <span>{currency(discount)}</span>
                 </div>
-                {shippingOption && (
-                  <div className="mb-1 flex justify-between text-[13px]">
-                    <span className="text-muted-foreground">Frete</span>
-                    <span className="font-medium">{currency(shippingCost)}</span>
-                  </div>
-                )}
+                 <div className="mb-1 flex justify-between text-[13px]">
+                   <span className="text-muted-foreground">Frete</span>
+                   <span className="font-medium">{currency(shippingCost)}</span>
+                 </div>
               </div>
             )}
 
@@ -593,8 +615,7 @@ function CheckoutPage() {
           </section>
 
           {/* MÉTODO DE ENTREGA */}
-          {saved && (
-            <section className="mt-2 bg-background">
+           <section className="mt-2 bg-background">
               <div className="flex items-center gap-2 border-b border-muted px-4 pb-2 pt-3">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <rect x="1" y="3" width="15" height="13" />
@@ -605,7 +626,7 @@ function CheckoutPage() {
                 <span className="text-sm font-bold">Método de entrega</span>
               </div>
               <div className="flex flex-col gap-2 px-4 pb-3 pt-2">
-                {shippingLoading ? (
+                 {shippingLoading ? (
                   <div className="flex items-center gap-2 py-3 text-[13px] text-muted-foreground">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                       <circle cx="12" cy="12" r="10" />
@@ -637,7 +658,7 @@ function CheckoutPage() {
                               {opt.titulo}
                             </span>
                             <span className="mt-px block truncate text-[11px] text-muted-foreground">
-                              Entrega em até {opt.dias} dia{opt.dias > 1 ? "s" : ""} úteis
+                               Receba em até {opt.dias} dia{opt.dias > 1 ? "s" : ""} úteis
                             </span>
                           </span>
                         </span>
@@ -647,29 +668,47 @@ function CheckoutPage() {
                   })
                 )}
               </div>
-            </section>
-          )}
-          {!saved && (
-            <section className="mt-2 bg-background">
-              <div className="flex items-center gap-2 border-b border-muted px-4 pb-2 pt-3">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <rect x="1" y="3" width="15" height="13" />
-                  <polygon points="16 8 20 8 23 11 23 16 16 16 16 8" />
-                  <circle cx="5.5" cy="18.5" r="2.5" />
-                  <circle cx="18.5" cy="18.5" r="2.5" />
-                </svg>
-                <span className="text-sm font-bold">Método de entrega</span>
-              </div>
-              <div className="flex items-center gap-2 px-4 py-3 text-[13px] text-muted-foreground">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-                  <circle cx="12" cy="12" r="10" />
-                  <line x1="12" y1="8" x2="12" y2="12" />
-                  <line x1="12" y1="16" x2="12.01" y2="16" />
-                </svg>
-                Preencha o endereço para ver as opções
-              </div>
-            </section>
-          )}
+             </section>
+
+           <section className="mt-2 bg-background px-4 py-4">
+             <h3 className="mb-3 text-center text-sm font-semibold">
+               Acho que você vai gostar destas ofertas ;)
+             </h3>
+             <div className="space-y-3">
+               {CHECKOUT_OFFERS.map((offer) => {
+                 const quantity = offerQuantities[offer.id] ?? 1;
+                 const inCart = items.some((item) => item.id === offer.id);
+                 return (
+                   <article key={offer.id} className="rounded-lg border border-dashed border-border p-3">
+                     <div className="flex gap-3">
+                       <img src={offer.image} alt={offer.title} className="h-16 w-16 shrink-0 rounded bg-muted object-cover" />
+                       <div className="min-w-0 flex-1">
+                         <p className="line-clamp-2 text-sm font-semibold leading-snug">{offer.title}</p>
+                         <p className="mt-1 text-xs text-muted-foreground line-through">{currency(offer.originalPrice)}</p>
+                         <p className="text-sm font-bold">
+                           {currency(offer.price)} <span className="font-medium text-success">({currency(offer.originalPrice - offer.price)} OFF)</span>
+                         </p>
+                         <div className="mt-2 flex items-center justify-between">
+                           <div className="flex h-8 items-center overflow-hidden rounded-lg bg-muted">
+                             <button className="h-8 w-8" aria-label={`Diminuir ${offer.title}`} onClick={() => setOfferQuantities((current) => ({ ...current, [offer.id]: Math.max(1, quantity - 1) }))}>-</button>
+                             <span className="grid h-8 w-8 place-items-center text-xs">{quantity}</span>
+                             <button className="h-8 w-8" aria-label={`Aumentar ${offer.title}`} onClick={() => setOfferQuantities((current) => ({ ...current, [offer.id]: quantity + 1 }))}>+</button>
+                           </div>
+                           <span className="text-[11px] text-muted-foreground">{inCart ? "No carrinho" : "Nenhum no carrinho"}</span>
+                         </div>
+                       </div>
+                     </div>
+                     <button
+                       className="mt-2.5 w-full rounded-md bg-success py-2.5 text-sm font-semibold text-brand-foreground"
+                       onClick={() => addItem({ id: offer.id, title: offer.title, image: offer.image, price: offer.price, originalPrice: offer.originalPrice }, quantity)}
+                     >
+                       Adicionar item
+                     </button>
+                   </article>
+                 );
+               })}
+             </div>
+           </section>
 
           {/* PAGAMENTO */}
           <section className="mt-2 bg-background p-4">
