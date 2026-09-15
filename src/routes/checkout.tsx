@@ -1,8 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { currency, orderBumps, product } from "@/data/products";
 import { useCart } from "@/lib/cart";
-import { registrarPixGerado, usePresence, type Stage } from "@/lib/analytics";
+import { getSessionId, usePresence, type Stage } from "@/lib/analytics";
+import { criarCobrancaPix, consultarPagamentoPix } from "@/lib/pix.functions";
 import {
   identifyTikTok,
   readClickIds,
