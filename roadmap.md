@@ -11,5 +11,5 @@
 - [x] Pedido Pix registrado por função segura (visitante anônimo)
 - [x] Painel admin em modo noturno com textura (abas Visão geral, Checkout e Pix, API de pagamentos, E-mails e rastreio)
 - [x] Pixel: escolher entre enviar eventos completos ou somente compras pagas
-- [x] Aba "API de pagamentos": cadastro de APIs (Iron Pay, Speed Pag e outras) com chave secreta só no servidor
+- [x] Aba exclusiva da Speed Pag em /admin/api: chaves, teste de conexão (GET /company), ligar/desligar Pix real
 - [x] Speed Pag integrada: Pix real no checkout (QR Code + copia e cola), confirmação automática por postback e consulta

@@ -25,15 +25,18 @@ type AdminClient = Awaited<
   typeof import("@/integrations/supabase/client.server")
 >["supabaseAdmin"];
 
-/** Busca a API de pagamento ativa da SpeedPag cadastrada no painel. */
+/** Busca as chaves da SpeedPag cadastradas no painel (por padrão só se estiver ativa). */
 export async function getSpeedpagCredentials(
   supabaseAdmin: AdminClient,
+  options: { onlyEnabled?: boolean } = {},
 ): Promise<SpeedpagCredentials | null> {
-  const { data } = await supabaseAdmin
+  const onlyEnabled = options.onlyEnabled !== false;
+  let query = supabaseAdmin
     .from("payment_apis")
     .select("id, name, provider, environment, api_url, public_key, secret_key, webhook_url, enabled")
-    .eq("provider", "speedpag")
-    .eq("enabled", true)
+    .eq("provider", "speedpag");
+  if (onlyEnabled) query = query.eq("enabled", true);
+  const { data } = await query
     .order("created_at", { ascending: false })
     .limit(1)
     .maybeSingle();
@@ -201,3 +204,38 @@ export async function findPixCharge(creds: SpeedpagCredentials, chargeId: string
 }
 
 export { PAID as PAID_STATUSES };
+
+export type SpeedpagAccount = {
+  empresa: string;
+  documento: string | null;
+  pixLiberado: boolean;
+  apiBloqueada: boolean;
+  ipsPermitidos: string | null;
+  saldo: number | null;
+  aLiberar: number | null;
+};
+
+/** GET /company + GET /balance/available — usado para conferir as chaves. */
+export async function fetchAccount(creds: SpeedpagCredentials): Promise<SpeedpagAccount> {
+  const company = await request(creds, "/company", { method: "GET" });
+  const c = company?.data ?? company;
+  let saldo: number | null = null;
+  let aLiberar: number | null = null;
+  try {
+    const balance = await request(creds, "/balance/available", { method: "GET" });
+    const b = balance?.data ?? balance;
+    saldo = Number(b?.amount ?? 0) / 100;
+    aLiberar = Number(b?.waitingFunds ?? 0) / 100;
+  } catch {
+    saldo = null;
+  }
+  return {
+    empresa: String(c?.commercialName ?? c?.legalName ?? "conta Speed Pag"),
+    documento: c?.document?.number ? String(c.document.number) : null,
+    pixLiberado: Boolean(c?.permissions?.isPixAvailable),
+    apiBloqueada: Boolean(c?.apiBlocked ?? c?.blocked),
+    ipsPermitidos: c?.allowedIps ? String(c.allowedIps) : null,
+    saldo,
+    aLiberar,
+  };
+}
