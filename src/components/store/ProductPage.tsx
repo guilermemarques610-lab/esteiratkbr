@@ -732,6 +732,7 @@ export function ProductPage() {
             Chat
           </button>
           <button
+            data-testid="bar-add-to-cart"
             className="h-11 min-w-0 flex-1 rounded-full bg-muted text-[13px] font-bold leading-tight active:scale-[0.98]"
             onClick={() => setSheetOpen(true)}
           >
