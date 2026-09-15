@@ -862,11 +862,11 @@ export function ProductPage() {
 
             <button
               data-testid="sheet-add-to-cart"
-              className="mt-5 w-full rounded-full bg-brand py-3 text-sm font-bold text-brand-foreground"
+              className="mt-5 w-full rounded-full bg-brand py-3 text-sm font-bold text-brand-foreground transition active:scale-[0.99]"
               onClick={() => {
                 addCurrent(sheetQty);
                 setSheetOpen(false);
-                navigate({ to: "/carrinho" });
+                setSheetQty(1);
               }}
             >
               Adicionar ao carrinho
