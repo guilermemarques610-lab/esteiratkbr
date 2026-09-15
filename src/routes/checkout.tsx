@@ -218,7 +218,7 @@ const ttkInput =
   "w-full border-0 border-b border-input bg-transparent py-2.5 text-[15px] outline-none transition-colors placeholder:text-border focus:border-brand";
 
 function CheckoutPage() {
-  const { items, subtotal, count, setQuantity, removeItem, addItem, clear } = useCart();
+  const { items, subtotal, count, setQuantity, removeItem, addItem } = useCart();
   const [placedStage, setPlacedStage] = useState<Stage>("checkout");
   usePresence(placedStage);
   const coupon = useCouponCountdown(5 * 60 * 60);
