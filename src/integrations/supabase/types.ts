@@ -107,6 +107,51 @@ export type Database = {
         }
         Relationships: []
       }
+      payment_apis: {
+        Row: {
+          api_url: string | null
+          created_at: string
+          enabled: boolean
+          environment: string
+          id: string
+          name: string
+          notes: string | null
+          provider: string
+          public_key: string | null
+          secret_key: string | null
+          updated_at: string
+          webhook_url: string | null
+        }
+        Insert: {
+          api_url?: string | null
+          created_at?: string
+          enabled?: boolean
+          environment?: string
+          id?: string
+          name: string
+          notes?: string | null
+          provider?: string
+          public_key?: string | null
+          secret_key?: string | null
+          updated_at?: string
+          webhook_url?: string | null
+        }
+        Update: {
+          api_url?: string | null
+          created_at?: string
+          enabled?: boolean
+          environment?: string
+          id?: string
+          name?: string
+          notes?: string | null
+          provider?: string
+          public_key?: string | null
+          secret_key?: string | null
+          updated_at?: string
+          webhook_url?: string | null
+        }
+        Relationships: []
+      }
       pix_orders: {
         Row: {
           amount: number
@@ -223,6 +268,7 @@ export type Database = {
           id: string
           tiktok_access_token: string | null
           tiktok_enabled: boolean
+          tiktok_event_scope: string
           tiktok_events_api_enabled: boolean
           tiktok_pixel_id: string | null
           tiktok_test_event_code: string | null
@@ -232,6 +278,7 @@ export type Database = {
           id?: string
           tiktok_access_token?: string | null
           tiktok_enabled?: boolean
+          tiktok_event_scope?: string
           tiktok_events_api_enabled?: boolean
           tiktok_pixel_id?: string | null
           tiktok_test_event_code?: string | null
@@ -241,6 +288,7 @@ export type Database = {
           id?: string
           tiktok_access_token?: string | null
           tiktok_enabled?: boolean
+          tiktok_event_scope?: string
           tiktok_events_api_enabled?: boolean
           tiktok_pixel_id?: string | null
           tiktok_test_event_code?: string | null
