@@ -475,14 +475,62 @@ function CheckoutPage() {
               <path d="M20 6L9 17l-5-5" />
             </svg>
           </span>
-          <h1 className="mt-4 text-lg font-bold">Pedido gerado!</h1>
+          <h1 className="mt-4 text-lg font-bold">
+            {pago ? "Pagamento confirmado!" : "Pedido gerado!"}
+          </h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Pague o Pix de <strong className="text-foreground">{currency(total)}</strong> para confirmar
-            sua compra. Você recebe as atualizações e o código de rastreio por e-mail.
+            {pago ? (
+              <>
+                Recebemos seu pagamento de{" "}
+                <strong className="text-foreground">{currency(total)}</strong>. Em instantes você
+                recebe a confirmação e o código de rastreio por e-mail.
+              </>
+            ) : (
+              <>
+                Pague o Pix de <strong className="text-foreground">{currency(total)}</strong> para
+                confirmar sua compra. Você recebe as atualizações e o código de rastreio por e-mail.
+              </>
+            )}
           </p>
           {orderId && (
             <p className="mt-2 text-[11px] text-muted-foreground">
               Pedido {orderId.slice(0, 8).toUpperCase()}
+            </p>
+          )}
+
+          {!pago && pixCode && (
+            <div className="mt-5 rounded-xl border border-border p-4">
+              {pixImage ? (
+                <img
+                  src={pixImage}
+                  alt="QR Code do Pix para pagar o pedido"
+                  className="mx-auto h-44 w-44 rounded-lg"
+                />
+              ) : (
+                <p className="text-[12px] text-muted-foreground">Gerando o QR Code...</p>
+              )}
+              <p className="mt-3 text-[12px] font-semibold">
+                Escaneie o QR Code no app do seu banco ou use o Pix copia e cola:
+              </p>
+              <p className="mt-2 break-all rounded-lg bg-page p-2.5 text-left text-[10px] leading-relaxed text-muted-foreground">
+                {pixCode}
+              </p>
+              <button
+                type="button"
+                onClick={copiarPix}
+                className="mt-3 w-full rounded-full bg-pix py-3 text-sm font-bold text-white"
+              >
+                {pixCopiado ? "Código copiado!" : "Copiar código Pix"}
+              </button>
+              <p className="mt-2 text-[11px] text-muted-foreground">
+                A confirmação é automática — deixe esta tela aberta após pagar.
+              </p>
+            </div>
+          )}
+
+          {!pago && pixAviso && (
+            <p className="mt-4 rounded-lg bg-page p-3 text-[12px] text-muted-foreground">
+              {pixAviso}
             </p>
           )}
 
@@ -499,6 +547,7 @@ function CheckoutPage() {
               ))}
             </ul>
           </div>
+
 
           <button
             type="button"
