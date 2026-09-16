@@ -13,3 +13,4 @@
 - [x] Pixel: escolher entre enviar eventos completos ou somente compras pagas
 - [x] Aba exclusiva da Speed Pag em /admin/api: chaves, teste de conexão (GET /company), ligar/desligar Pix real
 - [x] Speed Pag integrada: Pix real no checkout (QR Code + copia e cola), confirmação automática por postback e consulta
+- [x] Kit de recuperação autônomo: loja + fotos reais em public/media + banco + credenciais + instruções para recriar em outro Lovable
