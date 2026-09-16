@@ -810,13 +810,20 @@ export function ProductPage() {
           <button
             data-testid="bar-add-to-cart"
             className="h-11 min-w-0 flex-1 rounded-full bg-muted text-[13px] font-bold leading-tight active:scale-[0.98]"
-            onClick={() => setSheetOpen(true)}
+            onClick={() => {
+              setSheetMode("cart");
+              setSheetOpen(true);
+            }}
           >
             Adicionar ao carrinho
           </button>
           <button
             className="h-11 min-w-0 flex-1 rounded-full bg-brand text-[13px] font-bold text-brand-foreground transition active:scale-[0.98] disabled:opacity-70"
-            onClick={buyNow}
+            onClick={() => {
+              trackClickButton("Comprar agora");
+              setSheetMode("buy");
+              setSheetOpen(true);
+            }}
             disabled={busy}
           >
             {busy ? "Abrindo checkout..." : "Comprar agora"}
@@ -826,11 +833,17 @@ export function ProductPage() {
 
         {/* Feedback: adicionado ao carrinho */}
         {added && (
-          <div className="pointer-events-none fixed bottom-24 left-1/2 z-40 -translate-x-1/2 px-4">
-            <div className="flex w-max items-center gap-2 whitespace-nowrap rounded-xl bg-toast px-4 py-2.5 text-[13px] font-semibold text-toast-foreground shadow-lg">
-              <Check className="h-4 w-4 text-success" />
-              Produto adicionado ao carrinho
-            </div>
+          <div className="fixed bottom-24 left-1/2 z-40 w-full max-w-md -translate-x-1/2 px-4">
+            <Link
+              to="/carrinho"
+              className="flex items-center gap-2 rounded-xl bg-toast px-4 py-3 text-[13px] font-semibold text-toast-foreground shadow-lg"
+            >
+              <Check className="h-4 w-4 shrink-0 text-success" />
+              <span className="min-w-0 flex-1">
+                Produto adicionado! Clique no carrinho para finalizar sua compra
+              </span>
+              <ShoppingCart className="h-4 w-4 shrink-0" />
+            </Link>
           </div>
         )}
 
