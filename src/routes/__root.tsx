@@ -13,6 +13,7 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { CartProvider } from "../lib/cart";
 import { Tracking } from "../components/Tracking";
+import { ProductPage } from "../components/store/ProductPage";
 
 /**
  * Nunca mostrar 404: qualquer endereço desconhecido abre a loja, para que links
