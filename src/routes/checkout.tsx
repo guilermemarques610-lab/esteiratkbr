@@ -420,6 +420,8 @@ function CheckoutPage() {
     });
     trackAddPaymentInfo(tracked, total, "Pix");
     trackPlaceAnOrder(tracked, total);
+    pedidoTracked.current = tracked;
+    pedidoValor.current = total;
     const pedido = {
       sessionId: getSessionId(),
       amount: total,
