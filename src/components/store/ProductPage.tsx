@@ -243,7 +243,14 @@ export function ProductPage() {
 
         {/* Price banner: imagem full width + preços por cima */}
         <div className="@container relative block overflow-hidden rounded-[10px]">
-          <img src={priceBand} alt="" className="block h-auto w-full" />
+          <img
+            src={priceBand}
+            alt=""
+            width={1774}
+            height={308}
+            decoding="async"
+            className="block h-auto w-full"
+          />
           <button
             className="absolute inset-0 h-full w-full"
             aria-label="Oficial · 100% autêntico · Devoluções gratuitas"
@@ -375,6 +382,10 @@ export function ProductPage() {
                 <img
                   src={color.image}
                   alt={`Sofá ${color.name}`}
+                  loading="lazy"
+                  decoding="async"
+                  width={200}
+                  height={200}
                   className="aspect-square w-full rounded object-cover"
                 />
                 <span className="mt-1 block min-h-7 text-[10px] font-semibold leading-tight">
@@ -917,6 +928,8 @@ export function ProductPage() {
               <img
                 src={product.variations[variation]?.image ?? product.images[0]}
                 alt={product.title}
+                loading="lazy"
+                decoding="async"
                 className="h-20 w-20 shrink-0 rounded-lg bg-muted object-contain"
               />
               <div className="min-w-0 flex-1">
@@ -964,7 +977,13 @@ export function ProductPage() {
                         : "border-border"
                     }`}
                   >
-                    <img src={v.image} alt={v.name} className="h-10 w-10 rounded object-cover" />
+                    <img
+                      src={v.image}
+                      alt={v.name}
+                      loading="lazy"
+                      decoding="async"
+                      className="h-10 w-10 rounded object-cover"
+                    />
                     <span className="min-w-0 flex-1 leading-tight">{v.name}</span>
                   </button>
                 ))}
