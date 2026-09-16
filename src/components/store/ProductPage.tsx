@@ -127,6 +127,7 @@ export function ProductPage() {
   };
 
   const addCurrent = (qty = 1) => {
+    endDirectPurchase();
     addItem(
       {
         id: product.id,
