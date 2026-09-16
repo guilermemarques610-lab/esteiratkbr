@@ -1,8 +1,12 @@
 import { useEffect } from "react";
 
 /**
- * Trava de zoom: impede gesto de pinça (iOS Safari) e mantém a janela
- * visual sempre sem deslocamento/zoom residual depois de digitar em campos.
+ * Trava apenas o gesto de pinça (iOS Safari).
+ *
+ * IMPORTANTE: não mexer no scroll da página. A versão anterior chamava
+ * window.scrollTo(0, 0) quando a "visual viewport" mudava — e no celular ela
+ * muda a cada rolagem (barra de endereço aparecendo/escondendo), o que jogava
+ * o visitante de volta para o topo no meio da página.
  */
 export function NoZoom() {
   useEffect(() => {
@@ -11,23 +15,10 @@ export function NoZoom() {
     document.addEventListener("gesturechange", blockGesture);
     document.addEventListener("gestureend", blockGesture);
 
-    const vv = window.visualViewport;
-    const resetView = () => {
-      if (vv && (vv.scale !== 1 || vv.offsetLeft !== 0 || vv.offsetTop !== 0)) {
-        window.scrollTo(0, 0);
-      }
-    };
-    vv?.addEventListener("scroll", resetView);
-    vv?.addEventListener("resize", resetView);
-    window.addEventListener("focusout", resetView);
-
     return () => {
       document.removeEventListener("gesturestart", blockGesture);
       document.removeEventListener("gesturechange", blockGesture);
       document.removeEventListener("gestureend", blockGesture);
-      vv?.removeEventListener("scroll", resetView);
-      vv?.removeEventListener("resize", resetView);
-      window.removeEventListener("focusout", resetView);
     };
   }, []);
 
