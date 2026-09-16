@@ -771,7 +771,7 @@ export function ProductPage() {
             onClick={buyNow}
             disabled={busy}
           >
-            {busy ? "Indo ao carrinho..." : "Comprar agora"}
+            {busy ? "Abrindo checkout..." : "Comprar agora"}
             <span className="block text-[10px] font-normal opacity-90">Sem juros</span>
           </button>
         </div>
