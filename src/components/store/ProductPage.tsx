@@ -1093,6 +1093,7 @@ export function ProductPage() {
                 className="mt-4 rounded-full bg-brand px-8 py-2.5 text-sm font-bold text-brand-foreground"
                 onClick={() => {
                   setVideoOpen(null);
+                  setSheetMode("buy");
                   setSheetOpen(true);
                 }}
               >
