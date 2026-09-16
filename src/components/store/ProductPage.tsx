@@ -94,7 +94,16 @@ export function ProductPage() {
   const [photoOpen, setPhotoOpen] = useState<string | null>(null);
   const [added, setAdded] = useState(false);
   const [busy, setBusy] = useState(false);
-  const { items, count, subtotal, addItem, removeItem, setQuantity } = useCart();
+  const {
+    cartItems: items,
+    cartCount: count,
+    addItem,
+    removeItem,
+    setQuantity,
+    startDirectPurchase,
+    endDirectPurchase,
+  } = useCart();
+  const subtotal = items.reduce((acc, i) => acc + i.price * i.quantity, 0);
   const navigate = useNavigate();
   const sectionRefs = useRef<Record<string, HTMLElement | null>>({});
   const galleryRef = useRef<HTMLDivElement | null>(null);
