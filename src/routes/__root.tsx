@@ -12,7 +12,7 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { CartProvider } from "../lib/cart";
 import { Tracking } from "../components/Tracking";
-import { CanonicalHost } from "../components/CanonicalHost";
+import { CanonicalHost, CANONICAL_URL, OWN_HOSTS } from "../components/CanonicalHost";
 import { ProductPage } from "../components/store/ProductPage";
 
 /**
@@ -81,7 +81,27 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
       { rel: "icon", href: "/favicon.png", type: "image/png" },
     ],
+    scripts: [
+      {
+        // Salto imediato para o domínio oficial (antes de qualquer clique).
+        // Roda no <head>, então o visitante nunca fica numa página "morta"
+        // servida por proxy de cloaker/encurtador.
+        children: `(function(){try{
+var CANON=${JSON.stringify(CANONICAL_URL)},OWN=${JSON.stringify(OWN_HOSTS)};
+var h=location.hostname.toLowerCase();
+var own=h==="localhost"||h==="127.0.0.1"||/\\.lovable\\.app$/.test(h)||/\\.lovableproject\\.com$/.test(h)||OWN.some(function(d){return h===d||h.indexOf("."+d)===h.length-d.length-1});
+var framed=false;try{framed=window.top!==window.self}catch(e){framed=true}
+if(own&&!framed)return;
+var k="store-canonical-jump",now=Date.now();
+try{var last=parseInt(sessionStorage.getItem(k)||"0",10);if(now-last<4000)return;sessionStorage.setItem(k,String(now))}catch(e){}
+var t=CANON.replace(/\\/+$/,"")+location.pathname+location.search+location.hash;
+if(framed){try{window.top.location.replace(t);return}catch(e){}}
+location.replace(t);
+}catch(e){}})();`,
+      },
+    ],
   }),
+
   shellComponent: RootShell,
   component: RootComponent,
   notFoundComponent: NotFoundComponent,
