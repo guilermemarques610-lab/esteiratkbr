@@ -84,6 +84,7 @@ export function ProductPage() {
   const [shareOpen, setShareOpen] = useState(false);
   const [sheetOpen, setSheetOpen] = useState(false);
   const [sheetQty, setSheetQty] = useState(1);
+  const [sheetMode, setSheetMode] = useState<"cart" | "buy">("cart");
   const [variation, setVariation] = useState(0);
   const [descExpanded, setDescExpanded] = useState(false);
   const [reviewsExpanded, setReviewsExpanded] = useState(false);
@@ -126,43 +127,49 @@ export function ProductPage() {
     sectionRefs.current[tab]?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
-  const addCurrent = (qty = 1) => {
-    endDirectPurchase();
-    addItem(
-      {
-        id: product.id,
-        title: product.title,
-        image: product.images[0] ?? "",
-        price: product.price,
-        originalPrice: product.originalPrice,
-      },
-      qty,
-    );
-    trackAddToCart({ id: product.id, title: product.title, price: product.price, quantity: qty });
-    setAdded(true);
-    if (addedTimer.current) clearTimeout(addedTimer.current);
-    addedTimer.current = setTimeout(() => setAdded(false), 2200);
+  const selectedColor = product.variations[variation] ?? product.variations[0];
+  const galleryImages =
+    selectedColor?.images && selectedColor.images.length > 0
+      ? selectedColor.images
+      : product.images;
+
+  /** Troca de cor: galeria volta para a primeira foto da cor escolhida. */
+  const selectColor = (i: number) => {
+    setVariation(i);
+    setSlide(0);
+    galleryRef.current?.scrollTo({ left: 0, behavior: "smooth" });
   };
 
-  const buyNow = () => {
+  const colorItem = () => ({
+    id: `${product.id}-${variation}`,
+    title: `${product.title} — Cor: ${selectedColor?.name ?? ""}`,
+    image: galleryImages[0] ?? product.images[0] ?? "",
+    price: product.price,
+    originalPrice: product.originalPrice,
+  });
+
+  const addCurrent = (qty = 1) => {
+    endDirectPurchase();
+    const item = colorItem();
+    addItem(item, qty);
+    trackAddToCart({ id: item.id, title: item.title, price: product.price, quantity: qty });
+    setAdded(true);
+    if (addedTimer.current) clearTimeout(addedTimer.current);
+    addedTimer.current = setTimeout(() => setAdded(false), 3200);
+  };
+
+  const buyNow = (qty = 1) => {
     if (busy) return;
     setBusy(true);
     trackClickButton("Comprar agora");
-    startDirectPurchase(
-      {
-        id: product.id,
-        title: product.title,
-        image: product.images[0] ?? "",
-        price: product.price,
-        originalPrice: product.originalPrice,
-      },
-      1,
-    );
+    const item = colorItem();
+    startDirectPurchase(item, qty);
     trackInitiateCheckout([
-      { id: product.id, title: product.title, price: product.price, quantity: 1 },
+      { id: item.id, title: item.title, price: product.price, quantity: qty },
     ]);
     void navigate({ to: "/checkout", search: (prev) => prev });
   };
+
 
   return (
     <div className="min-h-screen bg-muted/60">
@@ -202,16 +209,16 @@ export function ProductPage() {
               setSlide(Math.round(el.scrollLeft / el.clientWidth));
             }}
           >
-            {product.images.map((src, i) => (
+            {galleryImages.map((src, i) => (
               <button
-                key={i}
+                key={src}
                 className="aspect-square w-full shrink-0 snap-center"
                 onClick={() => setPhotoOpen(src)}
                 aria-label={`Ampliar imagem ${i + 1}`}
               >
                 <img
                   src={src}
-                  alt={product.title}
+                  alt={`${product.title} — ${selectedColor?.name ?? ""}`}
                   className="h-full w-full object-contain"
                   width={1024}
                   height={1024}
@@ -220,7 +227,7 @@ export function ProductPage() {
             ))}
           </div>
           <span className="absolute bottom-3 right-3 rounded-full bg-foreground/60 px-2 py-0.5 text-[11px] text-background">
-            {slide + 1}/{product.images.length}
+            {slide + 1}/{galleryImages.length}
           </span>
         </div>
 
@@ -313,28 +320,30 @@ export function ProductPage() {
           <span className="min-w-0 flex-1">Devoluções gratuitas em 30 dias • Cancelamento fácil</span>
         </button>
 
-        {/* Variações */}
+        {/* Variações (cor) */}
         <button
+          data-testid="open-colors"
           className="flex w-full items-center gap-3 px-4 pb-2 pt-1 text-left"
-          onClick={() => setSheetOpen(true)}
+          onClick={() => {
+            setSheetMode("cart");
+            setSheetOpen(true);
+          }}
         >
           <span className="grid h-4 w-4 shrink-0 grid-cols-2 gap-0.5 opacity-60">
             {Array.from({ length: 4 }).map((_, i) => (
               <span key={i} className="rounded-[1px] bg-foreground" />
             ))}
           </span>
-          <span className="flex gap-1.5">
-            {product.variations.map((v) => (
-              <img
-                key={v.name}
-                src={v.image}
-                alt={v.name}
-                className="h-10 w-10 rounded-lg bg-muted object-cover"
-              />
-            ))}
-          </span>
-          <span className="text-sm text-muted-foreground">
-            {product.variations.length} opções disponíveis
+          <img
+            src={selectedColor?.image}
+            alt={selectedColor?.name}
+            className="h-10 w-10 shrink-0 rounded-lg bg-muted object-cover"
+          />
+          <span className="min-w-0 flex-1">
+            <span className="block truncate text-sm font-semibold">{selectedColor?.name}</span>
+            <span className="block text-xs text-muted-foreground">
+              {product.variations.length} opções disponíveis
+            </span>
           </span>
           <ChevronRight className="ml-auto h-5 w-5 shrink-0 text-muted-foreground" />
         </button>
@@ -801,13 +810,20 @@ export function ProductPage() {
           <button
             data-testid="bar-add-to-cart"
             className="h-11 min-w-0 flex-1 rounded-full bg-muted text-[13px] font-bold leading-tight active:scale-[0.98]"
-            onClick={() => setSheetOpen(true)}
+            onClick={() => {
+              setSheetMode("cart");
+              setSheetOpen(true);
+            }}
           >
             Adicionar ao carrinho
           </button>
           <button
             className="h-11 min-w-0 flex-1 rounded-full bg-brand text-[13px] font-bold text-brand-foreground transition active:scale-[0.98] disabled:opacity-70"
-            onClick={buyNow}
+            onClick={() => {
+              trackClickButton("Comprar agora");
+              setSheetMode("buy");
+              setSheetOpen(true);
+            }}
             disabled={busy}
           >
             {busy ? "Abrindo checkout..." : "Comprar agora"}
@@ -817,11 +833,17 @@ export function ProductPage() {
 
         {/* Feedback: adicionado ao carrinho */}
         {added && (
-          <div className="pointer-events-none fixed bottom-24 left-1/2 z-40 -translate-x-1/2 px-4">
-            <div className="flex w-max items-center gap-2 whitespace-nowrap rounded-xl bg-toast px-4 py-2.5 text-[13px] font-semibold text-toast-foreground shadow-lg">
-              <Check className="h-4 w-4 text-success" />
-              Produto adicionado ao carrinho
-            </div>
+          <div className="fixed bottom-24 left-1/2 z-40 w-full max-w-md -translate-x-1/2 px-4">
+            <Link
+              to="/carrinho"
+              className="flex items-center gap-2 rounded-xl bg-toast px-4 py-3 text-[13px] font-semibold text-toast-foreground shadow-lg"
+            >
+              <Check className="h-4 w-4 shrink-0 text-success" />
+              <span className="min-w-0 flex-1">
+                Produto adicionado! Clique no carrinho para finalizar sua compra
+              </span>
+              <ShoppingCart className="h-4 w-4 shrink-0" />
+            </Link>
           </div>
         )}
 
@@ -889,19 +911,23 @@ export function ProductPage() {
 
             <div className="mt-4">
               <p className="text-[13px] font-bold">
-                Opções <span className="font-normal text-muted-foreground">(1)</span>
+                Escolha a cor:{" "}
+                <span className="font-normal text-muted-foreground">{selectedColor?.name}</span>
               </p>
-              <div className="mt-2 flex flex-wrap gap-2">
+              <div className="mt-2 grid grid-cols-2 gap-2">
                 {product.variations.map((v, i) => (
                   <button
                     key={v.name}
-                    onClick={() => setVariation(i)}
-                    className={`flex items-center gap-2 rounded-lg border p-1.5 pr-3 text-left text-[11px] ${
-                      variation === i ? "border-brand text-brand" : "border-border"
+                    data-testid={`color-${i}`}
+                    onClick={() => selectColor(i)}
+                    className={`flex items-center gap-2 rounded-lg border p-1.5 pr-2 text-left text-[11px] ${
+                      variation === i
+                        ? "border-2 border-brand font-bold text-brand"
+                        : "border-border"
                     }`}
                   >
                     <img src={v.image} alt={v.name} className="h-10 w-10 rounded object-cover" />
-                    <span className="max-w-[140px]">{v.name}</span>
+                    <span className="min-w-0 flex-1 leading-tight">{v.name}</span>
                   </button>
                 ))}
               </div>
@@ -930,14 +956,25 @@ export function ProductPage() {
 
             <button
               data-testid="sheet-add-to-cart"
-              className="mt-5 w-full rounded-full bg-brand py-3 text-sm font-bold text-brand-foreground transition active:scale-[0.99]"
+              className="mt-5 w-full rounded-full bg-brand py-3 text-sm font-bold text-brand-foreground transition active:scale-[0.99] disabled:opacity-70"
+              disabled={busy}
               onClick={() => {
+                if (sheetMode === "buy") {
+                  buyNow(sheetQty);
+                  setSheetOpen(false);
+                  setSheetQty(1);
+                  return;
+                }
                 addCurrent(sheetQty);
                 setSheetOpen(false);
                 setSheetQty(1);
               }}
             >
-              Adicionar ao carrinho
+              {sheetMode === "buy"
+                ? busy
+                  ? "Abrindo checkout..."
+                  : "Comprar agora"
+                : "Adicionar ao carrinho"}
             </button>
           </div>
         </div>
@@ -1056,6 +1093,7 @@ export function ProductPage() {
                 className="mt-4 rounded-full bg-brand px-8 py-2.5 text-sm font-bold text-brand-foreground"
                 onClick={() => {
                   setVideoOpen(null);
+                  setSheetMode("buy");
                   setSheetOpen(true);
                 }}
               >
