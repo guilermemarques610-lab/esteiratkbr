@@ -384,12 +384,12 @@ function CheckoutPage() {
 
   const finalizarCompra = async () => {
     if (processing) return;
-    if (!validarTudo()) {
-      setAddressOpen(true);
+    if (items.length === 0) {
+      showToast("Seu carrinho está vazio. Adicione um produto para continuar.");
       return;
     }
-    if (items.length === 0) {
-      showToast("Seu carrinho está vazio");
+    if (!validarTudo()) {
+      setAddressOpen(true);
       return;
     }
     if (!shippingOption) {
