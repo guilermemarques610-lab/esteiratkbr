@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { currency, orderBumps, product } from "@/data/products";
 import { useCart } from "@/lib/cart";
 import { getSessionId, usePresence, type Stage } from "@/lib/analytics";
@@ -216,7 +216,7 @@ function useCouponCountdown(seconds: number) {
 }
 
 const ttkInput =
-  "w-full border-0 border-b border-input bg-transparent py-2.5 text-[15px] outline-none transition-colors placeholder:text-border focus:border-brand";
+  "w-full border-0 border-b border-input bg-transparent py-2 text-[15px] outline-none transition-colors placeholder:text-muted-foreground/80 focus:border-brand";
 
 function CheckoutPage() {
   const { items, subtotal, count, setQuantity, removeItem, addItem } = useCart();
@@ -1088,21 +1088,24 @@ function CheckoutPage() {
               <div className="bg-background">
                 <Field
                   id="nome"
-                  placeholder="Nome completo"
+                  label="Nome completo"
+                  placeholder="Ex.: Maria Silva"
                   value={form.nome}
                   error={errors.nome}
                   onChange={(v) => setField("nome", v)}
                   onBlur={() => blurField("nome")}
                 />
-                <div className="border-b border-muted px-4 py-3.5">
+                <div className="border-b border-muted px-4 py-3">
+                  <FieldLabel htmlFor="telefone">Número de telefone (WhatsApp)</FieldLabel>
                   <div className="flex items-center gap-2">
                     <span className="shrink-0 text-sm font-medium">BR +55</span>
                     <span className="h-5 w-px shrink-0 bg-border" />
                     <input
+                      id="telefone"
                       type="tel"
                       inputMode="numeric"
-                      placeholder="Número de telefone"
-                      className="w-full border-0 bg-transparent p-0 text-[15px] outline-none placeholder:text-border"
+                      placeholder="Ex.: (11) 98765-4321"
+                      className="w-full border-0 bg-transparent p-0 py-2 text-[15px] outline-none placeholder:text-muted-foreground/80"
                       value={form.telefone}
                       onChange={(e) => setField("telefone", maskTelefone(e.target.value))}
                       onBlur={() => blurField("telefone")}
@@ -1115,7 +1118,8 @@ function CheckoutPage() {
                 <Field
                   id="email"
                   type="email"
-                  placeholder="E-mail"
+                  label="E-mail"
+                  placeholder="Ex.: maria@gmail.com"
                   value={form.email}
                   error={errors.email}
                   onChange={(v) => setField("email", v)}
@@ -1130,11 +1134,13 @@ function CheckoutPage() {
                 </p>
               </div>
               <div className="bg-background">
-                <div className="border-b border-muted px-4 py-3.5">
+                <div className="border-b border-muted px-4 py-3">
+                  <FieldLabel htmlFor="cep">CEP</FieldLabel>
                   <input
+                    id="cep"
                     inputMode="numeric"
                     maxLength={9}
-                    placeholder="CEP / Código postal"
+                    placeholder="Ex.: 01001-000"
                     className={ttkInput}
                     value={form.cep}
                     onChange={(e) => {
@@ -1164,11 +1170,13 @@ function CheckoutPage() {
                     <small className="mt-1 block text-[11px] font-medium text-destructive">{errors.cep}</small>
                   )}
                 </div>
-                <div className="grid grid-cols-2 gap-4 border-b border-muted px-4 py-3.5">
+                <div className="grid grid-cols-2 gap-4 border-b border-muted px-4 py-3">
                   <div>
+                    <FieldLabel htmlFor="estado">Estado / UF</FieldLabel>
                     <input
+                      id="estado"
                       maxLength={2}
-                      placeholder="Estado / UF"
+                      placeholder="Ex.: SP"
                       className={`${ttkInput} uppercase`}
                       value={form.estado}
                       onChange={(e) => setField("estado", e.target.value.toUpperCase())}
@@ -1179,8 +1187,10 @@ function CheckoutPage() {
                     )}
                   </div>
                   <div>
+                    <FieldLabel htmlFor="cidade">Cidade</FieldLabel>
                     <input
-                      placeholder="Cidade"
+                      id="cidade"
+                      placeholder="Ex.: São Paulo"
                       className={ttkInput}
                       value={form.cidade}
                       onChange={(e) => setField("cidade", e.target.value)}
@@ -1193,7 +1203,8 @@ function CheckoutPage() {
                 </div>
                 <Field
                   id="bairro"
-                  placeholder="Bairro / Distrito"
+                  label="Bairro / Distrito"
+                  placeholder="Ex.: Centro"
                   value={form.bairro}
                   error={errors.bairro}
                   onChange={(v) => setField("bairro", v)}
@@ -1201,7 +1212,8 @@ function CheckoutPage() {
                 />
                 <Field
                   id="endereco"
-                  placeholder="Endereço"
+                  label="Endereço (rua, avenida...)"
+                  placeholder="Ex.: Rua das Flores"
                   value={form.endereco}
                   error={errors.endereco}
                   onChange={(v) => setField("endereco", v)}
@@ -1209,7 +1221,8 @@ function CheckoutPage() {
                 />
                 <Field
                   id="numero"
-                  placeholder={'Nº da residência. Use "s/n" se nenhum'}
+                  label="Número da residência"
+                  placeholder={'Ex.: 123 — escreva "s/n" se não tiver'}
                   value={form.numero}
                   error={errors.numero}
                   onChange={(v) => setField("numero", v)}
@@ -1217,7 +1230,8 @@ function CheckoutPage() {
                 />
                 <Field
                   id="complemento"
-                  placeholder="Apartamento, bloco, unidade etc. (opcional)"
+                  label="Complemento (opcional)"
+                  placeholder="Ex.: Apto 42, Bloco B"
                   value={form.complemento}
                   onChange={(v) => setField("complemento", v)}
                   last
@@ -1228,11 +1242,13 @@ function CheckoutPage() {
                 <p className="text-xs font-medium text-muted-foreground">Informações fiscais</p>
               </div>
               <div className="bg-background">
-                <div className="border-b border-muted px-4 py-3.5">
+                <div className="border-b border-muted px-4 py-3">
+                  <FieldLabel htmlFor="cpf">CPF / CNPJ</FieldLabel>
                   <input
+                    id="cpf"
                     inputMode="numeric"
                     maxLength={18}
-                    placeholder="CPF / CNPJ"
+                    placeholder="Ex.: 123.456.789-09"
                     className={ttkInput}
                     value={form.cpf}
                     onChange={(e) => setField("cpf", maskCpfCnpj(e.target.value))}
@@ -1319,27 +1335,38 @@ function CheckoutPage() {
 function Field({
   id,
   type = "text",
+  label,
   placeholder,
   value,
   error,
   onChange,
   onBlur,
   last,
+  inputMode,
+  maxLength,
 }: {
   id: FieldId;
   type?: string;
+  label: string;
   placeholder: string;
   value: string;
   error?: string | undefined;
   onChange: (v: string) => void;
   onBlur?: () => void;
   last?: boolean;
+  inputMode?: "numeric";
+  maxLength?: number;
 }) {
   return (
-    <div className={`px-4 py-3.5 ${last ? "" : "border-b border-muted"}`}>
+    <div className={`px-4 py-3 ${last ? "" : "border-b border-muted"}`}>
+      <label htmlFor={id} className="mb-1 block text-[12px] font-semibold text-foreground">
+        {label}
+      </label>
       <input
         id={id}
         type={type}
+        inputMode={inputMode}
+        maxLength={maxLength}
         placeholder={placeholder}
         className={ttkInput}
         value={value}
@@ -1348,5 +1375,13 @@ function Field({
       />
       {error && <small className="mt-1 block text-[11px] font-medium text-destructive">{error}</small>}
     </div>
+  );
+}
+
+function FieldLabel({ htmlFor, children }: { htmlFor: string; children: ReactNode }) {
+  return (
+    <label htmlFor={htmlFor} className="mb-1 block text-[12px] font-semibold text-foreground">
+      {children}
+    </label>
   );
 }
