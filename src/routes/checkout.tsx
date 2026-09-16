@@ -9,6 +9,7 @@ import {
   identifyTikTok,
   readClickIds,
   trackAddPaymentInfo,
+  trackCompletePayment,
   trackPlaceAnOrder,
 } from "@/lib/tiktok";
 import ticketImg from "@/assets/ticket.png";
@@ -246,6 +247,9 @@ function CheckoutPage() {
     Object.fromEntries(CHECKOUT_OFFERS.map((offer) => [offer.id, 1])),
   );
   const lastCep = useRef("");
+  const pedidoTracked = useRef<{ id: string; title: string; price: number; quantity: number }[]>([]);
+  const pedidoValor = useRef(0);
+  const compraEnviada = useRef<string | null>(null);
   const gerarPix = useServerFn(criarCobrancaPix);
   const conferirPix = useServerFn(consultarPagamentoPix);
 
@@ -277,7 +281,14 @@ function CheckoutPage() {
     const checar = async () => {
       try {
         const res = await conferirPix({ data: { orderId } });
-        if (ativo && res.paid) setPago(true);
+        if (ativo && res.paid) {
+          setPago(true);
+          // Compra também pelo navegador (mesmo event_id do servidor: sem duplicar).
+          if (compraEnviada.current !== orderId) {
+            compraEnviada.current = orderId;
+            trackCompletePayment(pedidoTracked.current, pedidoValor.current, orderId);
+          }
+        }
       } catch {
         /* silencioso: o cliente continua vendo o Pix */
       }
@@ -409,6 +420,8 @@ function CheckoutPage() {
     });
     trackAddPaymentInfo(tracked, total, "Pix");
     trackPlaceAnOrder(tracked, total);
+    pedidoTracked.current = tracked;
+    pedidoValor.current = total;
     const pedido = {
       sessionId: getSessionId(),
       amount: total,

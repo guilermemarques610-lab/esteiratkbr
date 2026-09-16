@@ -214,7 +214,11 @@ export function isPixelReady() {
 
 /* ── Envio de eventos ──────────────────────────────────────────────── */
 
-type QueuedEvent = { event: TikTokEvent; params: Record<string, unknown> };
+type QueuedEvent = {
+  event: TikTokEvent;
+  params: Record<string, unknown>;
+  customId?: string | undefined;
+};
 let queue: QueuedEvent[] = [];
 
 function flushQueue() {
@@ -222,7 +226,7 @@ function flushQueue() {
   const pending = [...queue, ...readPersistedQueue()];
   queue = [];
   clearPersistedQueue();
-  for (const item of pending) send(item.event, item.params);
+  for (const item of pending) send(item.event, item.params, item.customId);
 }
 
 function readPersistedQueue(): QueuedEvent[] {
@@ -261,9 +265,9 @@ function eventId(event: string) {
   return `${event}-${rand}`;
 }
 
-function send(event: TikTokEvent, params: Record<string, unknown>) {
+function send(event: TikTokEvent, params: Record<string, unknown>, customId?: string) {
   try {
-    const options: Record<string, unknown> = { event_id: eventId(event) };
+    const options: Record<string, unknown> = { event_id: customId || eventId(event) };
     if (testEventCode) options["test_event_code"] = testEventCode;
     window.ttq?.track(event, params, options);
   } catch {
@@ -272,17 +276,21 @@ function send(event: TikTokEvent, params: Record<string, unknown>) {
 }
 
 /** Dispara um evento padrão do TikTok Ads (guarda na fila se o pixel ainda não carregou). */
-export function trackTikTok(event: TikTokEvent, params: Record<string, unknown> = {}) {
+export function trackTikTok(
+  event: TikTokEvent,
+  params: Record<string, unknown> = {},
+  customId?: string,
+) {
   if (typeof window === "undefined") return;
   if (!allowed(event)) return;
   const payload = { currency: CURRENCY, ...params };
   if (!isPixelReady()) {
-    const item = { event, params: payload };
+    const item = { event, params: payload, customId };
     queue.push(item);
     persist(item);
     return;
   }
-  send(event, payload);
+  send(event, payload, customId);
 }
 
 export function trackPageView() {
@@ -404,12 +412,20 @@ export function trackPlaceAnOrder(products: TrackedProduct[], value: number) {
   });
 }
 
-export function trackCompletePayment(products: TrackedProduct[], value: number) {
-  trackTikTok("CompletePayment", {
-    contents: contents(products),
-    content_type: "product",
-    value,
-  });
+export function trackCompletePayment(
+  products: TrackedProduct[],
+  value: number,
+  orderId?: string | null,
+) {
+  trackTikTok(
+    "CompletePayment",
+    {
+      contents: contents(products),
+      content_type: "product",
+      value,
+    },
+    orderId ? `order-${orderId}` : undefined,
+  );
 }
 
 export function trackClickButton(name: string) {
