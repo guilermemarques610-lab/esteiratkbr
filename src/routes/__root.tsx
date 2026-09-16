@@ -13,6 +13,7 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { CartProvider } from "../lib/cart";
 import { Tracking } from "../components/Tracking";
 import { CanonicalHost, CANONICAL_URL, OWN_HOSTS } from "../components/CanonicalHost";
+import { NoZoom } from "../components/NoZoom";
 import { ProductPage } from "../components/store/ProductPage";
 
 /**
@@ -65,7 +66,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   head: () => ({
     meta: [
       { charSet: "utf-8" },
-      { name: "viewport", content: "width=device-width, initial-scale=1" },
+      {
+        name: "viewport",
+        content:
+          "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover",
+      },
       { title: "Minha Loja Oficial" },
       { name: "description", content: "Ofertas com frete grátis, devoluções gratuitas e pagamento seguro." },
       { property: "og:title", content: "Minha Loja Oficial" },
@@ -129,6 +134,7 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       <CartProvider>
         <CanonicalHost />
+        <NoZoom />
         <Tracking />
         {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
         <Outlet />
