@@ -107,9 +107,10 @@ export const product: Product = {
     "/__l5e/assets-v1/ee235b37-ef85-4ba0-be95-9515bd3682f0/bloom-cinza-10.png",
     "/__l5e/assets-v1/ab0603eb-844b-480e-94ba-761493b55e37/bloom-cinza-11.png"
   ],
-  "discountPercent": 94,
-  "price": 197.0,
-  "originalPrice": 3180.55,
+  "discountPercent": 76,
+  "price": 97.97,
+  "originalPrice": 410.14,
+
   "couponText": "Desconto de 25%, máximo de R$ 15",
   "bonusText": "Economize 8% com bônus",
   "rating": 4.8,
@@ -611,25 +612,26 @@ export const combos: ComboOption[] = [
     "id": "so-o-sofa",
     "title": "Só o Sofá Cama Bloom",
     "subtitle": "O mais escolhido",
-    "price": 197.0,
-    "originalPrice": 3180.55,
+    "price": 97.97,
+    "originalPrice": 410.14,
     "image": "/__l5e/assets-v1/2cd1000e-e09c-46ed-b98f-ab54a92cbd3a/bloom-cinza-1.jpg"
   },
   {
     "id": "sofa-apoio",
     "title": "Sofá + Apoio de pé (chaise)",
     "subtitle": "Vira canto em L",
-    "price": 256.9,
-    "originalPrice": 3669.55,
+    "price": 167.0,
+    "originalPrice": 899.14,
     "image": "/__l5e/assets-v1/3650bf21-eed5-45e2-ada6-f68eca92a1d1/chaise-cinza-1.webp"
   },
   {
     "id": "sofa-poltrona",
     "title": "Sofá + Poltrona Bloom",
     "subtitle": "Sala completa",
-    "price": 316.9,
-    "originalPrice": 4896.59,
+    "price": 214.0,
+    "originalPrice": 2126.18,
     "image": "/__l5e/assets-v1/42ffc7b2-5df9-448f-8ebe-04e21461a235/sofa-poltrona-cinza-1.webp"
   }
+
 ];
 
