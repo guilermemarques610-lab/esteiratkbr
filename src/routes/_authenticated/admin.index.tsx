@@ -134,6 +134,48 @@ function AdminOverview() {
 
       <section>
         <h2 className="text-sm font-bold uppercase tracking-wide text-muted-foreground">
+          De onde vêm seus Pix
+        </h2>
+        <p className="mt-1 text-[12px] text-muted-foreground">
+          Origem do clique guardada junto com cada pedido (campanha e anúncio do TikTok).
+        </p>
+        {origens.length === 0 ? (
+          <p className="mt-3 rounded-xl border border-dashed border-border p-6 text-center text-[13px] text-muted-foreground">
+            Ainda sem pedidos com origem registrada.
+          </p>
+        ) : (
+          <div className="mt-3 overflow-hidden rounded-xl border border-border bg-background">
+            <table className="w-full text-left text-[13px]">
+              <thead className="bg-muted/60 text-[11px] uppercase text-muted-foreground">
+                <tr>
+                  <th className="px-3 py-2">Origem / campanha</th>
+                  <th className="px-3 py-2">Anúncio</th>
+                  <th className="px-3 py-2">Pix gerados</th>
+                  <th className="px-3 py-2">Pagos</th>
+                  <th className="px-3 py-2">Faturamento</th>
+                </tr>
+              </thead>
+              <tbody>
+                {origens.map((linha) => (
+                  <tr key={linha.chave} className="border-t border-border">
+                    <td className="px-3 py-2">
+                      <span className="font-semibold">{linha.campanha}</span>
+                      <span className="block text-[11px] text-muted-foreground">{linha.fonte}</span>
+                    </td>
+                    <td className="px-3 py-2 text-[12px] text-muted-foreground">{linha.anuncio}</td>
+                    <td className="px-3 py-2 tabular-nums">{linha.gerados}</td>
+                    <td className="px-3 py-2 tabular-nums">{linha.pagos}</td>
+                    <td className="px-3 py-2 tabular-nums">{currency(linha.valorPago)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+
+      <section>
+        <h2 className="text-sm font-bold uppercase tracking-wide text-muted-foreground">
           Últimos Pix gerados
         </h2>
         {list.length === 0 ? (
