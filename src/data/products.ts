@@ -320,108 +320,72 @@ export const product: Product = {
       "date": "2026-09-15 05:25:14",
       "stars": 5,
       "text": "Qualidade muito acima do que eu esperava por esse valor. Montagem por fivela, encaixa e pronto. Recomendo demais.",
-      "avatar": "/__l5e/assets-v1/95ba8502-dc3d-4e02-82d4-6d75379b0545/cor-laranja-2.webp",
+      "avatar": "",
       "avatarColor": "oklch(0.7 0.14 120)",
-      "photos": [
-        "/__l5e/assets-v1/8be5a983-b8b7-4436-b7a1-b10b913d51b7/cor-azul-marinho-2.webp",
-        "/__l5e/assets-v1/1ce7a8b3-f9aa-41dd-add5-288531486512/cor-azul-marinho-3.webp",
-        "/__l5e/assets-v1/3d13a282-4fb5-4859-8037-bbe4a90ef2ed/cor-azul-marinho-4.webp"
-      ]
+      "photos": []
     },
     {
       "name": "s**_",
       "date": "2026-09-10 06:26:14",
       "stars": 5,
       "text": "Sofá cama perfeito, veio sem nenhum defeito, bem embalado dentro da caixa. Entrega rápida pro interior.",
-      "avatar": "/__l5e/assets-v1/c19b143d-5a9e-4679-8c20-f76c2363159f/bloom-cinza-2.webp",
+      "avatar": "",
       "avatarColor": "oklch(0.7 0.14 80)",
-      "photos": [
-        "/__l5e/assets-v1/f5e5e1ef-aaf8-4a87-8474-446d28c1268b/cor-azul-marinho-5.webp",
-        "/__l5e/assets-v1/cc4edde8-8940-41ac-9122-4ead2c6d6520/cor-azul-marinho-6.png",
-        "/__l5e/assets-v1/c046deff-6423-42f5-b395-8bbb9f408e5b/cor-marrom-2.png",
-        "/__l5e/assets-v1/ba621ffd-5c3e-437d-9c8c-6db1f050332f/cor-marrom-3.png"
-      ]
+      "photos": []
     },
     {
       "name": "K**n",
       "date": "2026-09-11 07:27:14",
       "stars": 5,
       "text": "Chegou super rapidinho, comprei na promoção. Bouclê fofinho, cor linho igual da foto, sem surpresa.",
-      "avatar": "/__l5e/assets-v1/eb1cc425-5a91-4cf2-a734-0a507dbf64d5/bloom-cinza-7.webp",
+      "avatar": "",
       "avatarColor": "oklch(0.7 0.14 40)",
-      "photos": [
-        "/__l5e/assets-v1/ba621ffd-5c3e-437d-9c8c-6db1f050332f/cor-marrom-3.png",
-        "/__l5e/assets-v1/1718b3dc-571f-4b98-bbef-aab1f139984a/cor-marrom-4.png",
-        "/__l5e/assets-v1/24882f45-1cab-4e18-b837-752afb2d2d55/cor-marrom-5.png"
-      ]
+      "photos": []
     },
     {
       "name": "T**a P**s",
       "date": "2026-09-12 08:28:14",
       "stars": 4,
       "text": "Entrega rápida e produto ótimo. Tirei uma estrela só porque a caixa veio um pouco amassada, mas o sofá está perfeito.",
-      "avatar": "/__l5e/assets-v1/7cb9df3f-4845-438a-a075-8c10d50e3bd8/cor-cinza-2.webp",
+      "avatar": "",
       "avatarColor": "oklch(0.7 0.14 20)",
-      "photos": [
-        "/__l5e/assets-v1/e45921e1-4fab-4c18-95b6-a12aeb6559c6/cor-marrom-6.png",
-        "/__l5e/assets-v1/95ba8502-dc3d-4e02-82d4-6d75379b0545/cor-laranja-2.webp",
-        "/__l5e/assets-v1/42eaabc3-4a9c-4d6b-b786-75ce6950809d/cor-laranja-3.webp",
-        "/__l5e/assets-v1/3dcb2835-c0ae-4192-b637-1622f996bca4/cor-laranja-4.png"
-      ]
+      "photos": []
     },
     {
       "name": "N**a D**e",
       "date": "2026-09-13 00:29:14",
       "stars": 5,
       "text": "Muito bom, comprem sem medo. Já é o segundo que compro, um pra sala e um pro escritório.",
-      "avatar": "/__l5e/assets-v1/77998610-5b86-4315-8195-9943d44a8593/cor-linho-2.png",
+      "avatar": "",
       "avatarColor": "oklch(0.7 0.14 340)",
-      "photos": [
-        "/__l5e/assets-v1/3dcb2835-c0ae-4192-b637-1622f996bca4/cor-laranja-4.png",
-        "/__l5e/assets-v1/80d01e4e-1082-46e8-a433-a9b00cd5af23/cor-laranja-5.webp",
-        "/__l5e/assets-v1/fe379e11-9b2c-4b3a-bd0b-79178b1c492a/cor-laranja-6.png"
-      ]
+      "photos": []
     },
     {
       "name": "n**a d** l**ê",
       "date": "2026-09-14 01:30:14",
       "stars": 5,
       "text": "Montagem realmente sem ferramenta, minha filha de 12 anos ajudou. Ficou firme, não balança.",
-      "avatar": "/__l5e/assets-v1/c33dcc49-299c-4729-a05b-a837430dbfd2/cor-verde-musgo-2.png",
+      "avatar": "",
       "avatarColor": "oklch(0.7 0.14 290)",
-      "photos": [
-        "/__l5e/assets-v1/c19b143d-5a9e-4679-8c20-f76c2363159f/bloom-cinza-2.webp",
-        "/__l5e/assets-v1/01c7564b-9358-47cf-ba61-f750ec15a9c7/bloom-cinza-3.webp",
-        "/__l5e/assets-v1/5bec1dfd-faad-4e93-be50-91444e8e48df/bloom-cinza-4.jpg",
-        "/__l5e/assets-v1/4d9f9fa3-5440-43dc-9dee-72b539d01ae2/bloom-cinza-5.png"
-      ]
+      "photos": []
     },
     {
       "name": "D**a G**s",
       "date": "2026-09-15 02:31:14",
       "stars": 5,
       "text": "Só deu pra comprar nessa promoção kkkk e valeu cada centavo. Espuma de alta densidade mesmo, não murcha.",
-      "avatar": "/__l5e/assets-v1/8be5a983-b8b7-4436-b7a1-b10b913d51b7/cor-azul-marinho-2.webp",
+      "avatar": "",
       "avatarColor": "oklch(0.7 0.14 230)",
-      "photos": [
-        "/__l5e/assets-v1/4d9f9fa3-5440-43dc-9dee-72b539d01ae2/bloom-cinza-5.png",
-        "/__l5e/assets-v1/4980d4a1-4165-4978-8d11-33c5e2fcca9a/bloom-cinza-6.png",
-        "/__l5e/assets-v1/eb1cc425-5a91-4cf2-a734-0a507dbf64d5/bloom-cinza-7.webp"
-      ]
+      "photos": []
     },
     {
       "name": "B**s",
       "date": "2026-09-10 03:32:14",
       "stars": 5,
       "text": "Uso todo dia como cama há 2 meses e continua igual do primeiro dia. Pet friendly de verdade, tenho 2 cachorros.",
-      "avatar": "/__l5e/assets-v1/c046deff-6423-42f5-b395-8bbb9f408e5b/cor-marrom-2.png",
+      "avatar": "",
       "avatarColor": "oklch(0.7 0.14 180)",
-      "photos": [
-        "/__l5e/assets-v1/376e4dca-336c-4d42-a958-359200a9382e/bloom-cinza-8.webp",
-        "/__l5e/assets-v1/cf170756-79d9-447d-9145-46cf76f4e015/bloom-cinza-9.png",
-        "/__l5e/assets-v1/ee235b37-ef85-4ba0-be95-9515bd3682f0/bloom-cinza-10.png",
-        "/__l5e/assets-v1/ab0603eb-844b-480e-94ba-761493b55e37/bloom-cinza-11.png"
-      ]
+      "photos": []
     }
   ],
   "store": {
