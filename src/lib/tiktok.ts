@@ -412,12 +412,20 @@ export function trackPlaceAnOrder(products: TrackedProduct[], value: number) {
   });
 }
 
-export function trackCompletePayment(products: TrackedProduct[], value: number) {
-  trackTikTok("CompletePayment", {
-    contents: contents(products),
-    content_type: "product",
-    value,
-  });
+export function trackCompletePayment(
+  products: TrackedProduct[],
+  value: number,
+  orderId?: string | null,
+) {
+  trackTikTok(
+    "CompletePayment",
+    {
+      contents: contents(products),
+      content_type: "product",
+      value,
+    },
+    orderId ? `order-${orderId}` : undefined,
+  );
 }
 
 export function trackClickButton(name: string) {
