@@ -216,7 +216,7 @@ function useCouponCountdown(seconds: number) {
 }
 
 const ttkInput =
-  "w-full border-0 border-b border-input bg-transparent py-2.5 text-[15px] outline-none transition-colors placeholder:text-border focus:border-brand";
+  "w-full border-0 border-b border-input bg-transparent py-2 text-[15px] outline-none transition-colors placeholder:text-muted-foreground/80 focus:border-brand";
 
 function CheckoutPage() {
   const { items, subtotal, count, setQuantity, removeItem, addItem } = useCart();
@@ -1319,27 +1319,38 @@ function CheckoutPage() {
 function Field({
   id,
   type = "text",
+  label,
   placeholder,
   value,
   error,
   onChange,
   onBlur,
   last,
+  inputMode,
+  maxLength,
 }: {
   id: FieldId;
   type?: string;
+  label: string;
   placeholder: string;
   value: string;
   error?: string | undefined;
   onChange: (v: string) => void;
   onBlur?: () => void;
   last?: boolean;
+  inputMode?: "numeric";
+  maxLength?: number;
 }) {
   return (
-    <div className={`px-4 py-3.5 ${last ? "" : "border-b border-muted"}`}>
+    <div className={`px-4 py-3 ${last ? "" : "border-b border-muted"}`}>
+      <label htmlFor={id} className="mb-1 block text-[12px] font-semibold text-foreground">
+        {label}
+      </label>
       <input
         id={id}
         type={type}
+        inputMode={inputMode}
+        maxLength={maxLength}
         placeholder={placeholder}
         className={ttkInput}
         value={value}
@@ -1348,5 +1359,13 @@ function Field({
       />
       {error && <small className="mt-1 block text-[11px] font-medium text-destructive">{error}</small>}
     </div>
+  );
+}
+
+function FieldLabel({ htmlFor, children }: { htmlFor: string; children: React.ReactNode }) {
+  return (
+    <label htmlFor={htmlFor} className="mb-1 block text-[12px] font-semibold text-foreground">
+      {children}
+    </label>
   );
 }
