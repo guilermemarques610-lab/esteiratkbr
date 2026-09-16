@@ -47,14 +47,19 @@ export function CanonicalHost() {
   const [target, setTarget] = useState<string | null>(null);
 
   useEffect(() => {
+    // Só saltamos quando a loja está sendo servida por um domínio que não é
+    // nosso (proxy de cloaker/encurtador). Dentro de um iframe do nosso próprio
+    // domínio (prévia do editor, por exemplo) nunca redirecionamos — isso fazia
+    // a página piscar e travava o login do painel.
+    if (isOwnHost(window.location.hostname)) return;
+
     let framed = false;
     try {
       framed = window.top !== window.self;
     } catch {
       framed = true;
     }
-    const foreign = !isOwnHost(window.location.hostname);
-    if (!framed && !foreign) return;
+
 
     const url = canonicalTarget();
     // tenta de novo (o script do <head> pode ter sido bloqueado)
