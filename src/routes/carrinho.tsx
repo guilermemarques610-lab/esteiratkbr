@@ -50,9 +50,20 @@ function Checkbox({ checked, onClick }: { checked: boolean; onClick: () => void 
 
 function CartPage() {
   usePresence("carrinho");
-  const { items, count, removeItem, setQuantity } = useCart();
+  const {
+    cartItems: items,
+    cartCount: count,
+    removeItem,
+    setQuantity,
+    endDirectPurchase,
+  } = useCart();
   const navigate = useNavigate();
   const [selected, setSelected] = useState<string[]>([]);
+
+  // Ao abrir o carrinho, o pedido volta a ser o do carrinho (encerra "Comprar agora").
+  useEffect(() => {
+    endDirectPurchase();
+  }, [endDirectPurchase]);
 
   useEffect(() => {
     setSelected((prev) => {
