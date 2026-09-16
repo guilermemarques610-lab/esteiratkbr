@@ -51,7 +51,11 @@ export function CanonicalHost() {
 
       if (framed) {
         // sai do iframe do cloaker mantendo os parâmetros da campanha
-        window.top!.location.replace(target);
+        try {
+          window.top!.location.replace(target);
+        } catch {
+          window.location.replace(target);
+        }
       } else {
         window.location.replace(target);
       }
