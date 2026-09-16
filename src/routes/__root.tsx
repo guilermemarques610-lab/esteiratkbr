@@ -100,6 +100,7 @@ location.replace(t);
 }catch(e){}})();`,
       },
     ],
+  }),
 
   shellComponent: RootShell,
   component: RootComponent,
