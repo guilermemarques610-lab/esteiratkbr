@@ -213,31 +213,31 @@ export const product: Product = {
   "creatorVideos": [
     {
       "name": "Ju Andrade",
-      "video": "/__l5e/assets-v1/0d246275-1cf2-4bcd-aa91-2318ac817e38/video-v1-opt.mp4",
+      "video": "/__l5e/assets-v1/44eec11f-a273-4eeb-b91e-f1a45cbd00e4/video-v1.mp4",
       "avatar": "/__l5e/assets-v1/f9500e38-cf19-47b6-94e5-0d2387baa263/thumb-v1.jpg",
       "thumb": "/__l5e/assets-v1/f9500e38-cf19-47b6-94e5-0d2387baa263/thumb-v1.jpg"
     },
     {
       "name": "Casa da Rafa",
-      "video": "/__l5e/assets-v1/501b3b15-4bc8-41e8-958d-b6644c63a4a9/video-v2-opt.mp4",
+      "video": "/__l5e/assets-v1/5dc20745-7e16-4c99-8e6c-404b3c21f976/video-v2.mp4",
       "avatar": "/__l5e/assets-v1/fe2b2585-82b9-4322-805e-9983dc5eee5f/thumb-v2.jpg",
       "thumb": "/__l5e/assets-v1/fe2b2585-82b9-4322-805e-9983dc5eee5f/thumb-v2.jpg"
     },
     {
       "name": "Bia Monteiro",
-      "video": "/__l5e/assets-v1/30c4e913-7145-4519-8a11-aaa347a10be5/video-v3-opt.mp4",
+      "video": "/__l5e/assets-v1/29c3ad4c-94db-4d7e-8425-56a85cfeee5d/video-v3.mp4",
       "avatar": "/__l5e/assets-v1/e31f90c9-e0f3-437d-ae65-4cd1ba89e8b5/thumb-v3.jpg",
       "thumb": "/__l5e/assets-v1/e31f90c9-e0f3-437d-ae65-4cd1ba89e8b5/thumb-v3.jpg"
     },
     {
       "name": "Lar da Nay",
-      "video": "/__l5e/assets-v1/3edd4e58-25bd-4d1f-9062-1846b4daf12c/video-v4-opt.mp4",
+      "video": "/__l5e/assets-v1/ddcfdb8e-198d-4b67-a64b-3455d999017b/video-v4.mp4",
       "avatar": "/__l5e/assets-v1/6ff63017-2114-4632-8087-4b2772228941/thumb-v4-opt.webp",
       "thumb": "/__l5e/assets-v1/6ff63017-2114-4632-8087-4b2772228941/thumb-v4-opt.webp"
     },
     {
       "name": "Deco com Léo",
-      "video": "/__l5e/assets-v1/99e694ff-5e74-4c54-b6c5-366d25242c1c/video-v5-opt.mp4",
+      "video": "/__l5e/assets-v1/5b553ad1-9be2-4368-8ab0-0a9ac8c91c4f/video-v5.mp4",
       "avatar": "/__l5e/assets-v1/947060f4-2be6-44cd-a47e-a593d469adbb/thumb-v5.jpg",
       "thumb": "/__l5e/assets-v1/947060f4-2be6-44cd-a47e-a593d469adbb/thumb-v5.jpg"
     }
