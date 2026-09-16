@@ -96,16 +96,16 @@ export const product: Product = {
   "title": "Sofá Cama Bloom 3 Lugares Tecido Bouclé - Sofá na Caixa | Vira cama em 1 segundo, montagem sem ferramentas",
   "images": [
     "/__l5e/assets-v1/2cd1000e-e09c-46ed-b98f-ab54a92cbd3a/bloom-cinza-1.jpg",
-    "/__l5e/assets-v1/c19b143d-5a9e-4679-8c20-f76c2363159f/bloom-cinza-2.webp",
-    "/__l5e/assets-v1/01c7564b-9358-47cf-ba61-f750ec15a9c7/bloom-cinza-3.webp",
-    "/__l5e/assets-v1/5bec1dfd-faad-4e93-be50-91444e8e48df/bloom-cinza-4.jpg",
-    "/__l5e/assets-v1/4d9f9fa3-5440-43dc-9dee-72b539d01ae2/bloom-cinza-5.png",
-    "/__l5e/assets-v1/4980d4a1-4165-4978-8d11-33c5e2fcca9a/bloom-cinza-6.png",
-    "/__l5e/assets-v1/eb1cc425-5a91-4cf2-a734-0a507dbf64d5/bloom-cinza-7.webp",
-    "/__l5e/assets-v1/376e4dca-336c-4d42-a958-359200a9382e/bloom-cinza-8.webp",
-    "/__l5e/assets-v1/cf170756-79d9-447d-9145-46cf76f4e015/bloom-cinza-9.png",
-    "/__l5e/assets-v1/ee235b37-ef85-4ba0-be95-9515bd3682f0/bloom-cinza-10.png",
-    "/__l5e/assets-v1/ab0603eb-844b-480e-94ba-761493b55e37/bloom-cinza-11.png"
+    "/__l5e/assets-v1/8f5e5edb-1c58-45ad-9c0c-a90892fc0691/bloom-cinza-2-opt.webp",
+    "/__l5e/assets-v1/3c6e4b66-a1e0-4781-a32c-9e4f8c8e1c2f/bloom-cinza-3-opt.webp",
+    "/__l5e/assets-v1/2c5ad797-ea83-4434-9a47-850a96a259ae/bloom-cinza-4-opt.webp",
+    "/__l5e/assets-v1/615015d2-8258-4875-8c6c-b042353b99da/bloom-cinza-5-opt.webp",
+    "/__l5e/assets-v1/321c48f7-3b95-4a01-bc85-cdc9fc31a140/bloom-cinza-6-opt.webp",
+    "/__l5e/assets-v1/50ed102d-7536-427c-a2e5-313388cd637b/bloom-cinza-7-opt.webp",
+    "/__l5e/assets-v1/d9185fa8-7e40-47c7-9cce-dd46b2168e56/bloom-cinza-8-opt.webp",
+    "/__l5e/assets-v1/afcd5cbc-e937-4d5c-9bcd-20b901f70885/bloom-cinza-9-opt.webp",
+    "/__l5e/assets-v1/df9979a9-e741-4831-a446-61dd293287fa/bloom-cinza-10-opt.webp",
+    "/__l5e/assets-v1/12992306-57cf-4ff5-8df1-0b8ae95ad19c/bloom-cinza-11-opt.webp"
   ],
   "discountPercent": 76,
   "price": 97.14,
@@ -125,16 +125,16 @@ export const product: Product = {
       "image": "/__l5e/assets-v1/2cd1000e-e09c-46ed-b98f-ab54a92cbd3a/bloom-cinza-1.jpg",
       "images": [
         "/__l5e/assets-v1/2cd1000e-e09c-46ed-b98f-ab54a92cbd3a/bloom-cinza-1.jpg",
-        "/__l5e/assets-v1/c19b143d-5a9e-4679-8c20-f76c2363159f/bloom-cinza-2.webp",
-        "/__l5e/assets-v1/01c7564b-9358-47cf-ba61-f750ec15a9c7/bloom-cinza-3.webp",
-        "/__l5e/assets-v1/5bec1dfd-faad-4e93-be50-91444e8e48df/bloom-cinza-4.jpg",
-        "/__l5e/assets-v1/4d9f9fa3-5440-43dc-9dee-72b539d01ae2/bloom-cinza-5.png",
-        "/__l5e/assets-v1/4980d4a1-4165-4978-8d11-33c5e2fcca9a/bloom-cinza-6.png",
-        "/__l5e/assets-v1/eb1cc425-5a91-4cf2-a734-0a507dbf64d5/bloom-cinza-7.webp",
-        "/__l5e/assets-v1/376e4dca-336c-4d42-a958-359200a9382e/bloom-cinza-8.webp",
-        "/__l5e/assets-v1/cf170756-79d9-447d-9145-46cf76f4e015/bloom-cinza-9.png",
-        "/__l5e/assets-v1/ee235b37-ef85-4ba0-be95-9515bd3682f0/bloom-cinza-10.png",
-        "/__l5e/assets-v1/ab0603eb-844b-480e-94ba-761493b55e37/bloom-cinza-11.png"
+        "/__l5e/assets-v1/8f5e5edb-1c58-45ad-9c0c-a90892fc0691/bloom-cinza-2-opt.webp",
+        "/__l5e/assets-v1/3c6e4b66-a1e0-4781-a32c-9e4f8c8e1c2f/bloom-cinza-3-opt.webp",
+        "/__l5e/assets-v1/2c5ad797-ea83-4434-9a47-850a96a259ae/bloom-cinza-4-opt.webp",
+        "/__l5e/assets-v1/615015d2-8258-4875-8c6c-b042353b99da/bloom-cinza-5-opt.webp",
+        "/__l5e/assets-v1/321c48f7-3b95-4a01-bc85-cdc9fc31a140/bloom-cinza-6-opt.webp",
+        "/__l5e/assets-v1/50ed102d-7536-427c-a2e5-313388cd637b/bloom-cinza-7-opt.webp",
+        "/__l5e/assets-v1/d9185fa8-7e40-47c7-9cce-dd46b2168e56/bloom-cinza-8-opt.webp",
+        "/__l5e/assets-v1/afcd5cbc-e937-4d5c-9bcd-20b901f70885/bloom-cinza-9-opt.webp",
+        "/__l5e/assets-v1/df9979a9-e741-4831-a446-61dd293287fa/bloom-cinza-10-opt.webp",
+        "/__l5e/assets-v1/12992306-57cf-4ff5-8df1-0b8ae95ad19c/bloom-cinza-11-opt.webp"
       ]
     },
     {
@@ -142,11 +142,11 @@ export const product: Product = {
       "image": "/__l5e/assets-v1/2320ddf1-9568-44ab-81fd-826ae5d0ba8e/cor-linho-1.webp",
       "images": [
         "/__l5e/assets-v1/2320ddf1-9568-44ab-81fd-826ae5d0ba8e/cor-linho-1.webp",
-        "/__l5e/assets-v1/77998610-5b86-4315-8195-9943d44a8593/cor-linho-2.png",
-        "/__l5e/assets-v1/971bb199-97b1-4779-a10b-c2510e43f038/cor-linho-3.png",
-        "/__l5e/assets-v1/52b40661-a74b-4272-8764-da2498efffcd/cor-linho-4.webp",
-        "/__l5e/assets-v1/0e71599e-9a7b-45fa-ab9a-1da5308cb895/cor-linho-5.png",
-        "/__l5e/assets-v1/c3e5193a-34e9-4710-a6e6-a44f2ab07c5b/cor-linho-6.png"
+        "/__l5e/assets-v1/4eed9f70-e805-4239-b00a-57231e205085/cor-linho-2-opt.webp",
+        "/__l5e/assets-v1/c2413b37-74e2-449f-a20d-1cf04fb7dda9/cor-linho-3-opt.webp",
+        "/__l5e/assets-v1/59876f37-413b-4eb5-9909-677ef92215cd/cor-linho-4-opt.webp",
+        "/__l5e/assets-v1/d95ff676-f507-48c4-bec4-b2d863c28300/cor-linho-5-opt.webp",
+        "/__l5e/assets-v1/db0be7dc-329d-42f9-9014-01a68a9a4a8b/cor-linho-6-opt.webp"
       ]
     },
     {
@@ -154,11 +154,11 @@ export const product: Product = {
       "image": "/__l5e/assets-v1/89bc98b9-8b08-42fa-adaf-12ba5bb5d702/cor-verde-musgo-1.webp",
       "images": [
         "/__l5e/assets-v1/89bc98b9-8b08-42fa-adaf-12ba5bb5d702/cor-verde-musgo-1.webp",
-        "/__l5e/assets-v1/c33dcc49-299c-4729-a05b-a837430dbfd2/cor-verde-musgo-2.png",
-        "/__l5e/assets-v1/8f6f4144-fb46-4aa9-9f58-5c52e3486f99/cor-verde-musgo-3.png",
-        "/__l5e/assets-v1/cc468a0f-6b98-4fef-bcb8-42eef6e04769/cor-verde-musgo-4.webp",
-        "/__l5e/assets-v1/3bd9d87b-451d-4495-b84e-549790d717e4/cor-verde-musgo-5.webp",
-        "/__l5e/assets-v1/e00b0d72-e754-4234-9970-7eee96234afb/cor-verde-musgo-6.webp"
+        "/__l5e/assets-v1/9bfd82ad-9874-48d3-9b02-63eafbd0c50c/cor-verde-musgo-2-opt.webp",
+        "/__l5e/assets-v1/07e7ec3a-0b5f-44f0-9f29-b7ff72230fae/cor-verde-musgo-3-opt.webp",
+        "/__l5e/assets-v1/a9e69630-788a-42c4-afa3-89f8d4488e7b/cor-verde-musgo-4-opt.webp",
+        "/__l5e/assets-v1/81adb310-f78f-4e64-9524-84e429366464/cor-verde-musgo-5-opt.webp",
+        "/__l5e/assets-v1/71c43c1e-ac6c-4847-b8a9-9a816b5e347f/cor-verde-musgo-6-opt.webp"
       ]
     },
     {
@@ -166,35 +166,35 @@ export const product: Product = {
       "image": "/__l5e/assets-v1/1f1caba1-a1e3-408c-ad38-7c8cfac05a1f/cor-azul-marinho-1.webp",
       "images": [
         "/__l5e/assets-v1/1f1caba1-a1e3-408c-ad38-7c8cfac05a1f/cor-azul-marinho-1.webp",
-        "/__l5e/assets-v1/8be5a983-b8b7-4436-b7a1-b10b913d51b7/cor-azul-marinho-2.webp",
-        "/__l5e/assets-v1/1ce7a8b3-f9aa-41dd-add5-288531486512/cor-azul-marinho-3.webp",
-        "/__l5e/assets-v1/3d13a282-4fb5-4859-8037-bbe4a90ef2ed/cor-azul-marinho-4.webp",
-        "/__l5e/assets-v1/f5e5e1ef-aaf8-4a87-8474-446d28c1268b/cor-azul-marinho-5.webp",
-        "/__l5e/assets-v1/cc4edde8-8940-41ac-9122-4ead2c6d6520/cor-azul-marinho-6.png"
+        "/__l5e/assets-v1/b6c94a52-6670-44b4-87a6-b83bcb9cfcbe/cor-azul-marinho-2-opt.webp",
+        "/__l5e/assets-v1/920fcd8e-9e36-4b38-a3f8-6a52c9793445/cor-azul-marinho-3-opt.webp",
+        "/__l5e/assets-v1/1261b0fc-0ea8-4ea6-a87f-e8ca04247a81/cor-azul-marinho-4-opt.webp",
+        "/__l5e/assets-v1/c0782c7e-c393-4828-b6b0-6a1ef7079960/cor-azul-marinho-5-opt.webp",
+        "/__l5e/assets-v1/1db0ba71-39f5-4885-9215-0f5ff0c6406b/cor-azul-marinho-6-opt.webp"
       ]
     },
     {
       "name": "Bouclé Marrom",
-      "image": "/__l5e/assets-v1/b4062753-9c67-481e-ab8c-2d13be7a4c15/cor-marrom-1.webp",
+      "image": "/__l5e/assets-v1/cec515fd-6c91-459c-b047-38a21c1b3897/cor-marrom-1-opt.webp",
       "images": [
-        "/__l5e/assets-v1/b4062753-9c67-481e-ab8c-2d13be7a4c15/cor-marrom-1.webp",
-        "/__l5e/assets-v1/c046deff-6423-42f5-b395-8bbb9f408e5b/cor-marrom-2.png",
-        "/__l5e/assets-v1/ba621ffd-5c3e-437d-9c8c-6db1f050332f/cor-marrom-3.png",
-        "/__l5e/assets-v1/1718b3dc-571f-4b98-bbef-aab1f139984a/cor-marrom-4.png",
-        "/__l5e/assets-v1/24882f45-1cab-4e18-b837-752afb2d2d55/cor-marrom-5.png",
-        "/__l5e/assets-v1/e45921e1-4fab-4c18-95b6-a12aeb6559c6/cor-marrom-6.png"
+        "/__l5e/assets-v1/cec515fd-6c91-459c-b047-38a21c1b3897/cor-marrom-1-opt.webp",
+        "/__l5e/assets-v1/ccdeb89f-e1c0-493c-9054-955c71fdb0ca/cor-marrom-2-opt.webp",
+        "/__l5e/assets-v1/da412c8b-e599-49ad-a8b2-88f5fba01209/cor-marrom-3-opt.webp",
+        "/__l5e/assets-v1/f1b1b4cc-ff80-4dcc-85f0-76ed287512a4/cor-marrom-4-opt.webp",
+        "/__l5e/assets-v1/ab215385-2ba9-4484-96d9-e4ca67b11dac/cor-marrom-5-opt.webp",
+        "/__l5e/assets-v1/4a71b786-d038-45cd-bc7c-84db65aa1ff7/cor-marrom-6-opt.webp"
       ]
     },
     {
       "name": "Bouclé Laranja",
-      "image": "/__l5e/assets-v1/6a126bcf-dae1-42c4-a6ce-fa8f44f025b0/cor-laranja-1.webp",
+      "image": "/__l5e/assets-v1/a4698431-89fe-46a7-bd66-40516de1d602/cor-laranja-1-opt.webp",
       "images": [
-        "/__l5e/assets-v1/6a126bcf-dae1-42c4-a6ce-fa8f44f025b0/cor-laranja-1.webp",
-        "/__l5e/assets-v1/95ba8502-dc3d-4e02-82d4-6d75379b0545/cor-laranja-2.webp",
-        "/__l5e/assets-v1/42eaabc3-4a9c-4d6b-b786-75ce6950809d/cor-laranja-3.webp",
-        "/__l5e/assets-v1/3dcb2835-c0ae-4192-b637-1622f996bca4/cor-laranja-4.png",
-        "/__l5e/assets-v1/80d01e4e-1082-46e8-a433-a9b00cd5af23/cor-laranja-5.webp",
-        "/__l5e/assets-v1/fe379e11-9b2c-4b3a-bd0b-79178b1c492a/cor-laranja-6.png"
+        "/__l5e/assets-v1/a4698431-89fe-46a7-bd66-40516de1d602/cor-laranja-1-opt.webp",
+        "/__l5e/assets-v1/73f3f390-44ce-4ee5-94c5-a159b98edd81/cor-laranja-2-opt.webp",
+        "/__l5e/assets-v1/da3e0ccd-62c9-4836-a2b4-758fac64316f/cor-laranja-3-opt.webp",
+        "/__l5e/assets-v1/e47d5186-eb22-4221-bef5-b042da6bfe89/cor-laranja-4-opt.webp",
+        "/__l5e/assets-v1/84c83513-dac1-4174-bf04-3238fb51bfa7/cor-laranja-5-opt.webp",
+        "/__l5e/assets-v1/5fbb1f19-c47b-4b3d-b88c-56461f2426fc/cor-laranja-6-opt.webp"
       ]
     }
   ],
@@ -232,8 +232,8 @@ export const product: Product = {
     {
       "name": "Lar da Nay",
       "video": "/__l5e/assets-v1/ddcfdb8e-198d-4b67-a64b-3455d999017b/video-v4.mp4",
-      "avatar": "/__l5e/assets-v1/ee6b5f35-1010-4972-9c3b-1c89bf40200c/thumb-v4.jpg",
-      "thumb": "/__l5e/assets-v1/ee6b5f35-1010-4972-9c3b-1c89bf40200c/thumb-v4.jpg"
+      "avatar": "/__l5e/assets-v1/6ff63017-2114-4632-8087-4b2772228941/thumb-v4-opt.webp",
+      "thumb": "/__l5e/assets-v1/6ff63017-2114-4632-8087-4b2772228941/thumb-v4-opt.webp"
     },
     {
       "name": "Deco com Léo",
@@ -273,10 +273,10 @@ export const product: Product = {
       "date": "2026-08-03 10:10",
       "stars": 5,
       "text": "O sofá-cama é firme, bem durinho, mas não é desconfortável. Conforme abre, fica bem espaçoso. Recomendo.",
-      "avatar": "/__l5e/assets-v1/7c12a337-caaf-4e5e-915d-7a2c4fe2bfea/br-11134103-820lo-mrfxlsqzbq4m8c.webp",
+      "avatar": "/__l5e/assets-v1/e11ed04b-6d87-4ec3-9a89-51531ebf9e31/br-11134103-820lo-mrfxlsqzbq4m8c-opt.webp",
       "avatarColor": "oklch(0.7 0.14 300)",
       "photos": [
-        "/__l5e/assets-v1/7c12a337-caaf-4e5e-915d-7a2c4fe2bfea/br-11134103-820lo-mrfxlsqzbq4m8c.webp",
+        "/__l5e/assets-v1/e11ed04b-6d87-4ec3-9a89-51531ebf9e31/br-11134103-820lo-mrfxlsqzbq4m8c-opt.webp",
         "/__l5e/assets-v1/5576a8e9-3796-49c8-95a8-372a7e36e8d3/br-11134103-820lt-mrfxlsr65jif38.webp"
       ]
     },
@@ -285,10 +285,10 @@ export const product: Product = {
       "date": "2026-08-02 18:31",
       "stars": 5,
       "text": "Era para uma emergência em nossa casa e não parecia que seria tão confortável. Amei, ficou lindo e aconchegante na sala.",
-      "avatar": "/__l5e/assets-v1/08ea5c3f-b41f-4949-a575-a4bafafed8a2/br-11134103-820lj-mol6cda4wpa815.webp",
+      "avatar": "/__l5e/assets-v1/f86b818f-4731-4147-87c5-3cb537d3fa72/br-11134103-820lj-mol6cda4wpa815-opt.webp",
       "avatarColor": "oklch(0.7 0.14 250)",
       "photos": [
-        "/__l5e/assets-v1/08ea5c3f-b41f-4949-a575-a4bafafed8a2/br-11134103-820lj-mol6cda4wpa815.webp"
+        "/__l5e/assets-v1/f86b818f-4731-4147-87c5-3cb537d3fa72/br-11134103-820lj-mol6cda4wpa815-opt.webp"
       ]
     },
     {
@@ -402,7 +402,7 @@ export const product: Product = {
       "title": "Poltrona do Sofá Cama Bloom Tecido Bouclé Cinza - Sofá na Caixa",
       "price": 1479.1,
       "originalPrice": 1716.04,
-      "image": "/__l5e/assets-v1/ca142ffc-434b-4900-9b78-9ca8b91d2df9/poltrona-cinza-1.webp",
+      "image": "/__l5e/assets-v1/39ee2907-d3ae-4066-ae24-534a9d9d5ae0/poltrona-cinza-1-opt.webp",
       "tag": "-20%",
       "offLabel": "14% OFF",
       "soldLabel": "5 | 0 vendido(s)"
@@ -412,7 +412,7 @@ export const product: Product = {
       "title": "Chaise / Apoio de pé Sofá Cama Bloom Tecido Bouclé Cinza",
       "price": 1285.38,
       "originalPrice": 1469.13,
-      "image": "/__l5e/assets-v1/3650bf21-eed5-45e2-ada6-f68eca92a1d1/chaise-cinza-1.webp",
+      "image": "/__l5e/assets-v1/db1faf91-cb1c-4d56-a285-f9a89c2fcd1f/chaise-cinza-1-opt.webp",
       "tag": "-20%",
       "offLabel": "13% OFF",
       "soldLabel": "5 | 0 vendido(s)"
@@ -432,7 +432,7 @@ export const product: Product = {
       "title": "Sofá Cama Bloom Área Externa Linho - Sofá na Caixa",
       "price": 2679.1,
       "originalPrice": 5999.0,
-      "image": "/__l5e/assets-v1/45f5de51-4e91-4e8a-b6f0-7ba84358f0ef/area-externa-linho-1.jpg",
+      "image": "/__l5e/assets-v1/dad3b858-a83b-417b-96ab-6b83b50d097c/area-externa-linho-1-opt.webp",
       "tag": "-20%",
       "offLabel": "55% OFF",
       "soldLabel": "5 | 0 vendido(s)"
@@ -509,7 +509,7 @@ export const product: Product = {
       "title": "Sofá Cama Bloom Área Externa Linho - Sofá na Caixa",
       "price": 2679.1,
       "originalPrice": 5999.0,
-      "image": "/__l5e/assets-v1/45f5de51-4e91-4e8a-b6f0-7ba84358f0ef/area-externa-linho-1.jpg",
+      "image": "/__l5e/assets-v1/dad3b858-a83b-417b-96ab-6b83b50d097c/area-externa-linho-1-opt.webp",
       "tag": "-20%",
       "offLabel": "55% OFF",
       "soldLabel": "5 | 0 vendido(s)"
@@ -519,7 +519,7 @@ export const product: Product = {
       "title": "Kit 4 Almofadas Tecido Bouclé Cinza 45x45cm",
       "price": 299.0,
       "originalPrice": 1107.41,
-      "image": "/__l5e/assets-v1/e70d372c-3e10-445f-8214-4b89a5db5a50/kit4-almofadas-1.webp",
+      "image": "/__l5e/assets-v1/2bc25cb0-4081-4f5d-b9e9-a0eb337938eb/kit4-almofadas-1-opt.webp",
       "tag": "-20%",
       "offLabel": "70% OFF",
       "soldLabel": "5 | 0 vendido(s)"
@@ -529,7 +529,7 @@ export const product: Product = {
       "title": "Blindagem Impermeabilizante para Tecidos",
       "price": 485.19,
       "originalPrice": 599.0,
-      "image": "/__l5e/assets-v1/9faff0e3-3f94-4735-8c90-4d2ac397402b/blindagem-1.webp",
+      "image": "/__l5e/assets-v1/4b4488fd-375d-4a0e-b04d-7df9cffcce96/blindagem-1-opt.webp",
       "tag": "-20%",
       "offLabel": "19% OFF",
       "soldLabel": "5 | 0 vendido(s)"
@@ -543,21 +543,21 @@ export const orderBumps: OrderBump[] = [
     "title": "Kit 4 Almofadas Tecido Bouclé 45x45cm",
     "price": 29.9,
     "originalPrice": 299.0,
-    "image": "/__l5e/assets-v1/e70d372c-3e10-445f-8214-4b89a5db5a50/kit4-almofadas-1.webp"
+    "image": "/__l5e/assets-v1/2bc25cb0-4081-4f5d-b9e9-a0eb337938eb/kit4-almofadas-1-opt.webp"
   },
   {
     "id": "chaise-apoio-de-pe-bloom",
     "title": "[Combo⚡] Chaise / Apoio de pé Bloom Bouclé",
     "price": 59.9,
     "originalPrice": 489.0,
-    "image": "/__l5e/assets-v1/3650bf21-eed5-45e2-ada6-f68eca92a1d1/chaise-cinza-1.webp"
+    "image": "/__l5e/assets-v1/db1faf91-cb1c-4d56-a285-f9a89c2fcd1f/chaise-cinza-1-opt.webp"
   },
   {
     "id": "blindagem-impermeabilizante",
     "title": "Blindagem Impermeabilizante (protege o tecido)",
     "price": 24.9,
     "originalPrice": 199.0,
-    "image": "/__l5e/assets-v1/9faff0e3-3f94-4735-8c90-4d2ac397402b/blindagem-1.webp"
+    "image": "/__l5e/assets-v1/4b4488fd-375d-4a0e-b04d-7df9cffcce96/blindagem-1-opt.webp"
   }
 ];
 
@@ -577,7 +577,7 @@ export const combos: ComboOption[] = [
     "subtitle": "Vira canto em L",
     "price": 167.0,
     "originalPrice": 899.14,
-    "image": "/__l5e/assets-v1/3650bf21-eed5-45e2-ada6-f68eca92a1d1/chaise-cinza-1.webp"
+    "image": "/__l5e/assets-v1/db1faf91-cb1c-4d56-a285-f9a89c2fcd1f/chaise-cinza-1-opt.webp"
   },
   {
     "id": "sofa-poltrona",
@@ -585,7 +585,7 @@ export const combos: ComboOption[] = [
     "subtitle": "Sala completa",
     "price": 214.0,
     "originalPrice": 2126.18,
-    "image": "/__l5e/assets-v1/42ffc7b2-5df9-448f-8ebe-04e21461a235/sofa-poltrona-cinza-1.webp"
+    "image": "/__l5e/assets-v1/fe140b34-fccc-41d5-b521-38b3039856af/sofa-poltrona-cinza-1-opt.webp"
   }
 
 ];
