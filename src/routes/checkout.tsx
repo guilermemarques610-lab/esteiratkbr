@@ -1088,21 +1088,24 @@ function CheckoutPage() {
               <div className="bg-background">
                 <Field
                   id="nome"
-                  placeholder="Nome completo"
+                  label="Nome completo"
+                  placeholder="Ex.: Maria Silva"
                   value={form.nome}
                   error={errors.nome}
                   onChange={(v) => setField("nome", v)}
                   onBlur={() => blurField("nome")}
                 />
-                <div className="border-b border-muted px-4 py-3.5">
+                <div className="border-b border-muted px-4 py-3">
+                  <FieldLabel htmlFor="telefone">Número de telefone (WhatsApp)</FieldLabel>
                   <div className="flex items-center gap-2">
                     <span className="shrink-0 text-sm font-medium">BR +55</span>
                     <span className="h-5 w-px shrink-0 bg-border" />
                     <input
+                      id="telefone"
                       type="tel"
                       inputMode="numeric"
-                      placeholder="Número de telefone"
-                      className="w-full border-0 bg-transparent p-0 text-[15px] outline-none placeholder:text-border"
+                      placeholder="Ex.: (11) 98765-4321"
+                      className="w-full border-0 bg-transparent p-0 py-2 text-[15px] outline-none placeholder:text-muted-foreground/80"
                       value={form.telefone}
                       onChange={(e) => setField("telefone", maskTelefone(e.target.value))}
                       onBlur={() => blurField("telefone")}
@@ -1115,7 +1118,8 @@ function CheckoutPage() {
                 <Field
                   id="email"
                   type="email"
-                  placeholder="E-mail"
+                  label="E-mail"
+                  placeholder="Ex.: maria@gmail.com"
                   value={form.email}
                   error={errors.email}
                   onChange={(v) => setField("email", v)}
@@ -1130,11 +1134,13 @@ function CheckoutPage() {
                 </p>
               </div>
               <div className="bg-background">
-                <div className="border-b border-muted px-4 py-3.5">
+                <div className="border-b border-muted px-4 py-3">
+                  <FieldLabel htmlFor="cep">CEP</FieldLabel>
                   <input
+                    id="cep"
                     inputMode="numeric"
                     maxLength={9}
-                    placeholder="CEP / Código postal"
+                    placeholder="Ex.: 01001-000"
                     className={ttkInput}
                     value={form.cep}
                     onChange={(e) => {
