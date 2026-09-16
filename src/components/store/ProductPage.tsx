@@ -911,19 +911,23 @@ export function ProductPage() {
 
             <div className="mt-4">
               <p className="text-[13px] font-bold">
-                Opções <span className="font-normal text-muted-foreground">(1)</span>
+                Escolha a cor:{" "}
+                <span className="font-normal text-muted-foreground">{selectedColor?.name}</span>
               </p>
-              <div className="mt-2 flex flex-wrap gap-2">
+              <div className="mt-2 grid grid-cols-2 gap-2">
                 {product.variations.map((v, i) => (
                   <button
                     key={v.name}
-                    onClick={() => setVariation(i)}
-                    className={`flex items-center gap-2 rounded-lg border p-1.5 pr-3 text-left text-[11px] ${
-                      variation === i ? "border-brand text-brand" : "border-border"
+                    data-testid={`color-${i}`}
+                    onClick={() => selectColor(i)}
+                    className={`flex items-center gap-2 rounded-lg border p-1.5 pr-2 text-left text-[11px] ${
+                      variation === i
+                        ? "border-2 border-brand font-bold text-brand"
+                        : "border-border"
                     }`}
                   >
                     <img src={v.image} alt={v.name} className="h-10 w-10 rounded object-cover" />
-                    <span className="max-w-[140px]">{v.name}</span>
+                    <span className="min-w-0 flex-1 leading-tight">{v.name}</span>
                   </button>
                 ))}
               </div>
