@@ -158,6 +158,9 @@ export function ProductPage() {
       },
       1,
     );
+    trackInitiateCheckout([
+      { id: product.id, title: product.title, price: product.price, quantity: 1 },
+    ]);
     void navigate({ to: "/checkout", search: (prev) => prev });
   };
 
