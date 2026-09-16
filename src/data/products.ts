@@ -108,7 +108,7 @@ export const product: Product = {
     "/__l5e/assets-v1/ab0603eb-844b-480e-94ba-761493b55e37/bloom-cinza-11.png"
   ],
   "discountPercent": 76,
-  "price": 97.97,
+  "price": 97.14,
   "originalPrice": 410.14,
 
   "couponText": "Desconto de 25%, máximo de R$ 15",
@@ -612,7 +612,7 @@ export const combos: ComboOption[] = [
     "id": "so-o-sofa",
     "title": "Só o Sofá Cama Bloom",
     "subtitle": "O mais escolhido",
-    "price": 97.97,
+    "price": 97.14,
     "originalPrice": 410.14,
     "image": "/__l5e/assets-v1/2cd1000e-e09c-46ed-b98f-ab54a92cbd3a/bloom-cinza-1.jpg"
   },
