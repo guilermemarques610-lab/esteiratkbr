@@ -91,6 +91,30 @@ function AdminOverview() {
   const faturamento = pagos.reduce((acc, o) => acc + Number(o.amount || 0), 0);
   const conversao = list.length ? Math.round((pagos.length / list.length) * 100) : 0;
 
+  // Agrupa os pedidos pela origem do clique (campanha e anúncio do TikTok).
+  const origensMap = new Map<
+    string,
+    { chave: string; fonte: string; campanha: string; anuncio: string; gerados: number; pagos: number; valorPago: number }
+  >();
+  for (const order of list) {
+    const c = order.customer ?? {};
+    const texto = (v: unknown) => (typeof v === "string" && v.trim() ? v.trim() : "");
+    const temTtclid = Boolean(texto(c["ttclid"]));
+    const fonte = texto(c["utm_source"]) || (temTtclid ? "tiktok" : "direto / sem parâmetro");
+    const campanha = texto(c["utm_campaign"]) || (temTtclid ? "TikTok (sem nome de campanha)" : "Sem campanha");
+    const anuncio = texto(c["utm_content"]) || texto(c["src"]) || (temTtclid ? "identificado pelo ttclid" : "—");
+    const chave = `${fonte}|${campanha}|${anuncio}`;
+    const atual =
+      origensMap.get(chave) ?? { chave, fonte, campanha, anuncio, gerados: 0, pagos: 0, valorPago: 0 };
+    atual.gerados += 1;
+    if (order.status === "pago") {
+      atual.pagos += 1;
+      atual.valorPago += Number(order.amount || 0);
+    }
+    origensMap.set(chave, atual);
+  }
+  const origens = [...origensMap.values()].sort((a, b) => b.gerados - a.gerados);
+
   return (
     <div className="space-y-6">
       <section>
@@ -130,6 +154,48 @@ function AdminOverview() {
         <Card title="Pix pagos (hoje)" value={String(pagosHoje.length)} hint={`${pagos.length} no total`} />
         <Card title="Faturamento pago" value={currency(faturamento)} hint="Somente pedidos pagos" />
         <Card title="Conversão" value={`${conversao}%`} hint="Pagos ÷ Pix gerados" />
+      </section>
+
+      <section>
+        <h2 className="text-sm font-bold uppercase tracking-wide text-muted-foreground">
+          De onde vêm seus Pix
+        </h2>
+        <p className="mt-1 text-[12px] text-muted-foreground">
+          Origem do clique guardada junto com cada pedido (campanha e anúncio do TikTok).
+        </p>
+        {origens.length === 0 ? (
+          <p className="mt-3 rounded-xl border border-dashed border-border p-6 text-center text-[13px] text-muted-foreground">
+            Ainda sem pedidos com origem registrada.
+          </p>
+        ) : (
+          <div className="mt-3 overflow-hidden rounded-xl border border-border bg-background">
+            <table className="w-full text-left text-[13px]">
+              <thead className="bg-muted/60 text-[11px] uppercase text-muted-foreground">
+                <tr>
+                  <th className="px-3 py-2">Origem / campanha</th>
+                  <th className="px-3 py-2">Anúncio</th>
+                  <th className="px-3 py-2">Pix gerados</th>
+                  <th className="px-3 py-2">Pagos</th>
+                  <th className="px-3 py-2">Faturamento</th>
+                </tr>
+              </thead>
+              <tbody>
+                {origens.map((linha) => (
+                  <tr key={linha.chave} className="border-t border-border">
+                    <td className="px-3 py-2">
+                      <span className="font-semibold">{linha.campanha}</span>
+                      <span className="block text-[11px] text-muted-foreground">{linha.fonte}</span>
+                    </td>
+                    <td className="px-3 py-2 text-[12px] text-muted-foreground">{linha.anuncio}</td>
+                    <td className="px-3 py-2 tabular-nums">{linha.gerados}</td>
+                    <td className="px-3 py-2 tabular-nums">{linha.pagos}</td>
+                    <td className="px-3 py-2 tabular-nums">{currency(linha.valorPago)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </section>
 
       <section>
