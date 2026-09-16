@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 
 /**
  * Garante que a loja rode sempre no domínio oficial.
@@ -6,24 +6,28 @@ import { useEffect } from "react";
  * Cloakers, encurtadores e painéis de link muitas vezes servem a loja por
  * proxy/iframe no domínio deles. Nesse caso TODOS os cliques (comprar agora,
  * carrinho, checkout, Pix) voltam a passar pelo servidor do intermediário, que
- * limita a quantidade de requisições e devolve erros como "Error 1015 — you are
- * being rate limited" (Cloudflare do domínio do cloaker).
+ * limita a quantidade de requisições e devolve erros como "Error 1015" ou
+ * "Access Denied".
  *
- * A solução: assim que a página abre fora do domínio oficial (ou dentro de um
- * iframe), levamos o navegador para o domínio oficial mantendo caminho e
- * parâmetros (ttclid, utm_*, produto_id...). O clique do anúncio continua indo
- * para o cloaker; só a navegação da loja passa a ser direta.
+ * O salto principal acontece num script no <head> (src/routes/__root.tsx), antes
+ * de a página aparecer. Este componente é a rede de segurança: se o navegador do
+ * app (TikTok, Instagram) bloquear o salto automático, mostramos um botão para o
+ * visitante entrar na loja oficial em vez de ficar numa página que não responde.
  */
 
-const CANONICAL =
+export const CANONICAL_URL =
   (import.meta.env['VITE_CANONICAL_URL'] as string | undefined) ??
   "https://creamy-skincare-oficial.lovable.app";
 
-function isOwnHost(hostname: string) {
+/** Domínios próprios da loja (nunca redirecionar a partir deles). */
+export const OWN_HOSTS = ["creamys.online"];
+
+export function isOwnHost(hostname: string) {
   const extras = String(import.meta.env['VITE_EXTRA_HOSTS'] ?? "")
     .split(",")
     .map((h) => h.trim().toLowerCase())
-    .filter(Boolean);
+    .filter(Boolean)
+    .concat(OWN_HOSTS);
   const host = hostname.toLowerCase();
   return (
     host === "localhost" ||
@@ -34,35 +38,59 @@ function isOwnHost(hostname: string) {
   );
 }
 
+function canonicalTarget() {
+  const base = CANONICAL_URL.replace(/\/+$/, "");
+  return `${base}${window.location.pathname}${window.location.search}${window.location.hash}`;
+}
+
 export function CanonicalHost() {
+  const [target, setTarget] = useState<string | null>(null);
+
   useEffect(() => {
+    let framed = false;
     try {
-      const framed = window.top !== window.self;
-      const foreign = !isOwnHost(window.location.hostname);
-      if (!framed && !foreign) return;
+      framed = window.top !== window.self;
+    } catch {
+      framed = true;
+    }
+    const foreign = !isOwnHost(window.location.hostname);
+    if (!framed && !foreign) return;
 
-      // evita qualquer laço de redirecionamento
-      const flag = "store-canonical-jump";
-      if (window.sessionStorage.getItem(flag)) return;
-      window.sessionStorage.setItem(flag, "1");
-
-      const base = CANONICAL.replace(/\/+$/, "");
-      const target = `${base}${window.location.pathname}${window.location.search}${window.location.hash}`;
-
+    const url = canonicalTarget();
+    // tenta de novo (o script do <head> pode ter sido bloqueado)
+    try {
       if (framed) {
-        // sai do iframe do cloaker mantendo os parâmetros da campanha
         try {
-          window.top!.location.replace(target);
+          window.top!.location.replace(url);
         } catch {
-          window.location.replace(target);
+          window.location.replace(url);
         }
       } else {
-        window.location.replace(target);
+        window.location.replace(url);
       }
     } catch {
-      /* iframe de outro domínio pode bloquear a leitura: seguimos normalmente */
+      /* ignore */
     }
+    // se em 1,2s nada aconteceu, oferecemos o link manual
+    const timer = window.setTimeout(() => setTarget(url), 1200);
+    return () => window.clearTimeout(timer);
   }, []);
 
-  return null;
+  if (!target) return null;
+
+  return (
+    <div className="fixed inset-x-0 bottom-0 z-[100] border-t border-border bg-background px-4 py-3 text-center">
+      <p className="text-xs text-muted-foreground">
+        Toque para abrir a loja oficial e finalizar sua compra.
+      </p>
+      <a
+        href={target}
+        target="_top"
+        rel="noopener"
+        className="mt-2 inline-block rounded-full bg-brand px-6 py-2.5 text-sm font-bold text-brand-foreground"
+      >
+        Continuar para a loja
+      </a>
+    </div>
+  );
 }
