@@ -71,9 +71,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         content:
           "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover",
       },
-      { title: "Minha Loja Oficial" },
+      { title: "Sofá na Caixa Oficial" },
       { name: "description", content: "Ofertas com frete grátis, devoluções gratuitas e pagamento seguro." },
-      { property: "og:title", content: "Minha Loja Oficial" },
+      { property: "og:title", content: "Sofá na Caixa Oficial" },
       { property: "og:description", content: "Ofertas com frete grátis, devoluções gratuitas e pagamento seguro." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
