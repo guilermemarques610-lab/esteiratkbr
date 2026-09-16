@@ -320,28 +320,30 @@ export function ProductPage() {
           <span className="min-w-0 flex-1">Devoluções gratuitas em 30 dias • Cancelamento fácil</span>
         </button>
 
-        {/* Variações */}
+        {/* Variações (cor) */}
         <button
+          data-testid="open-colors"
           className="flex w-full items-center gap-3 px-4 pb-2 pt-1 text-left"
-          onClick={() => setSheetOpen(true)}
+          onClick={() => {
+            setSheetMode("cart");
+            setSheetOpen(true);
+          }}
         >
           <span className="grid h-4 w-4 shrink-0 grid-cols-2 gap-0.5 opacity-60">
             {Array.from({ length: 4 }).map((_, i) => (
               <span key={i} className="rounded-[1px] bg-foreground" />
             ))}
           </span>
-          <span className="flex gap-1.5">
-            {product.variations.map((v) => (
-              <img
-                key={v.name}
-                src={v.image}
-                alt={v.name}
-                className="h-10 w-10 rounded-lg bg-muted object-cover"
-              />
-            ))}
-          </span>
-          <span className="text-sm text-muted-foreground">
-            {product.variations.length} opções disponíveis
+          <img
+            src={selectedColor?.image}
+            alt={selectedColor?.name}
+            className="h-10 w-10 shrink-0 rounded-lg bg-muted object-cover"
+          />
+          <span className="min-w-0 flex-1">
+            <span className="block truncate text-sm font-semibold">{selectedColor?.name}</span>
+            <span className="block text-xs text-muted-foreground">
+              {product.variations.length} opções disponíveis
+            </span>
           </span>
           <ChevronRight className="ml-auto h-5 w-5 shrink-0 text-muted-foreground" />
         </button>
