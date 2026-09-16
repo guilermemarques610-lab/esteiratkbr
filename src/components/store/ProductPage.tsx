@@ -148,8 +148,17 @@ export function ProductPage() {
     if (busy) return;
     setBusy(true);
     trackClickButton("Comprar agora");
-    addCurrent(1);
-    void navigate({ to: "/carrinho", search: (prev) => prev });
+    startDirectPurchase(
+      {
+        id: product.id,
+        title: product.title,
+        image: product.images[0] ?? "",
+        price: product.price,
+        originalPrice: product.originalPrice,
+      },
+      1,
+    );
+    void navigate({ to: "/checkout", search: (prev) => prev });
   };
 
   return (
