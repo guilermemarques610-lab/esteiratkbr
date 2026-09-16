@@ -257,71 +257,62 @@ export const product: Product = {
   ],
   "reviews": [
     {
-      "name": "fe****a",
-      "date": "2026-09-10 00:20:14",
+      "name": "mari****am",
+      "date": "2026-08-22 18:17",
       "stars": 5,
-      "text": "Chegou em 4 dias na caixa, montei sozinha em uns 3 minutos sem ferramenta nenhuma. O bouclê é macio e não solta fiapo, meu gato subiu e não arranhou. Virou cama de casal em 1 segundo, dormi melhor que na minha cama.",
-      "avatar": "/__l5e/assets-v1/7cb9df3f-4845-438a-a075-8c10d50e3bd8/cor-cinza-2.webp",
+      "text": "Conforme você muda a peça, os apoios saem com facilidade. O sofá ficou lindo na sala e é bem espaçoso.",
+      "avatar": "/__l5e/assets-v1/0522d928-d13b-4ac3-a64d-fbb8f56006d4/br-11134103-820lj-mrs992z1ophjec.webp",
       "avatarColor": "oklch(0.7 0.14 350)",
       "photos": [
-        "/__l5e/assets-v1/7cb9df3f-4845-438a-a075-8c10d50e3bd8/cor-cinza-2.webp",
-        "/__l5e/assets-v1/5c96c305-af94-436f-ab5e-f2314591f599/cor-cinza-3.webp",
-        "/__l5e/assets-v1/9cf048a9-1059-42bf-a5e3-92175820ee8e/cor-cinza-4.jpg",
-        "/__l5e/assets-v1/62751f69-df15-41b8-a9c4-db169aa2e02d/cor-cinza-5.png"
+        "/__l5e/assets-v1/0522d928-d13b-4ac3-a64d-fbb8f56006d4/br-11134103-820lj-mrs992z1ophjec.webp",
+        "/__l5e/assets-v1/67e366b8-2a07-49f8-84c7-efac6c46dcc1/br-11134103-820m8-mrs992z1rimfea.webp"
       ]
     },
     {
-      "name": "ju***a",
-      "date": "2026-09-11 01:21:14",
+      "name": "jh****r",
+      "date": "2026-08-03 10:10",
       "stars": 5,
-      "text": "Amei! Peguei nessa promoção maravilhosa e ainda tô sem acreditar no preço. A cor cinza combinou com tudo na sala, parece muito mais caro do que paguei.",
-      "avatar": "/__l5e/assets-v1/77998610-5b86-4315-8195-9943d44a8593/cor-linho-2.png",
+      "text": "O sofá-cama é firme, bem durinho, mas não é desconfortável. Conforme abre, fica bem espaçoso. Recomendo.",
+      "avatar": "/__l5e/assets-v1/7c12a337-caaf-4e5e-915d-7a2c4fe2bfea/br-11134103-820lo-mrfxlsqzbq4m8c.webp",
       "avatarColor": "oklch(0.7 0.14 300)",
       "photos": [
-        "/__l5e/assets-v1/62751f69-df15-41b8-a9c4-db169aa2e02d/cor-cinza-5.png",
-        "/__l5e/assets-v1/fc4a1408-d068-4bba-bd83-17b0ee495cb4/cor-cinza-6.png",
-        "/__l5e/assets-v1/77998610-5b86-4315-8195-9943d44a8593/cor-linho-2.png"
+        "/__l5e/assets-v1/7c12a337-caaf-4e5e-915d-7a2c4fe2bfea/br-11134103-820lo-mrfxlsqzbq4m8c.webp",
+        "/__l5e/assets-v1/5576a8e9-3796-49c8-95a8-372a7e36e8d3/br-11134103-820lt-mrfxlsr65jif38.webp"
       ]
     },
     {
-      "name": "A**e B**a",
-      "date": "2026-09-12 02:22:14",
+      "name": "mda_silv***",
+      "date": "2026-08-02 18:31",
       "stars": 5,
-      "text": "A caixa vem bem lacrada, chegou tudo certinho. Só achei que ia ser menor, ele é grande e bem confortável mesmo. Espuma firme, não afunda.",
-      "avatar": "/__l5e/assets-v1/c33dcc49-299c-4729-a05b-a837430dbfd2/cor-verde-musgo-2.png",
+      "text": "Era para uma emergência em nossa casa e não parecia que seria tão confortável. Amei, ficou lindo e aconchegante na sala.",
+      "avatar": "/__l5e/assets-v1/08ea5c3f-b41f-4949-a575-a4bafafed8a2/br-11134103-820lj-mol6cda4wpa815.webp",
       "avatarColor": "oklch(0.7 0.14 250)",
       "photos": [
-        "/__l5e/assets-v1/971bb199-97b1-4779-a10b-c2510e43f038/cor-linho-3.png",
-        "/__l5e/assets-v1/52b40661-a74b-4272-8764-da2498efffcd/cor-linho-4.webp",
-        "/__l5e/assets-v1/0e71599e-9a7b-45fa-ab9a-1da5308cb895/cor-linho-5.png",
-        "/__l5e/assets-v1/c3e5193a-34e9-4710-a6e6-a44f2ab07c5b/cor-linho-6.png"
+        "/__l5e/assets-v1/08ea5c3f-b41f-4949-a575-a4bafafed8a2/br-11134103-820lj-mol6cda4wpa815.webp"
       ]
     },
     {
-      "name": "e**",
-      "date": "2026-09-13 03:23:14",
+      "name": "gr***g",
+      "date": "2026-07-15 10:17",
       "stars": 5,
-      "text": "Comprei pra sala pequena e caiu como uma luva. De sofá cabe 3 pessoas, de cama fica enorme. Meu marido dorme aqui vendo filme todo fim de semana kkk",
-      "avatar": "/__l5e/assets-v1/8be5a983-b8b7-4436-b7a1-b10b913d51b7/cor-azul-marinho-2.webp",
+      "text": "Ele é muito confortável, é grande, bem bonito e fácil de montar. A cor é linda e o sofá chegou bem embalado.",
+      "avatar": "/__l5e/assets-v1/0c3e92da-d383-4c04-b121-2356425834a4/br-11134103-820lj-mqfd4ox1jabl80.webp",
       "avatarColor": "oklch(0.7 0.14 200)",
       "photos": [
-        "/__l5e/assets-v1/c3e5193a-34e9-4710-a6e6-a44f2ab07c5b/cor-linho-6.png",
-        "/__l5e/assets-v1/c33dcc49-299c-4729-a05b-a837430dbfd2/cor-verde-musgo-2.png",
-        "/__l5e/assets-v1/8f6f4144-fb46-4aa9-9f58-5c52e3486f99/cor-verde-musgo-3.png"
+        "/__l5e/assets-v1/1cc573ff-a3ab-49fb-9ec1-933db170463e/br-11134103-820lo-mqfd4ox6vqww51.webp",
+        "/__l5e/assets-v1/0c3e92da-d383-4c04-b121-2356425834a4/br-11134103-820lj-mqfd4ox1jabl80.webp",
+        "/__l5e/assets-v1/9de721a3-492d-4e3b-bd38-f12d97af377f/br-11134103-820mb-mqfd4ox4nnr74a.webp"
       ]
     },
     {
-      "name": "is**a",
-      "date": "2026-09-14 04:24:14",
+      "name": "j***e",
+      "date": "2026-08-19 15:17",
       "stars": 5,
-      "text": "Tipo de uso: recebo bastante visita. Aberto virou cama de hóspede e ninguém reclamou. O tecido limpa com pano úmido, já testei com café derramado e saiu.",
-      "avatar": "/__l5e/assets-v1/c046deff-6423-42f5-b395-8bbb9f408e5b/cor-marrom-2.png",
+      "text": "Ele chegou e as partes estavam confortáveis. Ficou um pouco mais firme que eu esperava, mas ainda assim é confortável.",
+      "avatar": "/__l5e/assets-v1/9555233e-53e0-4211-be80-ad6661a90804/br-11134103-820m2-mrtcwthvnmdi71.webp",
       "avatarColor": "oklch(0.7 0.14 160)",
       "photos": [
-        "/__l5e/assets-v1/cc468a0f-6b98-4fef-bcb8-42eef6e04769/cor-verde-musgo-4.webp",
-        "/__l5e/assets-v1/3bd9d87b-451d-4495-b84e-549790d717e4/cor-verde-musgo-5.webp",
-        "/__l5e/assets-v1/e00b0d72-e754-4234-9970-7eee96234afb/cor-verde-musgo-6.webp",
-        "/__l5e/assets-v1/8be5a983-b8b7-4436-b7a1-b10b913d51b7/cor-azul-marinho-2.webp"
+        "/__l5e/assets-v1/9555233e-53e0-4211-be80-ad6661a90804/br-11134103-820m2-mrtcwthvnmdi71.webp"
       ]
     },
     {

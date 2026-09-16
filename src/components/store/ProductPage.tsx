@@ -140,6 +140,13 @@ export function ProductPage() {
     galleryRef.current?.scrollTo({ left: 0, behavior: "smooth" });
   };
 
+  const previewColor = (i: number) => {
+    selectColor(i);
+    window.requestAnimationFrame(() => {
+      galleryRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  };
+
   const colorItem = () => ({
     id: `${product.id}-${variation}`,
     title: `${product.title} — Cor: ${selectedColor?.name ?? ""}`,
@@ -347,6 +354,33 @@ export function ProductPage() {
           </span>
           <ChevronRight className="ml-auto h-5 w-5 shrink-0 text-muted-foreground" />
         </button>
+
+        <div className="px-4 pb-3">
+          <p className="mb-2 text-xs font-semibold">Escolha uma cor para ver as fotos</p>
+          <div className="no-scrollbar flex gap-2 overflow-x-auto pb-1">
+            {product.variations.map((color, i) => (
+              <button
+                key={color.name}
+                type="button"
+                aria-label={`Ver sofá na cor ${color.name}`}
+                aria-pressed={variation === i}
+                onClick={() => previewColor(i)}
+                className={`w-[68px] shrink-0 rounded-md border bg-background p-1 text-center transition-colors ${
+                  variation === i ? "border-2 border-brand text-brand" : "border-border"
+                }`}
+              >
+                <img
+                  src={color.image}
+                  alt={`Sofá ${color.name}`}
+                  className="aspect-square w-full rounded object-cover"
+                />
+                <span className="mt-1 block min-h-7 text-[10px] font-semibold leading-tight">
+                  {color.name.replace("Bouclé ", "")}
+                </span>
+              </button>
+            ))}
+          </div>
+        </div>
 
         <div className="mx-4 h-px bg-border" />
 
