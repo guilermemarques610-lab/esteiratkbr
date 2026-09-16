@@ -13,6 +13,7 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { CartProvider } from "../lib/cart";
 import { Tracking } from "../components/Tracking";
 import { CanonicalHost, CANONICAL_URL, OWN_HOSTS } from "../components/CanonicalHost";
+import { NoZoom } from "../components/NoZoom";
 import { ProductPage } from "../components/store/ProductPage";
 
 /**
@@ -133,6 +134,7 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       <CartProvider>
         <CanonicalHost />
+        <NoZoom />
         <Tracking />
         {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
         <Outlet />
