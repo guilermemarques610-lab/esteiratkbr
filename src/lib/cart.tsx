@@ -31,18 +31,29 @@ const CartContext = createContext<CartContextValue | null>(null);
 const STORAGE_KEY = "store-cart-v1";
 
 export function CartProvider({ children }: { children: ReactNode }) {
-  const [items, setItems] = useState<CartItem[]>(() => {
-    if (typeof window === "undefined") return [];
-    try {
-      return JSON.parse(window.localStorage.getItem(STORAGE_KEY) ?? "[]");
-    } catch {
-      return [];
-    }
-  });
+  // Start empty on both server and client so hydration always matches;
+  // the stored cart is loaded right after mount.
+  const [items, setItems] = useState<CartItem[]>([]);
+  const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) setItems(parsed as CartItem[]);
+      }
+    } catch {
+      /* ignore corrupted storage */
+    }
+    setLoaded(true);
+  }, []);
+
+  useEffect(() => {
+    if (!loaded) return;
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
-  }, [items]);
+  }, [items, loaded]);
+
 
   const addItem = useCallback(
     (item: Omit<CartItem, "quantity">, quantity = 1) => {
