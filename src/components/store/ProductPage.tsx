@@ -29,7 +29,7 @@ import {
 import { combos, currency, product, type StoreProduct } from "@/data/products";
 import { useCart } from "@/lib/cart";
 import { trackAddToCart, trackClickButton, trackInitiateCheckout } from "@/lib/tiktok";
-import priceBand from "@/assets/price-band.png";
+import priceBand from "@/assets/price-band.jpg";
 import ticketImg from "@/assets/ticket.png";
 import ticketDark from "@/assets/ticket-dark.png";
 import tagOficial from "@/assets/tag-oficial.png";
@@ -228,7 +228,11 @@ export function ProductPage() {
                   className="h-full w-full object-contain"
                   width={1024}
                   height={1024}
+                  loading={i === 0 ? "eager" : "lazy"}
+                  decoding={i === 0 ? "sync" : "async"}
+                  {...(i === 0 ? { fetchPriority: "high" as const } : {})}
                 />
+
               </button>
             ))}
           </div>
