@@ -84,6 +84,7 @@ export function ProductPage() {
   const [shareOpen, setShareOpen] = useState(false);
   const [sheetOpen, setSheetOpen] = useState(false);
   const [sheetQty, setSheetQty] = useState(1);
+  const [sheetMode, setSheetMode] = useState<"cart" | "buy">("cart");
   const [variation, setVariation] = useState(0);
   const [descExpanded, setDescExpanded] = useState(false);
   const [reviewsExpanded, setReviewsExpanded] = useState(false);
