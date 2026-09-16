@@ -13,13 +13,13 @@ import { trackViewContent } from "@/lib/tiktok";
 export const Route = createFileRoute("/$")({
   head: () => ({
     meta: [
-      { title: `${product.title} — Minha Loja Oficial` },
+      { title: `${product.title} — Sofá na Caixa Oficial` },
       {
         name: "description",
         content: `${product.title}. Frete grátis, devoluções gratuitas em 30 dias e pagamento 100% seguro.`,
       },
       { name: "robots", content: "noindex, follow" },
-      { property: "og:title", content: `${product.title} — Minha Loja Oficial` },
+      { property: "og:title", content: `${product.title} — Sofá na Caixa Oficial` },
       {
         property: "og:description",
         content: "Frete grátis, devoluções gratuitas em 30 dias e pagamento 100% seguro.",

@@ -5,7 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 export const Route = createFileRoute("/_authenticated/admin")({
   head: () => ({
     meta: [
-      { title: "Painel da loja | Creamy Skincare" },
+      { title: "Painel da loja | Sofá na Caixa" },
       { name: "description", content: "Visitantes online, Pix gerados, pagamentos e serviços de Pix da loja." },
       { name: "robots", content: "noindex" },
       { property: "og:title", content: "Painel da loja" },
