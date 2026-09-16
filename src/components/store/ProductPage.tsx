@@ -28,7 +28,7 @@ import {
 } from "lucide-react";
 import { currency, product, type StoreProduct } from "@/data/products";
 import { useCart } from "@/lib/cart";
-import { trackAddToCart, trackClickButton } from "@/lib/tiktok";
+import { trackAddToCart, trackClickButton, trackInitiateCheckout } from "@/lib/tiktok";
 import priceBand from "@/assets/price-band.png";
 import ticketImg from "@/assets/ticket.png";
 import ticketDark from "@/assets/ticket-dark.png";
@@ -94,7 +94,16 @@ export function ProductPage() {
   const [photoOpen, setPhotoOpen] = useState<string | null>(null);
   const [added, setAdded] = useState(false);
   const [busy, setBusy] = useState(false);
-  const { items, count, subtotal, addItem, removeItem, setQuantity } = useCart();
+  const {
+    cartItems: items,
+    cartCount: count,
+    addItem,
+    removeItem,
+    setQuantity,
+    startDirectPurchase,
+    endDirectPurchase,
+  } = useCart();
+  const subtotal = items.reduce((acc, i) => acc + i.price * i.quantity, 0);
   const navigate = useNavigate();
   const sectionRefs = useRef<Record<string, HTMLElement | null>>({});
   const galleryRef = useRef<HTMLDivElement | null>(null);
@@ -118,6 +127,7 @@ export function ProductPage() {
   };
 
   const addCurrent = (qty = 1) => {
+    endDirectPurchase();
     addItem(
       {
         id: product.id,
@@ -138,8 +148,20 @@ export function ProductPage() {
     if (busy) return;
     setBusy(true);
     trackClickButton("Comprar agora");
-    addCurrent(1);
-    void navigate({ to: "/carrinho", search: (prev) => prev });
+    startDirectPurchase(
+      {
+        id: product.id,
+        title: product.title,
+        image: product.images[0] ?? "",
+        price: product.price,
+        originalPrice: product.originalPrice,
+      },
+      1,
+    );
+    trackInitiateCheckout([
+      { id: product.id, title: product.title, price: product.price, quantity: 1 },
+    ]);
+    void navigate({ to: "/checkout", search: (prev) => prev });
   };
 
   return (
@@ -749,7 +771,7 @@ export function ProductPage() {
             onClick={buyNow}
             disabled={busy}
           >
-            {busy ? "Indo ao carrinho..." : "Comprar agora"}
+            {busy ? "Abrindo checkout..." : "Comprar agora"}
             <span className="block text-[10px] font-normal opacity-90">Sem juros</span>
           </button>
         </div>
