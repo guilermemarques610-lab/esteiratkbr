@@ -1,28 +1,24 @@
 import { useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useRouterState } from "@tanstack/react-router";
-import { supabase } from "@/integrations/supabase/client";
+import { useServerFn } from "@tanstack/react-start";
+import { getPublicTrackingSettings } from "@/lib/tracking-public.functions";
+import type { PublicTrackingSettings } from "@/lib/tracking-public.functions";
 import { captureClickIds, loadTikTokPixel, setEventScope, trackPageView } from "@/lib/tiktok";
 
-type Settings = {
-  tiktok_pixel_id: string | null;
-  tiktok_enabled: boolean;
-  tiktok_test_event_code: string | null;
-  tiktok_event_scope: string | null;
-};
+type Settings = PublicTrackingSettings;
 
 export function useTrackingSettings() {
+  const fetchSettings = useServerFn(getPublicTrackingSettings);
   return useQuery({
     queryKey: ["tracking-settings"],
     staleTime: 5 * 60 * 1000,
     queryFn: async (): Promise<Settings | null> => {
-      const { data, error } = await supabase
-        .from("tracking_settings")
-        .select("tiktok_pixel_id, tiktok_enabled, tiktok_test_event_code, tiktok_event_scope")
-        .eq("id", "default")
-        .maybeSingle();
-      if (error) return null;
-      return (data as Settings) ?? null;
+      try {
+        return await fetchSettings();
+      } catch {
+        return null;
+      }
     },
   });
 }

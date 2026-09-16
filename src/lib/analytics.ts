@@ -49,32 +49,7 @@ export function usePresence(stage: Stage) {
 
 export type PixItem = { title: string; quantity: number; price: number };
 
-export async function registrarPixGerado(input: {
-  amount: number;
-  items: PixItem[];
-  customer?: Record<string, string>;
-  provider?: string | null;
-}): Promise<string | null> {
-  try {
-    const args = {
-      _session_id: getSessionId(),
-      _amount: input.amount,
-      _items: input.items,
-      _customer: input.customer ?? {},
-      ...(input.provider ? { _provider: input.provider } : {}),
-    };
-    const { data, error } = await supabase.rpc("create_pix_order", args);
-    if (error) return null;
-    return (data as string | null) ?? null;
-  } catch {
-    return null;
-  }
-}
+// Pedidos Pix são criados e confirmados exclusivamente no servidor
+// (src/lib/pix.functions.ts e o webhook da Speed Pag). O navegador não
+// pode mais registrar nem marcar pedidos como pagos.
 
-export async function marcarPixPago(orderId: string) {
-  try {
-    await supabase.rpc("mark_pix_paid", { _order_id: orderId });
-  } catch {
-    /* ignore */
-  }
-}
