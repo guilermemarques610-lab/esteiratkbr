@@ -24,7 +24,7 @@ export const Route = createFileRoute("/checkout")({
         content:
           "Revise seu pedido, informe o endereço de entrega, escolha o método de envio e finalize o pagamento via Pix.",
       },
-      { property: "og:title", content: "Resumo do pedido — Minha Loja Oficial" },
+      { property: "og:title", content: "Resumo do pedido — Sofá na Caixa Oficial" },
       {
         property: "og:description",
         content: "Endereço, entrega e pagamento via Pix com desconto exclusivo.",

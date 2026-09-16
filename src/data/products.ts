@@ -78,34 +78,69 @@ export interface OrderBump {
   image: string;
 }
 
+export interface ComboOption {
+  id: string;
+  title: string;
+  subtitle: string;
+  price: number;
+  originalPrice: number;
+  image: string;
+}
+
 export const currency = (v: number) =>
   v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
 export const product: Product = {
-  "id": "19517",
-  "title": "Kit Completo Antioleosidade - Limpador Antioleosidade + Ácido Salicilico + Ácido Mandélico + Calming Cream + Protetor Solar",
+  "id": "9478386319677",
+  "title": "Sofá Cama Bloom 3 Lugares Tecido Bouclé - Sofá na Caixa | Vira cama em 1 segundo, montagem sem ferramentas",
   "images": [
-    "/__l5e/assets-v1/5689b401-9b43-4ae5-a12a-4efe0d88524e/produto_6a603a19db2556.22731972.webp",
-    "/__l5e/assets-v1/82b44e91-48b0-46a6-a1a1-403dfaeea011/produto_6a6055ceb86f57.52628276.webp",
-    "/__l5e/assets-v1/93ef5d76-2e7f-49de-bcbb-fb0c65139ef8/produto_6a6055ceb87557.94003988.webp",
-    "/__l5e/assets-v1/702f29a6-03da-4029-81ad-e0e7cd609663/produto_6a6055ceb87908.85751226.webp",
-    "/__l5e/assets-v1/bcd3d3da-517f-43bf-8edc-a3e59544f070/produto_6a6055ceb87b35.25094577.webp"
+    "/__l5e/assets-v1/2cd1000e-e09c-46ed-b98f-ab54a92cbd3a/bloom-cinza-1.jpg",
+    "/__l5e/assets-v1/c19b143d-5a9e-4679-8c20-f76c2363159f/bloom-cinza-2.webp",
+    "/__l5e/assets-v1/01c7564b-9358-47cf-ba61-f750ec15a9c7/bloom-cinza-3.webp",
+    "/__l5e/assets-v1/5bec1dfd-faad-4e93-be50-91444e8e48df/bloom-cinza-4.jpg",
+    "/__l5e/assets-v1/4d9f9fa3-5440-43dc-9dee-72b539d01ae2/bloom-cinza-5.png",
+    "/__l5e/assets-v1/4980d4a1-4165-4978-8d11-33c5e2fcca9a/bloom-cinza-6.png",
+    "/__l5e/assets-v1/eb1cc425-5a91-4cf2-a734-0a507dbf64d5/bloom-cinza-7.webp",
+    "/__l5e/assets-v1/376e4dca-336c-4d42-a958-359200a9382e/bloom-cinza-8.webp",
+    "/__l5e/assets-v1/cf170756-79d9-447d-9145-46cf76f4e015/bloom-cinza-9.png",
+    "/__l5e/assets-v1/ee235b37-ef85-4ba0-be95-9515bd3682f0/bloom-cinza-10.png",
+    "/__l5e/assets-v1/ab0603eb-844b-480e-94ba-761493b55e37/bloom-cinza-11.png"
   ],
-  "discountPercent": 70,
-  "price": 64.9,
-  "originalPrice": 371.63,
+  "discountPercent": 94,
+  "price": 197.0,
+  "originalPrice": 3180.55,
   "couponText": "Desconto de 25%, máximo de R$ 15",
   "bonusText": "Economize 8% com bônus",
-  "rating": 5.0,
-  "ratingCount": 13,
-  "soldCount": 3141,
-  "deliveryDate": "22/09",
+  "rating": 4.8,
+  "ratingCount": 125,
+  "soldCount": 1536,
+  "deliveryDate": "25/09",
   "shippingFee": 20.9,
   "freeShipping": true,
   "variations": [
     {
-      "name": "Kit Completo Antioleosidade",
-      "image": "/__l5e/assets-v1/10691430-4fdf-4f64-9593-302b1c9585bc/kit_completo_antioleosidade_6a605600b443a8.15840467.webp"
+      "name": "Bouclé Cinza",
+      "image": "/__l5e/assets-v1/6277c4d3-092a-4405-b904-fc0e5cdb89dd/cor-cinza-1.jpg"
+    },
+    {
+      "name": "Bouclé Linho",
+      "image": "/__l5e/assets-v1/2320ddf1-9568-44ab-81fd-826ae5d0ba8e/cor-linho-1.webp"
+    },
+    {
+      "name": "Bouclé Verde Musgo",
+      "image": "/__l5e/assets-v1/89bc98b9-8b08-42fa-adaf-12ba5bb5d702/cor-verde-musgo-1.webp"
+    },
+    {
+      "name": "Bouclé Azul Marinho",
+      "image": "/__l5e/assets-v1/1f1caba1-a1e3-408c-ad38-7c8cfac05a1f/cor-azul-marinho-1.webp"
+    },
+    {
+      "name": "Bouclé Marrom",
+      "image": "/__l5e/assets-v1/b4062753-9c67-481e-ab8c-2d13be7a4c15/cor-marrom-1.webp"
+    },
+    {
+      "name": "Bouclé Laranja",
+      "image": "/__l5e/assets-v1/6a126bcf-dae1-42c4-a6ce-fa8f44f025b0/cor-laranja-1.webp"
     }
   ],
   "offers": [
@@ -122,364 +157,369 @@ export const product: Product = {
   ],
   "creatorVideos": [
     {
-      "name": "Goxtosa Consumista",
-      "video": "/__l5e/assets-v1/6a95a0bc-a384-41d8-b8eb-a1376569ebe2/video_6a60572778b082.71519839.mp4",
-      "avatar": "/__l5e/assets-v1/00d9de6e-77e9-44fb-8ca4-8b68829c425c/vcv_avatar_6a6058cb76a303.95509829.jpeg",
-      "thumb": "/__l5e/assets-v1/79281dc4-08a6-4cd5-b1a2-f49c03c98fa6/video_6a60572778b082.71519839.jpg"
+      "name": "Ju Andrade",
+      "video": "/__l5e/assets-v1/44eec11f-a273-4eeb-b91e-f1a45cbd00e4/video-v1.mp4",
+      "avatar": "/__l5e/assets-v1/f9500e38-cf19-47b6-94e5-0d2387baa263/thumb-v1.jpg",
+      "thumb": "/__l5e/assets-v1/f9500e38-cf19-47b6-94e5-0d2387baa263/thumb-v1.jpg"
     },
     {
-      "name": "By.marianam",
-      "video": "/__l5e/assets-v1/9dad9e8f-fc17-46a7-84ba-a1a58f67591f/video_6a60572778b893.22686018.mp4",
-      "avatar": "/__l5e/assets-v1/4c2f1dc9-0247-40c1-b9b9-6e8d5c0f04f3/vcv_avatar_6a6058f9c4a7b7.24044137.jpeg",
-      "thumb": "/__l5e/assets-v1/d564c641-d3a6-494b-953f-fdc3072dea1f/video_6a60572778b893.22686018.jpg"
+      "name": "Casa da Rafa",
+      "video": "/__l5e/assets-v1/5dc20745-7e16-4c99-8e6c-404b3c21f976/video-v2.mp4",
+      "avatar": "/__l5e/assets-v1/fe2b2585-82b9-4322-805e-9983dc5eee5f/thumb-v2.jpg",
+      "thumb": "/__l5e/assets-v1/fe2b2585-82b9-4322-805e-9983dc5eee5f/thumb-v2.jpg"
     },
     {
-      "name": "Wallessa Gabriela",
-      "video": "/__l5e/assets-v1/456c96fe-1ef7-4727-8944-c368cded838f/video_6a60572778bd20.58037512.mp4",
-      "avatar": "/__l5e/assets-v1/d9063233-add1-4ced-a3e3-d102e33d341d/vcv_avatar_6a6058c2e0ff56.62594463.jpeg",
-      "thumb": "/__l5e/assets-v1/9800a96e-2ba3-419f-b7cd-732c416de2dc/video_6a60572778bd20.58037512.jpg"
+      "name": "Bia Monteiro",
+      "video": "/__l5e/assets-v1/29c3ad4c-94db-4d7e-8425-56a85cfeee5d/video-v3.mp4",
+      "avatar": "/__l5e/assets-v1/e31f90c9-e0f3-437d-ae65-4cd1ba89e8b5/thumb-v3.jpg",
+      "thumb": "/__l5e/assets-v1/e31f90c9-e0f3-437d-ae65-4cd1ba89e8b5/thumb-v3.jpg"
     },
     {
-      "name": "Top Ofertas",
-      "video": "/__l5e/assets-v1/0c38c616-4c0e-469b-b93f-8e56b3dac504/video_6a60572778bfb4.45289724.mp4",
-      "avatar": "/__l5e/assets-v1/eed31399-8837-46b0-ac09-729adb8a4d45/vcv_avatar_6a6058e39eecd4.89679306.jpeg",
-      "thumb": "/__l5e/assets-v1/2715ef73-ad64-4661-b0a6-d4f70a5a919b/video_6a60572778bfb4.45289724.jpg"
+      "name": "Lar da Nay",
+      "video": "/__l5e/assets-v1/ddcfdb8e-198d-4b67-a64b-3455d999017b/video-v4.mp4",
+      "avatar": "/__l5e/assets-v1/ee6b5f35-1010-4972-9c3b-1c89bf40200c/thumb-v4.jpg",
+      "thumb": "/__l5e/assets-v1/ee6b5f35-1010-4972-9c3b-1c89bf40200c/thumb-v4.jpg"
     },
     {
-      "name": "Leticia Nunes",
-      "video": "/__l5e/assets-v1/f3e037be-9432-4b31-8d7a-d3774d90bb2d/video_6a60572778c250.27514522.mp4",
-      "avatar": "/__l5e/assets-v1/88c79a13-917a-428d-bb47-7b0a3b72a3a7/vcv_avatar_6a605907c21c97.18674371.jpg",
-      "thumb": "/__l5e/assets-v1/ecb3a750-d944-41ad-8252-ca01472dd52b/video_6a60572778c250.27514522.jpg"
-    },
-    {
-      "name": "Top Ofertas",
-      "video": "/__l5e/assets-v1/91c732b8-d610-4774-8267-4cfb9d4dcff6/video_6a60572778c4d0.12794545.mp4",
-      "avatar": "/__l5e/assets-v1/98ea2839-32b5-4805-ac78-ac355534759d/vcv_avatar_6a6058eb480496.79408137.jpeg",
-      "thumb": "/__l5e/assets-v1/2263c8c3-2ce2-40c9-825e-7695f1731ab0/video_6a60572778c4d0.12794545.jpg"
-    },
-    {
-      "name": "Goxtosa Consumista",
-      "video": "/__l5e/assets-v1/50b7d432-6beb-4224-b288-fa1816496b0b/video_6a60572778c6e7.90170792.mp4",
-      "avatar": "/__l5e/assets-v1/dacd374b-4c3b-4ad8-a995-82624d5090c6/vcv_avatar_6a6058d08fe334.66659063.jpeg",
-      "thumb": "/__l5e/assets-v1/4ed6d0f9-ae91-4e6f-ada9-efcf5899f4ee/video_6a60572778c6e7.90170792.jpg"
+      "name": "Deco com Léo",
+      "video": "/__l5e/assets-v1/5b553ad1-9be2-4368-8ab0-0a9ac8c91c4f/video-v5.mp4",
+      "avatar": "/__l5e/assets-v1/947060f4-2be6-44cd-a47e-a593d469adbb/thumb-v5.jpg",
+      "thumb": "/__l5e/assets-v1/947060f4-2be6-44cd-a47e-a593d469adbb/thumb-v5.jpg"
     }
   ],
-  "reviewsTotal": 207,
-  "reviewsAverage": 4.7,
-  "reviewsWithMedia": "2,5 mil",
+  "reviewsTotal": 1536,
+  "reviewsAverage": 4.8,
+  "reviewsWithMedia": "1,5 mil",
   "reviewsBreakdown": [
     {
       "stars": 5,
-      "count": "12,3 mil"
+      "count": "1091"
     },
     {
       "stars": 4,
-      "count": "857"
+      "count": "445"
     }
   ],
   "reviews": [
     {
       "name": "fe****a",
-      "date": "2026-07-22 02:49:04",
+      "date": "2026-09-10 00:20:14",
       "stars": 5,
-      "text": "Tipo de pele: Meu tipo de pele é oleoso Então, vou começar a testar os produtos e ver como ele se comporta na minha Pele, Eu não consegui Colocar fotos do meu rosto pra mostrar como está, Mas eu volto pra contar! E gente chegou em apenas três dias. Foi muito rápido.. Muito rápido mesmo, vale a pena!!",
-      "avatar": "/__l5e/assets-v1/11097fa0-66c6-4f35-bbba-b0ab91214c3e/comentario_perfil_6a6059d0ba4d81.95916444.jpg",
+      "text": "Chegou em 4 dias na caixa, montei sozinha em uns 3 minutos sem ferramenta nenhuma. O bouclê é macio e não solta fiapo, meu gato subiu e não arranhou. Virou cama de casal em 1 segundo, dormi melhor que na minha cama.",
+      "avatar": "/__l5e/assets-v1/7cb9df3f-4845-438a-a075-8c10d50e3bd8/cor-cinza-2.webp",
       "avatarColor": "oklch(0.7 0.14 350)",
       "photos": [
-        "/__l5e/assets-v1/1c379b3c-d1d8-454d-afef-ce056b584cae/comentario_foto_6a6059d0ba53c2.48655252.webp",
-        "/__l5e/assets-v1/b5298e0a-cdd4-47e6-ba41-8d6f25e577d4/comentario_foto_6a6059d0ba56a5.61262338.webp",
-        "/__l5e/assets-v1/55128ad8-6ae1-4f11-b119-64a2953c3308/comentario_foto_6a6059d0ba5901.59526988.webp",
-        "/__l5e/assets-v1/e3925743-f7db-41f8-9163-a5d575f96095/comentario_foto_6a6059d0ba5b82.40225053.webp",
-        "/__l5e/assets-v1/ec582a17-c103-4020-9072-e76611f4ae74/comentario_foto_6a6059d0ba5de8.61295442.webp"
+        "/__l5e/assets-v1/7cb9df3f-4845-438a-a075-8c10d50e3bd8/cor-cinza-2.webp",
+        "/__l5e/assets-v1/5c96c305-af94-436f-ab5e-f2314591f599/cor-cinza-3.webp",
+        "/__l5e/assets-v1/9cf048a9-1059-42bf-a5e3-92175820ee8e/cor-cinza-4.jpg",
+        "/__l5e/assets-v1/62751f69-df15-41b8-a9c4-db169aa2e02d/cor-cinza-5.png"
       ]
     },
     {
       "name": "ju***a",
-      "date": "2026-07-22 02:50:31",
+      "date": "2026-09-11 01:21:14",
       "stars": 5,
-      "text": "Amei, peguei em uma promoção maravilhosa, chegou super rápido ❤️",
-      "avatar": "/__l5e/assets-v1/e76af5a1-4e91-4915-a4c4-01c63c888683/comentario_perfil_6a605a27db2d55.92151925.png",
+      "text": "Amei! Peguei nessa promoção maravilhosa e ainda tô sem acreditar no preço. A cor cinza combinou com tudo na sala, parece muito mais caro do que paguei.",
+      "avatar": "/__l5e/assets-v1/77998610-5b86-4315-8195-9943d44a8593/cor-linho-2.png",
       "avatarColor": "oklch(0.7 0.14 300)",
       "photos": [
-        "/__l5e/assets-v1/46db1b10-36d7-4b63-be96-e2d43b8493e1/comentario_foto_6a605a27db3370.83194632.webp",
-        "/__l5e/assets-v1/70073c1c-e5e1-472f-8214-c71b3536448f/comentario_foto_6a605a27db3684.07838503.webp",
-        "/__l5e/assets-v1/33a7cc25-3e93-47dd-807d-be5c255a4818/comentario_foto_6a605a27db38f2.60849407.webp",
-        "/__l5e/assets-v1/47bf5590-506c-4669-a727-79a273f7655b/comentario_foto_6a605a27db3b20.28407443.webp"
+        "/__l5e/assets-v1/62751f69-df15-41b8-a9c4-db169aa2e02d/cor-cinza-5.png",
+        "/__l5e/assets-v1/fc4a1408-d068-4bba-bd83-17b0ee495cb4/cor-cinza-6.png",
+        "/__l5e/assets-v1/77998610-5b86-4315-8195-9943d44a8593/cor-linho-2.png"
       ]
     },
     {
       "name": "A**e B**a",
-      "date": "2026-07-22 02:51:27",
+      "date": "2026-09-12 02:22:14",
       "stars": 5,
-      "text": "Chegou super rápido! Só achei pouca a proteção para os produtos como está na foto A caixa do hidratante veio danificada e até parece que foi usado e tem pouco produto. Mas tirando isso veio tudo certinho e estou bem feliz com minhas compras e voltarei para comprar mais!!!",
-      "avatar": "/__l5e/assets-v1/ef9dbab2-7862-46ce-958f-7b366fd74d72/comentario_perfil_6a605a5f0b2c00.98886859.jpg",
+      "text": "A caixa vem bem lacrada, chegou tudo certinho. Só achei que ia ser menor, ele é grande e bem confortável mesmo. Espuma firme, não afunda.",
+      "avatar": "/__l5e/assets-v1/c33dcc49-299c-4729-a05b-a837430dbfd2/cor-verde-musgo-2.png",
       "avatarColor": "oklch(0.7 0.14 250)",
       "photos": [
-        "/__l5e/assets-v1/07692e52-a2b2-4afd-b66f-4994db0faa1f/comentario_foto_6a605a5f0b3251.09362519.webp",
-        "/__l5e/assets-v1/8b6e6adb-e8e7-4509-8688-be8498acdd72/comentario_foto_6a605a5f0b3558.28111638.webp",
-        "/__l5e/assets-v1/004c2201-89c7-41d6-b168-2384add0785f/comentario_foto_6a605a5f0b37b0.35938539.webp"
+        "/__l5e/assets-v1/971bb199-97b1-4779-a10b-c2510e43f038/cor-linho-3.png",
+        "/__l5e/assets-v1/52b40661-a74b-4272-8764-da2498efffcd/cor-linho-4.webp",
+        "/__l5e/assets-v1/0e71599e-9a7b-45fa-ab9a-1da5308cb895/cor-linho-5.png",
+        "/__l5e/assets-v1/c3e5193a-34e9-4710-a6e6-a44f2ab07c5b/cor-linho-6.png"
       ]
     },
     {
       "name": "e**",
-      "date": "2026-07-22 02:54:51",
+      "date": "2026-09-13 03:23:14",
       "stars": 5,
-      "text": "Aí na foto ele está junto com mais algumas coisas q ganhei no dia do meu aniversário, mas muito bons todos os produtos recomendo!",
-      "avatar": "/__l5e/assets-v1/00155b0e-22aa-4273-b481-cf7a0302e2fd/comentario_perfil_6a605b2b24a060.49386879.jpg",
+      "text": "Comprei pra sala pequena e caiu como uma luva. De sofá cabe 3 pessoas, de cama fica enorme. Meu marido dorme aqui vendo filme todo fim de semana kkk",
+      "avatar": "/__l5e/assets-v1/8be5a983-b8b7-4436-b7a1-b10b913d51b7/cor-azul-marinho-2.webp",
       "avatarColor": "oklch(0.7 0.14 200)",
       "photos": [
-        "/__l5e/assets-v1/a7f8922f-0831-4ce9-b578-8a4334c5ac58/comentario_foto_6a605b2b24a855.15674149.webp",
-        "/__l5e/assets-v1/4edefc91-8b7f-4dff-9543-581dadab5ef0/comentario_foto_6a605b2b24ac40.76459031.webp",
-        "/__l5e/assets-v1/68d13128-9d3c-4c76-9f78-863d321a0f81/comentario_foto_6a605b2b24af15.88726311.webp"
+        "/__l5e/assets-v1/c3e5193a-34e9-4710-a6e6-a44f2ab07c5b/cor-linho-6.png",
+        "/__l5e/assets-v1/c33dcc49-299c-4729-a05b-a837430dbfd2/cor-verde-musgo-2.png",
+        "/__l5e/assets-v1/8f6f4144-fb46-4aa9-9f58-5c52e3486f99/cor-verde-musgo-3.png"
       ]
     },
     {
       "name": "is**a",
-      "date": "2026-07-22 02:55:36",
+      "date": "2026-09-14 04:24:14",
       "stars": 5,
-      "text": "Vamos ver se vai trazer melhorias para meu rosto, eu espero que sim de verdade. Porque essa marca só ouvi elogios.",
-      "avatar": "/__l5e/assets-v1/b0bc63de-2e24-4cc1-b134-6f052db9e3a7/comentario_perfil_6a605b72b50854.13567937.jpeg",
+      "text": "Tipo de uso: recebo bastante visita. Aberto virou cama de hóspede e ninguém reclamou. O tecido limpa com pano úmido, já testei com café derramado e saiu.",
+      "avatar": "/__l5e/assets-v1/c046deff-6423-42f5-b395-8bbb9f408e5b/cor-marrom-2.png",
       "avatarColor": "oklch(0.7 0.14 160)",
       "photos": [
-        "/__l5e/assets-v1/3685475d-cd6b-4b62-980f-6d9666a6bcfd/comentario_foto_6a605b58e669c0.22445965.webp",
-        "/__l5e/assets-v1/11791ba5-9289-49b7-b3b5-354c0f60a914/comentario_foto_6a605b58e66d04.44569398.webp",
-        "/__l5e/assets-v1/65da0805-0097-45da-99bd-28881c508cd5/comentario_foto_6a605b58e670f5.58919173.webp"
+        "/__l5e/assets-v1/cc468a0f-6b98-4fef-bcb8-42eef6e04769/cor-verde-musgo-4.webp",
+        "/__l5e/assets-v1/3bd9d87b-451d-4495-b84e-549790d717e4/cor-verde-musgo-5.webp",
+        "/__l5e/assets-v1/e00b0d72-e754-4234-9970-7eee96234afb/cor-verde-musgo-6.webp",
+        "/__l5e/assets-v1/8be5a983-b8b7-4436-b7a1-b10b913d51b7/cor-azul-marinho-2.webp"
       ]
     },
     {
       "name": "A**✨",
-      "date": "2026-07-22 02:57:30",
+      "date": "2026-09-15 05:25:14",
       "stars": 5,
-      "text": "Gostei bastante estou fazendo tratamento facial minha pele já deu uma melhorada",
-      "avatar": "/__l5e/assets-v1/64504a56-3590-4794-ae24-35d1b66a3d2c/comentario_perfil_6a605bf609f638.37155397.jpg",
+      "text": "Qualidade muito acima do que eu esperava por esse valor. Montagem por fivela, encaixa e pronto. Recomendo demais.",
+      "avatar": "/__l5e/assets-v1/95ba8502-dc3d-4e02-82d4-6d75379b0545/cor-laranja-2.webp",
       "avatarColor": "oklch(0.7 0.14 120)",
       "photos": [
-        "/__l5e/assets-v1/34912be3-674d-4d44-a535-8761afb9479b/comentario_foto_6a605bca5db301.00862511.webp",
-        "/__l5e/assets-v1/372faf80-98f5-41fc-8ac0-bb13b717bca4/comentario_foto_6a605bca5db996.86149166.webp",
-        "/__l5e/assets-v1/e3f13c98-900c-4a45-a440-334662818f45/comentario_foto_6a605bca5dbce4.69013316.webp",
-        "/__l5e/assets-v1/b7ee8a44-cdb3-4892-9f2f-e1c75e805d0b/comentario_foto_6a605bca5dbfe0.44650485.webp",
-        "/__l5e/assets-v1/0269fa73-26ed-40fb-bd6e-22e498acbee0/comentario_foto_6a605bca5dc275.56186552.webp"
+        "/__l5e/assets-v1/8be5a983-b8b7-4436-b7a1-b10b913d51b7/cor-azul-marinho-2.webp",
+        "/__l5e/assets-v1/1ce7a8b3-f9aa-41dd-add5-288531486512/cor-azul-marinho-3.webp",
+        "/__l5e/assets-v1/3d13a282-4fb5-4859-8037-bbe4a90ef2ed/cor-azul-marinho-4.webp"
       ]
     },
     {
       "name": "s**_",
-      "date": "2026-07-22 02:59:12",
+      "date": "2026-09-10 06:26:14",
       "stars": 5,
-      "text": "O kit completo venho certinho qualidade maravilhos",
-      "avatar": "/__l5e/assets-v1/f2e4847b-bdf7-4128-bee6-a6c31f564036/comentario_perfil_6a605c3054c228.96256613.jpg",
+      "text": "Sofá cama perfeito, veio sem nenhum defeito, bem embalado dentro da caixa. Entrega rápida pro interior.",
+      "avatar": "/__l5e/assets-v1/c19b143d-5a9e-4679-8c20-f76c2363159f/bloom-cinza-2.webp",
       "avatarColor": "oklch(0.7 0.14 80)",
       "photos": [
-        "/__l5e/assets-v1/348b322b-0fbd-436d-b251-04914fd47d23/comentario_foto_6a605c3054c807.72925471.webp",
-        "/__l5e/assets-v1/18ce05e2-7514-4dbf-ab66-642d99e873d9/comentario_foto_6a605c3054caf5.85096035.webp"
+        "/__l5e/assets-v1/f5e5e1ef-aaf8-4a87-8474-446d28c1268b/cor-azul-marinho-5.webp",
+        "/__l5e/assets-v1/cc4edde8-8940-41ac-9122-4ead2c6d6520/cor-azul-marinho-6.png",
+        "/__l5e/assets-v1/c046deff-6423-42f5-b395-8bbb9f408e5b/cor-marrom-2.png",
+        "/__l5e/assets-v1/ba621ffd-5c3e-437d-9c8c-6db1f050332f/cor-marrom-3.png"
       ]
     },
     {
       "name": "K**n",
-      "date": "2026-07-22 02:59:48",
+      "date": "2026-09-11 07:27:14",
       "stars": 5,
-      "text": "Amei, chegou super rapidinho comprei na promoção, produtos maravilhos bem embalados...🥰",
-      "avatar": "/__l5e/assets-v1/e8184eec-f0cb-4cfa-abc2-894947509e5c/comentario_perfil_6a605c54edac35.31431831.jpg",
+      "text": "Chegou super rapidinho, comprei na promoção. Bouclê fofinho, cor linho igual da foto, sem surpresa.",
+      "avatar": "/__l5e/assets-v1/eb1cc425-5a91-4cf2-a734-0a507dbf64d5/bloom-cinza-7.webp",
       "avatarColor": "oklch(0.7 0.14 40)",
       "photos": [
-        "/__l5e/assets-v1/b98cb634-a412-4c4d-b1a3-57a595d3fae5/comentario_foto_6a605c54edb2c4.63422345.webp",
-        "/__l5e/assets-v1/68a54f64-0506-4d6e-8253-7c299e87fe74/comentario_foto_6a605c54edb588.72279803.webp",
-        "/__l5e/assets-v1/af8f7329-d027-41aa-a512-78e6da5fc6b3/comentario_foto_6a605c54edb9f1.43914965.webp",
-        "/__l5e/assets-v1/906b2941-d8bf-4068-8381-eb22172e046a/comentario_foto_6a605c54edbcb2.45386210.webp"
+        "/__l5e/assets-v1/ba621ffd-5c3e-437d-9c8c-6db1f050332f/cor-marrom-3.png",
+        "/__l5e/assets-v1/1718b3dc-571f-4b98-bbef-aab1f139984a/cor-marrom-4.png",
+        "/__l5e/assets-v1/24882f45-1cab-4e18-b837-752afb2d2d55/cor-marrom-5.png"
       ]
     },
     {
       "name": "T**a P**s",
-      "date": "2026-07-22 03:00:45",
-      "stars": 5,
-      "text": "Entrega super rápida, amei os produtos, são pequeno mas cabem em qualquer lugar",
-      "avatar": "/__l5e/assets-v1/07be9ded-c04c-4f96-b7a1-e02096d58785/comentario_perfil_6a605c8dbfce78.13062240.jpg",
+      "date": "2026-09-12 08:28:14",
+      "stars": 4,
+      "text": "Entrega rápida e produto ótimo. Tirei uma estrela só porque a caixa veio um pouco amassada, mas o sofá está perfeito.",
+      "avatar": "/__l5e/assets-v1/7cb9df3f-4845-438a-a075-8c10d50e3bd8/cor-cinza-2.webp",
       "avatarColor": "oklch(0.7 0.14 20)",
       "photos": [
-        "/__l5e/assets-v1/9fc99e29-5adb-4d3f-ad22-f88cb89258d8/comentario_foto_6a605c8dbfd804.05556925.webp",
-        "/__l5e/assets-v1/82e2a3e4-952e-44e5-b0dd-ab177f47e104/comentario_foto_6a605c8dbfdd54.80471728.webp",
-        "/__l5e/assets-v1/cb7e5692-f34b-4596-9f00-5df6a9ec1a4c/comentario_foto_6a605c8dbfe0b5.41551202.webp",
-        "/__l5e/assets-v1/ee5f58c0-ae72-4f57-ae4f-ff6dadad45a5/comentario_foto_6a605c8dbfe502.25886212.webp"
+        "/__l5e/assets-v1/e45921e1-4fab-4c18-95b6-a12aeb6559c6/cor-marrom-6.png",
+        "/__l5e/assets-v1/95ba8502-dc3d-4e02-82d4-6d75379b0545/cor-laranja-2.webp",
+        "/__l5e/assets-v1/42eaabc3-4a9c-4d6b-b786-75ce6950809d/cor-laranja-3.webp",
+        "/__l5e/assets-v1/3dcb2835-c0ae-4192-b637-1622f996bca4/cor-laranja-4.png"
       ]
     },
     {
       "name": "N**a D**e",
-      "date": "2026-07-22 03:01:33",
+      "date": "2026-09-13 00:29:14",
       "stars": 5,
-      "text": "Muito bom amei muito! Comprem sem medo, vou comprar de novo",
-      "avatar": "/__l5e/assets-v1/57be3a6a-e8a2-42d5-b4b6-7c4816a9f2be/comentario_perfil_6a605cbddd8337.55383823.jpg",
+      "text": "Muito bom, comprem sem medo. Já é o segundo que compro, um pra sala e um pro escritório.",
+      "avatar": "/__l5e/assets-v1/77998610-5b86-4315-8195-9943d44a8593/cor-linho-2.png",
       "avatarColor": "oklch(0.7 0.14 340)",
       "photos": [
-        "/__l5e/assets-v1/9c0ab7f0-967e-4673-96d9-50b85fe6b535/comentario_foto_6a605cbddd8893.53965270.webp",
-        "/__l5e/assets-v1/893ef19b-9fac-45ff-9b7f-5ada31eb64f2/comentario_foto_6a605cbddd8b15.81209500.webp"
+        "/__l5e/assets-v1/3dcb2835-c0ae-4192-b637-1622f996bca4/cor-laranja-4.png",
+        "/__l5e/assets-v1/80d01e4e-1082-46e8-a433-a9b00cd5af23/cor-laranja-5.webp",
+        "/__l5e/assets-v1/fe379e11-9b2c-4b3a-bd0b-79178b1c492a/cor-laranja-6.png"
       ]
     },
     {
       "name": "n**a d** l**ê",
-      "date": "2026-07-22 03:02:14",
+      "date": "2026-09-14 01:30:14",
       "stars": 5,
-      "text": "Eu ainda não usei,mas gostei muito, vieram bem embalados pode. O hidratante veio com a caixinha aberta um pouco amassada mas fora isso adorei",
-      "avatar": "/__l5e/assets-v1/8cc8675b-d491-4d33-b589-9688e55549a6/comentario_perfil_6a605ce6ce21f1.80053517.jpg",
+      "text": "Montagem realmente sem ferramenta, minha filha de 12 anos ajudou. Ficou firme, não balança.",
+      "avatar": "/__l5e/assets-v1/c33dcc49-299c-4729-a05b-a837430dbfd2/cor-verde-musgo-2.png",
       "avatarColor": "oklch(0.7 0.14 290)",
       "photos": [
-        "/__l5e/assets-v1/917ff8c6-33c7-42e3-be56-7006f2c9f93b/comentario_foto_6a605ce6ce26e7.03090846.webp",
-        "/__l5e/assets-v1/74de74ba-91bf-4452-9c74-dace36817f3c/comentario_foto_6a605ce6ce2a02.02481808.webp",
-        "/__l5e/assets-v1/885f9b0f-7c27-4948-80ec-f8d8dac8a3d4/comentario_foto_6a605ce6ce2cd9.92294623.webp",
-        "/__l5e/assets-v1/2184ca1a-6818-46d0-9e8e-d2ba9dfc4055/comentario_foto_6a605ce6ce2f31.75810257.webp"
+        "/__l5e/assets-v1/c19b143d-5a9e-4679-8c20-f76c2363159f/bloom-cinza-2.webp",
+        "/__l5e/assets-v1/01c7564b-9358-47cf-ba61-f750ec15a9c7/bloom-cinza-3.webp",
+        "/__l5e/assets-v1/5bec1dfd-faad-4e93-be50-91444e8e48df/bloom-cinza-4.jpg",
+        "/__l5e/assets-v1/4d9f9fa3-5440-43dc-9dee-72b539d01ae2/bloom-cinza-5.png"
       ]
     },
     {
       "name": "D**a G**s",
-      "date": "2026-07-22 03:03:20",
+      "date": "2026-09-15 02:31:14",
       "stars": 5,
-      "text": "Chegou super rápido, são meus primeiros produtos da marca,so deu pra comprar nessa promoção de 59,90 kkkkkkkkk",
-      "avatar": "/__l5e/assets-v1/929ae59d-abac-4b21-8f86-1e09718795d0/comentario_perfil_6a605d288c3c58.40893997.jpg",
+      "text": "Só deu pra comprar nessa promoção kkkk e valeu cada centavo. Espuma de alta densidade mesmo, não murcha.",
+      "avatar": "/__l5e/assets-v1/8be5a983-b8b7-4436-b7a1-b10b913d51b7/cor-azul-marinho-2.webp",
       "avatarColor": "oklch(0.7 0.14 230)",
       "photos": [
-        "/__l5e/assets-v1/c34f9700-c0b8-42c0-8555-be614a5dc3f0/comentario_foto_6a605d288c4322.09932011.webp",
-        "/__l5e/assets-v1/c8e9470a-f42c-44fe-b50f-147586d4a582/comentario_foto_6a605d288c4605.46587312.webp",
-        "/__l5e/assets-v1/ec358752-e3c2-4685-84e0-8de925a11f40/comentario_foto_6a605d288c4926.26244744.webp",
-        "/__l5e/assets-v1/471a76b3-fa39-402b-a45d-b1fa58a2aea2/comentario_foto_6a605d288c4b98.17902058.webp"
+        "/__l5e/assets-v1/4d9f9fa3-5440-43dc-9dee-72b539d01ae2/bloom-cinza-5.png",
+        "/__l5e/assets-v1/4980d4a1-4165-4978-8d11-33c5e2fcca9a/bloom-cinza-6.png",
+        "/__l5e/assets-v1/eb1cc425-5a91-4cf2-a734-0a507dbf64d5/bloom-cinza-7.webp"
       ]
     },
     {
       "name": "B**s",
-      "date": "2026-07-22 03:04:43",
+      "date": "2026-09-10 03:32:14",
       "stars": 5,
-      "text": "promoção Maravilhosa,e o kit é perfeito uma semana já mudou minha pele Tipo de pele: Mista, oleosa no nariz e testa",
-      "avatar": "/__l5e/assets-v1/00e9fddc-7768-4fcf-ad0b-cd9c0338a452/comentario_perfil_6a605d7b864a51.69711560.jpg",
+      "text": "Uso todo dia como cama há 2 meses e continua igual do primeiro dia. Pet friendly de verdade, tenho 2 cachorros.",
+      "avatar": "/__l5e/assets-v1/c046deff-6423-42f5-b395-8bbb9f408e5b/cor-marrom-2.png",
       "avatarColor": "oklch(0.7 0.14 180)",
       "photos": [
-        "/__l5e/assets-v1/5cc803d9-3ae6-4f31-8535-808d34dc7824/comentario_foto_6a605d7b865262.27599998.webp",
-        "/__l5e/assets-v1/b69a55eb-25ea-4d98-a4d4-d52210b5363e/comentario_foto_6a605d7b865543.27904236.webp",
-        "/__l5e/assets-v1/a13ed73d-1d24-4146-8fb2-f814b135f4b7/comentario_foto_6a605d7b865825.54626824.webp",
-        "/__l5e/assets-v1/f7f4a412-1039-4b55-93af-99d9d89343b7/comentario_foto_6a605d7b865ae4.09576123.webp",
-        "/__l5e/assets-v1/cc4f0575-78f4-4da8-91c0-a839b918a9e3/comentario_foto_6a605d7b865e75.61535102.webp",
-        "/__l5e/assets-v1/88a88ec6-2ded-477b-8054-cb762fa383ec/comentario_foto_6a605d7b866716.46186174.webp"
+        "/__l5e/assets-v1/376e4dca-336c-4d42-a958-359200a9382e/bloom-cinza-8.webp",
+        "/__l5e/assets-v1/cf170756-79d9-447d-9145-46cf76f4e015/bloom-cinza-9.png",
+        "/__l5e/assets-v1/ee235b37-ef85-4ba0-be95-9515bd3682f0/bloom-cinza-10.png",
+        "/__l5e/assets-v1/ab0603eb-844b-480e-94ba-761493b55e37/bloom-cinza-11.png"
       ]
     }
   ],
   "store": {
-    "name": "Minha Loja Oficial",
+    "name": "Sofá na Caixa Oficial",
     "storeReviews": "13,9 mil",
     "soldCount": "15705",
-    "responseRate": "94%",
-    "onTimeRate": "95%",
+    "responseRate": "96%",
+    "onTimeRate": "97%",
     "avatarColor": "oklch(0.588 0.233 12.18)"
   },
   "moreFromStore": [
     {
-      "id": "kit-rotina-pele-oleosa-creamy-gel-de-lim",
-      "title": "Kit Rotina Pele Oleosa Creamy - Gel de Limpeza, Tônico Antioleosidade Ácido Salicílico, Gel Creme Hidratante Calmante Calming Cream e Protetor Solar FPS 60",
-      "price": 228.0,
-      "originalPrice": 292.81,
-      "image": "/__l5e/assets-v1/5b1dc013-74fc-47d5-89cf-315da9bb2858/produto_6a60603db65b34.52604187.webp",
+      "id": "poltrona-bloom-boucle-cinza",
+      "title": "Poltrona do Sofá Cama Bloom Tecido Bouclé Cinza - Sofá na Caixa",
+      "price": 1479.1,
+      "originalPrice": 1716.04,
+      "image": "/__l5e/assets-v1/ca142ffc-434b-4900-9b78-9ca8b91d2df9/poltrona-cinza-1.webp",
       "tag": "-20%",
-      "offLabel": "22% OFF",
+      "offLabel": "14% OFF",
       "soldLabel": "5 | 0 vendido(s)"
     },
     {
-      "id": "kit-antioleosidade-limpador-fiacial-gel",
-      "title": "Kit Antioleosidade - Limpador Fiacial, Gel Creme Hidratante Facil Calming Cream, Protetor Solar FPS 60",
-      "price": 162.0,
-      "originalPrice": 180.18,
-      "image": "/__l5e/assets-v1/1f098c5d-cd17-4a36-b3aa-8e661310fb3c/produto_6a60615c7915f6.53500136.webp",
+      "id": "chaise-apoio-de-pe-bloom-cinza",
+      "title": "Chaise / Apoio de pé Sofá Cama Bloom Tecido Bouclé Cinza",
+      "price": 1285.38,
+      "originalPrice": 1469.13,
+      "image": "/__l5e/assets-v1/3650bf21-eed5-45e2-ada6-f68eca92a1d1/chaise-cinza-1.webp",
+      "tag": "-20%",
+      "offLabel": "13% OFF",
+      "soldLabel": "5 | 0 vendido(s)"
+    },
+    {
+      "id": "sofa-cama-nest-boucle-linho",
+      "title": "Sofá Cama Nest Tecido Bouclé Linho - Sofá na Caixa",
+      "price": 4079.1,
+      "originalPrice": 4533.33,
+      "image": "/__l5e/assets-v1/d524650d-7f1b-4fa0-9de5-2ef018c52411/nest-linho-1.webp",
       "tag": "-20%",
       "offLabel": "10% OFF",
       "soldLabel": "5 | 0 vendido(s)"
     },
     {
-      "id": "duo-antiacne-hidrata-controla",
-      "title": "Duo Antiacne - Hidrata & Controla",
-      "price": 162.0,
-      "originalPrice": 180.18,
-      "image": "/__l5e/assets-v1/9372bc0f-3193-4414-94ef-7366f6576d44/produto_6a60665da270e3.86557768.png",
+      "id": "sofa-cama-bloom-area-externa-linho",
+      "title": "Sofá Cama Bloom Área Externa Linho - Sofá na Caixa",
+      "price": 2679.1,
+      "originalPrice": 5999.0,
+      "image": "/__l5e/assets-v1/45f5de51-4e91-4e8a-b6f0-7ba84358f0ef/area-externa-linho-1.jpg",
       "tag": "-20%",
-      "offLabel": "10% OFF",
-      "soldLabel": "5 | 0 vendido(s)"
-    },
-    {
-      "id": "duo-para-poros-cido-glic-lico-cido-mand",
-      "title": "Duo para Poros - Ácido Glicólico + Ácido Mandélico",
-      "price": 135.98,
-      "originalPrice": 168.4,
-      "image": "/__l5e/assets-v1/d35ce8fc-8f3b-4476-bcac-9ed37d81a973/produto_6a6066c6ecdf31.44509516.webp",
-      "tag": "-20%",
-      "offLabel": "19% OFF",
+      "offLabel": "55% OFF",
       "soldLabel": "5 | 0 vendido(s)"
     }
   ],
   "description": [
-    "O combo Antiacne para peles oleosas ou mistas conta com 5 fórmulas inteligentes que agem em sinergia para reduzir a formação de cravos e espinhas, melhorar a aparência dos poros e controlar a oleosidade.",
-    "Limpeza da pele: O Gel de limpeza deve ser usado na rotina diurna e noturna. Aplique 1 pump sobre a pele úmida e massageie até obter uma espuma leve, enxaguando em seguida.",
-    "Tonificação: O Ácido Salicílico pode ser usado de dia e à noite. Logo após a limpeza, aplique de 5 a 10 gotas do produto sobre a pele do rosto, pescoço e/ou colo, se desejar. Espalhe com as mãos.",
-    "Hidratação: O Sérum Hidratante pode ser usado na rotina diurna e noturna. Aplique sobre a pele seca sempre que desejar, espalhando até a absorção completa",
-    "Proteção: O Protetor Solar Watery Lotion é de uso diurno. Agite o produto e aplique abundantemente antes da exposição ao sol sobre a pele seca. Reaplique após sudorese intensa, nadar ou banhar-se, secar-se com toalha e durante a exposição ao sol. Se a quantidade aplicada não for adequada, o nível de proteção será significativamente reduzido. É necessária a reaplicação do produto para manter a sua efetividade.",
-    "Tratamento profundo: O Ácido Mandélico é de uso noturno. Aplique sobre a pele seca e preferencialmente hidratada, evitando a região dos olhos, os cantos do nariz e da boca. Espalhe 1 ou 2 pumps sobre a pele do rosto, pescoço e/ou do colo, se desejar. No início do uso, recomenda-se usar em noites alternadas até que a pele não apresente nenhum sinal de irritação"
+    "O Sofá Cama Bloom chega compactado dentro de uma caixa, sobe escada e passa em porta estreita sem dor de cabeça. Em poucos minutos você tem um sofá de 3 lugares que se transforma em cama de verdade.",
+    "Tecido Bouclé LuxBlend pet-friendly: bouclê sofisticado e de alta resistência, aguenta arranhões de cães e gatos sem desfiar. A limpeza é fácil, só um paninho úmido, e o toque macio dura anos de uso diário.",
+    "Espuma GrowTech® de alta densidade: enchimento exclusivo que mantém o formato e o conforto por muito mais tempo que as espumas tradicionais.",
+    "Montagem Fast Click sem ferramentas: encaixe por fivelas que une os módulos em minutos. Remonte, amplie ou reorganize o sofá conforme a sua sala pede.",
+    "Vira cama em 1 segundo: basta puxar o assento para frente para transformar o sofá em cama de casal, ideal para receber visitas ou dormir vendo série.",
+    "Retirada do produto da caixa: o produto é enviado compactado para facilitar o transporte. Para garantir a qualidade, recomendamos abrir a caixa e retirar o produto da embalagem em até 15 dias após o recebimento."
   ],
   "specs": [
     {
-      "label": "Tipo de pele",
-      "value": "Oleosa e mista"
+      "label": "Largura",
+      "value": "188 cm"
+    },
+    {
+      "label": "Altura",
+      "value": "65 cm"
+    },
+    {
+      "label": "Profundidade",
+      "value": "88 cm"
+    },
+    {
+      "label": "Tecido",
+      "value": "Bouclé LuxBlend pet-friendly"
+    },
+    {
+      "label": "Enchimento",
+      "value": "Espuma GrowTech® alta densidade"
+    },
+    {
+      "label": "Lugares",
+      "value": "3 lugares · vira cama de casal"
+    },
+    {
+      "label": "Montagem",
+      "value": "Fast Click, sem ferramentas"
     },
     {
       "label": "Conteúdo",
-      "value": "5 itens"
-    },
-    {
-      "label": "Validade",
-      "value": "24 meses"
-    },
-    {
-      "label": "Registro",
-      "value": "Produto regularizado"
+      "value": "1 sofá cama compactado na caixa"
     }
   ],
   "differentials": [
-    "Fórmulas dermatologicamente testadas",
-    "Sem fragrância agressiva",
-    "Não comedogênico"
+    "Vem na caixa: passa em porta estreita e sobe escada",
+    "Vira cama de casal em 1 segundo",
+    "Tecido bouclê pet-friendly, não desfia",
+    "Espuma GrowTech® que não murcha",
+    "Montagem por fivela em minutos, sem ferramentas"
   ],
   "warranty": [
-    "Garantia de satisfação",
-    "Devolução gratuita em 30 dias"
+    "10 dias de teste em casa",
+    "Devolução gratuita",
+    "Garantia de 1 ano contra defeito de fabricação",
+    "Garantia de satisfação: não gostou, devolvemos"
   ],
   "recommendations": [
     {
-      "id": "kit-rotina-pele-oleosa-creamy-gel-de-lim",
-      "title": "Kit Rotina Pele Oleosa Creamy - Gel de Limpeza, Tônico Antioleosidade Ácido Salicílico, Gel Creme Hidratante Calmante Calming Cream e Protetor Solar FPS 60",
-      "price": 228.0,
-      "originalPrice": 292.81,
-      "image": "/__l5e/assets-v1/5b1dc013-74fc-47d5-89cf-315da9bb2858/produto_6a60603db65b34.52604187.webp",
-      "tag": "-20%",
-      "offLabel": "22% OFF",
-      "soldLabel": "5 | 0 vendido(s)"
-    },
-    {
-      "id": "kit-antioleosidade-limpador-fiacial-gel",
-      "title": "Kit Antioleosidade - Limpador Fiacial, Gel Creme Hidratante Facil Calming Cream, Protetor Solar FPS 60",
-      "price": 162.0,
-      "originalPrice": 180.18,
-      "image": "/__l5e/assets-v1/1f098c5d-cd17-4a36-b3aa-8e661310fb3c/produto_6a60615c7915f6.53500136.webp",
+      "id": "sofa-cama-nest-boucle-linho",
+      "title": "Sofá Cama Nest Tecido Bouclé Linho - Sofá na Caixa",
+      "price": 4079.1,
+      "originalPrice": 4533.33,
+      "image": "/__l5e/assets-v1/d524650d-7f1b-4fa0-9de5-2ef018c52411/nest-linho-1.webp",
       "tag": "-20%",
       "offLabel": "10% OFF",
       "soldLabel": "5 | 0 vendido(s)"
     },
     {
-      "id": "duo-antiacne-hidrata-controla",
-      "title": "Duo Antiacne - Hidrata & Controla",
-      "price": 162.0,
-      "originalPrice": 180.18,
-      "image": "/__l5e/assets-v1/9372bc0f-3193-4414-94ef-7366f6576d44/produto_6a60665da270e3.86557768.png",
+      "id": "sofa-cama-bloom-area-externa-linho",
+      "title": "Sofá Cama Bloom Área Externa Linho - Sofá na Caixa",
+      "price": 2679.1,
+      "originalPrice": 5999.0,
+      "image": "/__l5e/assets-v1/45f5de51-4e91-4e8a-b6f0-7ba84358f0ef/area-externa-linho-1.jpg",
       "tag": "-20%",
-      "offLabel": "10% OFF",
+      "offLabel": "55% OFF",
       "soldLabel": "5 | 0 vendido(s)"
     },
     {
-      "id": "duo-para-poros-cido-glic-lico-cido-mand",
-      "title": "Duo para Poros - Ácido Glicólico + Ácido Mandélico",
-      "price": 135.98,
-      "originalPrice": 168.4,
-      "image": "/__l5e/assets-v1/d35ce8fc-8f3b-4476-bcac-9ed37d81a973/produto_6a6066c6ecdf31.44509516.webp",
+      "id": "kit-4-almofadas-boucle-cinza",
+      "title": "Kit 4 Almofadas Tecido Bouclé Cinza 45x45cm",
+      "price": 299.0,
+      "originalPrice": 1107.41,
+      "image": "/__l5e/assets-v1/e70d372c-3e10-445f-8214-4b89a5db5a50/kit4-almofadas-1.webp",
+      "tag": "-20%",
+      "offLabel": "70% OFF",
+      "soldLabel": "5 | 0 vendido(s)"
+    },
+    {
+      "id": "blindagem-impermeabilizante",
+      "title": "Blindagem Impermeabilizante para Tecidos",
+      "price": 485.19,
+      "originalPrice": 599.0,
+      "image": "/__l5e/assets-v1/9faff0e3-3f94-4735-8c90-4d2ac397402b/blindagem-1.webp",
       "tag": "-20%",
       "offLabel": "19% OFF",
       "soldLabel": "5 | 0 vendido(s)"
@@ -489,24 +529,53 @@ export const product: Product = {
 
 export const orderBumps: OrderBump[] = [
   {
-    "id": "n-cessaire-creamy-skincare",
-    "title": "Nécessaire Creamy Skincare",
+    "id": "kit-4-almofadas-boucle-cinza",
+    "title": "Kit 4 Almofadas Tecido Bouclé 45x45cm",
+    "price": 29.9,
+    "originalPrice": 299.0,
+    "image": "/__l5e/assets-v1/e70d372c-3e10-445f-8214-4b89a5db5a50/kit4-almofadas-1.webp"
+  },
+  {
+    "id": "chaise-apoio-de-pe-bloom",
+    "title": "[Combo⚡] Chaise / Apoio de pé Bloom Bouclé",
+    "price": 59.9,
+    "originalPrice": 489.0,
+    "image": "/__l5e/assets-v1/3650bf21-eed5-45e2-ada6-f68eca92a1d1/chaise-cinza-1.webp"
+  },
+  {
+    "id": "blindagem-impermeabilizante",
+    "title": "Blindagem Impermeabilizante (protege o tecido)",
     "price": 24.9,
-    "originalPrice": 60.0,
-    "image": "/__l5e/assets-v1/5241a59e-aa6e-4446-b6b4-c7e0336417ee/produto_6a9c4957834438.98526269.png"
-  },
-  {
-    "id": "ltimas-unidades-creamy-skincare-pore-re",
-    "title": "[Últimas Unidades] Creamy Skincare Pore Refiner 70 Pads",
-    "price": 23.75,
-    "originalPrice": 123.0,
-    "image": "/__l5e/assets-v1/1f7faac1-0262-460d-ba69-af2d489a500b/produto_6a9c4ccb68dc01.21400194.webp"
-  },
-  {
-    "id": "extra-duo-para-poros-cido-glic-lico-cid",
-    "title": "[Extra⚡] Duo para Poros - Ácido Glicólico + Ácido Mandélico",
-    "price": 23.75,
-    "originalPrice": 121.0,
-    "image": "/__l5e/assets-v1/7b201160-94aa-4354-bec2-d37bab5d82e6/produto_6a9c650d39a183.92118995.webp"
+    "originalPrice": 199.0,
+    "image": "/__l5e/assets-v1/9faff0e3-3f94-4735-8c90-4d2ac397402b/blindagem-1.webp"
   }
 ];
+
+/** Combos mostrados na página do produto; a adição real acontece no checkout. */
+export const combos: ComboOption[] = [
+  {
+    "id": "so-o-sofa",
+    "title": "Só o Sofá Cama Bloom",
+    "subtitle": "O mais escolhido",
+    "price": 197.0,
+    "originalPrice": 3180.55,
+    "image": "/__l5e/assets-v1/2cd1000e-e09c-46ed-b98f-ab54a92cbd3a/bloom-cinza-1.jpg"
+  },
+  {
+    "id": "sofa-apoio",
+    "title": "Sofá + Apoio de pé (chaise)",
+    "subtitle": "Vira canto em L",
+    "price": 256.9,
+    "originalPrice": 3669.55,
+    "image": "/__l5e/assets-v1/3650bf21-eed5-45e2-ada6-f68eca92a1d1/chaise-cinza-1.webp"
+  },
+  {
+    "id": "sofa-poltrona",
+    "title": "Sofá + Poltrona Bloom",
+    "subtitle": "Sala completa",
+    "price": 316.9,
+    "originalPrice": 4896.59,
+    "image": "/__l5e/assets-v1/42ffc7b2-5df9-448f-8ebe-04e21461a235/sofa-poltrona-cinza-1.webp"
+  }
+];
+

@@ -26,7 +26,7 @@ import {
   Video,
   X,
 } from "lucide-react";
-import { currency, product, type StoreProduct } from "@/data/products";
+import { combos, currency, product, type StoreProduct } from "@/data/products";
 import { useCart } from "@/lib/cart";
 import { trackAddToCart, trackClickButton, trackInitiateCheckout } from "@/lib/tiktok";
 import priceBand from "@/assets/price-band.png";
@@ -400,6 +400,45 @@ export function ProductPage() {
             ))}
           </div>
         </section>
+
+        <div className="h-px bg-border" />
+
+        {/* Combos (adicionados na finalização) */}
+        <section className="px-4 py-3">
+          <div className="flex items-center">
+            <h2 className="text-sm font-bold">Compre junto e economize</h2>
+            <span className="ml-auto rounded-full bg-brand-soft px-2 py-0.5 text-[10px] font-bold text-brand">
+              no checkout
+            </span>
+          </div>
+          <div className="no-scrollbar mt-2 flex gap-2 overflow-x-auto">
+            {combos.map((c, i) => (
+              <div
+                key={c.id}
+                className={`w-[46%] shrink-0 rounded-lg border p-2 ${
+                  i === 0 ? "border-brand bg-brand-soft/40" : "border-border"
+                }`}
+              >
+                <img
+                  src={c.image}
+                  alt={c.title}
+                  loading="lazy"
+                  className="aspect-square w-full rounded-md bg-muted object-cover"
+                />
+                <p className="mt-1.5 line-clamp-2 text-[11px] font-semibold leading-tight">
+                  {c.title}
+                </p>
+                <p className="text-[10px] text-muted-foreground">{c.subtitle}</p>
+                <p className="mt-1 text-[13px] font-bold text-brand">{currency(c.price)}</p>
+                <p className="text-[10px] text-muted-foreground line-through">
+                  {currency(c.originalPrice)}
+                </p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+
 
         {/* Tabs */}
         <nav className="no-scrollbar sticky top-[53px] z-20 flex gap-5 overflow-x-auto border-b border-border bg-background px-4 pt-2">
