@@ -95,8 +95,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 var CANON=${JSON.stringify(CANONICAL_URL)},OWN=${JSON.stringify(OWN_HOSTS)};
 var h=location.hostname.toLowerCase();
 var own=h==="localhost"||h==="127.0.0.1"||/\\.lovable\\.app$/.test(h)||/\\.lovableproject\\.com$/.test(h)||OWN.some(function(d){return h===d||h.indexOf("."+d)===h.length-d.length-1});
+if(own)return;
 var framed=false;try{framed=window.top!==window.self}catch(e){framed=true}
-if(own&&!framed)return;
 var k="store-canonical-jump",now=Date.now();
 try{var last=parseInt(sessionStorage.getItem(k)||"0",10);if(now-last<4000)return;sessionStorage.setItem(k,String(now))}catch(e){}
 var t=CANON.replace(/\\/+$/,"")+location.pathname+location.search+location.hash;
