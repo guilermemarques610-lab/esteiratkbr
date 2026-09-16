@@ -956,14 +956,25 @@ export function ProductPage() {
 
             <button
               data-testid="sheet-add-to-cart"
-              className="mt-5 w-full rounded-full bg-brand py-3 text-sm font-bold text-brand-foreground transition active:scale-[0.99]"
+              className="mt-5 w-full rounded-full bg-brand py-3 text-sm font-bold text-brand-foreground transition active:scale-[0.99] disabled:opacity-70"
+              disabled={busy}
               onClick={() => {
+                if (sheetMode === "buy") {
+                  buyNow(sheetQty);
+                  setSheetOpen(false);
+                  setSheetQty(1);
+                  return;
+                }
                 addCurrent(sheetQty);
                 setSheetOpen(false);
                 setSheetQty(1);
               }}
             >
-              Adicionar ao carrinho
+              {sheetMode === "buy"
+                ? busy
+                  ? "Abrindo checkout..."
+                  : "Comprar agora"
+                : "Adicionar ao carrinho"}
             </button>
           </div>
         </div>
