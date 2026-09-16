@@ -214,7 +214,11 @@ export function isPixelReady() {
 
 /* ── Envio de eventos ──────────────────────────────────────────────── */
 
-type QueuedEvent = { event: TikTokEvent; params: Record<string, unknown> };
+type QueuedEvent = {
+  event: TikTokEvent;
+  params: Record<string, unknown>;
+  customId?: string | undefined;
+};
 let queue: QueuedEvent[] = [];
 
 function flushQueue() {
@@ -222,7 +226,7 @@ function flushQueue() {
   const pending = [...queue, ...readPersistedQueue()];
   queue = [];
   clearPersistedQueue();
-  for (const item of pending) send(item.event, item.params);
+  for (const item of pending) send(item.event, item.params, item.customId);
 }
 
 function readPersistedQueue(): QueuedEvent[] {
