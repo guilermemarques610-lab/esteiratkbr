@@ -91,6 +91,30 @@ function AdminOverview() {
   const faturamento = pagos.reduce((acc, o) => acc + Number(o.amount || 0), 0);
   const conversao = list.length ? Math.round((pagos.length / list.length) * 100) : 0;
 
+  // Agrupa os pedidos pela origem do clique (campanha e anúncio do TikTok).
+  const origensMap = new Map<
+    string,
+    { chave: string; fonte: string; campanha: string; anuncio: string; gerados: number; pagos: number; valorPago: number }
+  >();
+  for (const order of list) {
+    const c = order.customer ?? {};
+    const texto = (v: unknown) => (typeof v === "string" && v.trim() ? v.trim() : "");
+    const temTtclid = Boolean(texto(c["ttclid"]));
+    const fonte = texto(c["utm_source"]) || (temTtclid ? "tiktok" : "direto / sem parâmetro");
+    const campanha = texto(c["utm_campaign"]) || (temTtclid ? "TikTok (sem nome de campanha)" : "Sem campanha");
+    const anuncio = texto(c["utm_content"]) || texto(c["src"]) || (temTtclid ? "identificado pelo ttclid" : "—");
+    const chave = `${fonte}|${campanha}|${anuncio}`;
+    const atual =
+      origensMap.get(chave) ?? { chave, fonte, campanha, anuncio, gerados: 0, pagos: 0, valorPago: 0 };
+    atual.gerados += 1;
+    if (order.status === "pago") {
+      atual.pagos += 1;
+      atual.valorPago += Number(order.amount || 0);
+    }
+    origensMap.set(chave, atual);
+  }
+  const origens = [...origensMap.values()].sort((a, b) => b.gerados - a.gerados);
+
   return (
     <div className="space-y-6">
       <section>
