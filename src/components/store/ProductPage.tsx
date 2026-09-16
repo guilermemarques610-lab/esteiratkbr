@@ -552,6 +552,8 @@ export function ProductPage() {
             {product.creatorVideos.map((c, i) => (
               <button
                 key={`${c.name}-${i}`}
+                aria-label={`Assistir vídeo de ${c.name}`}
+                data-testid={`video-${i}`}
                 className="relative h-52 w-[130px] shrink-0 overflow-hidden rounded-lg bg-foreground"
                 onClick={() => setVideoOpen(i)}
               >
@@ -1161,7 +1163,7 @@ export function ProductPage() {
                 controls
                 loop
                 playsInline
-                preload="auto"
+                preload="metadata"
                 className="mx-auto max-h-[65vh] rounded-xl bg-foreground object-contain"
               />
               <p className="mt-3 text-sm font-semibold text-background">
