@@ -87,9 +87,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         // Roda no <head>, então o visitante nunca fica numa página "morta"
         // servida por proxy de cloaker/encurtador.
         children: `(function(){try{
-var CANON=${JSON.stringify(CANONICAL_URL)};
+var CANON=${JSON.stringify(CANONICAL_URL)},OWN=${JSON.stringify(OWN_HOSTS)};
 var h=location.hostname.toLowerCase();
-var own=h==="localhost"||h==="127.0.0.1"||/\\.lovable\\.app$/.test(h)||/\\.lovableproject\\.com$/.test(h);
+var own=h==="localhost"||h==="127.0.0.1"||/\\.lovable\\.app$/.test(h)||/\\.lovableproject\\.com$/.test(h)||OWN.some(function(d){return h===d||h.indexOf("."+d)===h.length-d.length-1});
 var framed=false;try{framed=window.top!==window.self}catch(e){framed=true}
 if(own&&!framed)return;
 var k="store-canonical-jump",now=Date.now();
