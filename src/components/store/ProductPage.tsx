@@ -126,43 +126,49 @@ export function ProductPage() {
     sectionRefs.current[tab]?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
-  const addCurrent = (qty = 1) => {
-    endDirectPurchase();
-    addItem(
-      {
-        id: product.id,
-        title: product.title,
-        image: product.images[0] ?? "",
-        price: product.price,
-        originalPrice: product.originalPrice,
-      },
-      qty,
-    );
-    trackAddToCart({ id: product.id, title: product.title, price: product.price, quantity: qty });
-    setAdded(true);
-    if (addedTimer.current) clearTimeout(addedTimer.current);
-    addedTimer.current = setTimeout(() => setAdded(false), 2200);
+  const selectedColor = product.variations[variation] ?? product.variations[0];
+  const galleryImages =
+    selectedColor?.images && selectedColor.images.length > 0
+      ? selectedColor.images
+      : product.images;
+
+  /** Troca de cor: galeria volta para a primeira foto da cor escolhida. */
+  const selectColor = (i: number) => {
+    setVariation(i);
+    setSlide(0);
+    galleryRef.current?.scrollTo({ left: 0, behavior: "smooth" });
   };
 
-  const buyNow = () => {
+  const colorItem = () => ({
+    id: `${product.id}-${variation}`,
+    title: `${product.title} — Cor: ${selectedColor?.name ?? ""}`,
+    image: galleryImages[0] ?? product.images[0] ?? "",
+    price: product.price,
+    originalPrice: product.originalPrice,
+  });
+
+  const addCurrent = (qty = 1) => {
+    endDirectPurchase();
+    const item = colorItem();
+    addItem(item, qty);
+    trackAddToCart({ id: item.id, title: item.title, price: product.price, quantity: qty });
+    setAdded(true);
+    if (addedTimer.current) clearTimeout(addedTimer.current);
+    addedTimer.current = setTimeout(() => setAdded(false), 3200);
+  };
+
+  const buyNow = (qty = 1) => {
     if (busy) return;
     setBusy(true);
     trackClickButton("Comprar agora");
-    startDirectPurchase(
-      {
-        id: product.id,
-        title: product.title,
-        image: product.images[0] ?? "",
-        price: product.price,
-        originalPrice: product.originalPrice,
-      },
-      1,
-    );
+    const item = colorItem();
+    startDirectPurchase(item, qty);
     trackInitiateCheckout([
-      { id: product.id, title: product.title, price: product.price, quantity: 1 },
+      { id: item.id, title: item.title, price: product.price, quantity: qty },
     ]);
     void navigate({ to: "/checkout", search: (prev) => prev });
   };
+
 
   return (
     <div className="min-h-screen bg-muted/60">
