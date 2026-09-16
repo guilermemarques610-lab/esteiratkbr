@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { currency, orderBumps, product } from "@/data/products";
 import { useCart } from "@/lib/cart";
 import { getSessionId, usePresence, type Stage } from "@/lib/analytics";
@@ -1378,7 +1378,7 @@ function Field({
   );
 }
 
-function FieldLabel({ htmlFor, children }: { htmlFor: string; children: React.ReactNode }) {
+function FieldLabel({ htmlFor, children }: { htmlFor: string; children: ReactNode }) {
   return (
     <label htmlFor={htmlFor} className="mb-1 block text-[12px] font-semibold text-foreground">
       {children}
