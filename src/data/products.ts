@@ -29,6 +29,7 @@ export interface Review {
 export interface Variation {
   name: string;
   image: string;
+  images: string[];
 }
 
 export interface Product {
@@ -120,27 +121,80 @@ export const product: Product = {
   "variations": [
     {
       "name": "Bouclé Cinza",
-      "image": "/__l5e/assets-v1/6277c4d3-092a-4405-b904-fc0e5cdb89dd/cor-cinza-1.jpg"
+      "image": "/__l5e/assets-v1/2cd1000e-e09c-46ed-b98f-ab54a92cbd3a/bloom-cinza-1.jpg",
+      "images": [
+        "/__l5e/assets-v1/2cd1000e-e09c-46ed-b98f-ab54a92cbd3a/bloom-cinza-1.jpg",
+        "/__l5e/assets-v1/c19b143d-5a9e-4679-8c20-f76c2363159f/bloom-cinza-2.webp",
+        "/__l5e/assets-v1/01c7564b-9358-47cf-ba61-f750ec15a9c7/bloom-cinza-3.webp",
+        "/__l5e/assets-v1/5bec1dfd-faad-4e93-be50-91444e8e48df/bloom-cinza-4.jpg",
+        "/__l5e/assets-v1/4d9f9fa3-5440-43dc-9dee-72b539d01ae2/bloom-cinza-5.png",
+        "/__l5e/assets-v1/4980d4a1-4165-4978-8d11-33c5e2fcca9a/bloom-cinza-6.png",
+        "/__l5e/assets-v1/eb1cc425-5a91-4cf2-a734-0a507dbf64d5/bloom-cinza-7.webp",
+        "/__l5e/assets-v1/376e4dca-336c-4d42-a958-359200a9382e/bloom-cinza-8.webp",
+        "/__l5e/assets-v1/cf170756-79d9-447d-9145-46cf76f4e015/bloom-cinza-9.png",
+        "/__l5e/assets-v1/ee235b37-ef85-4ba0-be95-9515bd3682f0/bloom-cinza-10.png",
+        "/__l5e/assets-v1/ab0603eb-844b-480e-94ba-761493b55e37/bloom-cinza-11.png"
+      ]
     },
     {
       "name": "Bouclé Linho",
-      "image": "/__l5e/assets-v1/2320ddf1-9568-44ab-81fd-826ae5d0ba8e/cor-linho-1.webp"
+      "image": "/__l5e/assets-v1/2320ddf1-9568-44ab-81fd-826ae5d0ba8e/cor-linho-1.webp",
+      "images": [
+        "/__l5e/assets-v1/2320ddf1-9568-44ab-81fd-826ae5d0ba8e/cor-linho-1.webp",
+        "/__l5e/assets-v1/77998610-5b86-4315-8195-9943d44a8593/cor-linho-2.png",
+        "/__l5e/assets-v1/971bb199-97b1-4779-a10b-c2510e43f038/cor-linho-3.png",
+        "/__l5e/assets-v1/52b40661-a74b-4272-8764-da2498efffcd/cor-linho-4.webp",
+        "/__l5e/assets-v1/0e71599e-9a7b-45fa-ab9a-1da5308cb895/cor-linho-5.png",
+        "/__l5e/assets-v1/c3e5193a-34e9-4710-a6e6-a44f2ab07c5b/cor-linho-6.png"
+      ]
     },
     {
       "name": "Bouclé Verde Musgo",
-      "image": "/__l5e/assets-v1/89bc98b9-8b08-42fa-adaf-12ba5bb5d702/cor-verde-musgo-1.webp"
+      "image": "/__l5e/assets-v1/89bc98b9-8b08-42fa-adaf-12ba5bb5d702/cor-verde-musgo-1.webp",
+      "images": [
+        "/__l5e/assets-v1/89bc98b9-8b08-42fa-adaf-12ba5bb5d702/cor-verde-musgo-1.webp",
+        "/__l5e/assets-v1/c33dcc49-299c-4729-a05b-a837430dbfd2/cor-verde-musgo-2.png",
+        "/__l5e/assets-v1/8f6f4144-fb46-4aa9-9f58-5c52e3486f99/cor-verde-musgo-3.png",
+        "/__l5e/assets-v1/cc468a0f-6b98-4fef-bcb8-42eef6e04769/cor-verde-musgo-4.webp",
+        "/__l5e/assets-v1/3bd9d87b-451d-4495-b84e-549790d717e4/cor-verde-musgo-5.webp",
+        "/__l5e/assets-v1/e00b0d72-e754-4234-9970-7eee96234afb/cor-verde-musgo-6.webp"
+      ]
     },
     {
       "name": "Bouclé Azul Marinho",
-      "image": "/__l5e/assets-v1/1f1caba1-a1e3-408c-ad38-7c8cfac05a1f/cor-azul-marinho-1.webp"
+      "image": "/__l5e/assets-v1/1f1caba1-a1e3-408c-ad38-7c8cfac05a1f/cor-azul-marinho-1.webp",
+      "images": [
+        "/__l5e/assets-v1/1f1caba1-a1e3-408c-ad38-7c8cfac05a1f/cor-azul-marinho-1.webp",
+        "/__l5e/assets-v1/8be5a983-b8b7-4436-b7a1-b10b913d51b7/cor-azul-marinho-2.webp",
+        "/__l5e/assets-v1/1ce7a8b3-f9aa-41dd-add5-288531486512/cor-azul-marinho-3.webp",
+        "/__l5e/assets-v1/3d13a282-4fb5-4859-8037-bbe4a90ef2ed/cor-azul-marinho-4.webp",
+        "/__l5e/assets-v1/f5e5e1ef-aaf8-4a87-8474-446d28c1268b/cor-azul-marinho-5.webp",
+        "/__l5e/assets-v1/cc4edde8-8940-41ac-9122-4ead2c6d6520/cor-azul-marinho-6.png"
+      ]
     },
     {
       "name": "Bouclé Marrom",
-      "image": "/__l5e/assets-v1/b4062753-9c67-481e-ab8c-2d13be7a4c15/cor-marrom-1.webp"
+      "image": "/__l5e/assets-v1/b4062753-9c67-481e-ab8c-2d13be7a4c15/cor-marrom-1.webp",
+      "images": [
+        "/__l5e/assets-v1/b4062753-9c67-481e-ab8c-2d13be7a4c15/cor-marrom-1.webp",
+        "/__l5e/assets-v1/c046deff-6423-42f5-b395-8bbb9f408e5b/cor-marrom-2.png",
+        "/__l5e/assets-v1/ba621ffd-5c3e-437d-9c8c-6db1f050332f/cor-marrom-3.png",
+        "/__l5e/assets-v1/1718b3dc-571f-4b98-bbef-aab1f139984a/cor-marrom-4.png",
+        "/__l5e/assets-v1/24882f45-1cab-4e18-b837-752afb2d2d55/cor-marrom-5.png",
+        "/__l5e/assets-v1/e45921e1-4fab-4c18-95b6-a12aeb6559c6/cor-marrom-6.png"
+      ]
     },
     {
       "name": "Bouclé Laranja",
-      "image": "/__l5e/assets-v1/6a126bcf-dae1-42c4-a6ce-fa8f44f025b0/cor-laranja-1.webp"
+      "image": "/__l5e/assets-v1/6a126bcf-dae1-42c4-a6ce-fa8f44f025b0/cor-laranja-1.webp",
+      "images": [
+        "/__l5e/assets-v1/6a126bcf-dae1-42c4-a6ce-fa8f44f025b0/cor-laranja-1.webp",
+        "/__l5e/assets-v1/95ba8502-dc3d-4e02-82d4-6d75379b0545/cor-laranja-2.webp",
+        "/__l5e/assets-v1/42eaabc3-4a9c-4d6b-b786-75ce6950809d/cor-laranja-3.webp",
+        "/__l5e/assets-v1/3dcb2835-c0ae-4192-b637-1622f996bca4/cor-laranja-4.png",
+        "/__l5e/assets-v1/80d01e4e-1082-46e8-a433-a9b00cd5af23/cor-laranja-5.webp",
+        "/__l5e/assets-v1/fe379e11-9b2c-4b3a-bd0b-79178b1c492a/cor-laranja-6.png"
+      ]
     }
   ],
   "offers": [
