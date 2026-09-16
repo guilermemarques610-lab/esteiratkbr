@@ -667,7 +667,7 @@ function CheckoutPage() {
                   <polyline points="9 22 9 12 15 12 15 22" />
                 </svg>
                 <span className="text-[13px] font-semibold">
-                   Minha Loja ({itemsLabel})
+                   Sofá na Caixa Oficial ({itemsLabel})
                 </span>
                 <img src={tagLoja} alt="Loja Estrela" className="h-4 w-auto shrink-0" />
               </div>
