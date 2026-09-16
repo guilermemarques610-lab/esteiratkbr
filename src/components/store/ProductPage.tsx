@@ -35,7 +35,6 @@ import ticketDark from "@/assets/ticket-dark.png";
 import tagOficial from "@/assets/tag-oficial.png";
 import tagTorcer from "@/assets/tag-torcer.png";
 import truckTeal from "@/assets/truck-teal.png";
-import storeLogo from "@/assets/store-logo.png";
 import tagEstrela from "@/assets/tag-loja.png";
 
 const TABS = ["Visão geral", "Vídeos dos criadores", "Opiniões", "Descrição", "Recomendações"];
@@ -663,14 +662,15 @@ export function ProductPage() {
               </span>
             </button>
             <div className="flex items-center gap-3.5 p-3">
-              <img
-                src={storeLogo}
-                alt={product.store.name}
-                width={56}
-                height={56}
-                loading="lazy"
-                className="h-14 w-14 shrink-0 rounded-full bg-muted object-cover"
-              />
+              <div
+                className="relative grid h-14 w-14 shrink-0 place-items-center rounded-full border-2 border-brand bg-foreground text-background shadow-sm"
+                aria-label="Sofá na Caixa — loja oficial"
+              >
+                <Store className="h-7 w-7" strokeWidth={1.8} />
+                <span className="absolute -bottom-1 -right-1 grid h-5 w-5 place-items-center rounded-full bg-brand text-brand-foreground ring-2 ring-background">
+                  <BadgeCheck className="h-3.5 w-3.5" />
+                </span>
+              </div>
               <div className="min-w-0 flex-1">
                 <p className="truncate text-base font-bold leading-tight">{product.store.name}</p>
                 <p className="mt-[3px] flex items-center gap-1.5 text-xs text-muted-foreground">
