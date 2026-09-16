@@ -229,10 +229,15 @@ export async function fetchAccount(creds: SpeedpagCredentials): Promise<Speedpag
   } catch {
     saldo = null;
   }
+  const aprovada = String(c?.status ?? "").toUpperCase() === "APPROVED";
+  const pixLiberado =
+    typeof c?.permissions?.isPixAvailable === "boolean"
+      ? Boolean(c.permissions.isPixAvailable)
+      : aprovada;
   return {
     empresa: String(c?.commercialName ?? c?.legalName ?? "conta Speed Pag"),
-    documento: c?.document?.number ? String(c.document.number) : null,
-    pixLiberado: Boolean(c?.permissions?.isPixAvailable),
+    documento: c?.document?.number ? String(c.document.number) : c?.cnpj ? String(c.cnpj) : null,
+    pixLiberado,
     apiBloqueada: Boolean(c?.apiBlocked ?? c?.blocked),
     ipsPermitidos: c?.allowedIps ? String(c.allowedIps) : null,
     saldo,
