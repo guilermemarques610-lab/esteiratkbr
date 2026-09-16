@@ -44,18 +44,54 @@ function isH3SwallowedErrorBody(body: string): boolean {
   }
 }
 
+/**
+ * A loja precisa abrir dentro de cloakers, encurtadores, redirects e painéis de
+ * link (que muitas vezes carregam a página em um iframe ou proxy). Removemos
+ * qualquer bloqueio de incorporação e liberamos frame-ancestors para que o link
+ * nunca apareça como "página suspensa"/bloqueada.
+ */
+function allowEmbedding(response: Response): Response {
+  const headers = new Headers(response.headers);
+  headers.delete("x-frame-options");
+  headers.delete("cross-origin-opener-policy");
+  headers.delete("cross-origin-embedder-policy");
+  headers.delete("cross-origin-resource-policy");
+
+  const csp = headers.get("content-security-policy");
+  if (csp) {
+    const cleaned = csp
+      .split(";")
+      .map((part) => part.trim())
+      .filter((part) => part && !/^frame-ancestors/i.test(part));
+    cleaned.push("frame-ancestors *");
+    headers.set("content-security-policy", cleaned.join("; "));
+  } else {
+    headers.set("content-security-policy", "frame-ancestors *");
+  }
+
+  headers.set("referrer-policy", "no-referrer-when-downgrade");
+
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  });
+}
+
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
     try {
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);
-      return await normalizeCatastrophicSsrResponse(response);
+      return allowEmbedding(await normalizeCatastrophicSsrResponse(response));
     } catch (error) {
       console.error(error);
-      return new Response(renderErrorPage(), {
-        status: 500,
-        headers: { "content-type": "text/html; charset=utf-8" },
-      });
+      return allowEmbedding(
+        new Response(renderErrorPage(), {
+          status: 500,
+          headers: { "content-type": "text/html; charset=utf-8" },
+        }),
+      );
     }
   },
 };
