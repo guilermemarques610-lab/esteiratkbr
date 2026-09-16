@@ -9,6 +9,7 @@ import {
   identifyTikTok,
   readClickIds,
   trackAddPaymentInfo,
+  trackCompletePayment,
   trackPlaceAnOrder,
 } from "@/lib/tiktok";
 import ticketImg from "@/assets/ticket.png";
