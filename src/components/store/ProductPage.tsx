@@ -116,6 +116,28 @@ export function ProductPage() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  /** Fecha qualquer janela aberta com a tecla Esc / botão voltar do teclado. */
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setSheetOpen(false);
+      setCartOpen(false);
+      setShareOpen(false);
+      setProtectionOpen(false);
+      setVideoOpen(null);
+      setPhotoOpen(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (addedTimer.current) clearTimeout(addedTimer.current);
+    };
+  }, []);
+
+
   const visibleReviews = useMemo(
     () => (reviewsExpanded ? product.reviews : product.reviews.slice(0, 4)),
     [reviewsExpanded],
