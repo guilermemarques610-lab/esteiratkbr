@@ -209,16 +209,16 @@ export function ProductPage() {
               setSlide(Math.round(el.scrollLeft / el.clientWidth));
             }}
           >
-            {product.images.map((src, i) => (
+            {galleryImages.map((src, i) => (
               <button
-                key={i}
+                key={src}
                 className="aspect-square w-full shrink-0 snap-center"
                 onClick={() => setPhotoOpen(src)}
                 aria-label={`Ampliar imagem ${i + 1}`}
               >
                 <img
                   src={src}
-                  alt={product.title}
+                  alt={`${product.title} — ${selectedColor?.name ?? ""}`}
                   className="h-full w-full object-contain"
                   width={1024}
                   height={1024}
@@ -227,7 +227,7 @@ export function ProductPage() {
             ))}
           </div>
           <span className="absolute bottom-3 right-3 rounded-full bg-foreground/60 px-2 py-0.5 text-[11px] text-background">
-            {slide + 1}/{product.images.length}
+            {slide + 1}/{galleryImages.length}
           </span>
         </div>
 
