@@ -1162,8 +1162,10 @@ export function ProductPage() {
                 autoPlay
                 controls
                 loop
+                muted
                 playsInline
                 preload="metadata"
+
                 className="mx-auto max-h-[65vh] rounded-xl bg-foreground object-contain"
               />
               <p className="mt-3 text-sm font-semibold text-background">
