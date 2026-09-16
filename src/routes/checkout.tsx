@@ -1170,11 +1170,13 @@ function CheckoutPage() {
                     <small className="mt-1 block text-[11px] font-medium text-destructive">{errors.cep}</small>
                   )}
                 </div>
-                <div className="grid grid-cols-2 gap-4 border-b border-muted px-4 py-3.5">
+                <div className="grid grid-cols-2 gap-4 border-b border-muted px-4 py-3">
                   <div>
+                    <FieldLabel htmlFor="estado">Estado / UF</FieldLabel>
                     <input
+                      id="estado"
                       maxLength={2}
-                      placeholder="Estado / UF"
+                      placeholder="Ex.: SP"
                       className={`${ttkInput} uppercase`}
                       value={form.estado}
                       onChange={(e) => setField("estado", e.target.value.toUpperCase())}
@@ -1185,8 +1187,10 @@ function CheckoutPage() {
                     )}
                   </div>
                   <div>
+                    <FieldLabel htmlFor="cidade">Cidade</FieldLabel>
                     <input
-                      placeholder="Cidade"
+                      id="cidade"
+                      placeholder="Ex.: São Paulo"
                       className={ttkInput}
                       value={form.cidade}
                       onChange={(e) => setField("cidade", e.target.value)}
@@ -1199,7 +1203,8 @@ function CheckoutPage() {
                 </div>
                 <Field
                   id="bairro"
-                  placeholder="Bairro / Distrito"
+                  label="Bairro / Distrito"
+                  placeholder="Ex.: Centro"
                   value={form.bairro}
                   error={errors.bairro}
                   onChange={(v) => setField("bairro", v)}
@@ -1207,7 +1212,8 @@ function CheckoutPage() {
                 />
                 <Field
                   id="endereco"
-                  placeholder="Endereço"
+                  label="Endereço (rua, avenida...)"
+                  placeholder="Ex.: Rua das Flores"
                   value={form.endereco}
                   error={errors.endereco}
                   onChange={(v) => setField("endereco", v)}
@@ -1215,7 +1221,8 @@ function CheckoutPage() {
                 />
                 <Field
                   id="numero"
-                  placeholder={'Nº da residência. Use "s/n" se nenhum'}
+                  label="Número da residência"
+                  placeholder={'Ex.: 123 — escreva "s/n" se não tiver'}
                   value={form.numero}
                   error={errors.numero}
                   onChange={(v) => setField("numero", v)}
@@ -1223,7 +1230,8 @@ function CheckoutPage() {
                 />
                 <Field
                   id="complemento"
-                  placeholder="Apartamento, bloco, unidade etc. (opcional)"
+                  label="Complemento (opcional)"
+                  placeholder="Ex.: Apto 42, Bloco B"
                   value={form.complemento}
                   onChange={(v) => setField("complemento", v)}
                   last
@@ -1234,11 +1242,13 @@ function CheckoutPage() {
                 <p className="text-xs font-medium text-muted-foreground">Informações fiscais</p>
               </div>
               <div className="bg-background">
-                <div className="border-b border-muted px-4 py-3.5">
+                <div className="border-b border-muted px-4 py-3">
+                  <FieldLabel htmlFor="cpf">CPF / CNPJ</FieldLabel>
                   <input
+                    id="cpf"
                     inputMode="numeric"
                     maxLength={18}
-                    placeholder="CPF / CNPJ"
+                    placeholder="Ex.: 123.456.789-09"
                     className={ttkInput}
                     value={form.cpf}
                     onChange={(e) => setField("cpf", maskCpfCnpj(e.target.value))}
