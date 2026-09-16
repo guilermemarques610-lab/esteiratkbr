@@ -29,7 +29,7 @@ import {
 import { combos, currency, product, type StoreProduct } from "@/data/products";
 import { useCart } from "@/lib/cart";
 import { trackAddToCart, trackClickButton, trackInitiateCheckout } from "@/lib/tiktok";
-import priceBand from "@/assets/price-band.png";
+import priceBand from "@/assets/price-band.jpg";
 import ticketImg from "@/assets/ticket.png";
 import ticketDark from "@/assets/ticket-dark.png";
 import tagOficial from "@/assets/tag-oficial.png";
@@ -115,6 +115,28 @@ export function ProductPage() {
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
+
+  /** Fecha qualquer janela aberta com a tecla Esc / botão voltar do teclado. */
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setSheetOpen(false);
+      setCartOpen(false);
+      setShareOpen(false);
+      setProtectionOpen(false);
+      setVideoOpen(null);
+      setPhotoOpen(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (addedTimer.current) clearTimeout(addedTimer.current);
+    };
+  }, []);
+
 
   const visibleReviews = useMemo(
     () => (reviewsExpanded ? product.reviews : product.reviews.slice(0, 4)),
@@ -228,7 +250,11 @@ export function ProductPage() {
                   className="h-full w-full object-contain"
                   width={1024}
                   height={1024}
+                  loading={i === 0 ? "eager" : "lazy"}
+                  decoding={i === 0 ? "sync" : "async"}
+                  {...(i === 0 ? { fetchPriority: "high" as const } : {})}
                 />
+
               </button>
             ))}
           </div>
@@ -239,7 +265,14 @@ export function ProductPage() {
 
         {/* Price banner: imagem full width + preços por cima */}
         <div className="@container relative block overflow-hidden rounded-[10px]">
-          <img src={priceBand} alt="" className="block h-auto w-full" />
+          <img
+            src={priceBand}
+            alt=""
+            width={1774}
+            height={308}
+            decoding="async"
+            className="block h-auto w-full"
+          />
           <button
             className="absolute inset-0 h-full w-full"
             aria-label="Oficial · 100% autêntico · Devoluções gratuitas"
@@ -371,6 +404,10 @@ export function ProductPage() {
                 <img
                   src={color.image}
                   alt={`Sofá ${color.name}`}
+                  loading="lazy"
+                  decoding="async"
+                  width={200}
+                  height={200}
                   className="aspect-square w-full rounded object-cover"
                 />
                 <span className="mt-1 block min-h-7 text-[10px] font-semibold leading-tight">
@@ -515,6 +552,8 @@ export function ProductPage() {
             {product.creatorVideos.map((c, i) => (
               <button
                 key={`${c.name}-${i}`}
+                aria-label={`Assistir vídeo de ${c.name}`}
+                data-testid={`video-${i}`}
                 className="relative h-52 w-[130px] shrink-0 overflow-hidden rounded-lg bg-foreground"
                 onClick={() => setVideoOpen(i)}
               >
@@ -913,6 +952,8 @@ export function ProductPage() {
               <img
                 src={product.variations[variation]?.image ?? product.images[0]}
                 alt={product.title}
+                loading="lazy"
+                decoding="async"
                 className="h-20 w-20 shrink-0 rounded-lg bg-muted object-contain"
               />
               <div className="min-w-0 flex-1">
@@ -960,7 +1001,13 @@ export function ProductPage() {
                         : "border-border"
                     }`}
                   >
-                    <img src={v.image} alt={v.name} className="h-10 w-10 rounded object-cover" />
+                    <img
+                      src={v.image}
+                      alt={v.name}
+                      loading="lazy"
+                      decoding="async"
+                      className="h-10 w-10 rounded object-cover"
+                    />
                     <span className="min-w-0 flex-1 leading-tight">{v.name}</span>
                   </button>
                 ))}
@@ -1115,8 +1162,10 @@ export function ProductPage() {
                 autoPlay
                 controls
                 loop
+                muted
                 playsInline
-                preload="auto"
+                preload="metadata"
+
                 className="mx-auto max-h-[65vh] rounded-xl bg-foreground object-contain"
               />
               <p className="mt-3 text-sm font-semibold text-background">
