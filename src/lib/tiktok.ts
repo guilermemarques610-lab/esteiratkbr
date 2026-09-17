@@ -282,6 +282,13 @@ export function trackTikTok(
   customId?: string,
 ) {
   if (typeof window === "undefined") return;
+  // Registra a ação no analytics da loja mesmo quando o pixel está desligado.
+  void import("@/lib/analytics")
+    .then((m) => {
+      const value = typeof params["value"] === "number" ? (params["value"] as number) : undefined;
+      m.logStoreEvent(event, value);
+    })
+    .catch(() => {});
   if (!allowed(event)) return;
   const payload = { currency: CURRENCY, ...params };
   if (!isPixelReady()) {
