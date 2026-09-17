@@ -78,12 +78,13 @@ async function ping(stage: Stage) {
 export function logStoreEvent(name: string, value?: number) {
   if (typeof window === "undefined") return;
   try {
-    void supabase.rpc("track_event", {
+    const args = {
       _session_id: getSessionId(),
       _name: name.slice(0, 60),
       _path: window.location.pathname,
-      _value: typeof value === "number" && Number.isFinite(value) ? value : undefined,
-    });
+      ...(typeof value === "number" && Number.isFinite(value) ? { _value: value } : {}),
+    };
+    void supabase.rpc("track_event", args);
   } catch {
     /* ignore */
   }
