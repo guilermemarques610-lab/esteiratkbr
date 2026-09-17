@@ -82,7 +82,7 @@ export function logStoreEvent(name: string, value?: number) {
       _session_id: getSessionId(),
       _name: name.slice(0, 60),
       _path: window.location.pathname,
-      _value: typeof value === "number" && Number.isFinite(value) ? value : null,
+      _value: typeof value === "number" && Number.isFinite(value) ? value : undefined,
     });
   } catch {
     /* ignore */
