@@ -14,6 +14,84 @@ export type Database = {
   }
   public: {
     Tables: {
+      analytics_events: {
+        Row: {
+          created_at: string
+          id: number
+          name: string
+          path: string | null
+          session_id: string
+          value: number | null
+        }
+        Insert: {
+          created_at?: string
+          id?: number
+          name: string
+          path?: string | null
+          session_id: string
+          value?: number | null
+        }
+        Update: {
+          created_at?: string
+          id?: number
+          name?: string
+          path?: string | null
+          session_id?: string
+          value?: number | null
+        }
+        Relationships: []
+      }
+      analytics_sessions: {
+        Row: {
+          created_at: string
+          device: string | null
+          entry_path: string | null
+          last_seen: string
+          max_scroll: number
+          max_stage: string
+          referrer: string | null
+          seconds: number
+          session_id: string
+          stage_rank: number
+          ttclid: string | null
+          utm_campaign: string | null
+          utm_content: string | null
+          utm_source: string | null
+        }
+        Insert: {
+          created_at?: string
+          device?: string | null
+          entry_path?: string | null
+          last_seen?: string
+          max_scroll?: number
+          max_stage?: string
+          referrer?: string | null
+          seconds?: number
+          session_id: string
+          stage_rank?: number
+          ttclid?: string | null
+          utm_campaign?: string | null
+          utm_content?: string | null
+          utm_source?: string | null
+        }
+        Update: {
+          created_at?: string
+          device?: string | null
+          entry_path?: string | null
+          last_seen?: string
+          max_scroll?: number
+          max_stage?: string
+          referrer?: string | null
+          seconds?: number
+          session_id?: string
+          stage_rank?: number
+          ttclid?: string | null
+          utm_campaign?: string | null
+          utm_content?: string | null
+          utm_source?: string | null
+        }
+        Relationships: []
+      }
       email_queue: {
         Row: {
           body: string
@@ -358,6 +436,28 @@ export type Database = {
           _referrer?: string
           _session_id: string
           _stage: string
+        }
+        Returns: undefined
+      }
+      track_event: {
+        Args: {
+          _name: string
+          _path?: string
+          _session_id: string
+          _value?: number
+        }
+        Returns: undefined
+      }
+      track_visit: {
+        Args: {
+          _device?: string
+          _path: string
+          _referrer?: string
+          _scroll?: number
+          _seconds?: number
+          _session_id: string
+          _stage: string
+          _utm?: Json
         }
         Returns: undefined
       }

@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { currency } from "@/data/products";
 
@@ -17,6 +18,23 @@ type OrderRow = {
   items: unknown;
   customer: Record<string, unknown> | null;
 };
+type SessionRow = {
+  session_id: string;
+  created_at: string;
+  last_seen: string;
+  entry_path: string | null;
+  referrer: string | null;
+  utm_source: string | null;
+  utm_campaign: string | null;
+  utm_content: string | null;
+  ttclid: string | null;
+  device: string | null;
+  max_stage: string;
+  stage_rank: number;
+  max_scroll: number;
+  seconds: number;
+};
+type EventRow = { name: string; session_id: string; created_at: string };
 
 const STAGES: { id: string; label: string; hint: string }[] = [
   { id: "produto", label: "Na página do produto", hint: "Olhando o kit" },
@@ -25,11 +43,44 @@ const STAGES: { id: string; label: string; hint: string }[] = [
   { id: "pagamento", label: "Na tela do Pix", hint: "Prontos para pagar" },
 ];
 
+const PERIODS = [
+  { id: "hoje", label: "Hoje" },
+  { id: "7d", label: "Últimos 7 dias" },
+  { id: "30d", label: "Últimos 30 dias" },
+] as const;
+type PeriodId = (typeof PERIODS)[number]["id"];
+
+function periodStart(period: PeriodId): Date {
+  const d = new Date();
+  if (period === "hoje") {
+    d.setHours(0, 0, 0, 0);
+    return d;
+  }
+  const days = period === "7d" ? 7 : 30;
+  return new Date(Date.now() - days * 24 * 60 * 60 * 1000);
+}
+
 function hora(value: string) {
   return new Date(value).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
 }
 
+function tempo(segundos: number) {
+  const s = Math.max(0, Math.round(segundos));
+  if (s < 60) return `${s}s`;
+  const m = Math.floor(s / 60);
+  const r = s % 60;
+  return `${m}min ${r.toString().padStart(2, "0")}s`;
+}
+
+function pct(part: number, total: number) {
+  if (!total) return "0%";
+  return `${Math.round((part / total) * 100)}%`;
+}
+
 function AdminOverview() {
+  const [period, setPeriod] = useState<PeriodId>("hoje");
+  const since = periodStart(period).toISOString();
+
   const admin = useQuery({
     queryKey: ["admin", "claim"],
     queryFn: async () => {
@@ -44,11 +95,11 @@ function AdminOverview() {
     queryKey: ["admin", "presence"],
     refetchInterval: 8000,
     queryFn: async (): Promise<PresenceRow[]> => {
-      const since = new Date(Date.now() - 70_000).toISOString();
+      const sinceOnline = new Date(Date.now() - 70_000).toISOString();
       const { data, error } = await supabase
         .from("presence")
         .select("session_id, stage, path, last_seen")
-        .gte("last_seen", since)
+        .gte("last_seen", sinceOnline)
         .order("last_seen", { ascending: false });
       if (error) throw error;
       return (data ?? []) as PresenceRow[];
@@ -64,9 +115,43 @@ function AdminOverview() {
         .from("pix_orders")
         .select("id, status, amount, created_at, paid_at, items, customer")
         .order("created_at", { ascending: false })
-        .limit(100);
+        .limit(500);
       if (error) throw error;
       return (data ?? []) as OrderRow[];
+    },
+  });
+
+  const sessions = useQuery({
+    enabled: admin.data === true,
+    queryKey: ["admin", "sessions", period],
+    refetchInterval: 15_000,
+    queryFn: async (): Promise<SessionRow[]> => {
+      const { data, error } = await supabase
+        .from("analytics_sessions")
+        .select(
+          "session_id, created_at, last_seen, entry_path, referrer, utm_source, utm_campaign, utm_content, ttclid, device, max_stage, stage_rank, max_scroll, seconds",
+        )
+        .gte("created_at", since)
+        .order("created_at", { ascending: false })
+        .limit(5000);
+      if (error) throw error;
+      return (data ?? []) as SessionRow[];
+    },
+  });
+
+  const events = useQuery({
+    enabled: admin.data === true,
+    queryKey: ["admin", "events", period],
+    refetchInterval: 15_000,
+    queryFn: async (): Promise<EventRow[]> => {
+      const { data, error } = await supabase
+        .from("analytics_events")
+        .select("name, session_id, created_at")
+        .gte("created_at", since)
+        .order("created_at", { ascending: false })
+        .limit(10000);
+      if (error) throw error;
+      return (data ?? []) as EventRow[];
     },
   });
 
@@ -83,6 +168,9 @@ function AdminOverview() {
 
   const online = presence.data ?? [];
   const list = orders.data ?? [];
+  const visitas = sessions.data ?? [];
+  const acoes = events.data ?? [];
+
   const startOfDay = new Date();
   startOfDay.setHours(0, 0, 0, 0);
   const hoje = list.filter((o) => new Date(o.created_at) >= startOfDay);
@@ -91,7 +179,105 @@ function AdminOverview() {
   const faturamento = pagos.reduce((acc, o) => acc + Number(o.amount || 0), 0);
   const conversao = list.length ? Math.round((pagos.length / list.length) * 100) : 0;
 
-  // Agrupa os pedidos pela origem do clique (campanha e anúncio do TikTok).
+  // Pedidos dentro do período escolhido
+  const pedidosPeriodo = list.filter((o) => new Date(o.created_at) >= new Date(since));
+  const pagosPeriodo = pedidosPeriodo.filter((o) => o.status === "pago");
+
+  // ── Funil de etapas alcançadas por visitante ──────────────────────
+  const total = visitas.length;
+  const chegouCarrinho = visitas.filter((v) => v.stage_rank >= 2).length;
+  const chegouCheckout = visitas.filter((v) => v.stage_rank >= 3).length;
+  const chegouPix = visitas.filter((v) => v.stage_rank >= 4).length;
+  const funil = [
+    { label: "Abriram a oferta", value: total, base: total },
+    { label: "Foram ao carrinho", value: chegouCarrinho, base: total },
+    { label: "Chegaram no checkout", value: chegouCheckout, base: total },
+    { label: "Viram a tela do Pix", value: chegouPix, base: total },
+    { label: "Pix gerado", value: pedidosPeriodo.length, base: total },
+    { label: "Pix pago", value: pagosPeriodo.length, base: total },
+  ];
+
+  // Onde cada visitante parou (última etapa vista)
+  const abandono = STAGES.map((s) => ({
+    label: s.label,
+    value: visitas.filter((v) => v.max_stage === s.id).length,
+  }));
+
+  // Rolagem e tempo
+  const comTempo = visitas.filter((v) => v.seconds > 0);
+  const tempoMedio = comTempo.length
+    ? comTempo.reduce((a, v) => a + v.seconds, 0) / comTempo.length
+    : 0;
+  const rolagemMedia = total ? visitas.reduce((a, v) => a + v.max_scroll, 0) / total : 0;
+  const faixas = [
+    { label: "Só o topo (até 25%)", value: visitas.filter((v) => v.max_scroll < 25).length },
+    {
+      label: "Metade da página (25-50%)",
+      value: visitas.filter((v) => v.max_scroll >= 25 && v.max_scroll < 50).length,
+    },
+    {
+      label: "Boa parte (50-75%)",
+      value: visitas.filter((v) => v.max_scroll >= 50 && v.max_scroll < 75).length,
+    },
+    { label: "Até o fim (75-100%)", value: visitas.filter((v) => v.max_scroll >= 75).length },
+  ];
+  const rejeicao = visitas.filter((v) => v.seconds < 10 && v.max_scroll < 25).length;
+
+  // Por onde entraram
+  const entradaMap = new Map<string, number>();
+  for (const v of visitas) {
+    const key = v.entry_path && v.entry_path.trim() ? v.entry_path : "/";
+    entradaMap.set(key, (entradaMap.get(key) ?? 0) + 1);
+  }
+  const entradas = [...entradaMap.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8);
+
+  // De onde vieram (campanha / anúncio / referência)
+  const origemMap = new Map<
+    string,
+    { chave: string; campanha: string; fonte: string; visitas: number; checkout: number; pix: number }
+  >();
+  for (const v of visitas) {
+    const temTtclid = Boolean(v.ttclid);
+    const fonte = v.utm_source || (temTtclid ? "tiktok" : v.referrer || "direto / sem parâmetro");
+    const campanha = v.utm_campaign || (temTtclid ? "TikTok (sem nome)" : "Sem campanha");
+    const chave = `${fonte}|${campanha}`;
+    const atual = origemMap.get(chave) ?? { chave, campanha, fonte, visitas: 0, checkout: 0, pix: 0 };
+    atual.visitas += 1;
+    if (v.stage_rank >= 3) atual.checkout += 1;
+    if (v.stage_rank >= 4) atual.pix += 1;
+    origemMap.set(chave, atual);
+  }
+  const origensVisita = [...origemMap.values()].sort((a, b) => b.visitas - a.visitas).slice(0, 10);
+
+  // Aparelhos
+  const deviceMap = new Map<string, number>();
+  for (const v of visitas) {
+    const key = v.device && v.device.trim() ? v.device : "Não identificado";
+    deviceMap.set(key, (deviceMap.get(key) ?? 0) + 1);
+  }
+  const devices = [...deviceMap.entries()].sort((a, b) => b[1] - a[1]);
+
+  // Ações registradas (visitantes distintos por ação)
+  const acaoMap = new Map<string, Set<string>>();
+  for (const e of acoes) {
+    const set = acaoMap.get(e.name) ?? new Set<string>();
+    set.add(e.session_id);
+    acaoMap.set(e.name, set);
+  }
+  const ACAO_LABEL: Record<string, string> = {
+    ViewContent: "Viram o produto",
+    ClickButton: "Clicaram em um botão",
+    AddToCart: "Adicionaram ao carrinho",
+    InitiateCheckout: "Iniciaram o checkout",
+    AddPaymentInfo: "Escolheram o pagamento",
+    PlaceAnOrder: "Fizeram o pedido (Pix gerado)",
+    CompletePayment: "Pagaram",
+  };
+  const acoesLista = Object.keys(ACAO_LABEL)
+    .map((name) => ({ name, label: ACAO_LABEL[name] ?? name, value: acaoMap.get(name)?.size ?? 0 }))
+    .filter((a) => a.value > 0 || ["ViewContent", "AddToCart", "InitiateCheckout", "PlaceAnOrder"].includes(a.name));
+
+  // Origem dos pedidos (Pix)
   const origensMap = new Map<
     string,
     { chave: string; fonte: string; campanha: string; anuncio: string; gerados: number; pagos: number; valorPago: number }
@@ -147,6 +333,136 @@ function AdminOverview() {
             );
           })}
         </div>
+      </section>
+
+      <section className="rounded-2xl border border-border bg-background/60 p-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="text-sm font-bold uppercase tracking-wide text-muted-foreground">
+              Analytics da loja
+            </h2>
+            <p className="text-[12px] text-muted-foreground">
+              Quem entrou, até onde olhou, quanto tempo ficou e onde desistiu.
+            </p>
+          </div>
+          <div className="flex gap-1 rounded-full bg-muted p-1">
+            {PERIODS.map((p) => (
+              <button
+                key={p.id}
+                type="button"
+                onClick={() => setPeriod(p.id)}
+                className={`rounded-full px-3 py-1.5 text-[12px] font-semibold transition-colors ${
+                  period === p.id ? "bg-brand text-white" : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                {p.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {sessions.isLoading ? (
+          <p className="mt-4 text-[13px] text-muted-foreground">Carregando os dados...</p>
+        ) : total === 0 ? (
+          <p className="mt-4 rounded-xl border border-dashed border-border p-6 text-center text-[13px] text-muted-foreground">
+            Ainda sem visitas registradas neste período. Os dados começam a aparecer assim que alguém abrir a loja.
+          </p>
+        ) : (
+          <div className="mt-4 space-y-5">
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              <Card title="Visitantes" value={String(total)} hint="Pessoas diferentes" />
+              <Card title="Tempo médio na loja" value={tempo(tempoMedio)} hint="Tempo com a página aberta" />
+              <Card
+                title="Rolagem média"
+                value={`${Math.round(rolagemMedia)}%`}
+                hint="Quanto da página eles veem"
+              />
+              <Card
+                title="Saem na hora"
+                value={pct(rejeicao, total)}
+                hint={`${rejeicao} saíram em menos de 10s`}
+              />
+            </div>
+
+            <div>
+              <h3 className="text-[13px] font-bold">Caminho até a compra</h3>
+              <div className="mt-2 space-y-2">
+                {funil.map((step, i) => {
+                  const anterior = i > 0 ? funil[i - 1]!.value : step.value;
+                  const perdeu = Math.max(anterior - step.value, 0);
+                  return (
+                    <div key={step.label} className="rounded-xl border border-border bg-background p-3">
+                      <div className="flex items-baseline justify-between gap-2">
+                        <p className="text-[13px] font-semibold">{step.label}</p>
+                        <p className="text-[13px] font-bold tabular-nums">
+                          {step.value}{" "}
+                          <span className="text-[11px] font-semibold text-muted-foreground">
+                            ({pct(step.value, step.base)})
+                          </span>
+                        </p>
+                      </div>
+                      <div className="mt-2 h-2 overflow-hidden rounded-full bg-muted">
+                        <div
+                          className="h-full rounded-full bg-brand"
+                          style={{ width: `${step.base ? Math.round((step.value / step.base) * 100) : 0}%` }}
+                        />
+                      </div>
+                      {i > 0 && (
+                        <p className="mt-1 text-[11px] text-muted-foreground">
+                          {perdeu > 0
+                            ? `${perdeu} desistiram nesta passagem`
+                            : "Ninguém desistiu nesta passagem"}
+                        </p>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="grid gap-4 lg:grid-cols-2">
+              <Panel title="Onde eles pararam" hint="Última etapa que cada visitante viu">
+                {abandono.map((a) => (
+                  <Row key={a.label} label={a.label} value={`${a.value} (${pct(a.value, total)})`} />
+                ))}
+              </Panel>
+
+              <Panel title="Até onde eles olham" hint="Parte da página vista antes de sair">
+                {faixas.map((f) => (
+                  <Row key={f.label} label={f.label} value={`${f.value} (${pct(f.value, total)})`} />
+                ))}
+              </Panel>
+
+              <Panel title="Por onde entraram" hint="Primeiro endereço aberto na loja">
+                {entradas.map(([path, count]) => (
+                  <Row key={path} label={path} value={`${count} (${pct(count, total)})`} />
+                ))}
+              </Panel>
+
+              <Panel title="Aparelhos" hint="Celular, tablet ou computador">
+                {devices.map(([name, count]) => (
+                  <Row key={name} label={name} value={`${count} (${pct(count, total)})`} />
+                ))}
+              </Panel>
+
+              <Panel title="Ações registradas" hint="Visitantes diferentes por ação na loja">
+                {acoesLista.map((a) => (
+                  <Row key={a.name} label={a.label} value={`${a.value} (${pct(a.value, total)})`} />
+                ))}
+              </Panel>
+
+              <Panel title="De onde vêm as visitas" hint="Campanha ou origem do clique">
+                {origensVisita.map((o) => (
+                  <Row
+                    key={o.chave}
+                    label={`${o.campanha} · ${o.fonte}`}
+                    value={`${o.visitas} visitas · ${o.checkout} checkout · ${o.pix} Pix`}
+                  />
+                ))}
+              </Panel>
+            </div>
+          </div>
+        )}
       </section>
 
       <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -253,6 +569,33 @@ function Card({ title, value, hint }: { title: string; value: string; hint: stri
       <p className="text-[11px] font-semibold uppercase text-muted-foreground">{title}</p>
       <p className="mt-1 text-2xl font-bold">{value}</p>
       <p className="text-[11px] text-muted-foreground">{hint}</p>
+    </div>
+  );
+}
+
+function Panel({
+  title,
+  hint,
+  children,
+}: {
+  title: string;
+  hint: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="rounded-xl border border-border bg-background p-3">
+      <p className="text-[13px] font-bold">{title}</p>
+      <p className="text-[11px] text-muted-foreground">{hint}</p>
+      <div className="mt-2 space-y-1">{children}</div>
+    </div>
+  );
+}
+
+function Row({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="flex items-baseline justify-between gap-3 border-t border-border/60 pt-1 text-[12px] first:border-0 first:pt-0">
+      <span className="truncate text-muted-foreground">{label}</span>
+      <span className="shrink-0 font-semibold tabular-nums">{value}</span>
     </div>
   );
 }
