@@ -628,21 +628,10 @@ export function ProductPage() {
           </div>
 
           {/* Store card */}
-          <div className="mt-3 overflow-hidden rounded-xl border border-border">
-            <button
-              className="flex w-full items-center gap-2 bg-deal-gradient px-3 py-2 text-left text-deal-foreground"
-              onClick={() => setProtectionOpen(true)}
-            >
-              <span className="flex items-center gap-1 text-[11px] font-bold">
-                <ShoppingBag className="h-3.5 w-3.5" /> Oficial
-              </span>
-              <span className="ml-auto text-[11px] text-deal-muted">
-                Devoluções gratuitas · Frete grátis ›
-              </span>
-            </button>
-            <div className="flex items-center gap-3.5 p-3">
+          <div className="mt-3 border-y border-border py-3">
+            <div className="flex items-center gap-3.5">
               <div
-                className="relative grid h-14 w-14 shrink-0 place-items-center overflow-visible rounded-full border-2 border-brand bg-background text-foreground shadow-sm"
+                className="relative grid h-14 w-14 shrink-0 place-items-center overflow-visible rounded-full border border-border bg-background text-foreground"
                 aria-label={`${product.store.name} — loja oficial`}
               >
                 {product.store.logo ? (
@@ -665,13 +654,6 @@ export function ProductPage() {
                 Visitar
               </button>
             </div>
-
-            <div className="mx-3 h-px bg-border" />
-            <p className="p-3 text-[11px] text-muted-foreground">
-              <strong className="text-foreground">{product.store.responseRate}</strong> responde em
-              24h &nbsp;&nbsp;
-              <strong className="text-foreground">{product.store.onTimeRate}</strong> envios pontuais
-            </p>
           </div>
         </section>
 
