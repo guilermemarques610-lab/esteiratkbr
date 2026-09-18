@@ -15,4 +15,4 @@
 - [x] Speed Pag integrada: Pix real no checkout (QR Code + copia e cola), confirmação automática por postback e consulta
 - [x] Kit de recuperação autônomo: loja + fotos reais em public/media + banco + credenciais + instruções para recriar em outro Lovable
 - [x] Adaptar toda a oferta para o Jogo de Toalhas Lumina, preservando layout e fluxos
-- [ ] Validar 16 cores, galeria, carrinho, checkout, vídeo, avaliações e cronômetro
+- [x] Validar 16 cores, galeria, carrinho, checkout, avaliações e cronômetro
