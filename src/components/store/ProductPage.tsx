@@ -411,7 +411,7 @@ export function ProductPage() {
                   className="aspect-square w-full rounded object-cover"
                 />
                 <span className="mt-1 block min-h-7 text-[10px] font-semibold leading-tight">
-                  {color.name.replace("Bouclé ", "")}
+                  {color.name}
                 </span>
               </button>
             ))}
