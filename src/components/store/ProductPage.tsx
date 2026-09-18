@@ -29,11 +29,7 @@ import {
 import { combos, currency, product, type StoreProduct } from "@/data/products";
 import { useCart } from "@/lib/cart";
 import { trackAddToCart, trackClickButton, trackInitiateCheckout } from "@/lib/tiktok";
-import priceBand from "@/assets/price-band.jpg";
 import ticketImg from "@/assets/ticket.png";
-import ticketDark from "@/assets/ticket-dark.png";
-import tagOficial from "@/assets/tag-oficial.png";
-import tagTorcer from "@/assets/tag-torcer.png";
 import truckTeal from "@/assets/truck-teal.png";
 import tagEstrela from "@/assets/tag-loja.png";
 
@@ -58,9 +54,8 @@ function TicketIcon({ className }: { className?: string }) {
 
 function OfficialTags() {
   return (
-    <span className="mr-1 inline-flex shrink-0 items-center gap-1 align-middle">
-      <img src={tagOficial} alt="Oficial" className="h-[15px] w-auto object-contain" />
-      <img src={tagTorcer} alt="Torcer" className="h-[15px] w-auto object-contain" />
+    <span className="mr-1 inline-flex shrink-0 items-center rounded-sm bg-teal-strong px-1.5 py-0.5 align-middle text-[10px] font-bold leading-none text-background">
+      Promoção Relâmpago
     </span>
   );
 }
@@ -108,7 +103,7 @@ export function ProductPage() {
   const sectionRefs = useRef<Record<string, HTMLElement | null>>({});
   const galleryRef = useRef<HTMLDivElement | null>(null);
   const addedTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const timer = useCountdown(5 * 60);
+  const timer = useCountdown(10 * 60);
 
   useEffect(() => {
     const onScroll = () => setShowTop(window.scrollY > 600);
@@ -139,7 +134,7 @@ export function ProductPage() {
 
 
   const visibleReviews = useMemo(
-    () => (reviewsExpanded ? product.reviews : product.reviews.slice(0, 4)),
+    () => (reviewsExpanded ? product.reviews : product.reviews.slice(0, 5)),
     [reviewsExpanded],
   );
 
@@ -159,13 +154,6 @@ export function ProductPage() {
     setVariation(i);
     setSlide(0);
     galleryRef.current?.scrollTo({ left: 0, behavior: "smooth" });
-  };
-
-  const previewColor = (i: number) => {
-    selectColor(i);
-    window.requestAnimationFrame(() => {
-      galleryRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-    });
   };
 
   const colorItem = () => ({
@@ -263,38 +251,30 @@ export function ProductPage() {
           </span>
         </div>
 
-        {/* Price banner: imagem full width + preços por cima */}
-        <div className="@container relative block overflow-hidden rounded-[10px]">
-          <img
-            src={priceBand}
-            alt=""
-            width={1774}
-            height={308}
-            decoding="async"
-            className="block h-auto w-full"
-          />
+        {/* Price banner */}
+        <div className="flash-sale-texture relative flex min-h-[64px] items-center justify-between gap-3 overflow-hidden px-3 py-2 text-brand-foreground">
           <button
             className="absolute inset-0 h-full w-full"
-            aria-label="Oficial · 100% autêntico · Devoluções gratuitas"
+            aria-label="Oferta relâmpago · 100% autêntico · Devolução gratuita"
             onClick={() => setProtectionOpen(true)}
           />
-          <div className="pointer-events-none absolute left-[4%] top-[46%] flex -translate-y-1/2 flex-col gap-[2px] leading-tight">
-            <div className="flex flex-nowrap items-center gap-[20px]">
-              <span className="shrink-0 whitespace-nowrap text-[3.5cqw] font-extrabold leading-none text-deal-badge-foreground">
+          <div className="pointer-events-none relative z-10 flex min-w-0 flex-1 flex-col leading-tight">
+            <div className="flex flex-nowrap items-center gap-2">
+              <span className="shrink-0 rounded-sm bg-flash-deep px-1.5 py-0.5 text-[11px] font-extrabold leading-none">
                 -{product.discountPercent}%
               </span>
-              <span className="whitespace-nowrap text-[4.5cqw] font-bold text-band-cream">
+              <span className="whitespace-nowrap text-[22px] font-extrabold">
                 {currency(product.price)}
               </span>
-              <img
-                src={ticketDark}
-                alt=""
-                className="-ml-[24px] mt-[2px] h-[11cqw] w-[11cqw] shrink-0 object-contain"
-              />
             </div>
-            <span className="-mt-[3px] text-[3.2cqw] text-white line-through">
+            <span className="mt-1 text-[10px] line-through opacity-90">
               {currency(product.originalPrice)}
             </span>
+          </div>
+          <div className="pointer-events-none relative z-10 shrink-0 border-l border-brand-foreground/30 pl-3 text-right">
+            <p className="text-[11px] font-extrabold leading-tight">⚡ Oferta Relâmpago</p>
+            <p className="mt-1 text-[10px] font-bold leading-tight">Termina em {timer}</p>
+            <p className="mt-1 text-[8px] leading-tight opacity-90">100% autêntico · Devolução gratuita</p>
           </div>
         </div>
 
@@ -386,37 +366,6 @@ export function ProductPage() {
           </span>
           <ChevronRight className="ml-auto h-5 w-5 shrink-0 text-muted-foreground" />
         </button>
-
-        <div className="px-4 pb-3">
-          <p className="mb-2 text-xs font-semibold">Escolha uma cor para ver as fotos</p>
-          <div className="no-scrollbar flex gap-2 overflow-x-auto pb-1">
-            {product.variations.map((color, i) => (
-              <button
-                key={color.name}
-                type="button"
-                aria-label={`Ver toalhas na cor ${color.name}`}
-                aria-pressed={variation === i}
-                onClick={() => previewColor(i)}
-                className={`w-[68px] shrink-0 rounded-md border bg-background p-1 text-center transition-colors ${
-                  variation === i ? "border-2 border-brand text-brand" : "border-border"
-                }`}
-              >
-                <img
-                  src={color.image}
-                  alt={`Jogo de toalhas ${color.name}`}
-                  loading="lazy"
-                  decoding="async"
-                  width={200}
-                  height={200}
-                  className="aspect-square w-full rounded object-cover"
-                />
-                <span className="mt-1 block min-h-7 text-[10px] font-semibold leading-tight">
-                  {color.name}
-                </span>
-              </button>
-            ))}
-          </div>
-        </div>
 
         <div className="mx-4 h-px bg-border" />
 
@@ -625,7 +574,10 @@ export function ProductPage() {
                         <img
                           src={p}
                           alt={`Foto ${i + 1} da avaliação de ${r.name}`}
-                          loading="lazy"
+                          loading={idx < 5 ? "eager" : "lazy"}
+                          decoding="async"
+                          width={240}
+                          height={240}
                           className="aspect-square w-full rounded-md bg-muted object-cover"
                         />
                       </button>
