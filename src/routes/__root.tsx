@@ -137,6 +137,7 @@ function RootComponent() {
         <CanonicalHost />
         <NoZoom />
         <Tracking />
+        <ClarityTracker />
         {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
         <Outlet />
       </CartProvider>
