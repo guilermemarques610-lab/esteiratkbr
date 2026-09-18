@@ -37,7 +37,7 @@ import tagTorcer from "@/assets/tag-torcer.png";
 import truckTeal from "@/assets/truck-teal.png";
 import tagEstrela from "@/assets/tag-loja.png";
 
-const TABS = ["Visão geral", "Vídeos dos criadores", "Opiniões", "Descrição", "Recomendações"];
+const TABS = ["Visão geral", "Opiniões", "Descrição"];
 
 function Stars({ value, className }: { value: number; className?: string }) {
   return (
@@ -108,7 +108,7 @@ export function ProductPage() {
   const sectionRefs = useRef<Record<string, HTMLElement | null>>({});
   const galleryRef = useRef<HTMLDivElement | null>(null);
   const addedTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const timer = useCountdown(19 * 60 + 50);
+  const timer = useCountdown(5 * 60);
 
   useEffect(() => {
     const onScroll = () => setShowTop(window.scrollY > 600);
@@ -394,7 +394,7 @@ export function ProductPage() {
               <button
                 key={color.name}
                 type="button"
-                aria-label={`Ver sofá na cor ${color.name}`}
+                aria-label={`Ver toalhas na cor ${color.name}`}
                 aria-pressed={variation === i}
                 onClick={() => previewColor(i)}
                 className={`w-[68px] shrink-0 rounded-md border bg-background p-1 text-center transition-colors ${
@@ -403,7 +403,7 @@ export function ProductPage() {
               >
                 <img
                   src={color.image}
-                  alt={`Sofá ${color.name}`}
+                  alt={`Jogo de toalhas ${color.name}`}
                   loading="lazy"
                   decoding="async"
                   width={200}
@@ -536,53 +536,41 @@ export function ProductPage() {
           ))}
         </nav>
 
-        {/* Vídeos dos criadores */}
-        <section
-          className="px-4 py-4"
-          ref={(el) => {
-            sectionRefs.current["Vídeos dos criadores"] = el;
-          }}
-        >
-          <div className="flex items-start gap-2">
-            <Video className="mt-0.5 h-4 w-4 shrink-0" />
-            <h2 className="max-w-[45%] text-base font-bold leading-snug">Vídeos dos criadores</h2>
-            <p className="mt-0.5 text-xs text-muted-foreground">Conteúdo enviado por quem testou</p>
-          </div>
-          <div className="no-scrollbar mt-3 flex gap-2 overflow-x-auto">
-            {product.creatorVideos.map((c, i) => (
-              <button
-                key={`${c.name}-${i}`}
-                aria-label={`Assistir vídeo de ${c.name}`}
-                data-testid={`video-${i}`}
-                className="relative h-52 w-[130px] shrink-0 overflow-hidden rounded-lg bg-foreground"
-                onClick={() => setVideoOpen(i)}
-              >
-                <img
-                  src={c.thumb}
-                  alt={c.name}
-                  loading="lazy"
-                  className="h-full w-full object-cover opacity-90"
-                />
-                <span className="absolute inset-0 grid place-items-center">
-                  <Play className="h-8 w-8 fill-background/80 text-background/80" />
-                </span>
-                <span className="absolute inset-x-0 bottom-0 flex items-center gap-1.5 bg-gradient-to-t from-foreground/80 to-transparent p-2 text-left">
-                  <img
-                    src={c.avatar}
-                    alt={c.name}
-                    loading="lazy"
-                    className="h-5 w-5 shrink-0 rounded-full object-cover"
-                  />
-                  <span className="min-w-0 truncate text-[10px] font-medium text-background">
-                    {c.name}
-                  </span>
-                </span>
-              </button>
-            ))}
-          </div>
-        </section>
-
-        <div className="h-px bg-border" />
+        {product.creatorVideos.length > 0 && (
+          <>
+            <section
+              className="px-4 py-4"
+              ref={(el) => {
+                sectionRefs.current["Vídeos dos criadores"] = el;
+              }}
+            >
+              <div className="flex items-start gap-2">
+                <Video className="mt-0.5 h-4 w-4 shrink-0" />
+                <h2 className="max-w-[45%] text-base font-bold leading-snug">Vídeos dos criadores</h2>
+                <p className="mt-0.5 text-xs text-muted-foreground">Conteúdo enviado por quem testou</p>
+              </div>
+              <div className="no-scrollbar mt-3 flex gap-2 overflow-x-auto">
+                {product.creatorVideos.map((c, i) => (
+                  <button
+                    key={`${c.name}-${i}`}
+                    aria-label={`Assistir vídeo de ${c.name}`}
+                    data-testid={`video-${i}`}
+                    className="relative h-52 w-[130px] shrink-0 overflow-hidden rounded-lg bg-foreground"
+                    onClick={() => setVideoOpen(i)}
+                  >
+                    <img src={c.thumb} alt={c.name} loading="lazy" className="h-full w-full object-cover opacity-90" />
+                    <span className="absolute inset-0 grid place-items-center"><Play className="h-8 w-8 fill-background/80 text-background/80" /></span>
+                    <span className="absolute inset-x-0 bottom-0 flex items-center gap-1.5 bg-gradient-to-t from-foreground/80 to-transparent p-2 text-left">
+                      <img src={c.avatar} alt={c.name} loading="lazy" className="h-5 w-5 shrink-0 rounded-full object-cover" />
+                      <span className="min-w-0 truncate text-[10px] font-medium text-background">{c.name}</span>
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </section>
+            <div className="h-px bg-border" />
+          </>
+        )}
 
         {/* Opiniões */}
         <section
@@ -702,10 +690,14 @@ export function ProductPage() {
             </button>
             <div className="flex items-center gap-3.5 p-3">
               <div
-                className="relative grid h-14 w-14 shrink-0 place-items-center rounded-full border-2 border-brand bg-foreground text-background shadow-sm"
-                aria-label="Sofá na Caixa — loja oficial"
+                className="relative grid h-14 w-14 shrink-0 place-items-center overflow-visible rounded-full border-2 border-brand bg-background text-foreground shadow-sm"
+                aria-label={`${product.store.name} — loja oficial`}
               >
-                <Store className="h-7 w-7" strokeWidth={1.8} />
+                {product.store.logo ? (
+                  <img src={product.store.logo} alt={product.store.name} className="h-full w-full rounded-full object-cover" />
+                ) : (
+                  <Store className="h-7 w-7" strokeWidth={1.8} />
+                )}
                 <span className="absolute -bottom-1 -right-1 grid h-5 w-5 place-items-center rounded-full bg-brand text-brand-foreground ring-2 ring-background">
                   <BadgeCheck className="h-3.5 w-3.5" />
                 </span>
@@ -732,7 +724,7 @@ export function ProductPage() {
         </section>
 
         {/* Mais desta loja */}
-        <section className="px-4 pb-4">
+        {product.moreFromStore.length > 0 && <section className="px-4 pb-4">
           <h2 className="text-base font-bold">Mais desta loja</h2>
           <div className="no-scrollbar mt-3 flex gap-2 overflow-x-auto">
             {product.moreFromStore.map((item) => (
@@ -754,7 +746,7 @@ export function ProductPage() {
               </div>
             ))}
           </div>
-        </section>
+        </section>}
 
         <div className="h-2 bg-muted" />
 
@@ -843,7 +835,7 @@ export function ProductPage() {
         <div className="h-2 bg-muted" />
 
         {/* Recomendações */}
-        <section
+        {product.recommendations.length > 0 && <section
           className="px-4 py-4"
           ref={(el) => {
             sectionRefs.current["Recomendações"] = el;
@@ -858,7 +850,7 @@ export function ProductPage() {
               <RecommendationCard key={item.id} item={item} />
             ))}
           </div>
-        </section>
+        </section>}
 
         {/* Footer */}
         <footer className="border-t border-border px-6 py-6 text-center">

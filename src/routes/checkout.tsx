@@ -24,7 +24,7 @@ export const Route = createFileRoute("/checkout")({
         content:
           "Revise seu pedido, informe o endereço de entrega, escolha o método de envio e finalize o pagamento via Pix.",
       },
-      { property: "og:title", content: "Resumo do pedido — Sofá na Caixa Oficial" },
+      { property: "og:title", content: "Resumo do pedido — Mania De Enxoval" },
       {
         property: "og:description",
         content: "Endereço, entrega e pagamento via Pix com desconto exclusivo.",
@@ -667,7 +667,7 @@ function CheckoutPage() {
                   <polyline points="9 22 9 12 15 12 15 22" />
                 </svg>
                 <span className="text-[13px] font-semibold">
-                   Sofá na Caixa Oficial ({itemsLabel})
+                   Mania De Enxoval ({itemsLabel})
                 </span>
                 <img src={tagLoja} alt="Loja Estrela" className="h-4 w-auto shrink-0" />
               </div>
