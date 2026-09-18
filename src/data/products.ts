@@ -1,592 +1,460 @@
 export interface StoreProduct {
-  id: string;
-  title: string;
-  price: number;
-  originalPrice: number;
-  image: string;
-  tag?: string;
-  offLabel?: string;
-  soldLabel: string;
+  id: string; title: string; price: number; originalPrice: number; image: string; tag?: string; offLabel?: string; soldLabel: string;
 }
-
-export interface CreatorVideo {
-  name: string;
-  video: string;
-  avatar: string;
-  thumb: string;
-}
-
-export interface Review {
-  name: string;
-  date: string;
-  stars: number;
-  text: string;
-  avatar: string;
-  avatarColor: string;
-  photos: string[];
-}
-
-export interface Variation {
-  name: string;
-  image: string;
-  images: string[];
-}
-
+export interface CreatorVideo { name: string; video: string; avatar: string; thumb: string; }
+export interface Review { name: string; date: string; stars: number; text: string; avatar: string; avatarColor: string; photos: string[]; }
+export interface Variation { name: string; image: string; images: string[]; }
 export interface Product {
-  id: string;
-  title: string;
-  images: string[];
-  discountPercent: number;
-  price: number;
-  originalPrice: number;
-  couponText: string;
-  bonusText: string;
-  rating: number;
-  ratingCount: number;
-  soldCount: number;
-  deliveryDate: string;
-  shippingFee: number;
-  freeShipping: boolean;
-  variations: Variation[];
-  offers: { title: string; description: string; tone: "mint" | "pink" }[];
-  creatorVideos: CreatorVideo[];
-  reviewsTotal: number;
-  reviewsAverage: number;
-  reviewsWithMedia: string;
-  reviewsBreakdown: { stars: number; count: string }[];
-  reviews: Review[];
-  store: {
-    name: string;
-    storeReviews: string;
-    soldCount: string;
-    responseRate: string;
-    onTimeRate: string;
-    avatarColor: string;
-  };
-  moreFromStore: StoreProduct[];
-  description: string[];
-  specs: { label: string; value: string }[];
-  differentials: string[];
-  warranty: string[];
-  recommendations: StoreProduct[];
+  id: string; title: string; images: string[]; discountPercent: number; price: number; originalPrice: number; couponText: string; bonusText: string; rating: number; ratingCount: number; soldCount: number; deliveryDate: string; shippingFee: number; freeShipping: boolean; variations: Variation[]; offers: { title: string; description: string; tone: "mint" | "pink" }[]; creatorVideos: CreatorVideo[]; reviewsTotal: number; reviewsAverage: number; reviewsWithMedia: string; reviewsBreakdown: { stars: number; count: string }[]; reviews: Review[]; store: { name: string; storeReviews: string; soldCount: string; responseRate: string; onTimeRate: string; avatarColor: string; logo?: string; }; moreFromStore: StoreProduct[]; description: string[]; specs: { label: string; value: string }[]; differentials: string[]; warranty: string[]; recommendations: StoreProduct[];
 }
-
-export interface OrderBump {
-  id: string;
-  title: string;
-  price: number;
-  originalPrice: number;
-  image: string;
-}
-
-export interface ComboOption {
-  id: string;
-  title: string;
-  subtitle: string;
-  price: number;
-  originalPrice: number;
-  image: string;
-}
-
-export const currency = (v: number) =>
-  v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+export interface OrderBump { id: string; title: string; price: number; originalPrice: number; image: string; }
+export interface ComboOption { id: string; title: string; subtitle: string; price: number; originalPrice: number; image: string; }
+export const currency = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
 export const product: Product = {
-  "id": "9478386319677",
-  "title": "Sofá Cama Bloom 3 Lugares Tecido Bouclé - Sofá na Caixa | Vira cama em 1 segundo, montagem sem ferramentas",
+  "id": "jogo-toalhas-karsten-lumina-4-pecas",
+  "title": "Jogo De Toalhas Banhão Gigante 4 Peças 100% Algodão Fio Penteado 500g/m² Karsten Lumina",
   "images": [
-    "/__l5e/assets-v1/2cd1000e-e09c-46ed-b98f-ab54a92cbd3a/bloom-cinza-1.jpg",
-    "/__l5e/assets-v1/8f5e5edb-1c58-45ad-9c0c-a90892fc0691/bloom-cinza-2-opt.webp",
-    "/__l5e/assets-v1/3c6e4b66-a1e0-4781-a32c-9e4f8c8e1c2f/bloom-cinza-3-opt.webp",
-    "/__l5e/assets-v1/2c5ad797-ea83-4434-9a47-850a96a259ae/bloom-cinza-4-opt.webp",
-    "/__l5e/assets-v1/615015d2-8258-4875-8c6c-b042353b99da/bloom-cinza-5-opt.webp",
-    "/__l5e/assets-v1/321c48f7-3b95-4a01-bc85-cdc9fc31a140/bloom-cinza-6-opt.webp",
-    "/__l5e/assets-v1/50ed102d-7536-427c-a2e5-313388cd637b/bloom-cinza-7-opt.webp",
-    "/__l5e/assets-v1/d9185fa8-7e40-47c7-9cce-dd46b2168e56/bloom-cinza-8-opt.webp",
-    "/__l5e/assets-v1/afcd5cbc-e937-4d5c-9bcd-20b901f70885/bloom-cinza-9-opt.webp",
-    "/__l5e/assets-v1/df9979a9-e741-4831-a446-61dd293287fa/bloom-cinza-10-opt.webp",
-    "/__l5e/assets-v1/12992306-57cf-4ff5-8df1-0b8ae95ad19c/bloom-cinza-11-opt.webp"
+    "/__l5e/assets-v1/9b7c335f-88fc-4494-aa28-9776dfe5bcd4/toalhas-01.webp",
+    "/__l5e/assets-v1/b699311b-45af-47d8-b0f3-43d92450f9ba/toalhas-02.webp",
+    "/__l5e/assets-v1/9a34815b-437b-489c-8d42-4018a82ff297/toalhas-03.webp",
+    "/__l5e/assets-v1/07a24fa5-f311-4e7b-ab80-6b61beeb1ccf/toalhas-04.webp",
+    "/__l5e/assets-v1/4446f793-45bf-4e94-8383-12ab02474d77/toalhas-05.webp",
+    "/__l5e/assets-v1/241065b3-6cf2-4aa0-b1ca-c3ae93f35b9b/toalhas-06.webp"
   ],
-  "discountPercent": 76,
-  "price": 97.14,
-  "originalPrice": 410.14,
-
-  "couponText": "Desconto de 25%, máximo de R$ 15",
-  "bonusText": "Economize 8% com bônus",
-  "rating": 4.8,
-  "ratingCount": 125,
-  "soldCount": 1536,
-  "deliveryDate": "25/09",
-  "shippingFee": 20.9,
+  "discountPercent": 80,
+  "price": 39.9,
+  "originalPrice": 199.9,
+  "couponText": "Cupom de frete grátis · Sem gasto mínimo",
+  "bonusText": "Até 85% OFF em produtos selecionados",
+  "rating": 4.9,
+  "ratingCount": 747,
+  "soldCount": 15620,
+  "deliveryDate": "em até 7 dias úteis",
+  "shippingFee": 6.9,
   "freeShipping": true,
   "variations": [
     {
-      "name": "Bouclé Cinza",
-      "image": "/__l5e/assets-v1/2cd1000e-e09c-46ed-b98f-ab54a92cbd3a/bloom-cinza-1.jpg",
+      "name": "Azul",
+      "image": "/__l5e/assets-v1/acff1f20-c4b9-4c06-af85-4b5224312225/toalhas-08.webp",
       "images": [
-        "/__l5e/assets-v1/2cd1000e-e09c-46ed-b98f-ab54a92cbd3a/bloom-cinza-1.jpg",
-        "/__l5e/assets-v1/8f5e5edb-1c58-45ad-9c0c-a90892fc0691/bloom-cinza-2-opt.webp",
-        "/__l5e/assets-v1/3c6e4b66-a1e0-4781-a32c-9e4f8c8e1c2f/bloom-cinza-3-opt.webp",
-        "/__l5e/assets-v1/2c5ad797-ea83-4434-9a47-850a96a259ae/bloom-cinza-4-opt.webp",
-        "/__l5e/assets-v1/615015d2-8258-4875-8c6c-b042353b99da/bloom-cinza-5-opt.webp",
-        "/__l5e/assets-v1/321c48f7-3b95-4a01-bc85-cdc9fc31a140/bloom-cinza-6-opt.webp",
-        "/__l5e/assets-v1/50ed102d-7536-427c-a2e5-313388cd637b/bloom-cinza-7-opt.webp",
-        "/__l5e/assets-v1/d9185fa8-7e40-47c7-9cce-dd46b2168e56/bloom-cinza-8-opt.webp",
-        "/__l5e/assets-v1/afcd5cbc-e937-4d5c-9bcd-20b901f70885/bloom-cinza-9-opt.webp",
-        "/__l5e/assets-v1/df9979a9-e741-4831-a446-61dd293287fa/bloom-cinza-10-opt.webp",
-        "/__l5e/assets-v1/12992306-57cf-4ff5-8df1-0b8ae95ad19c/bloom-cinza-11-opt.webp"
+        "/__l5e/assets-v1/acff1f20-c4b9-4c06-af85-4b5224312225/toalhas-08.webp",
+        "/__l5e/assets-v1/b699311b-45af-47d8-b0f3-43d92450f9ba/toalhas-02.webp",
+        "/__l5e/assets-v1/9a34815b-437b-489c-8d42-4018a82ff297/toalhas-03.webp",
+        "/__l5e/assets-v1/07a24fa5-f311-4e7b-ab80-6b61beeb1ccf/toalhas-04.webp",
+        "/__l5e/assets-v1/4446f793-45bf-4e94-8383-12ab02474d77/toalhas-05.webp",
+        "/__l5e/assets-v1/241065b3-6cf2-4aa0-b1ca-c3ae93f35b9b/toalhas-06.webp"
       ]
     },
     {
-      "name": "Bouclé Linho",
-      "image": "/__l5e/assets-v1/2320ddf1-9568-44ab-81fd-826ae5d0ba8e/cor-linho-1.webp",
+      "name": "Grafite",
+      "image": "/__l5e/assets-v1/9a02d6b6-e8bc-4f32-bac6-3a54466ed186/toalhas-09.webp",
       "images": [
-        "/__l5e/assets-v1/2320ddf1-9568-44ab-81fd-826ae5d0ba8e/cor-linho-1.webp",
-        "/__l5e/assets-v1/4eed9f70-e805-4239-b00a-57231e205085/cor-linho-2-opt.webp",
-        "/__l5e/assets-v1/c2413b37-74e2-449f-a20d-1cf04fb7dda9/cor-linho-3-opt.webp",
-        "/__l5e/assets-v1/59876f37-413b-4eb5-9909-677ef92215cd/cor-linho-4-opt.webp",
-        "/__l5e/assets-v1/d95ff676-f507-48c4-bec4-b2d863c28300/cor-linho-5-opt.webp",
-        "/__l5e/assets-v1/db0be7dc-329d-42f9-9014-01a68a9a4a8b/cor-linho-6-opt.webp"
+        "/__l5e/assets-v1/9a02d6b6-e8bc-4f32-bac6-3a54466ed186/toalhas-09.webp",
+        "/__l5e/assets-v1/b699311b-45af-47d8-b0f3-43d92450f9ba/toalhas-02.webp",
+        "/__l5e/assets-v1/9a34815b-437b-489c-8d42-4018a82ff297/toalhas-03.webp",
+        "/__l5e/assets-v1/07a24fa5-f311-4e7b-ab80-6b61beeb1ccf/toalhas-04.webp",
+        "/__l5e/assets-v1/4446f793-45bf-4e94-8383-12ab02474d77/toalhas-05.webp",
+        "/__l5e/assets-v1/241065b3-6cf2-4aa0-b1ca-c3ae93f35b9b/toalhas-06.webp"
       ]
     },
     {
-      "name": "Bouclé Verde Musgo",
-      "image": "/__l5e/assets-v1/89bc98b9-8b08-42fa-adaf-12ba5bb5d702/cor-verde-musgo-1.webp",
+      "name": "Lunar",
+      "image": "/__l5e/assets-v1/26c7dec9-2bd5-4339-b9c9-5d17a9cc96ea/toalhas-10.webp",
       "images": [
-        "/__l5e/assets-v1/89bc98b9-8b08-42fa-adaf-12ba5bb5d702/cor-verde-musgo-1.webp",
-        "/__l5e/assets-v1/9bfd82ad-9874-48d3-9b02-63eafbd0c50c/cor-verde-musgo-2-opt.webp",
-        "/__l5e/assets-v1/07e7ec3a-0b5f-44f0-9f29-b7ff72230fae/cor-verde-musgo-3-opt.webp",
-        "/__l5e/assets-v1/a9e69630-788a-42c4-afa3-89f8d4488e7b/cor-verde-musgo-4-opt.webp",
-        "/__l5e/assets-v1/81adb310-f78f-4e64-9524-84e429366464/cor-verde-musgo-5-opt.webp",
-        "/__l5e/assets-v1/71c43c1e-ac6c-4847-b8a9-9a816b5e347f/cor-verde-musgo-6-opt.webp"
+        "/__l5e/assets-v1/26c7dec9-2bd5-4339-b9c9-5d17a9cc96ea/toalhas-10.webp",
+        "/__l5e/assets-v1/b699311b-45af-47d8-b0f3-43d92450f9ba/toalhas-02.webp",
+        "/__l5e/assets-v1/9a34815b-437b-489c-8d42-4018a82ff297/toalhas-03.webp",
+        "/__l5e/assets-v1/07a24fa5-f311-4e7b-ab80-6b61beeb1ccf/toalhas-04.webp",
+        "/__l5e/assets-v1/4446f793-45bf-4e94-8383-12ab02474d77/toalhas-05.webp",
+        "/__l5e/assets-v1/241065b3-6cf2-4aa0-b1ca-c3ae93f35b9b/toalhas-06.webp"
       ]
     },
     {
-      "name": "Bouclé Azul Marinho",
-      "image": "/__l5e/assets-v1/1f1caba1-a1e3-408c-ad38-7c8cfac05a1f/cor-azul-marinho-1.webp",
+      "name": "Rosa",
+      "image": "/__l5e/assets-v1/3782cbe6-3ea3-46c0-874d-bf837c9aa534/toalhas-11.webp",
       "images": [
-        "/__l5e/assets-v1/1f1caba1-a1e3-408c-ad38-7c8cfac05a1f/cor-azul-marinho-1.webp",
-        "/__l5e/assets-v1/b6c94a52-6670-44b4-87a6-b83bcb9cfcbe/cor-azul-marinho-2-opt.webp",
-        "/__l5e/assets-v1/920fcd8e-9e36-4b38-a3f8-6a52c9793445/cor-azul-marinho-3-opt.webp",
-        "/__l5e/assets-v1/1261b0fc-0ea8-4ea6-a87f-e8ca04247a81/cor-azul-marinho-4-opt.webp",
-        "/__l5e/assets-v1/c0782c7e-c393-4828-b6b0-6a1ef7079960/cor-azul-marinho-5-opt.webp",
-        "/__l5e/assets-v1/1db0ba71-39f5-4885-9215-0f5ff0c6406b/cor-azul-marinho-6-opt.webp"
+        "/__l5e/assets-v1/3782cbe6-3ea3-46c0-874d-bf837c9aa534/toalhas-11.webp",
+        "/__l5e/assets-v1/b699311b-45af-47d8-b0f3-43d92450f9ba/toalhas-02.webp",
+        "/__l5e/assets-v1/9a34815b-437b-489c-8d42-4018a82ff297/toalhas-03.webp",
+        "/__l5e/assets-v1/07a24fa5-f311-4e7b-ab80-6b61beeb1ccf/toalhas-04.webp",
+        "/__l5e/assets-v1/4446f793-45bf-4e94-8383-12ab02474d77/toalhas-05.webp",
+        "/__l5e/assets-v1/241065b3-6cf2-4aa0-b1ca-c3ae93f35b9b/toalhas-06.webp"
       ]
     },
     {
-      "name": "Bouclé Marrom",
-      "image": "/__l5e/assets-v1/cec515fd-6c91-459c-b047-38a21c1b3897/cor-marrom-1-opt.webp",
+      "name": "Verde",
+      "image": "/__l5e/assets-v1/386da487-2409-4461-9e88-a52c593f0ac6/toalhas-12.webp",
       "images": [
-        "/__l5e/assets-v1/cec515fd-6c91-459c-b047-38a21c1b3897/cor-marrom-1-opt.webp",
-        "/__l5e/assets-v1/ccdeb89f-e1c0-493c-9054-955c71fdb0ca/cor-marrom-2-opt.webp",
-        "/__l5e/assets-v1/da412c8b-e599-49ad-a8b2-88f5fba01209/cor-marrom-3-opt.webp",
-        "/__l5e/assets-v1/f1b1b4cc-ff80-4dcc-85f0-76ed287512a4/cor-marrom-4-opt.webp",
-        "/__l5e/assets-v1/ab215385-2ba9-4484-96d9-e4ca67b11dac/cor-marrom-5-opt.webp",
-        "/__l5e/assets-v1/4a71b786-d038-45cd-bc7c-84db65aa1ff7/cor-marrom-6-opt.webp"
+        "/__l5e/assets-v1/386da487-2409-4461-9e88-a52c593f0ac6/toalhas-12.webp",
+        "/__l5e/assets-v1/b699311b-45af-47d8-b0f3-43d92450f9ba/toalhas-02.webp",
+        "/__l5e/assets-v1/9a34815b-437b-489c-8d42-4018a82ff297/toalhas-03.webp",
+        "/__l5e/assets-v1/07a24fa5-f311-4e7b-ab80-6b61beeb1ccf/toalhas-04.webp",
+        "/__l5e/assets-v1/4446f793-45bf-4e94-8383-12ab02474d77/toalhas-05.webp",
+        "/__l5e/assets-v1/241065b3-6cf2-4aa0-b1ca-c3ae93f35b9b/toalhas-06.webp"
       ]
     },
     {
-      "name": "Bouclé Laranja",
-      "image": "/__l5e/assets-v1/a4698431-89fe-46a7-bd66-40516de1d602/cor-laranja-1-opt.webp",
+      "name": "Rosa Claro",
+      "image": "/__l5e/assets-v1/1ee984a8-1594-44c4-aee8-0c5cdb7aaa64/toalhas-13.webp",
       "images": [
-        "/__l5e/assets-v1/a4698431-89fe-46a7-bd66-40516de1d602/cor-laranja-1-opt.webp",
-        "/__l5e/assets-v1/73f3f390-44ce-4ee5-94c5-a159b98edd81/cor-laranja-2-opt.webp",
-        "/__l5e/assets-v1/da3e0ccd-62c9-4836-a2b4-758fac64316f/cor-laranja-3-opt.webp",
-        "/__l5e/assets-v1/e47d5186-eb22-4221-bef5-b042da6bfe89/cor-laranja-4-opt.webp",
-        "/__l5e/assets-v1/84c83513-dac1-4174-bf04-3238fb51bfa7/cor-laranja-5-opt.webp",
-        "/__l5e/assets-v1/5fbb1f19-c47b-4b3d-b88c-56461f2426fc/cor-laranja-6-opt.webp"
+        "/__l5e/assets-v1/1ee984a8-1594-44c4-aee8-0c5cdb7aaa64/toalhas-13.webp",
+        "/__l5e/assets-v1/b699311b-45af-47d8-b0f3-43d92450f9ba/toalhas-02.webp",
+        "/__l5e/assets-v1/9a34815b-437b-489c-8d42-4018a82ff297/toalhas-03.webp",
+        "/__l5e/assets-v1/07a24fa5-f311-4e7b-ab80-6b61beeb1ccf/toalhas-04.webp",
+        "/__l5e/assets-v1/4446f793-45bf-4e94-8383-12ab02474d77/toalhas-05.webp",
+        "/__l5e/assets-v1/241065b3-6cf2-4aa0-b1ca-c3ae93f35b9b/toalhas-06.webp"
+      ]
+    },
+    {
+      "name": "Terracota",
+      "image": "/__l5e/assets-v1/827d4f52-aeea-4dd3-adae-f81aa5fa3529/toalhas-14.webp",
+      "images": [
+        "/__l5e/assets-v1/827d4f52-aeea-4dd3-adae-f81aa5fa3529/toalhas-14.webp",
+        "/__l5e/assets-v1/b699311b-45af-47d8-b0f3-43d92450f9ba/toalhas-02.webp",
+        "/__l5e/assets-v1/9a34815b-437b-489c-8d42-4018a82ff297/toalhas-03.webp",
+        "/__l5e/assets-v1/07a24fa5-f311-4e7b-ab80-6b61beeb1ccf/toalhas-04.webp",
+        "/__l5e/assets-v1/4446f793-45bf-4e94-8383-12ab02474d77/toalhas-05.webp",
+        "/__l5e/assets-v1/241065b3-6cf2-4aa0-b1ca-c3ae93f35b9b/toalhas-06.webp"
+      ]
+    },
+    {
+      "name": "Azul 30245",
+      "image": "/__l5e/assets-v1/f1d01e29-53f5-4281-a13a-65068745efe6/toalhas-15.webp",
+      "images": [
+        "/__l5e/assets-v1/f1d01e29-53f5-4281-a13a-65068745efe6/toalhas-15.webp",
+        "/__l5e/assets-v1/b699311b-45af-47d8-b0f3-43d92450f9ba/toalhas-02.webp",
+        "/__l5e/assets-v1/9a34815b-437b-489c-8d42-4018a82ff297/toalhas-03.webp",
+        "/__l5e/assets-v1/07a24fa5-f311-4e7b-ab80-6b61beeb1ccf/toalhas-04.webp",
+        "/__l5e/assets-v1/4446f793-45bf-4e94-8383-12ab02474d77/toalhas-05.webp",
+        "/__l5e/assets-v1/241065b3-6cf2-4aa0-b1ca-c3ae93f35b9b/toalhas-06.webp"
+      ]
+    },
+    {
+      "name": "Cobalto 30265",
+      "image": "/__l5e/assets-v1/9554717c-c6b8-4b2e-97f8-c9d9e9633de8/toalhas-16.webp",
+      "images": [
+        "/__l5e/assets-v1/9554717c-c6b8-4b2e-97f8-c9d9e9633de8/toalhas-16.webp",
+        "/__l5e/assets-v1/b699311b-45af-47d8-b0f3-43d92450f9ba/toalhas-02.webp",
+        "/__l5e/assets-v1/9a34815b-437b-489c-8d42-4018a82ff297/toalhas-03.webp",
+        "/__l5e/assets-v1/07a24fa5-f311-4e7b-ab80-6b61beeb1ccf/toalhas-04.webp",
+        "/__l5e/assets-v1/4446f793-45bf-4e94-8383-12ab02474d77/toalhas-05.webp",
+        "/__l5e/assets-v1/241065b3-6cf2-4aa0-b1ca-c3ae93f35b9b/toalhas-06.webp"
+      ]
+    },
+    {
+      "name": "Bosque 40273",
+      "image": "/__l5e/assets-v1/5c2aa4b2-b488-42cd-aebb-c546ca989a7c/toalhas-17.webp",
+      "images": [
+        "/__l5e/assets-v1/5c2aa4b2-b488-42cd-aebb-c546ca989a7c/toalhas-17.webp",
+        "/__l5e/assets-v1/b699311b-45af-47d8-b0f3-43d92450f9ba/toalhas-02.webp",
+        "/__l5e/assets-v1/9a34815b-437b-489c-8d42-4018a82ff297/toalhas-03.webp",
+        "/__l5e/assets-v1/07a24fa5-f311-4e7b-ab80-6b61beeb1ccf/toalhas-04.webp",
+        "/__l5e/assets-v1/4446f793-45bf-4e94-8383-12ab02474d77/toalhas-05.webp",
+        "/__l5e/assets-v1/241065b3-6cf2-4aa0-b1ca-c3ae93f35b9b/toalhas-06.webp"
+      ]
+    },
+    {
+      "name": "Grafite 80107",
+      "image": "/__l5e/assets-v1/ba94fd65-f0a0-4121-af49-e164e11e8e9b/toalhas-18.webp",
+      "images": [
+        "/__l5e/assets-v1/ba94fd65-f0a0-4121-af49-e164e11e8e9b/toalhas-18.webp",
+        "/__l5e/assets-v1/b699311b-45af-47d8-b0f3-43d92450f9ba/toalhas-02.webp",
+        "/__l5e/assets-v1/9a34815b-437b-489c-8d42-4018a82ff297/toalhas-03.webp",
+        "/__l5e/assets-v1/07a24fa5-f311-4e7b-ab80-6b61beeb1ccf/toalhas-04.webp",
+        "/__l5e/assets-v1/4446f793-45bf-4e94-8383-12ab02474d77/toalhas-05.webp",
+        "/__l5e/assets-v1/241065b3-6cf2-4aa0-b1ca-c3ae93f35b9b/toalhas-06.webp"
+      ]
+    },
+    {
+      "name": "Platina 80209",
+      "image": "/__l5e/assets-v1/87428f05-6fd7-4b9c-bc48-6ab78705dd46/toalhas-19.webp",
+      "images": [
+        "/__l5e/assets-v1/87428f05-6fd7-4b9c-bc48-6ab78705dd46/toalhas-19.webp",
+        "/__l5e/assets-v1/b699311b-45af-47d8-b0f3-43d92450f9ba/toalhas-02.webp",
+        "/__l5e/assets-v1/9a34815b-437b-489c-8d42-4018a82ff297/toalhas-03.webp",
+        "/__l5e/assets-v1/07a24fa5-f311-4e7b-ab80-6b61beeb1ccf/toalhas-04.webp",
+        "/__l5e/assets-v1/4446f793-45bf-4e94-8383-12ab02474d77/toalhas-05.webp",
+        "/__l5e/assets-v1/241065b3-6cf2-4aa0-b1ca-c3ae93f35b9b/toalhas-06.webp"
+      ]
+    },
+    {
+      "name": "Matcha 40209",
+      "image": "/__l5e/assets-v1/e0d301e4-4ef1-40de-bcde-c6caa5ae8c8f/toalhas-20.webp",
+      "images": [
+        "/__l5e/assets-v1/e0d301e4-4ef1-40de-bcde-c6caa5ae8c8f/toalhas-20.webp",
+        "/__l5e/assets-v1/b699311b-45af-47d8-b0f3-43d92450f9ba/toalhas-02.webp",
+        "/__l5e/assets-v1/9a34815b-437b-489c-8d42-4018a82ff297/toalhas-03.webp",
+        "/__l5e/assets-v1/07a24fa5-f311-4e7b-ab80-6b61beeb1ccf/toalhas-04.webp",
+        "/__l5e/assets-v1/4446f793-45bf-4e94-8383-12ab02474d77/toalhas-05.webp",
+        "/__l5e/assets-v1/241065b3-6cf2-4aa0-b1ca-c3ae93f35b9b/toalhas-06.webp"
+      ]
+    },
+    {
+      "name": "Gris 80203",
+      "image": "/__l5e/assets-v1/793cccf4-a7d7-40e0-b64c-88a3165aa027/toalhas-21.webp",
+      "images": [
+        "/__l5e/assets-v1/793cccf4-a7d7-40e0-b64c-88a3165aa027/toalhas-21.webp",
+        "/__l5e/assets-v1/b699311b-45af-47d8-b0f3-43d92450f9ba/toalhas-02.webp",
+        "/__l5e/assets-v1/9a34815b-437b-489c-8d42-4018a82ff297/toalhas-03.webp",
+        "/__l5e/assets-v1/07a24fa5-f311-4e7b-ab80-6b61beeb1ccf/toalhas-04.webp",
+        "/__l5e/assets-v1/4446f793-45bf-4e94-8383-12ab02474d77/toalhas-05.webp",
+        "/__l5e/assets-v1/241065b3-6cf2-4aa0-b1ca-c3ae93f35b9b/toalhas-06.webp"
+      ]
+    },
+    {
+      "name": "Lunar 80204",
+      "image": "/__l5e/assets-v1/41fe0152-d1b0-4f06-8ebe-5cab833dcac4/toalhas-22.webp",
+      "images": [
+        "/__l5e/assets-v1/41fe0152-d1b0-4f06-8ebe-5cab833dcac4/toalhas-22.webp",
+        "/__l5e/assets-v1/b699311b-45af-47d8-b0f3-43d92450f9ba/toalhas-02.webp",
+        "/__l5e/assets-v1/9a34815b-437b-489c-8d42-4018a82ff297/toalhas-03.webp",
+        "/__l5e/assets-v1/07a24fa5-f311-4e7b-ab80-6b61beeb1ccf/toalhas-04.webp",
+        "/__l5e/assets-v1/4446f793-45bf-4e94-8383-12ab02474d77/toalhas-05.webp",
+        "/__l5e/assets-v1/241065b3-6cf2-4aa0-b1ca-c3ae93f35b9b/toalhas-06.webp"
+      ]
+    },
+    {
+      "name": "Verde Eucalipto 40239",
+      "image": "/__l5e/assets-v1/a5137306-480d-442b-b41f-3904bbd5c7b9/toalhas-23.webp",
+      "images": [
+        "/__l5e/assets-v1/a5137306-480d-442b-b41f-3904bbd5c7b9/toalhas-23.webp",
+        "/__l5e/assets-v1/b699311b-45af-47d8-b0f3-43d92450f9ba/toalhas-02.webp",
+        "/__l5e/assets-v1/9a34815b-437b-489c-8d42-4018a82ff297/toalhas-03.webp",
+        "/__l5e/assets-v1/07a24fa5-f311-4e7b-ab80-6b61beeb1ccf/toalhas-04.webp",
+        "/__l5e/assets-v1/4446f793-45bf-4e94-8383-12ab02474d77/toalhas-05.webp",
+        "/__l5e/assets-v1/241065b3-6cf2-4aa0-b1ca-c3ae93f35b9b/toalhas-06.webp"
       ]
     }
   ],
   "offers": [
     {
-      "title": "Cupom de envio",
-      "description": "Desconto de R$ 5 no frete em pedidos acima de R$ 109",
+      "title": "Cupom de frete grátis",
+      "description": "Sem gasto mínimo",
       "tone": "mint"
     },
     {
-      "title": "25% OFF",
-      "description": "nos pedidos acima de R$ 80",
+      "title": "Até 85% OFF",
+      "description": "em produtos selecionados",
       "tone": "pink"
     }
   ],
-  "creatorVideos": [
-    {
-      "name": "Ju Andrade",
-      "video": "/__l5e/assets-v1/44eec11f-a273-4eeb-b91e-f1a45cbd00e4/video-v1.mp4",
-      "avatar": "/__l5e/assets-v1/f9500e38-cf19-47b6-94e5-0d2387baa263/thumb-v1.jpg",
-      "thumb": "/__l5e/assets-v1/f9500e38-cf19-47b6-94e5-0d2387baa263/thumb-v1.jpg"
-    },
-    {
-      "name": "Casa da Rafa",
-      "video": "/__l5e/assets-v1/5dc20745-7e16-4c99-8e6c-404b3c21f976/video-v2.mp4",
-      "avatar": "/__l5e/assets-v1/fe2b2585-82b9-4322-805e-9983dc5eee5f/thumb-v2.jpg",
-      "thumb": "/__l5e/assets-v1/fe2b2585-82b9-4322-805e-9983dc5eee5f/thumb-v2.jpg"
-    },
-    {
-      "name": "Bia Monteiro",
-      "video": "/__l5e/assets-v1/29c3ad4c-94db-4d7e-8425-56a85cfeee5d/video-v3.mp4",
-      "avatar": "/__l5e/assets-v1/e31f90c9-e0f3-437d-ae65-4cd1ba89e8b5/thumb-v3.jpg",
-      "thumb": "/__l5e/assets-v1/e31f90c9-e0f3-437d-ae65-4cd1ba89e8b5/thumb-v3.jpg"
-    },
-    {
-      "name": "Lar da Nay",
-      "video": "/__l5e/assets-v1/ddcfdb8e-198d-4b67-a64b-3455d999017b/video-v4.mp4",
-      "avatar": "/__l5e/assets-v1/6ff63017-2114-4632-8087-4b2772228941/thumb-v4-opt.webp",
-      "thumb": "/__l5e/assets-v1/6ff63017-2114-4632-8087-4b2772228941/thumb-v4-opt.webp"
-    },
-    {
-      "name": "Deco com Léo",
-      "video": "/__l5e/assets-v1/5b553ad1-9be2-4368-8ab0-0a9ac8c91c4f/video-v5.mp4",
-      "avatar": "/__l5e/assets-v1/947060f4-2be6-44cd-a47e-a593d469adbb/thumb-v5.jpg",
-      "thumb": "/__l5e/assets-v1/947060f4-2be6-44cd-a47e-a593d469adbb/thumb-v5.jpg"
-    }
-  ],
-  "reviewsTotal": 1536,
-  "reviewsAverage": 4.8,
-  "reviewsWithMedia": "1,5 mil",
+  "creatorVideos": [],
+  "reviewsTotal": 747,
+  "reviewsAverage": 4.9,
+  "reviewsWithMedia": "747",
   "reviewsBreakdown": [
     {
       "stars": 5,
-      "count": "1091"
+      "count": "701"
     },
     {
       "stars": 4,
-      "count": "445"
+      "count": "46"
     }
   ],
   "reviews": [
     {
-      "name": "mari****am",
-      "date": "2026-08-22 18:17",
+      "name": "R**l N**a",
+      "date": "Item: Azul",
       "stars": 5,
-      "text": "Conforme você muda a peça, os apoios saem com facilidade. O sofá ficou lindo na sala e é bem espaçoso.",
-      "avatar": "/__l5e/assets-v1/0522d928-d13b-4ac3-a64d-fbb8f56006d4/br-11134103-820lj-mrs992z1ophjec.webp",
+      "text": "Olá, as toalhas Karsten são maravilhosas, macias e de cores lindas e vibrantes, realmente é enorme e de ótima qualidade, tem uma durabilidade enorme. Eu super recomendo!",
+      "avatar": "/__l5e/assets-v1/c3bcdbb8-4141-4e8c-8bdb-5eaeaa609c50/toalhas-24.jpg",
       "avatarColor": "oklch(0.7 0.14 350)",
       "photos": [
-        "/__l5e/assets-v1/0522d928-d13b-4ac3-a64d-fbb8f56006d4/br-11134103-820lj-mrs992z1ophjec.webp",
-        "/__l5e/assets-v1/67e366b8-2a07-49f8-84c7-efac6c46dcc1/br-11134103-820m8-mrs992z1rimfea.webp"
+        "/__l5e/assets-v1/0540010f-18b7-435e-8c65-1705f75b5d43/toalhas-25.webp",
+        "/__l5e/assets-v1/b2ef8c35-47d6-43b8-8665-4b88a4f94699/toalhas-26.webp",
+        "/__l5e/assets-v1/82e7df34-bf6f-42d6-aeaf-268d76182283/toalhas-27.webp"
       ]
     },
     {
-      "name": "jh****r",
-      "date": "2026-08-03 10:10",
+      "name": "S** P**o",
+      "date": "Item: Verde",
       "stars": 5,
-      "text": "O sofá-cama é firme, bem durinho, mas não é desconfortável. Conforme abre, fica bem espaçoso. Recomendo.",
-      "avatar": "/__l5e/assets-v1/e11ed04b-6d87-4ec3-9a89-51531ebf9e31/br-11134103-820lo-mrfxlsqzbq4m8c-opt.webp",
-      "avatarColor": "oklch(0.7 0.14 300)",
+      "text": "Muito contente com minha compra. As toalhas são maravilhosas, macias, tecido algodão e realmente tamanho gigante (banhão). A entrega foi super rápida ❤️",
+      "avatar": "/__l5e/assets-v1/9bd93896-7d6b-4a30-a28a-a6b94387bc2f/toalhas-28.jpg",
+      "avatarColor": "oklch(0.7 0.14 307)",
       "photos": [
-        "/__l5e/assets-v1/e11ed04b-6d87-4ec3-9a89-51531ebf9e31/br-11134103-820lo-mrfxlsqzbq4m8c-opt.webp",
-        "/__l5e/assets-v1/5576a8e9-3796-49c8-95a8-372a7e36e8d3/br-11134103-820lt-mrfxlsr65jif38.webp"
+        "/__l5e/assets-v1/9f157e3a-25b1-4249-8021-e713cbdfa863/toalhas-29.webp",
+        "/__l5e/assets-v1/e39072b4-1c7b-4b56-b1e4-b4b2b07f31dc/toalhas-30.webp",
+        "/__l5e/assets-v1/0e2d3c77-6790-4bb2-adc8-41bc55dbf52d/toalhas-31.webp"
       ]
     },
     {
-      "name": "mda_silv***",
-      "date": "2026-08-02 18:31",
+      "name": "J**e C**o",
+      "date": "Item: Lunar",
       "stars": 5,
-      "text": "Era para uma emergência em nossa casa e não parecia que seria tão confortável. Amei, ficou lindo e aconchegante na sala.",
-      "avatar": "/__l5e/assets-v1/f86b818f-4731-4147-87c5-3cb537d3fa72/br-11134103-820lj-mol6cda4wpa815-opt.webp",
-      "avatarColor": "oklch(0.7 0.14 250)",
+      "text": "É linda, grande só comprem!",
+      "avatar": "/__l5e/assets-v1/7db8f498-6ca1-4f75-96b4-8020eb620567/toalhas-32.jpg",
+      "avatarColor": "oklch(0.7 0.14 264)",
       "photos": [
-        "/__l5e/assets-v1/f86b818f-4731-4147-87c5-3cb537d3fa72/br-11134103-820lj-mol6cda4wpa815-opt.webp"
+        "/__l5e/assets-v1/9a2bff73-0edd-4e04-8c71-cece72e46f41/toalhas-33.webp",
+        "/__l5e/assets-v1/316fbd2b-983b-4bc1-8dbc-f98e44a649ac/toalhas-34.webp",
+        "/__l5e/assets-v1/c48ed6f7-d701-45e3-8746-4b0911afca7a/toalhas-35.webp",
+        "/__l5e/assets-v1/21e482d8-4684-415c-acc5-c014981f2b03/toalhas-36.webp"
       ]
     },
     {
-      "name": "gr***g",
-      "date": "2026-07-15 10:17",
+      "name": "R**l N**a",
+      "date": "Compras verificadas",
       "stars": 5,
-      "text": "Ele é muito confortável, é grande, bem bonito e fácil de montar. A cor é linda e o sofá chegou bem embalado.",
-      "avatar": "/__l5e/assets-v1/0c3e92da-d383-4c04-b121-2356425834a4/br-11134103-820lj-mqfd4ox1jabl80.webp",
-      "avatarColor": "oklch(0.7 0.14 200)",
+      "text": "Genteeeee, podem comprar sem medo! Elas são perfeitas, exatamente como ela mostra. Comprei na segunda e hoje sexta-feira, já chegou! O preço é super justo. Uma toalha dessas na loja custa R$90,0. Só comprem, vocês não vão se arrepender!",
+      "avatar": "/__l5e/assets-v1/325362e3-e1f8-4672-8a8c-215f79e79aa0/toalhas-37.jpg",
+      "avatarColor": "oklch(0.7 0.14 221)",
       "photos": [
-        "/__l5e/assets-v1/1cc573ff-a3ab-49fb-9ec1-933db170463e/br-11134103-820lo-mqfd4ox6vqww51.webp",
-        "/__l5e/assets-v1/0c3e92da-d383-4c04-b121-2356425834a4/br-11134103-820lj-mqfd4ox1jabl80.webp",
-        "/__l5e/assets-v1/9de721a3-492d-4e3b-bd38-f12d97af377f/br-11134103-820mb-mqfd4ox4nnr74a.webp"
+        "/__l5e/assets-v1/cfe746d0-eb49-42bb-aec6-c4b6637b959b/toalhas-38.webp",
+        "/__l5e/assets-v1/b4a26071-81cf-4094-8ebc-626323d55eca/toalhas-39.webp"
       ]
     },
     {
-      "name": "j***e",
-      "date": "2026-08-19 15:17",
+      "name": "S** P**o",
+      "date": "Compras verificadas",
       "stars": 5,
-      "text": "Ele chegou e as partes estavam confortáveis. Ficou um pouco mais firme que eu esperava, mas ainda assim é confortável.",
-      "avatar": "/__l5e/assets-v1/9555233e-53e0-4211-be80-ad6661a90804/br-11134103-820m2-mrtcwthvnmdi71.webp",
-      "avatarColor": "oklch(0.7 0.14 160)",
+      "text": "Perfeição define esta toalha macia, elegante, medidas perfeitas com a descrição. Uma das melhores compras qeu eu realizei aqui na plataforma. ❤️❤️❤️",
+      "avatar": "/__l5e/assets-v1/ac2274ed-b0b9-494a-a3c7-442e8eee0a07/toalhas-40.jpg",
+      "avatarColor": "oklch(0.7 0.14 178)",
       "photos": [
-        "/__l5e/assets-v1/9555233e-53e0-4211-be80-ad6661a90804/br-11134103-820m2-mrtcwthvnmdi71.webp"
+        "/__l5e/assets-v1/dff7a0a5-4b74-41af-9c09-3bb2128b7b72/toalhas-41.webp",
+        "/__l5e/assets-v1/333548a3-f579-42a9-9bb3-617848e78f4f/toalhas-42.webp",
+        "/__l5e/assets-v1/5a429acc-3252-4c69-af3f-f30eec651ff6/toalhas-43.webp",
+        "/__l5e/assets-v1/749bda80-0854-4ca9-ba99-bdef42a4a097/toalhas-44.webp",
+        "/__l5e/assets-v1/03ce1e17-4ca0-4bcd-a8a5-6d3b2f71340d/toalhas-45.webp"
       ]
     },
     {
-      "name": "A**✨",
-      "date": "2026-09-15 05:25:14",
+      "name": "M**a",
+      "date": "Compras verificadas",
       "stars": 5,
-      "text": "Qualidade muito acima do que eu esperava por esse valor. Montagem por fivela, encaixa e pronto. Recomendo demais.",
-      "avatar": "",
-      "avatarColor": "oklch(0.7 0.14 120)",
-      "photos": []
+      "text": "Macia, grossa, seca super bem. Tamanho ótimo. Minha nova toalha favorita.",
+      "avatar": "/__l5e/assets-v1/e2a1e798-cba6-4c6f-9992-989ddff71041/toalhas-46.jpg",
+      "avatarColor": "oklch(0.7 0.14 135)",
+      "photos": [
+        "/__l5e/assets-v1/62ec97c2-d33c-49f1-b100-dce38593eadd/toalhas-47.webp",
+        "/__l5e/assets-v1/ec40f117-1424-4bb9-8b61-53d79b49e948/toalhas-48.webp"
+      ]
     },
     {
-      "name": "s**_",
-      "date": "2026-09-10 06:26:14",
+      "name": "T**a",
+      "date": "Compras verificadas",
       "stars": 5,
-      "text": "Sofá cama perfeito, veio sem nenhum defeito, bem embalado dentro da caixa. Entrega rápida pro interior.",
+      "text": "Gostei bastante, ótimo material, o acabamento é bem feito achei elas lindas, comprei 2 kits ",
       "avatar": "",
-      "avatarColor": "oklch(0.7 0.14 80)",
-      "photos": []
-    },
-    {
-      "name": "K**n",
-      "date": "2026-09-11 07:27:14",
-      "stars": 5,
-      "text": "Chegou super rapidinho, comprei na promoção. Bouclê fofinho, cor linho igual da foto, sem surpresa.",
-      "avatar": "",
-      "avatarColor": "oklch(0.7 0.14 40)",
-      "photos": []
-    },
-    {
-      "name": "T**a P**s",
-      "date": "2026-09-12 08:28:14",
-      "stars": 4,
-      "text": "Entrega rápida e produto ótimo. Tirei uma estrela só porque a caixa veio um pouco amassada, mas o sofá está perfeito.",
-      "avatar": "",
-      "avatarColor": "oklch(0.7 0.14 20)",
-      "photos": []
-    },
-    {
-      "name": "N**a D**e",
-      "date": "2026-09-13 00:29:14",
-      "stars": 5,
-      "text": "Muito bom, comprem sem medo. Já é o segundo que compro, um pra sala e um pro escritório.",
-      "avatar": "",
-      "avatarColor": "oklch(0.7 0.14 340)",
-      "photos": []
-    },
-    {
-      "name": "n**a d** l**ê",
-      "date": "2026-09-14 01:30:14",
-      "stars": 5,
-      "text": "Montagem realmente sem ferramenta, minha filha de 12 anos ajudou. Ficou firme, não balança.",
-      "avatar": "",
-      "avatarColor": "oklch(0.7 0.14 290)",
-      "photos": []
-    },
-    {
-      "name": "D**a G**s",
-      "date": "2026-09-15 02:31:14",
-      "stars": 5,
-      "text": "Só deu pra comprar nessa promoção kkkk e valeu cada centavo. Espuma de alta densidade mesmo, não murcha.",
-      "avatar": "",
-      "avatarColor": "oklch(0.7 0.14 230)",
-      "photos": []
-    },
-    {
-      "name": "B**s",
-      "date": "2026-09-10 03:32:14",
-      "stars": 5,
-      "text": "Uso todo dia como cama há 2 meses e continua igual do primeiro dia. Pet friendly de verdade, tenho 2 cachorros.",
-      "avatar": "",
-      "avatarColor": "oklch(0.7 0.14 180)",
-      "photos": []
+      "avatarColor": "oklch(0.7 0.14 92)",
+      "photos": [
+        "/__l5e/assets-v1/9f09b43e-ac99-431b-9eeb-0f7caf42908b/toalhas-50.webp",
+        "/__l5e/assets-v1/9c71415a-fb0f-49fc-831b-46676ba1e485/toalhas-51.webp",
+        "/__l5e/assets-v1/9145ec15-a8e7-4737-a8f1-b8b534592a65/toalhas-52.webp",
+        "/__l5e/assets-v1/30bc5e9b-879f-4559-8852-b41efa5c4488/toalhas-53.webp",
+        "/__l5e/assets-v1/601128da-1134-4bf8-ab53-f94f508ce49f/toalhas-54.webp"
+      ]
     }
   ],
   "store": {
-    "name": "Sofá na Caixa Oficial",
-    "storeReviews": "13,9 mil",
-    "soldCount": "15705",
+    "name": "Mania De Enxoval",
+    "storeReviews": "747",
+    "soldCount": "1698",
     "responseRate": "96%",
     "onTimeRate": "97%",
-    "avatarColor": "oklch(0.588 0.233 12.18)"
+    "avatarColor": "oklch(0.588 0.233 12.18)",
+    "logo": "/__l5e/assets-v1/c5e0fe66-193f-48e1-b31f-71cc585177d6/toalhas-07.png"
   },
-  "moreFromStore": [
-    {
-      "id": "poltrona-bloom-boucle-cinza",
-      "title": "Poltrona do Sofá Cama Bloom Tecido Bouclé Cinza - Sofá na Caixa",
-      "price": 1479.1,
-      "originalPrice": 1716.04,
-      "image": "/__l5e/assets-v1/39ee2907-d3ae-4066-ae24-534a9d9d5ae0/poltrona-cinza-1-opt.webp",
-      "tag": "-20%",
-      "offLabel": "14% OFF",
-      "soldLabel": "5 | 0 vendido(s)"
-    },
-    {
-      "id": "chaise-apoio-de-pe-bloom-cinza",
-      "title": "Chaise / Apoio de pé Sofá Cama Bloom Tecido Bouclé Cinza",
-      "price": 1285.38,
-      "originalPrice": 1469.13,
-      "image": "/__l5e/assets-v1/db1faf91-cb1c-4d56-a285-f9a89c2fcd1f/chaise-cinza-1-opt.webp",
-      "tag": "-20%",
-      "offLabel": "13% OFF",
-      "soldLabel": "5 | 0 vendido(s)"
-    },
-    {
-      "id": "sofa-cama-nest-boucle-linho",
-      "title": "Sofá Cama Nest Tecido Bouclé Linho - Sofá na Caixa",
-      "price": 4079.1,
-      "originalPrice": 4533.33,
-      "image": "/__l5e/assets-v1/d524650d-7f1b-4fa0-9de5-2ef018c52411/nest-linho-1.webp",
-      "tag": "-20%",
-      "offLabel": "10% OFF",
-      "soldLabel": "5 | 0 vendido(s)"
-    },
-    {
-      "id": "sofa-cama-bloom-area-externa-linho",
-      "title": "Sofá Cama Bloom Área Externa Linho - Sofá na Caixa",
-      "price": 2679.1,
-      "originalPrice": 5999.0,
-      "image": "/__l5e/assets-v1/dad3b858-a83b-417b-96ab-6b83b50d097c/area-externa-linho-1-opt.webp",
-      "tag": "-20%",
-      "offLabel": "55% OFF",
-      "soldLabel": "5 | 0 vendido(s)"
-    }
-  ],
+  "moreFromStore": [],
   "description": [
-    "O Sofá Cama Bloom chega compactado dentro de uma caixa, sobe escada e passa em porta estreita sem dor de cabeça. Em poucos minutos você tem um sofá de 3 lugares que se transforma em cama de verdade.",
-    "Tecido Bouclé LuxBlend pet-friendly: bouclê sofisticado e de alta resistência, aguenta arranhões de cães e gatos sem desfiar. A limpeza é fácil, só um paninho úmido, e o toque macio dura anos de uso diário.",
-    "Espuma GrowTech® de alta densidade: enchimento exclusivo que mantém o formato e o conforto por muito mais tempo que as espumas tradicionais.",
-    "Montagem Fast Click sem ferramentas: encaixe por fivelas que une os módulos em minutos. Remonte, amplie ou reorganize o sofá conforme a sua sala pede.",
-    "Vira cama em 1 segundo: basta puxar o assento para frente para transformar o sofá em cama de casal, ideal para receber visitas ou dormir vendo série.",
-    "Retirada do produto da caixa: o produto é enviado compactado para facilitar o transporte. Para garantir a qualidade, recomendamos abrir a caixa e retirar o produto da embalagem em até 15 dias após o recebimento."
+    "Transforme sua rotina de banho em um verdadeiro ritual de conforto e sofisticação com o Jogo de Toalhas 4 Peças Lumina. Criado para quem valoriza qualidade, durabilidade e um toque de elegância no dia a dia, esse conjunto é ideal para renovar o enxoval do banheiro.",
+    "As toalhas Lumina são confeccionadas com corpo 100% algodão e fio penteado de alta qualidade, garantindo textura macia ao toque e excelente absorção da umidade.",
+    "O acabamento Antipilling evita a formação de bolinhas no tecido. As peças são pré-encolhidas, reduzindo deformações após a lavagem e prolongando a vida útil do produto.",
+    "Com gramatura de 500g/m², as toalhas equilibram leveza e desempenho. A barra decorativa trabalhada e as cores modernas valorizam qualquer ambiente.",
+    "O conjunto inclui 2 Toalhas Banhão de 86 cm x 1,50 m e 2 Toalhas de Rosto de 48 cm x 80 cm."
   ],
   "specs": [
     {
-      "label": "Largura",
-      "value": "188 cm"
+      "label": "Composição",
+      "value": "100% algodão"
     },
     {
-      "label": "Altura",
-      "value": "65 cm"
+      "label": "Gramatura",
+      "value": "500g/m²"
     },
     {
-      "label": "Profundidade",
-      "value": "88 cm"
+      "label": "Fio",
+      "value": "Penteado"
     },
     {
-      "label": "Tecido",
-      "value": "Bouclé LuxBlend pet-friendly"
+      "label": "Toalhas Banhão",
+      "value": "2 peças · 86 x 150 cm"
     },
     {
-      "label": "Enchimento",
-      "value": "Espuma GrowTech® alta densidade"
-    },
-    {
-      "label": "Lugares",
-      "value": "3 lugares · vira cama de casal"
-    },
-    {
-      "label": "Montagem",
-      "value": "Fast Click, sem ferramentas"
+      "label": "Toalhas de Rosto",
+      "value": "2 peças · 48 x 80 cm"
     },
     {
       "label": "Conteúdo",
-      "value": "1 sofá cama compactado na caixa"
+      "value": "Jogo com 4 peças"
     }
   ],
   "differentials": [
-    "Vem na caixa: passa em porta estreita e sobe escada",
-    "Vira cama de casal em 1 segundo",
-    "Tecido bouclê pet-friendly, não desfia",
-    "Espuma GrowTech® que não murcha",
-    "Montagem por fivela em minutos, sem ferramentas"
+    "Alta absorção e toque macio",
+    "Acabamento Antipilling, não forma bolinhas",
+    "Peças pré-encolhidas",
+    "Barra decorativa trabalhada",
+    "16 opções de cores"
   ],
   "warranty": [
-    "10 dias de teste em casa",
-    "Devolução gratuita",
-    "Garantia de 1 ano contra defeito de fabricação",
-    "Garantia de satisfação: não gostou, devolvemos"
+    "Devolução gratuita em até 30 dias",
+    "Compra protegida",
+    "Cancelamento fácil"
   ],
-  "recommendations": [
-    {
-      "id": "sofa-cama-nest-boucle-linho",
-      "title": "Sofá Cama Nest Tecido Bouclé Linho - Sofá na Caixa",
-      "price": 4079.1,
-      "originalPrice": 4533.33,
-      "image": "/__l5e/assets-v1/d524650d-7f1b-4fa0-9de5-2ef018c52411/nest-linho-1.webp",
-      "tag": "-20%",
-      "offLabel": "10% OFF",
-      "soldLabel": "5 | 0 vendido(s)"
-    },
-    {
-      "id": "sofa-cama-bloom-area-externa-linho",
-      "title": "Sofá Cama Bloom Área Externa Linho - Sofá na Caixa",
-      "price": 2679.1,
-      "originalPrice": 5999.0,
-      "image": "/__l5e/assets-v1/dad3b858-a83b-417b-96ab-6b83b50d097c/area-externa-linho-1-opt.webp",
-      "tag": "-20%",
-      "offLabel": "55% OFF",
-      "soldLabel": "5 | 0 vendido(s)"
-    },
-    {
-      "id": "kit-4-almofadas-boucle-cinza",
-      "title": "Kit 4 Almofadas Tecido Bouclé Cinza 45x45cm",
-      "price": 299.0,
-      "originalPrice": 1107.41,
-      "image": "/__l5e/assets-v1/2bc25cb0-4081-4f5d-b9e9-a0eb337938eb/kit4-almofadas-1-opt.webp",
-      "tag": "-20%",
-      "offLabel": "70% OFF",
-      "soldLabel": "5 | 0 vendido(s)"
-    },
-    {
-      "id": "blindagem-impermeabilizante",
-      "title": "Blindagem Impermeabilizante para Tecidos",
-      "price": 485.19,
-      "originalPrice": 599.0,
-      "image": "/__l5e/assets-v1/4b4488fd-375d-4a0e-b04d-7df9cffcce96/blindagem-1-opt.webp",
-      "tag": "-20%",
-      "offLabel": "19% OFF",
-      "soldLabel": "5 | 0 vendido(s)"
-    }
-  ]
+  "recommendations": []
 };
 
 export const orderBumps: OrderBump[] = [
   {
-    "id": "kit-4-almofadas-boucle-cinza",
-    "title": "Kit 4 Almofadas Tecido Bouclé 45x45cm",
-    "price": 29.9,
-    "originalPrice": 299.0,
-    "image": "/__l5e/assets-v1/2bc25cb0-4081-4f5d-b9e9-a0eb337938eb/kit4-almofadas-1-opt.webp"
+    "id": "kit-extra-azul",
+    "title": "Leve mais 1 Jogo Lumina — Azul",
+    "price": 39.9,
+    "originalPrice": 199.9,
+    "image": "/__l5e/assets-v1/acff1f20-c4b9-4c06-af85-4b5224312225/toalhas-08.webp"
   },
   {
-    "id": "chaise-apoio-de-pe-bloom",
-    "title": "[Combo⚡] Chaise / Apoio de pé Bloom Bouclé",
-    "price": 59.9,
-    "originalPrice": 489.0,
-    "image": "/__l5e/assets-v1/db1faf91-cb1c-4d56-a285-f9a89c2fcd1f/chaise-cinza-1-opt.webp"
+    "id": "kit-extra-grafite",
+    "title": "Leve mais 1 Jogo Lumina — Grafite",
+    "price": 39.9,
+    "originalPrice": 199.9,
+    "image": "/__l5e/assets-v1/9a02d6b6-e8bc-4f32-bac6-3a54466ed186/toalhas-09.webp"
   },
   {
-    "id": "blindagem-impermeabilizante",
-    "title": "Blindagem Impermeabilizante (protege o tecido)",
-    "price": 24.9,
-    "originalPrice": 199.0,
-    "image": "/__l5e/assets-v1/4b4488fd-375d-4a0e-b04d-7df9cffcce96/blindagem-1-opt.webp"
+    "id": "kit-extra-verde",
+    "title": "Leve mais 1 Jogo Lumina — Verde",
+    "price": 39.9,
+    "originalPrice": 199.9,
+    "image": "/__l5e/assets-v1/386da487-2409-4461-9e88-a52c593f0ac6/toalhas-12.webp"
   }
 ];
 
 /** Combos mostrados na página do produto; a adição real acontece no checkout. */
 export const combos: ComboOption[] = [
   {
-    "id": "so-o-sofa",
-    "title": "Só o Sofá Cama Bloom",
-    "subtitle": "O mais escolhido",
-    "price": 97.14,
-    "originalPrice": 410.14,
-    "image": "/__l5e/assets-v1/2cd1000e-e09c-46ed-b98f-ab54a92cbd3a/bloom-cinza-1.jpg"
+    "id": "kit-1",
+    "title": "1 Jogo de Toalhas Lumina",
+    "subtitle": "4 peças",
+    "price": 39.9,
+    "originalPrice": 199.9,
+    "image": "/__l5e/assets-v1/9b7c335f-88fc-4494-aa28-9776dfe5bcd4/toalhas-01.webp"
   },
   {
-    "id": "sofa-apoio",
-    "title": "Sofá + Apoio de pé (chaise)",
-    "subtitle": "Vira canto em L",
-    "price": 167.0,
-    "originalPrice": 899.14,
-    "image": "/__l5e/assets-v1/db1faf91-cb1c-4d56-a285-f9a89c2fcd1f/chaise-cinza-1-opt.webp"
+    "id": "kit-2",
+    "title": "2 Jogos de Toalhas Lumina",
+    "subtitle": "8 peças",
+    "price": 79.8,
+    "originalPrice": 399.8,
+    "image": "/__l5e/assets-v1/9a02d6b6-e8bc-4f32-bac6-3a54466ed186/toalhas-09.webp"
   },
   {
-    "id": "sofa-poltrona",
-    "title": "Sofá + Poltrona Bloom",
-    "subtitle": "Sala completa",
-    "price": 214.0,
-    "originalPrice": 2126.18,
-    "image": "/__l5e/assets-v1/fe140b34-fccc-41d5-b521-38b3039856af/sofa-poltrona-cinza-1-opt.webp"
+    "id": "kit-3",
+    "title": "3 Jogos de Toalhas Lumina",
+    "subtitle": "12 peças",
+    "price": 119.7,
+    "originalPrice": 599.7,
+    "image": "/__l5e/assets-v1/386da487-2409-4461-9e88-a52c593f0ac6/toalhas-12.webp"
   }
-
 ];
-
