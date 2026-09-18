@@ -33,7 +33,7 @@ import ticketImg from "@/assets/ticket.png";
 import truckTeal from "@/assets/truck-teal.png";
 import tagEstrela from "@/assets/tag-loja.png";
 
-const TABS = ["Visão geral", "Opiniões", "Descrição"];
+const TABS = ["Visão geral", "Conteúdo de criadores", "Opiniões", "Descrição"];
 
 function Stars({ value, className }: { value: number; className?: string }) {
   return (
@@ -454,13 +454,13 @@ export function ProductPage() {
             <section
               className="px-4 py-4"
               ref={(el) => {
-                sectionRefs.current["Vídeos dos criadores"] = el;
+                sectionRefs.current["Conteúdo de criadores"] = el;
               }}
             >
               <div className="flex items-start gap-2">
                 <Video className="mt-0.5 h-4 w-4 shrink-0" />
-                <h2 className="max-w-[45%] text-base font-bold leading-snug">Vídeos dos criadores</h2>
-                <p className="mt-0.5 text-xs text-muted-foreground">Conteúdo enviado por quem testou</p>
+                <h2 className="max-w-[45%] text-base font-bold leading-snug">Conteúdo de criadores</h2>
+                <p className="mt-0.5 text-xs text-muted-foreground">Vídeos de quem testou</p>
               </div>
               <div className="no-scrollbar mt-3 flex gap-2 overflow-x-auto">
                 {product.creatorVideos.map((c, i) => (

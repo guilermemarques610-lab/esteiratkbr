@@ -1,3 +1,14 @@
+import creatorVideo1 from "@/assets/creators/criador-7565266918433770770.mp4.asset.json";
+import creatorThumb1 from "@/assets/creators/criador-7565266918433770770-capa.jpg.asset.json";
+import creatorVideo2 from "@/assets/creators/criador-7574538148374383892.mp4.asset.json";
+import creatorThumb2 from "@/assets/creators/criador-7574538148374383892-capa.jpg.asset.json";
+import creatorVideo3 from "@/assets/creators/criador-7605245847395126536.mp4.asset.json";
+import creatorThumb3 from "@/assets/creators/criador-7605245847395126536-capa.jpg.asset.json";
+import creatorVideo4 from "@/assets/creators/criador-7675390263799434514.mp4.asset.json";
+import creatorThumb4 from "@/assets/creators/criador-7675390263799434514-capa.jpg.asset.json";
+import creatorVideo5 from "@/assets/creators/criador-7679057289717845268.mp4.asset.json";
+import creatorThumb5 from "@/assets/creators/criador-7679057289717845268-capa.jpg.asset.json";
+
 export interface StoreProduct {
   id: string; title: string; price: number; originalPrice: number; image: string; tag?: string; offLabel?: string; soldLabel: string;
 }
@@ -247,7 +258,13 @@ export const product: Product = {
       "tone": "pink"
     }
   ],
-  "creatorVideos": [],
+  "creatorVideos": [
+    { "name": "Experiência real", "video": creatorVideo1.url, "avatar": creatorThumb1.url, "thumb": creatorThumb1.url },
+    { "name": "Toalha Lumina", "video": creatorVideo2.url, "avatar": creatorThumb2.url, "thumb": creatorThumb2.url },
+    { "name": "Teste de qualidade", "video": creatorVideo3.url, "avatar": creatorThumb3.url, "thumb": creatorThumb3.url },
+    { "name": "Detalhes do produto", "video": creatorVideo4.url, "avatar": creatorThumb4.url, "thumb": creatorThumb4.url },
+    { "name": "Opinião de cliente", "video": creatorVideo5.url, "avatar": creatorThumb5.url, "thumb": creatorThumb5.url }
+  ],
   "reviewsTotal": 747,
   "reviewsAverage": 4.9,
   "reviewsWithMedia": "747",
