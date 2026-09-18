@@ -4,7 +4,7 @@ import Clarity from "@microsoft/clarity";
  * Código do projeto no Microsoft Clarity (clarity.microsoft.com).
  * Enquanto estiver vazio, o Clarity não carrega — a loja funciona normal.
  */
-export const CLARITY_PROJECT_ID = "";
+export const CLARITY_PROJECT_ID = "yk22s7xscx";
 
 let started = false;
 
