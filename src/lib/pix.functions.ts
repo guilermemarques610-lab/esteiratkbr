@@ -1,12 +1,16 @@
 import { createServerFn } from "@tanstack/react-start";
+import { orderBumps, product, shippingOptions } from "@/data/products";
 
 /**
  * Cobrança Pix da loja.
  * Se houver uma API da SpeedPag ativa no painel, o Pix é real (copia e cola do banco).
  * Sem API cadastrada, o pedido é registrado normalmente em modo demonstrativo.
+ *
+ * Segurança: preços e frete NUNCA vêm do navegador — o servidor recalcula tudo
+ * a partir do catálogo (src/data/products.ts) e rejeita itens desconhecidos.
  */
 
-export type PixItemInput = { title: string; quantity: number; price: number };
+export type PixItemInput = { id: string; title: string; quantity: number; price: number };
 
 export type CriarPixInput = {
   sessionId: string;
@@ -27,23 +31,52 @@ export type CriarPixResult = {
 const text = (value: unknown, max: number) =>
   typeof value === "string" ? value.trim().slice(0, max) : "";
 
+const round2 = (v: number) => Math.round(v * 100) / 100;
+
+/** Preço oficial de um item pelo identificador; null se não existe no catálogo. */
+const catalogPrice = (id: string): number | null => {
+  if (id === product.id || id.startsWith(`${product.id}-`)) return product.price;
+  const bump = orderBumps.find((b) => b.id === id);
+  if (bump) return bump.price;
+  return null;
+};
+
+const ALLOWED_SHIPPING_FEES = shippingOptions.map((o) => o.preco);
+
 export const criarCobrancaPix = createServerFn({ method: "POST" })
   .inputValidator((input: CriarPixInput) => {
-    const amount = Number(input?.amount);
-    if (!Number.isFinite(amount) || amount <= 0 || amount > 100000) {
-      throw new Error("Valor do pedido inválido.");
-    }
     const items = Array.isArray(input?.items) ? input.items.slice(0, 40) : [];
     if (items.length === 0) throw new Error("Carrinho vazio.");
+
+    // Recalcula cada item pelo catálogo — o preço enviado pelo cliente é ignorado.
+    const validatedItems = items.map((item) => {
+      const id = text(item?.id, 160);
+      const price = catalogPrice(id);
+      if (price === null) throw new Error("Produto não encontrado no catálogo.");
+      return {
+        id,
+        title: text(item?.title, 120) || product.title,
+        quantity: Math.max(1, Math.min(99, Math.round(Number(item?.quantity) || 1))),
+        price,
+      };
+    });
+
+    // Frete só é aceito se for exatamente uma das opções oficiais.
+    const shippingFee = round2(Number(input?.shippingFee ?? 0) || 0);
+    if (!ALLOWED_SHIPPING_FEES.some((fee) => Math.abs(fee - shippingFee) < 0.001)) {
+      throw new Error("Opção de frete inválida.");
+    }
+
+    const amount = round2(
+      validatedItems.reduce((acc, item) => acc + item.price * item.quantity, 0) + shippingFee,
+    );
+    if (amount <= 0 || amount > 100000) throw new Error("Valor do pedido inválido.");
+
     return {
       sessionId: text(input.sessionId, 100) || "anon",
       amount,
-      shippingFee: Number(input?.shippingFee ?? 0) || 0,
-      items: items.map((item) => ({
-        title: text(item?.title, 120) || "Produto",
-        quantity: Math.max(1, Math.min(99, Math.round(Number(item?.quantity) || 1))),
-        price: Math.max(0, Number(item?.price) || 0),
-      })),
+      shippingFee,
+      items: validatedItems,
       customer: Object.fromEntries(
         Object.entries(input?.customer ?? {}).map(([key, value]) => [
           text(key, 40),
