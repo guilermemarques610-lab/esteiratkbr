@@ -12,6 +12,7 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { CartProvider } from "../lib/cart";
 import { Tracking } from "../components/Tracking";
+import { ClarityTracker } from "../components/ClarityTracker";
 import { CanonicalHost, CANONICAL_URL, OWN_HOSTS } from "../components/CanonicalHost";
 import { NoZoom } from "../components/NoZoom";
 import { ProductPage } from "../components/store/ProductPage";
@@ -136,6 +137,7 @@ function RootComponent() {
         <CanonicalHost />
         <NoZoom />
         <Tracking />
+        <ClarityTracker />
         {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
         <Outlet />
       </CartProvider>
