@@ -298,13 +298,6 @@ export function ProductPage() {
           </div>
         </div>
 
-        <div className="flex items-center justify-between bg-chart-1 px-4 py-2 text-background">
-          <span className="text-[13px] font-extrabold uppercase">Oferta relâmpago</span>
-          <span className="text-xs font-semibold">
-            Termina em <strong className="ml-1 tabular-nums">{timer}</strong>
-          </span>
-        </div>
-
         {/* Coupons strip */}
         <div className="@container no-scrollbar flex items-center gap-2 overflow-x-auto px-3 py-1.5">
           <span className="flex shrink-0 items-center gap-1.5 rounded-[3px] bg-coupon-bg px-2 py-0.5">
@@ -323,6 +316,9 @@ export function ProductPage() {
 
         {/* Title */}
         <section className="px-4 pb-2">
+          <p className="mb-1.5 text-[13px] font-bold text-brand">
+            Oferta relâmpago termina em <strong className="tabular-nums">{timer}</strong>
+          </p>
           <div className="flex items-start justify-between gap-3">
             <h1 className="text-[15px] font-bold leading-snug">
               <OfficialTags />
