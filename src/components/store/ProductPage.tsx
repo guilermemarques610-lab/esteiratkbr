@@ -469,7 +469,7 @@ export function ProductPage() {
                     aria-label={`Assistir vídeo de ${c.name}`}
                     data-testid={`video-${i}`}
                     className="relative h-52 w-[130px] shrink-0 overflow-hidden rounded-lg bg-foreground"
-                    onClick={() => setVideoOpen(i)}
+                    onClick={() => setVideoOpen(i + 1)}
                   >
                     <img src={c.thumb} alt={c.name} loading="lazy" className="h-full w-full object-cover opacity-90" />
                     <span className="absolute inset-0 grid place-items-center"><Play className="h-8 w-8 fill-background/80 text-background/80" /></span>
@@ -1046,9 +1046,9 @@ export function ProductPage() {
           <div className="grid h-full place-items-center p-6 text-center">
             <div>
               <video
-                key={product.creatorVideos[videoOpen]?.video}
-                src={product.creatorVideos[videoOpen]?.video}
-                poster={product.creatorVideos[videoOpen]?.thumb}
+                key={product.creatorVideos[videoOpen - 1]?.video}
+                src={product.creatorVideos[videoOpen - 1]?.video}
+                poster={product.creatorVideos[videoOpen - 1]?.thumb}
                 autoPlay
                 controls
                 loop
@@ -1059,7 +1059,7 @@ export function ProductPage() {
                 className="mx-auto max-h-[65vh] rounded-xl bg-foreground object-contain"
               />
               <p className="mt-3 text-sm font-semibold text-background">
-                {product.creatorVideos[videoOpen]?.name}
+                {product.creatorVideos[videoOpen - 1]?.name}
               </p>
               <p className="text-[11px] text-background/60">Criador</p>
               <button
