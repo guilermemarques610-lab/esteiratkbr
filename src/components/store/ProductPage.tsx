@@ -316,9 +316,6 @@ export function ProductPage() {
 
         {/* Title */}
         <section className="px-4 pb-2">
-          <p className="mb-1.5 text-[13px] font-bold text-brand">
-            Oferta relâmpago termina em <strong className="tabular-nums">{timer}</strong>
-          </p>
           <div className="flex items-start justify-between gap-3">
             <h1 className="text-[15px] font-bold leading-snug">
               <OfficialTags />
