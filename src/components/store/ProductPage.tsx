@@ -1081,11 +1081,17 @@ export function ProductPage() {
 
       {/* Fullscreen photo */}
       {photoOpen && (
-        <div className="fixed inset-0 z-50 bg-foreground">
+        <div
+          className="fixed inset-0 z-50 bg-foreground"
+          onClick={() => setPhotoOpen(null)}
+        >
           <button
             aria-label="Fechar"
-            className="absolute right-4 top-4 z-10 text-background"
-            onClick={() => setPhotoOpen(null)}
+            className="absolute right-3 top-3 z-10 grid h-11 w-11 place-items-center rounded-full bg-background/20 text-background backdrop-blur"
+            onClick={(e) => {
+              e.stopPropagation();
+              setPhotoOpen(null);
+            }}
           >
             <X className="h-6 w-6" />
           </button>
@@ -1094,6 +1100,7 @@ export function ProductPage() {
               src={photoOpen}
               alt="Imagem do produto em tela cheia"
               className="max-h-full w-full object-contain"
+              onClick={(e) => e.stopPropagation()}
             />
           </div>
         </div>
