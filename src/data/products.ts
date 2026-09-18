@@ -11,6 +11,14 @@ export interface OrderBump { id: string; title: string; price: number; originalP
 export interface ComboOption { id: string; title: string; subtitle: string; price: number; originalPrice: number; image: string; }
 export const currency = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
+export interface ShippingOption { id: string; titulo: string; preco: number; dias: number; }
+/** Opções de frete oficiais — o servidor recalcula o valor a partir daqui. */
+export const shippingOptions: ShippingOption[] = [
+  { id: "0", titulo: "JadLog", preco: 25.5, dias: 2 },
+  { id: "1", titulo: "Sedex-Express", preco: 17.5, dias: 4 },
+  { id: "2", titulo: "Correio", preco: 0, dias: 7 },
+];
+
 export const product: Product = {
   "id": "jogo-toalhas-karsten-lumina-4-pecas",
   "title": "Jogo De Toalhas Banhão Gigante 4 Peças 100% Algodão Fio Penteado 500g/m² Karsten Lumina",

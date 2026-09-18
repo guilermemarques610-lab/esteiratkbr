@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { currency, orderBumps, product } from "@/data/products";
+import { currency, orderBumps, product, shippingOptions } from "@/data/products";
 import { useCart } from "@/lib/cart";
 import { getSessionId, usePresence, type Stage } from "@/lib/analytics";
 import { criarCobrancaPix, consultarPagamentoPix } from "@/lib/pix.functions";
@@ -66,11 +66,7 @@ const emptyAddress: Address = {
   cpf: "",
 };
 
-const SHIPPING_OPTIONS = [
-  { id: "0", titulo: "JadLog", preco: 25.5, dias: 2 },
-  { id: "1", titulo: "Sedex-Express", preco: 17.5, dias: 4 },
-  { id: "2", titulo: "Correio", preco: 0, dias: 7 },
-];
+const SHIPPING_OPTIONS = shippingOptions;
 
 /* Frete grátis vem pré-selecionado para o cliente ver o preço oficial. */
 const DEFAULT_SHIPPING = "2";
@@ -427,6 +423,7 @@ function CheckoutPage() {
       amount: total,
       shippingFee: shippingCost,
       items: items.map((item) => ({
+        id: item.id,
         title: item.title,
         quantity: item.quantity,
         price: item.price,
