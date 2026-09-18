@@ -12,12 +12,12 @@ import cartEmpty from "@/assets/cart-empty.png";
 export const Route = createFileRoute("/carrinho")({
   head: () => ({
     meta: [
-      { title: "Carrinho — Sofá na Caixa Oficial" },
+      { title: "Carrinho — Mania De Enxoval" },
       {
         name: "description",
         content: "Confira os itens do seu carrinho, ajuste as quantidades e finalize a compra.",
       },
-      { property: "og:title", content: "Carrinho — Sofá na Caixa Oficial" },
+      { property: "og:title", content: "Carrinho — Mania De Enxoval" },
       {
         property: "og:description",
         content: "Confira os itens do seu carrinho e finalize a compra com frete grátis.",

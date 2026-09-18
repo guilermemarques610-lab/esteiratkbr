@@ -14,3 +14,5 @@
 - [x] Aba exclusiva da Speed Pag em /admin/api: chaves, teste de conexão (GET /company), ligar/desligar Pix real
 - [x] Speed Pag integrada: Pix real no checkout (QR Code + copia e cola), confirmação automática por postback e consulta
 - [x] Kit de recuperação autônomo: loja + fotos reais em public/media + banco + credenciais + instruções para recriar em outro Lovable
+- [x] Adaptar toda a oferta para o Jogo de Toalhas Lumina, preservando layout e fluxos
+- [x] Validar 16 cores, galeria, carrinho, checkout, avaliações e cronômetro
