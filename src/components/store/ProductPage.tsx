@@ -1047,7 +1047,6 @@ export function ProductPage() {
             <div>
               <video
                 key={product.creatorVideos[videoOpen - 1]?.video}
-                src={product.creatorVideos[videoOpen - 1]?.video}
                 poster={product.creatorVideos[videoOpen - 1]?.thumb}
                 autoPlay
                 controls
@@ -1057,7 +1056,10 @@ export function ProductPage() {
                 preload="metadata"
 
                 className="mx-auto max-h-[65vh] rounded-xl bg-foreground object-contain"
-              />
+              >
+                <source src={product.creatorVideos[videoOpen - 1]?.video} type="video/webm" />
+                <source src={product.creatorVideos[videoOpen - 1]?.videoMp4} type="video/mp4" />
+              </video>
               <p className="mt-3 text-sm font-semibold text-background">
                 {product.creatorVideos[videoOpen - 1]?.name}
               </p>
