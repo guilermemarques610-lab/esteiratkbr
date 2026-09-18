@@ -33,7 +33,7 @@ import ticketImg from "@/assets/ticket.png";
 import truckTeal from "@/assets/truck-teal.png";
 import tagEstrela from "@/assets/tag-loja.png";
 
-const TABS = ["Visão geral", "Opiniões", "Descrição"];
+const TABS = ["Visão geral", "Conteúdo de criadores", "Opiniões", "Descrição"];
 
 function Stars({ value, className }: { value: number; className?: string }) {
   return (
@@ -454,13 +454,13 @@ export function ProductPage() {
             <section
               className="px-4 py-4"
               ref={(el) => {
-                sectionRefs.current["Vídeos dos criadores"] = el;
+                sectionRefs.current["Conteúdo de criadores"] = el;
               }}
             >
               <div className="flex items-start gap-2">
                 <Video className="mt-0.5 h-4 w-4 shrink-0" />
-                <h2 className="max-w-[45%] text-base font-bold leading-snug">Vídeos dos criadores</h2>
-                <p className="mt-0.5 text-xs text-muted-foreground">Conteúdo enviado por quem testou</p>
+                <h2 className="max-w-[45%] text-base font-bold leading-snug">Conteúdo de criadores</h2>
+                <p className="mt-0.5 text-xs text-muted-foreground">Vídeos de quem testou</p>
               </div>
               <div className="no-scrollbar mt-3 flex gap-2 overflow-x-auto">
                 {product.creatorVideos.map((c, i) => (
@@ -469,7 +469,7 @@ export function ProductPage() {
                     aria-label={`Assistir vídeo de ${c.name}`}
                     data-testid={`video-${i}`}
                     className="relative h-52 w-[130px] shrink-0 overflow-hidden rounded-lg bg-foreground"
-                    onClick={() => setVideoOpen(i)}
+                    onClick={() => setVideoOpen(i + 1)}
                   >
                     <img src={c.thumb} alt={c.name} loading="lazy" className="h-full w-full object-cover opacity-90" />
                     <span className="absolute inset-0 grid place-items-center"><Play className="h-8 w-8 fill-background/80 text-background/80" /></span>
@@ -1046,9 +1046,8 @@ export function ProductPage() {
           <div className="grid h-full place-items-center p-6 text-center">
             <div>
               <video
-                key={product.creatorVideos[videoOpen]?.video}
-                src={product.creatorVideos[videoOpen]?.video}
-                poster={product.creatorVideos[videoOpen]?.thumb}
+                key={product.creatorVideos[videoOpen - 1]?.video}
+                poster={product.creatorVideos[videoOpen - 1]?.thumb}
                 autoPlay
                 controls
                 loop
@@ -1057,9 +1056,12 @@ export function ProductPage() {
                 preload="metadata"
 
                 className="mx-auto max-h-[65vh] rounded-xl bg-foreground object-contain"
-              />
+              >
+                <source src={product.creatorVideos[videoOpen - 1]?.video} type="video/webm" />
+                <source src={product.creatorVideos[videoOpen - 1]?.videoMp4} type="video/mp4" />
+              </video>
               <p className="mt-3 text-sm font-semibold text-background">
-                {product.creatorVideos[videoOpen]?.name}
+                {product.creatorVideos[videoOpen - 1]?.name}
               </p>
               <p className="text-[11px] text-background/60">Criador</p>
               <button
