@@ -26,7 +26,7 @@ import {
   Video,
   X,
 } from "lucide-react";
-import { combos, currency, product, type StoreProduct } from "@/data/products";
+import { currency, product, type StoreProduct } from "@/data/products";
 import { useCart } from "@/lib/cart";
 import { trackAddToCart, trackClickButton, trackInitiateCheckout } from "@/lib/tiktok";
 import ticketImg from "@/assets/ticket.png";
