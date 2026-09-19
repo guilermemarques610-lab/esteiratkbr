@@ -55,6 +55,7 @@ function CartPage() {
     cartCount: count,
     removeItem,
     setQuantity,
+    retainItems,
     endDirectPurchase,
   } = useCart();
   const navigate = useNavigate();
@@ -233,16 +234,18 @@ function CartPage() {
               <button
                 className="shrink-0 whitespace-nowrap rounded-full bg-brand px-5 py-3 text-sm font-bold text-brand-foreground disabled:opacity-50"
                 disabled={selectedCount === 0}
-                onClick={() => {
-                  trackInitiateCheckout(
-                    items.map((i) => ({
+                onClick={async () => {
+                  const selectedItems = items.filter((item) => isOn(item.id));
+                  retainItems(selected);
+                  await trackInitiateCheckout(
+                    selectedItems.map((i) => ({
                       id: i.id,
                       title: i.title,
                       price: i.price,
                       quantity: i.quantity,
                     })),
                   );
-                  void navigate({ to: "/checkout", search: (prev) => prev });
+                  await navigate({ to: "/checkout", search: (prev) => prev });
                 }}
               >
                 Finalizar compra ({selectedCount})

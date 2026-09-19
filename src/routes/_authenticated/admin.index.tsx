@@ -185,7 +185,12 @@ function AdminOverview() {
 
   // ── Funil de etapas alcançadas por visitante ──────────────────────
   const total = visitas.length;
-  const chegouCarrinho = visitas.filter((v) => v.stage_rank >= 2).length;
+  const sessionsComCarrinho = new Set(
+    acoes.filter((a) => a.name === "AddToCart").map((a) => a.session_id),
+  );
+  const chegouCarrinho = visitas.filter(
+    (v) => v.stage_rank >= 2 || sessionsComCarrinho.has(v.session_id),
+  ).length;
   const chegouCheckout = visitas.filter((v) => v.stage_rank >= 3).length;
   const chegouPix = visitas.filter((v) => v.stage_rank >= 4).length;
   const funil = [
@@ -221,7 +226,14 @@ function AdminOverview() {
     },
     { label: "Até o fim (75-100%)", value: visitas.filter((v) => v.max_scroll >= 75).length },
   ];
-  const rejeicao = visitas.filter((v) => v.seconds < 10 && v.max_scroll < 25).length;
+  const sessionsComIntencao = new Set(
+    acoes
+      .filter((a) => ["AddToCart", "InitiateCheckout", "PlaceAnOrder"].includes(a.name))
+      .map((a) => a.session_id),
+  );
+  const rejeicao = visitas.filter(
+    (v) => v.seconds < 10 && v.max_scroll < 25 && !sessionsComIntencao.has(v.session_id),
+  ).length;
 
   // Por onde entraram
   const entradaMap = new Map<string, number>();

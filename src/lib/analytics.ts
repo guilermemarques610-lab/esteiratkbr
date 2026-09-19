@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { readClickIds } from "@/lib/tiktok";
+import { recordStoreEvent } from "@/lib/analytics.functions";
 
 export type Stage = "produto" | "carrinho" | "checkout" | "pagamento";
 
@@ -32,8 +33,8 @@ function deviceKind(): string {
 function scrollDepth(): number {
   if (typeof window === "undefined") return 0;
   const doc = document.documentElement;
-  const total = Math.max(doc.scrollHeight - window.innerHeight, 1);
-  const seen = Math.min(Math.max(window.scrollY, 0), total);
+  const total = Math.max(doc.scrollHeight, 1);
+  const seen = Math.min(Math.max(window.scrollY + window.innerHeight, 0), total);
   return Math.round((seen / total) * 100);
 }
 
@@ -75,16 +76,17 @@ async function ping(stage: Stage) {
 }
 
 /** Registra uma ação da loja (ver produto, carrinho, checkout, Pix, pagamento). */
-export function logStoreEvent(name: string, value?: number) {
+export async function logStoreEvent(name: string, value?: number) {
   if (typeof window === "undefined") return;
   try {
-    const args = {
-      _session_id: getSessionId(),
-      _name: name.slice(0, 60),
-      _path: window.location.pathname,
-      ...(typeof value === "number" && Number.isFinite(value) ? { _value: value } : {}),
-    };
-    void supabase.rpc("track_event", args);
+    await recordStoreEvent({
+      data: {
+        sessionId: getSessionId(),
+        name: name.slice(0, 60),
+        path: window.location.pathname,
+        ...(typeof value === "number" && Number.isFinite(value) ? { value } : {}),
+      },
+    });
   } catch {
     /* ignore */
   }
@@ -95,9 +97,15 @@ export function usePresence(stage: Stage) {
   useEffect(() => {
     lastTick = Date.now();
     void ping(stage);
-    const timer = window.setInterval(() => void ping(stage), 20_000);
+    const timer = window.setInterval(() => void ping(stage), 5_000);
+    let scrollTimer: number | null = null;
     const onScroll = () => {
       maxScroll = Math.max(maxScroll, scrollDepth());
+      if (scrollTimer !== null) return;
+      scrollTimer = window.setTimeout(() => {
+        scrollTimer = null;
+        void ping(stage);
+      }, 1200);
     };
     const onVisible = () => {
       tickTime();
@@ -109,6 +117,7 @@ export function usePresence(stage: Stage) {
     window.addEventListener("pagehide", onLeave);
     return () => {
       window.clearInterval(timer);
+      if (scrollTimer !== null) window.clearTimeout(scrollTimer);
       window.removeEventListener("scroll", onScroll);
       document.removeEventListener("visibilitychange", onVisible);
       window.removeEventListener("pagehide", onLeave);
