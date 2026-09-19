@@ -73,18 +73,19 @@ const DEFAULT_SHIPPING = "2";
 
 const CHECKOUT_OFFERS = orderBumps;
 
+/* Só o essencial para a entrega: e-mail e CPF são opcionais aqui
+   para não travar o pedido no primeiro contato. */
 const REQUIRED_FIELDS: FieldId[] = [
   "nome",
   "telefone",
-  "email",
   "cep",
   "endereco",
   "numero",
   "bairro",
   "cidade",
   "estado",
-  "cpf",
 ];
+
 
 /* ── Máscaras ──────────────────────────────────────────── */
 const maskTelefone = (v: string) => {
