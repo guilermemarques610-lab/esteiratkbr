@@ -587,9 +587,10 @@ function AdminOverview() {
 
       <section>
         <h2 className="text-sm font-bold uppercase tracking-wide text-muted-foreground">
-          Últimos Pix gerados
+          Últimos Pix gerados — {periodLabel.toLowerCase()}
         </h2>
-        {list.length === 0 ? (
+        {pedidosPeriodo.length === 0 ? (
+
           <p className="mt-3 rounded-xl border border-dashed border-border p-6 text-center text-[13px] text-muted-foreground">
             Nenhum Pix gerado ainda. Assim que alguém finalizar o pedido, aparece aqui.
           </p>
