@@ -16,3 +16,4 @@
 - [x] Kit de recuperação autônomo: loja + fotos reais em public/media + banco + credenciais + instruções para recriar em outro Lovable
 - [x] Adaptar toda a oferta para o Jogo de Toalhas Lumina, preservando layout e fluxos
 - [x] Validar 16 cores, galeria, carrinho, checkout, avaliações e cronômetro
+- [x] Nova URL da loja "Mania De Enxoval": mania-do-enxoval.lovable.app (webhook da Speed Pag, endereço oficial do site e salto de domínio atualizados)
