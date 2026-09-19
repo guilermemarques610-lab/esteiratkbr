@@ -332,7 +332,7 @@ function AdminOverview() {
     string,
     { chave: string; fonte: string; campanha: string; anuncio: string; gerados: number; pagos: number; valorPago: number }
   >();
-  for (const order of list) {
+  for (const order of pedidosPeriodo) {
     const c = order.customer ?? {};
     const texto = (v: unknown) => (typeof v === "string" && v.trim() ? v.trim() : "");
     const temTtclid = Boolean(texto(c["ttclid"]));
