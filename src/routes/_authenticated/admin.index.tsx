@@ -45,6 +45,7 @@ const STAGES: { id: string; label: string; hint: string }[] = [
 
 const PERIODS = [
   { id: "hoje", label: "Hoje" },
+  { id: "2d", label: "Últimos 2 dias" },
   { id: "7d", label: "Últimos 7 dias" },
   { id: "30d", label: "Últimos 30 dias" },
 ] as const;
@@ -56,9 +57,10 @@ function periodStart(period: PeriodId): Date {
     d.setHours(0, 0, 0, 0);
     return d;
   }
-  const days = period === "7d" ? 7 : 30;
+  const days = period === "2d" ? 2 : period === "7d" ? 7 : 30;
   return new Date(Date.now() - days * 24 * 60 * 60 * 1000);
 }
+
 
 function hora(value: string) {
   return new Date(value).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
@@ -171,17 +173,18 @@ function AdminOverview() {
   const visitas = sessions.data ?? [];
   const acoes = events.data ?? [];
 
-  const startOfDay = new Date();
-  startOfDay.setHours(0, 0, 0, 0);
-  const hoje = list.filter((o) => new Date(o.created_at) >= startOfDay);
-  const pagos = list.filter((o) => o.status === "pago");
-  const pagosHoje = hoje.filter((o) => o.status === "pago");
-  const faturamento = pagos.reduce((acc, o) => acc + Number(o.amount || 0), 0);
-  const conversao = list.length ? Math.round((pagos.length / list.length) * 100) : 0;
+  const inicio = new Date(since);
+  const periodLabel = PERIODS.find((p) => p.id === period)?.label ?? "Hoje";
 
-  // Pedidos dentro do período escolhido
-  const pedidosPeriodo = list.filter((o) => new Date(o.created_at) >= new Date(since));
-  const pagosPeriodo = pedidosPeriodo.filter((o) => o.status === "pago");
+  // Tudo abaixo respeita o período escolhido (Hoje / 2 / 7 / 30 dias)
+  const pedidosPeriodo = list.filter((o) => new Date(o.created_at) >= inicio);
+  const pagosPeriodo = list.filter((o) => o.paid_at && new Date(o.paid_at) >= inicio);
+  const faturamentoPeriodo = pagosPeriodo.reduce((acc, o) => acc + Number(o.amount || 0), 0);
+  const conversaoPeriodo = pedidosPeriodo.length
+    ? Math.round((pagosPeriodo.length / pedidosPeriodo.length) * 100)
+    : 0;
+  const ticketMedio = pagosPeriodo.length ? faturamentoPeriodo / pagosPeriodo.length : 0;
+
 
   // ── Funil de etapas alcançadas por visitante ──────────────────────
   const total = visitas.length;
@@ -234,6 +237,41 @@ function AdminOverview() {
   const rejeicao = visitas.filter(
     (v) => v.seconds < 10 && v.max_scroll < 25 && !sessionsComIntencao.has(v.session_id),
   ).length;
+
+  // ── Diagnóstico do checkout: quem chegou lá e por onde travou ──────
+  const setDe = (name: string) =>
+    new Set(acoes.filter((a) => a.name === name).map((a) => a.session_id));
+  const comPedido = setDe("PlaceAnOrder");
+  const comPagamento = setDe("AddPaymentInfo");
+  const noCheckout = visitas.filter((v) => v.stage_rank >= 3);
+  const travouNoFormulario = noCheckout.filter(
+    (v) => !comPedido.has(v.session_id) && !comPagamento.has(v.session_id),
+  );
+  const tentouPagarSemPix = noCheckout.filter(
+    (v) => comPagamento.has(v.session_id) && !comPedido.has(v.session_id),
+  );
+  const gerouPix = noCheckout.filter((v) => comPedido.has(v.session_id));
+  const mediaSeg = (arr: SessionRow[]) =>
+    arr.length ? arr.reduce((a, v) => a + v.seconds, 0) / arr.length : 0;
+  const checkoutDiag = [
+    {
+      label: "Preencheram e geraram o Pix",
+      value: gerouPix.length,
+      hint: `tempo médio ${tempo(mediaSeg(gerouPix))}`,
+    },
+    {
+      label: "Clicaram em pagar mas o Pix falhou",
+      value: tentouPagarSemPix.length,
+      hint: `tempo médio ${tempo(mediaSeg(tentouPagarSemPix))}`,
+    },
+    {
+      label: "Desistiram no formulário de endereço",
+      value: travouNoFormulario.length,
+      hint: `tempo médio ${tempo(mediaSeg(travouNoFormulario))}`,
+    },
+  ];
+
+
 
   // Por onde entraram
   const entradaMap = new Map<string, number>();
@@ -294,7 +332,7 @@ function AdminOverview() {
     string,
     { chave: string; fonte: string; campanha: string; anuncio: string; gerados: number; pagos: number; valorPago: number }
   >();
-  for (const order of list) {
+  for (const order of pedidosPeriodo) {
     const c = order.customer ?? {};
     const texto = (v: unknown) => (typeof v === "string" && v.trim() ? v.trim() : "");
     const temTtclid = Boolean(texto(c["ttclid"]));
@@ -472,17 +510,38 @@ function AdminOverview() {
                   />
                 ))}
               </Panel>
+
+              <Panel
+                title="O que acontece no checkout"
+                hint={`${noCheckout.length} pessoas chegaram ao checkout neste período`}
+              >
+                {checkoutDiag.map((d) => (
+                  <Row
+                    key={d.label}
+                    label={`${d.label} · ${d.hint}`}
+                    value={`${d.value} (${pct(d.value, noCheckout.length)})`}
+                  />
+                ))}
+              </Panel>
+
             </div>
           </div>
         )}
       </section>
 
-      <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <Card title="Pix gerados (hoje)" value={String(hoje.length)} hint={`${list.length} no total`} />
-        <Card title="Pix pagos (hoje)" value={String(pagosHoje.length)} hint={`${pagos.length} no total`} />
-        <Card title="Faturamento pago" value={currency(faturamento)} hint="Somente pedidos pagos" />
-        <Card title="Conversão" value={`${conversao}%`} hint="Pagos ÷ Pix gerados" />
+      <section>
+        <h2 className="text-sm font-bold uppercase tracking-wide text-muted-foreground">
+          Dinheiro — {periodLabel.toLowerCase()}
+        </h2>
+        <div className="mt-2 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+          <Card title="Pix gerados" value={String(pedidosPeriodo.length)} hint={periodLabel} />
+          <Card title="Pix pagos" value={String(pagosPeriodo.length)} hint={`Pagos ${periodLabel.toLowerCase()}`} />
+          <Card title="Faturamento" value={currency(faturamentoPeriodo)} hint={`Recebido ${periodLabel.toLowerCase()}`} />
+          <Card title="Conversão" value={`${conversaoPeriodo}%`} hint="Pagos ÷ Pix gerados" />
+          <Card title="Ticket médio" value={currency(ticketMedio)} hint="Valor médio por venda paga" />
+        </div>
       </section>
+
 
       <section>
         <h2 className="text-sm font-bold uppercase tracking-wide text-muted-foreground">
@@ -528,9 +587,10 @@ function AdminOverview() {
 
       <section>
         <h2 className="text-sm font-bold uppercase tracking-wide text-muted-foreground">
-          Últimos Pix gerados
+          Últimos Pix gerados — {periodLabel.toLowerCase()}
         </h2>
-        {list.length === 0 ? (
+        {pedidosPeriodo.length === 0 ? (
+
           <p className="mt-3 rounded-xl border border-dashed border-border p-6 text-center text-[13px] text-muted-foreground">
             Nenhum Pix gerado ainda. Assim que alguém finalizar o pedido, aparece aqui.
           </p>
@@ -546,7 +606,7 @@ function AdminOverview() {
                 </tr>
               </thead>
               <tbody>
-                {list.slice(0, 25).map((order) => (
+                {pedidosPeriodo.slice(0, 25).map((order) => (
                   <tr key={order.id} className="border-t border-border">
                     <td className="px-3 py-2 tabular-nums">{hora(order.created_at)}</td>
                     <td className="px-3 py-2">
