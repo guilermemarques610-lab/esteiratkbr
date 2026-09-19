@@ -510,6 +510,20 @@ function AdminOverview() {
                   />
                 ))}
               </Panel>
+
+              <Panel
+                title="O que acontece no checkout"
+                hint={`${noCheckout.length} pessoas chegaram ao checkout neste período`}
+              >
+                {checkoutDiag.map((d) => (
+                  <Row
+                    key={d.label}
+                    label={`${d.label} · ${d.hint}`}
+                    value={`${d.value} (${pct(d.value, noCheckout.length)})`}
+                  />
+                ))}
+              </Panel>
+
             </div>
           </div>
         )}
