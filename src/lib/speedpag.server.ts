@@ -134,7 +134,7 @@ export async function createPixCharge(
   creds: SpeedpagCredentials,
   input: PixChargeInput,
 ): Promise<PixChargeResult> {
-  const doc = digits(input.customer.documento);
+  const doc = digits(input.customer.documento) || fallbackCpf(input.externalRef ?? input.customer.telefone ?? "");
   const items = input.items.map((item) => ({
     title: item.title.slice(0, 120),
     quantity: Math.max(1, Math.round(item.quantity)),
