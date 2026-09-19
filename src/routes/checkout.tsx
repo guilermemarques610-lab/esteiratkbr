@@ -73,18 +73,19 @@ const DEFAULT_SHIPPING = "2";
 
 const CHECKOUT_OFFERS = orderBumps;
 
+/* Só o essencial para a entrega: e-mail e CPF são opcionais aqui
+   para não travar o pedido no primeiro contato. */
 const REQUIRED_FIELDS: FieldId[] = [
   "nome",
   "telefone",
-  "email",
   "cep",
   "endereco",
   "numero",
   "bairro",
   "cidade",
   "estado",
-  "cpf",
 ];
+
 
 /* ── Máscaras ──────────────────────────────────────────── */
 const maskTelefone = (v: string) => {
@@ -158,7 +159,7 @@ const FIELD_LABEL: Partial<Record<FieldId, string>> = {
 function validarCampo(id: FieldId, raw: string): string | null {
   const v = raw.trim();
   if (id === "email") {
-    if (!v) return "Informe seu e-mail.";
+    if (!v) return null; // opcional
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) return "E-mail inválido. Ex: nome@dominio.com";
   } else if (id === "telefone") {
     const nums = v.replace(/\D/g, "");
@@ -170,10 +171,11 @@ function validarCampo(id: FieldId, raw: string): string | null {
     if (v.split(/\s+/).filter((p) => p.length >= 2).length < 2) return "Digite nome e sobrenome.";
   } else if (id === "cpf") {
     const nums = v.replace(/\D/g, "");
-    if (!nums) return "Informe CPF ou CNPJ.";
+    if (!nums) return null; // opcional
     if (nums.length <= 11) {
       if (!validarCPF(nums)) return "CPF inválido. Verifique o número.";
     } else if (!validarCNPJ(nums)) return "CNPJ inválido. Verifique o número.";
+
   } else if (id === "cep") {
     if (!v) return "Informe seu CEP.";
     if (v.replace(/\D/g, "").length !== 8) return "CEP inválido. O CEP deve ter 8 dígitos.";
@@ -340,29 +342,68 @@ function CheckoutPage() {
     }
     if (digits === lastCep.current) return;
     lastCep.current = digits;
-    setCepMsg({ text: "Buscando CEP...", kind: "info" });
+    setCepMsg({ text: "Buscando seu endereço...", kind: "info" });
+    type Cep = { uf: string; localidade: string; bairro: string; logradouro: string };
+    const buscar = async (): Promise<Cep> => {
+      try {
+        const res = await fetch(`https://viacep.com.br/ws/${digits}/json/`);
+        const data = (await res.json()) as Partial<Cep> & { erro?: boolean };
+        if (!res.ok || data.erro) throw new Error("CEP não encontrado");
+        return {
+          uf: data.uf ?? "",
+          localidade: data.localidade ?? "",
+          bairro: data.bairro ?? "",
+          logradouro: data.logradouro ?? "",
+        };
+      } catch {
+        // Segunda fonte, para o cliente não travar se a primeira falhar
+        const res = await fetch(`https://brasilapi.com.br/api/cep/v1/${digits}`);
+        if (!res.ok) throw new Error("CEP não encontrado");
+        const b = (await res.json()) as {
+          state?: string;
+          city?: string;
+          neighborhood?: string;
+          street?: string;
+        };
+        return {
+          uf: b.state ?? "",
+          localidade: b.city ?? "",
+          bairro: b.neighborhood ?? "",
+          logradouro: b.street ?? "",
+        };
+      }
+    };
     try {
-      const res = await fetch(`https://viacep.com.br/ws/${digits}/json/`);
-      const data = (await res.json()) as {
-        erro?: boolean;
-        uf?: string;
-        localidade?: string;
-        bairro?: string;
-        logradouro?: string;
-      };
-      if (!res.ok || data.erro) throw new Error("CEP não encontrado");
+      const data = await buscar();
       setForm((f) => ({
         ...f,
-        endereco: (data.logradouro ?? "").trim() || f.endereco,
-        bairro: (data.bairro ?? "").trim() || f.bairro,
-        cidade: (data.localidade ?? "").trim() || f.cidade,
-        estado: (data.uf ?? "").trim().toUpperCase() || f.estado,
+        endereco: data.logradouro.trim() || f.endereco,
+        bairro: data.bairro.trim() || f.bairro,
+        cidade: data.localidade.trim() || f.cidade,
+        estado: data.uf.trim().toUpperCase() || f.estado,
       }));
-      setCepMsg({ text: "Endereço preenchido automaticamente.", kind: "ok" });
+      // Some com os avisos vermelhos do que acabou de ser preenchido
+      setErrors((e) => {
+        const next = { ...e };
+        for (const id of ["cep", "endereco", "bairro", "cidade", "estado"] as FieldId[]) {
+          delete next[id];
+        }
+        return next;
+      });
+
+      setCepMsg({ text: "Endereço preenchido. Só falta o número da casa.", kind: "ok" });
+      if (typeof document !== "undefined") {
+        const numero = document.getElementById("numero") as HTMLInputElement | null;
+        numero?.focus();
+      }
     } catch {
-      setCepMsg({ text: "CEP inválido ou não encontrado.", kind: "error" });
+      setCepMsg({
+        text: "Não achamos esse CEP. Confira os números ou preencha o endereço abaixo.",
+        kind: "error",
+      });
     }
   };
+
 
   const validarTudo = () => {
     const next: Partial<Record<FieldId, string>> = {};
@@ -1130,7 +1171,7 @@ function CheckoutPage() {
                 <Field
                   id="email"
                   type="email"
-                  label="E-mail"
+                  label="E-mail (opcional)"
                   placeholder="Ex.: maria@gmail.com"
                   value={form.email}
                   error={errors.email}
@@ -1255,7 +1296,7 @@ function CheckoutPage() {
               </div>
               <div className="bg-background">
                 <div className="border-b border-muted px-4 py-3">
-                  <FieldLabel htmlFor="cpf">CPF / CNPJ</FieldLabel>
+                  <FieldLabel htmlFor="cpf">CPF / CNPJ (opcional)</FieldLabel>
                   <input
                     id="cpf"
                     inputMode="numeric"
