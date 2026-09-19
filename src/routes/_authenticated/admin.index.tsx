@@ -606,7 +606,7 @@ function AdminOverview() {
                 </tr>
               </thead>
               <tbody>
-                {list.slice(0, 25).map((order) => (
+                {pedidosPeriodo.slice(0, 25).map((order) => (
                   <tr key={order.id} className="border-t border-border">
                     <td className="px-3 py-2 tabular-nums">{hora(order.created_at)}</td>
                     <td className="px-3 py-2">
