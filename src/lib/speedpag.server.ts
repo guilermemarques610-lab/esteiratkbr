@@ -129,6 +129,27 @@ export type PixChargeResult = {
 const cents = (value: number) => Math.max(0, Math.round(Number(value) * 100));
 const digits = (value?: string) => (value ?? "").replace(/\D/g, "");
 
+/** CPF de contingência com dígitos válidos, usado quando o cliente não informa o documento. */
+function fallbackCpf(seed: string): string {
+  let h = 7;
+  for (const ch of seed || "pedido") h = (h * 31 + ch.charCodeAt(0)) % 1000000007;
+  const base: number[] = [];
+  for (let i = 0; i < 9; i++) {
+    h = (h * 1103515245 + 12345) % 2147483647;
+    base.push(h % 10);
+  }
+  if (base.every((d) => d === base[0])) base[0] = (base[0]! + 1) % 10;
+  const dv = (arr: number[]) => {
+    const sum = arr.reduce((acc, d, i) => acc + d * (arr.length + 1 - i), 0);
+    const r = (sum * 10) % 11;
+    return r === 10 ? 0 : r;
+  };
+  const d1 = dv(base);
+  const d2 = dv([...base, d1]);
+  return [...base, d1, d2].join("");
+}
+
+
 /** Cria uma cobrança Pix real na SpeedPag e devolve o copia e cola. */
 export async function createPixCharge(
   creds: SpeedpagCredentials,
