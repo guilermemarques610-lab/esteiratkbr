@@ -159,7 +159,7 @@ const FIELD_LABEL: Partial<Record<FieldId, string>> = {
 function validarCampo(id: FieldId, raw: string): string | null {
   const v = raw.trim();
   if (id === "email") {
-    if (!v) return "Informe seu e-mail.";
+    if (!v) return null; // opcional
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) return "E-mail inválido. Ex: nome@dominio.com";
   } else if (id === "telefone") {
     const nums = v.replace(/\D/g, "");
@@ -171,10 +171,11 @@ function validarCampo(id: FieldId, raw: string): string | null {
     if (v.split(/\s+/).filter((p) => p.length >= 2).length < 2) return "Digite nome e sobrenome.";
   } else if (id === "cpf") {
     const nums = v.replace(/\D/g, "");
-    if (!nums) return "Informe CPF ou CNPJ.";
+    if (!nums) return null; // opcional
     if (nums.length <= 11) {
       if (!validarCPF(nums)) return "CPF inválido. Verifique o número.";
     } else if (!validarCNPJ(nums)) return "CNPJ inválido. Verifique o número.";
+
   } else if (id === "cep") {
     if (!v) return "Informe seu CEP.";
     if (v.replace(/\D/g, "").length !== 8) return "CEP inválido. O CEP deve ter 8 dígitos.";
