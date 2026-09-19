@@ -276,28 +276,33 @@ function send(event: TikTokEvent, params: Record<string, unknown>, customId?: st
 }
 
 /** Dispara um evento padrão do TikTok Ads (guarda na fila se o pixel ainda não carregou). */
-export function trackTikTok(
+export async function trackTikTok(
   event: TikTokEvent,
   params: Record<string, unknown> = {},
   customId?: string,
 ) {
   if (typeof window === "undefined") return;
   // Registra a ação no analytics da loja mesmo quando o pixel está desligado.
-  void import("@/lib/analytics")
-    .then((m) => {
+  const analyticsWrite = import("@/lib/analytics")
+    .then(async (m) => {
       const value = typeof params["value"] === "number" ? (params["value"] as number) : undefined;
-      m.logStoreEvent(event, value);
+      await m.logStoreEvent(event, value);
     })
     .catch(() => {});
-  if (!allowed(event)) return;
+  if (!allowed(event)) {
+    await analyticsWrite;
+    return;
+  }
   const payload = { currency: CURRENCY, ...params };
   if (!isPixelReady()) {
     const item = { event, params: payload, customId };
     queue.push(item);
     persist(item);
+    await analyticsWrite;
     return;
   }
   send(event, payload, customId);
+  await analyticsWrite;
 }
 
 export function trackPageView() {
@@ -395,7 +400,7 @@ export function trackAddToCart(p: TrackedProduct) {
 }
 
 export function trackInitiateCheckout(products: TrackedProduct[], value?: number) {
-  trackTikTok("InitiateCheckout", {
+  return trackTikTok("InitiateCheckout", {
     contents: contents(products),
     content_type: "product",
     value: value ?? total(products),

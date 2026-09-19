@@ -154,6 +154,7 @@ export function ProductPage() {
     setVariation(i);
     setSlide(0);
     galleryRef.current?.scrollTo({ left: 0, behavior: "smooth" });
+    void import("@/lib/analytics").then((m) => m.logStoreEvent("SelectColor"));
   };
 
   const colorItem = () => ({
@@ -174,16 +175,19 @@ export function ProductPage() {
     addedTimer.current = setTimeout(() => setAdded(false), 3200);
   };
 
-  const buyNow = (qty = 1) => {
+  const buyNow = async (qty = 1) => {
     if (busy) return;
     setBusy(true);
-    trackClickButton("Comprar agora");
     const item = colorItem();
     startDirectPurchase(item, qty);
-    trackInitiateCheckout([
+    await trackInitiateCheckout([
       { id: item.id, title: item.title, price: product.price, quantity: qty },
     ]);
-    void navigate({ to: "/checkout", search: (prev) => prev });
+    try {
+      await navigate({ to: "/checkout", search: (prev) => prev });
+    } catch {
+      setBusy(false);
+    }
   };
 
 
@@ -931,7 +935,7 @@ export function ProductPage() {
               disabled={busy}
               onClick={() => {
                 if (sheetMode === "buy") {
-                  buyNow(sheetQty);
+                  void buyNow(sheetQty);
                   setSheetOpen(false);
                   setSheetQty(1);
                   return;

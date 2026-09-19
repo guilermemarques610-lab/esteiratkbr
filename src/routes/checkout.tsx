@@ -414,8 +414,6 @@ function CheckoutPage() {
       email: form.email || saved?.email || undefined,
       phone: form.telefone || saved?.telefone || undefined,
     });
-    trackAddPaymentInfo(tracked, total, "Pix");
-    trackPlaceAnOrder(tracked, total);
     pedidoTracked.current = tracked;
     pedidoValor.current = total;
     const pedido = {
@@ -446,17 +444,21 @@ function CheckoutPage() {
     };
     try {
       const res = await gerarPix({ data: pedido });
+      if (!res.orderId || !res.qrcode) throw new Error("Pix sem código válido.");
       setOrderId(res.orderId);
       setPixCode(res.qrcode);
       setPixAviso(res.aviso);
-    } catch {
-      // o pedido continua editável mesmo se o registro falhar
-      setPixAviso("Não foi possível gerar o Pix agora. Tente novamente em instantes.");
-    } finally {
-      setProcessing(false);
+      trackAddPaymentInfo(tracked, total, "Pix");
+      trackPlaceAnOrder(tracked, total);
       setPlaced(true);
       setPlacedStage("pagamento");
       window.scrollTo(0, 0);
+    } catch {
+      const message = "Não foi possível gerar o Pix agora. Confira sua conexão e tente novamente.";
+      setPixAviso(message);
+      showToast(message);
+    } finally {
+      setProcessing(false);
     }
   };
 

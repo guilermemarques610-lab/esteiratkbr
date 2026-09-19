@@ -28,6 +28,7 @@ interface CartContextValue {
   addItem: (item: Omit<CartItem, "quantity">, quantity?: number) => void;
   removeItem: (id: string) => void;
   setQuantity: (id: string, quantity: number) => void;
+  retainItems: (ids: string[]) => void;
   clear: () => void;
   /** "Comprar agora": leva o produto direto ao checkout sem colocar no carrinho. */
   startDirectPurchase: (item: Omit<CartItem, "quantity">, quantity?: number) => void;
@@ -113,6 +114,11 @@ export function CartProvider({ children }: { children: ReactNode }) {
     setItems([]);
   }, []);
 
+  const retainItems = useCallback((ids: string[]) => {
+    const keep = new Set(ids);
+    setItems((prev) => prev.filter((item) => keep.has(item.id)));
+  }, []);
+
   const startDirectPurchase = useCallback(
     (item: Omit<CartItem, "quantity">, quantity = 1) => {
       setDirect([{ ...item, quantity }]);
@@ -136,6 +142,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       addItem,
       removeItem,
       setQuantity,
+      retainItems,
       clear,
       startDirectPurchase,
       endDirectPurchase,
@@ -147,6 +154,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
     addItem,
     removeItem,
     setQuantity,
+    retainItems,
     clear,
     startDirectPurchase,
     endDirectPurchase,

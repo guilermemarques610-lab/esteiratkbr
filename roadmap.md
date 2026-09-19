@@ -17,3 +17,4 @@
 - [x] Adaptar toda a oferta para o Jogo de Toalhas Lumina, preservando layout e fluxos
 - [x] Validar 16 cores, galeria, carrinho, checkout, avaliações e cronômetro
 - [x] Nova URL da loja "Mania De Enxoval": mania-do-enxoval.lovable.app (webhook da Speed Pag, endereço oficial do site e salto de domínio atualizados)
+- [x] Diagnosticar abandono, corrigir medição de cliques/rolagem, seleção do carrinho e recuperação de falha do Pix
