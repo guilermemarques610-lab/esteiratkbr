@@ -342,17 +342,34 @@ function CheckoutPage() {
     }
     if (digits === lastCep.current) return;
     lastCep.current = digits;
-    setCepMsg({ text: "Buscando CEP...", kind: "info" });
+    setCepMsg({ text: "Buscando seu endereço...", kind: "info" });
+    type Cep = { uf?: string; localidade?: string; bairro?: string; logradouro?: string };
+    const buscar = async (): Promise<Cep> => {
+      try {
+        const res = await fetch(`https://viacep.com.br/ws/${digits}/json/`);
+        const data = (await res.json()) as Cep & { erro?: boolean };
+        if (!res.ok || data.erro) throw new Error("CEP não encontrado");
+        return data;
+      } catch {
+        // Segunda fonte, para o cliente não travar se a primeira falhar
+        const res = await fetch(`https://brasilapi.com.br/api/cep/v1/${digits}`);
+        if (!res.ok) throw new Error("CEP não encontrado");
+        const b = (await res.json()) as {
+          state?: string;
+          city?: string;
+          neighborhood?: string;
+          street?: string;
+        };
+        return {
+          uf: b.state,
+          localidade: b.city,
+          bairro: b.neighborhood,
+          logradouro: b.street,
+        };
+      }
+    };
     try {
-      const res = await fetch(`https://viacep.com.br/ws/${digits}/json/`);
-      const data = (await res.json()) as {
-        erro?: boolean;
-        uf?: string;
-        localidade?: string;
-        bairro?: string;
-        logradouro?: string;
-      };
-      if (!res.ok || data.erro) throw new Error("CEP não encontrado");
+      const data = await buscar();
       setForm((f) => ({
         ...f,
         endereco: (data.logradouro ?? "").trim() || f.endereco,
@@ -360,11 +377,28 @@ function CheckoutPage() {
         cidade: (data.localidade ?? "").trim() || f.cidade,
         estado: (data.uf ?? "").trim().toUpperCase() || f.estado,
       }));
-      setCepMsg({ text: "Endereço preenchido automaticamente.", kind: "ok" });
+      // Some com os avisos vermelhos do que acabou de ser preenchido
+      setErrors((e) => ({
+        ...e,
+        cep: undefined,
+        endereco: undefined,
+        bairro: undefined,
+        cidade: undefined,
+        estado: undefined,
+      }));
+      setCepMsg({ text: "Endereço preenchido. Só falta o número da casa.", kind: "ok" });
+      if (typeof document !== "undefined") {
+        const numero = document.getElementById("numero") as HTMLInputElement | null;
+        numero?.focus();
+      }
     } catch {
-      setCepMsg({ text: "CEP inválido ou não encontrado.", kind: "error" });
+      setCepMsg({
+        text: "Não achamos esse CEP. Confira os números ou preencha o endereço abaixo.",
+        kind: "error",
+      });
     }
   };
+
 
   const validarTudo = () => {
     const next: Partial<Record<FieldId, string>> = {};
