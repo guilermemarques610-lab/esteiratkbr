@@ -343,13 +343,18 @@ function CheckoutPage() {
     if (digits === lastCep.current) return;
     lastCep.current = digits;
     setCepMsg({ text: "Buscando seu endereço...", kind: "info" });
-    type Cep = { uf?: string; localidade?: string; bairro?: string; logradouro?: string };
+    type Cep = { uf: string; localidade: string; bairro: string; logradouro: string };
     const buscar = async (): Promise<Cep> => {
       try {
         const res = await fetch(`https://viacep.com.br/ws/${digits}/json/`);
-        const data = (await res.json()) as Cep & { erro?: boolean };
+        const data = (await res.json()) as Partial<Cep> & { erro?: boolean };
         if (!res.ok || data.erro) throw new Error("CEP não encontrado");
-        return data;
+        return {
+          uf: data.uf ?? "",
+          localidade: data.localidade ?? "",
+          bairro: data.bairro ?? "",
+          logradouro: data.logradouro ?? "",
+        };
       } catch {
         // Segunda fonte, para o cliente não travar se a primeira falhar
         const res = await fetch(`https://brasilapi.com.br/api/cep/v1/${digits}`);
@@ -361,10 +366,10 @@ function CheckoutPage() {
           street?: string;
         };
         return {
-          uf: b.state,
-          localidade: b.city,
-          bairro: b.neighborhood,
-          logradouro: b.street,
+          uf: b.state ?? "",
+          localidade: b.city ?? "",
+          bairro: b.neighborhood ?? "",
+          logradouro: b.street ?? "",
         };
       }
     };
@@ -372,20 +377,20 @@ function CheckoutPage() {
       const data = await buscar();
       setForm((f) => ({
         ...f,
-        endereco: (data.logradouro ?? "").trim() || f.endereco,
-        bairro: (data.bairro ?? "").trim() || f.bairro,
-        cidade: (data.localidade ?? "").trim() || f.cidade,
-        estado: (data.uf ?? "").trim().toUpperCase() || f.estado,
+        endereco: data.logradouro.trim() || f.endereco,
+        bairro: data.bairro.trim() || f.bairro,
+        cidade: data.localidade.trim() || f.cidade,
+        estado: data.uf.trim().toUpperCase() || f.estado,
       }));
       // Some com os avisos vermelhos do que acabou de ser preenchido
-      setErrors((e) => ({
-        ...e,
-        cep: undefined,
-        endereco: undefined,
-        bairro: undefined,
-        cidade: undefined,
-        estado: undefined,
-      }));
+      setErrors((e) => {
+        const next = { ...e };
+        for (const id of ["cep", "endereco", "bairro", "cidade", "estado"] as FieldId[]) {
+          delete next[id];
+        }
+        return next;
+      });
+
       setCepMsg({ text: "Endereço preenchido. Só falta o número da casa.", kind: "ok" });
       if (typeof document !== "undefined") {
         const numero = document.getElementById("numero") as HTMLInputElement | null;
