@@ -1291,7 +1291,7 @@ function CheckoutPage() {
               </div>
               <div className="bg-background">
                 <div className="border-b border-muted px-4 py-3">
-                  <FieldLabel htmlFor="cpf">CPF / CNPJ</FieldLabel>
+                  <FieldLabel htmlFor="cpf">CPF / CNPJ (opcional)</FieldLabel>
                   <input
                     id="cpf"
                     inputMode="numeric"
