@@ -1166,7 +1166,7 @@ function CheckoutPage() {
                 <Field
                   id="email"
                   type="email"
-                  label="E-mail"
+                  label="E-mail (opcional)"
                   placeholder="Ex.: maria@gmail.com"
                   value={form.email}
                   error={errors.email}
