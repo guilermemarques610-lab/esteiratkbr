@@ -45,6 +45,7 @@ const STAGES: { id: string; label: string; hint: string }[] = [
 
 const PERIODS = [
   { id: "hoje", label: "Hoje" },
+  { id: "2d", label: "Últimos 2 dias" },
   { id: "7d", label: "Últimos 7 dias" },
   { id: "30d", label: "Últimos 30 dias" },
 ] as const;
@@ -56,9 +57,10 @@ function periodStart(period: PeriodId): Date {
     d.setHours(0, 0, 0, 0);
     return d;
   }
-  const days = period === "7d" ? 7 : 30;
+  const days = period === "2d" ? 2 : period === "7d" ? 7 : 30;
   return new Date(Date.now() - days * 24 * 60 * 60 * 1000);
 }
+
 
 function hora(value: string) {
   return new Date(value).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
