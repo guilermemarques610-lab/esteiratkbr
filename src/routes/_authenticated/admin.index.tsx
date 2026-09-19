@@ -173,17 +173,18 @@ function AdminOverview() {
   const visitas = sessions.data ?? [];
   const acoes = events.data ?? [];
 
-  const startOfDay = new Date();
-  startOfDay.setHours(0, 0, 0, 0);
-  const hoje = list.filter((o) => new Date(o.created_at) >= startOfDay);
-  const pagos = list.filter((o) => o.status === "pago");
-  const pagosHoje = hoje.filter((o) => o.status === "pago");
-  const faturamento = pagos.reduce((acc, o) => acc + Number(o.amount || 0), 0);
-  const conversao = list.length ? Math.round((pagos.length / list.length) * 100) : 0;
+  const inicio = new Date(since);
+  const periodLabel = PERIODS.find((p) => p.id === period)?.label ?? "Hoje";
 
-  // Pedidos dentro do período escolhido
-  const pedidosPeriodo = list.filter((o) => new Date(o.created_at) >= new Date(since));
-  const pagosPeriodo = pedidosPeriodo.filter((o) => o.status === "pago");
+  // Tudo abaixo respeita o período escolhido (Hoje / 2 / 7 / 30 dias)
+  const pedidosPeriodo = list.filter((o) => new Date(o.created_at) >= inicio);
+  const pagosPeriodo = list.filter((o) => o.paid_at && new Date(o.paid_at) >= inicio);
+  const faturamentoPeriodo = pagosPeriodo.reduce((acc, o) => acc + Number(o.amount || 0), 0);
+  const conversaoPeriodo = pedidosPeriodo.length
+    ? Math.round((pagosPeriodo.length / pedidosPeriodo.length) * 100)
+    : 0;
+  const ticketMedio = pagosPeriodo.length ? faturamentoPeriodo / pagosPeriodo.length : 0;
+
 
   // ── Funil de etapas alcançadas por visitante ──────────────────────
   const total = visitas.length;
