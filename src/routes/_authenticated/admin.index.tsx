@@ -480,12 +480,19 @@ function AdminOverview() {
         )}
       </section>
 
-      <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <Card title="Pix gerados (hoje)" value={String(hoje.length)} hint={`${list.length} no total`} />
-        <Card title="Pix pagos (hoje)" value={String(pagosHoje.length)} hint={`${pagos.length} no total`} />
-        <Card title="Faturamento pago" value={currency(faturamento)} hint="Somente pedidos pagos" />
-        <Card title="Conversão" value={`${conversao}%`} hint="Pagos ÷ Pix gerados" />
+      <section>
+        <h2 className="text-sm font-bold uppercase tracking-wide text-muted-foreground">
+          Dinheiro — {periodLabel.toLowerCase()}
+        </h2>
+        <div className="mt-2 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+          <Card title="Pix gerados" value={String(pedidosPeriodo.length)} hint={periodLabel} />
+          <Card title="Pix pagos" value={String(pagosPeriodo.length)} hint={`Pagos ${periodLabel.toLowerCase()}`} />
+          <Card title="Faturamento" value={currency(faturamentoPeriodo)} hint={`Recebido ${periodLabel.toLowerCase()}`} />
+          <Card title="Conversão" value={`${conversaoPeriodo}%`} hint="Pagos ÷ Pix gerados" />
+          <Card title="Ticket médio" value={currency(ticketMedio)} hint="Valor médio por venda paga" />
+        </div>
       </section>
+
 
       <section>
         <h2 className="text-sm font-bold uppercase tracking-wide text-muted-foreground">
