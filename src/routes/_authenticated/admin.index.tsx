@@ -238,6 +238,41 @@ function AdminOverview() {
     (v) => v.seconds < 10 && v.max_scroll < 25 && !sessionsComIntencao.has(v.session_id),
   ).length;
 
+  // ── Diagnóstico do checkout: quem chegou lá e por onde travou ──────
+  const setDe = (name: string) =>
+    new Set(acoes.filter((a) => a.name === name).map((a) => a.session_id));
+  const comPedido = setDe("PlaceAnOrder");
+  const comPagamento = setDe("AddPaymentInfo");
+  const noCheckout = visitas.filter((v) => v.stage_rank >= 3);
+  const travouNoFormulario = noCheckout.filter(
+    (v) => !comPedido.has(v.session_id) && !comPagamento.has(v.session_id),
+  );
+  const tentouPagarSemPix = noCheckout.filter(
+    (v) => comPagamento.has(v.session_id) && !comPedido.has(v.session_id),
+  );
+  const gerouPix = noCheckout.filter((v) => comPedido.has(v.session_id));
+  const mediaSeg = (arr: SessionRow[]) =>
+    arr.length ? arr.reduce((a, v) => a + v.seconds, 0) / arr.length : 0;
+  const checkoutDiag = [
+    {
+      label: "Preencheram e geraram o Pix",
+      value: gerouPix.length,
+      hint: `tempo médio ${tempo(mediaSeg(gerouPix))}`,
+    },
+    {
+      label: "Clicaram em pagar mas o Pix falhou",
+      value: tentouPagarSemPix.length,
+      hint: `tempo médio ${tempo(mediaSeg(tentouPagarSemPix))}`,
+    },
+    {
+      label: "Desistiram no formulário de endereço",
+      value: travouNoFormulario.length,
+      hint: `tempo médio ${tempo(mediaSeg(travouNoFormulario))}`,
+    },
+  ];
+
+
+
   // Por onde entraram
   const entradaMap = new Map<string, number>();
   for (const v of visitas) {
