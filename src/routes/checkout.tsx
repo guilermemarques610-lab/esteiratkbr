@@ -3,7 +3,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { currency, orderBumps, product, shippingOptions } from "@/data/products";
 import { useCart } from "@/lib/cart";
-import { getSessionId, usePresence, type Stage } from "@/lib/analytics";
+import { getSessionId, logStoreEvent, usePresence, type Stage } from "@/lib/analytics";
 import { criarCobrancaPix, consultarPagamentoPix } from "@/lib/pix.functions";
 import {
   identifyTikTok,
@@ -251,6 +251,20 @@ function CheckoutPage() {
   const gerarPix = useServerFn(criarCobrancaPix);
   const conferirPix = useServerFn(consultarPagamentoPix);
 
+  // Marca cada passo do checkout uma única vez por visita, para o painel
+  // mostrar exatamente onde a pessoa parou (campo por campo).
+  const passos = useRef<Set<string>>(new Set());
+  const passo = (nome: string) => {
+    if (passos.current.has(nome)) return;
+    passos.current.add(nome);
+    void logStoreEvent(nome);
+  };
+
+  useEffect(() => {
+    passo("Etapa:checkout_aberto");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   // Gera a imagem do QR Code do copia e cola (só no navegador).
   useEffect(() => {
     if (!pixCode) {
@@ -327,12 +341,16 @@ function CheckoutPage() {
   const itemsLabel = `${count} ${count === 1 ? "item" : "itens"}`;
 
   const setField = (id: FieldId, value: string) => {
+    if (value.trim()) passo(`Campo:${id}`);
     setForm((f) => ({ ...f, [id]: value }));
     setErrors((e) => ({ ...e, [id]: undefined }));
   };
 
-  const blurField = (id: FieldId) =>
-    setErrors((e) => ({ ...e, [id]: validarCampo(id, form[id]) ?? undefined }));
+  const blurField = (id: FieldId) => {
+    const msg = validarCampo(id, form[id]);
+    if (msg) passo(`ErroCampo:${id}`);
+    setErrors((e) => ({ ...e, [id]: msg ?? undefined }));
+  };
 
   const lookupCep = async (raw: string) => {
     const digits = raw.replace(/\D/g, "");
