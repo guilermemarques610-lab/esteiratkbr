@@ -409,12 +409,14 @@ function CheckoutPage() {
         return next;
       });
 
+      passo("Etapa:cep_encontrado");
       setCepMsg({ text: "Endereço preenchido. Só falta o número da casa.", kind: "ok" });
       if (typeof document !== "undefined") {
         const numero = document.getElementById("numero") as HTMLInputElement | null;
         numero?.focus();
       }
     } catch {
+      passo("Etapa:cep_nao_encontrado");
       setCepMsg({
         text: "Não achamos esse CEP. Confira os números ou preencha o endereço abaixo.",
         kind: "error",
@@ -442,7 +444,11 @@ function CheckoutPage() {
   };
 
   const salvarEndereco = () => {
-    if (!validarTudo()) return;
+    if (!validarTudo()) {
+      passo("Etapa:endereco_recusado");
+      return;
+    }
+    passo("Etapa:endereco_salvo");
     setSaved({ ...form });
     setAddressOpen(false);
     carregarFretes();
@@ -450,15 +456,19 @@ function CheckoutPage() {
 
   const finalizarCompra = async () => {
     if (processing) return;
+    passo("Etapa:pedido_clicado");
     if (items.length === 0) {
+      passo("Etapa:carrinho_vazio");
       showToast("Seu carrinho está vazio. Adicione um produto para continuar.");
       return;
     }
     if (!validarTudo()) {
+      passo("Etapa:pedido_travado_no_endereco");
       setAddressOpen(true);
       return;
     }
     if (!shippingOption) {
+      passo("Etapa:sem_frete");
       showToast("Selecione um frete antes de finalizar.");
       return;
     }
