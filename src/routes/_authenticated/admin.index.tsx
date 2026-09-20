@@ -327,6 +327,37 @@ function AdminOverview() {
     .map((name) => ({ name, label: ACAO_LABEL[name] ?? name, value: acaoMap.get(name)?.size ?? 0 }))
     .filter((a) => a.value > 0 || ["ViewContent", "AddToCart", "InitiateCheckout", "PlaceAnOrder"].includes(a.name));
 
+  // Passo a passo do checkout: onde cada pessoa parou, campo por campo.
+  const PASSO_LABEL: [string, string][] = [
+    ["Etapa:checkout_aberto", "Abriram o checkout"],
+    ["Etapa:endereco_aberto", "Abriram o formulário de endereço"],
+    ["Campo:nome", "Escreveram o nome"],
+    ["Campo:telefone", "Escreveram o telefone"],
+    ["Campo:cep", "Escreveram o CEP"],
+    ["Etapa:cep_encontrado", "CEP preencheu o endereço"],
+    ["Etapa:cep_nao_encontrado", "CEP não encontrado"],
+    ["Campo:numero", "Escreveram o número da casa"],
+    ["Campo:email", "Escreveram o e-mail (opcional)"],
+    ["Campo:cpf", "Escreveram o CPF (opcional)"],
+    ["Etapa:endereco_salvo", "Salvaram o endereço"],
+    ["Etapa:endereco_recusado", "Salvar recusado (faltou campo)"],
+    ["Etapa:pedido_clicado", "Tocaram em Fazer pedido"],
+    ["Etapa:pedido_travado_no_endereco", "Travaram no endereço ao pedir"],
+    ["Etapa:sem_frete", "Sem frete escolhido"],
+    ["Etapa:pix_gerado", "Pix gerado"],
+    ["Etapa:pix_falhou", "Falha ao gerar o Pix"],
+    ["Etapa:pix_copiado", "Copiaram o código Pix"],
+  ];
+  const passosLista = PASSO_LABEL.map(([name, label]) => ({
+    name,
+    label,
+    value: acaoMap.get(name)?.size ?? 0,
+  })).filter((p) => p.value > 0);
+  const errosCampo = [...acaoMap.entries()]
+    .filter(([name]) => name.startsWith("ErroCampo:"))
+    .map(([name, set]) => ({ campo: name.replace("ErroCampo:", ""), value: set.size }))
+    .sort((a, b) => b.value - a.value);
+
   // Origem dos pedidos (Pix)
   const origensMap = new Map<
     string,
