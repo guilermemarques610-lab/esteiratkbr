@@ -320,6 +320,7 @@ function CheckoutPage() {
     } catch {
       /* alguns navegadores bloqueiam: o código fica visível para copiar à mão */
     }
+    passo("Etapa:pix_copiado");
     setPixCopiado(true);
     showToast("Código Pix copiado");
     setTimeout(() => setPixCopiado(false), 2500);
@@ -514,6 +515,7 @@ function CheckoutPage() {
     try {
       const res = await gerarPix({ data: pedido });
       if (!res.orderId || !res.qrcode) throw new Error("Pix sem código válido.");
+      passo("Etapa:pix_gerado");
       setOrderId(res.orderId);
       setPixCode(res.qrcode);
       setPixAviso(res.aviso);
@@ -523,6 +525,7 @@ function CheckoutPage() {
       setPlacedStage("pagamento");
       window.scrollTo(0, 0);
     } catch {
+      passo("Etapa:pix_falhou");
       const message = "Não foi possível gerar o Pix agora. Confira sua conexão e tente novamente.";
       setPixAviso(message);
       showToast(message);
