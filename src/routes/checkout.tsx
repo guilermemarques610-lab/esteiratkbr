@@ -673,7 +673,7 @@ function CheckoutPage() {
           <section className="mt-2 bg-background">
             {!saved ? (
               <button
-                onClick={() => setAddressOpen(true)}
+                onClick={() => { passo("Etapa:endereco_aberto"); setAddressOpen(true); }}
                 className="flex w-full items-center justify-between p-4 text-left"
               >
                 <span className="flex items-center gap-2.5">
@@ -693,7 +693,7 @@ function CheckoutPage() {
               </button>
             ) : (
               <button
-                onClick={() => setAddressOpen(true)}
+                onClick={() => { passo("Etapa:endereco_aberto"); setAddressOpen(true); }}
                 className="flex w-full items-center gap-3 p-4 text-left"
               >
                 <span className="shrink-0 text-brand">
@@ -927,7 +927,7 @@ function CheckoutPage() {
                     return (
                       <button
                         key={opt.id}
-                        onClick={() => setShipping(opt.id)}
+                        onClick={() => { passo(`Etapa:frete_${opt.id}`); setShipping(opt.id); }}
                         className={`flex items-center justify-between gap-3 rounded-xl border-2 px-3.5 py-3 text-left transition-colors ${
                           active ? "border-brand bg-brand-soft" : "border-border bg-background"
                         }`}
