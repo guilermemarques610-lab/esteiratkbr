@@ -18,3 +18,4 @@
 - [x] Validar 16 cores, galeria, carrinho, checkout, avaliações e cronômetro
 - [x] Nova URL da loja "Mania De Enxoval": mania-do-enxoval.lovable.app (webhook da Speed Pag, endereço oficial do site e salto de domínio atualizados)
 - [x] Diagnosticar abandono, corrigir medição de cliques/rolagem, seleção do carrinho e recuperação de falha do Pix
+- [x] Medição passo a passo do checkout (campo por campo, CEP, frete, Pix) + painéis "Passo a passo do checkout" e "Campos que deram erro"
