@@ -526,6 +526,27 @@ function AdminOverview() {
                 ))}
               </Panel>
 
+              <Panel
+                title="Passo a passo do checkout"
+                hint="Pessoas diferentes que chegaram a cada passo (de cima para baixo)"
+              >
+                {passosLista.length === 0 ? (
+                  <p className="text-[12px] text-muted-foreground">
+                    Ainda sem dados — começa a contar nas próximas visitas.
+                  </p>
+                ) : (
+                  passosLista.map((p) => <Row key={p.name} label={p.label} value={String(p.value)} />)
+                )}
+              </Panel>
+
+              <Panel title="Campos que deram erro" hint="Onde o aviso vermelho apareceu">
+                {errosCampo.length === 0 ? (
+                  <p className="text-[12px] text-muted-foreground">Nenhum erro de campo no período.</p>
+                ) : (
+                  errosCampo.map((e) => <Row key={e.campo} label={e.campo} value={String(e.value)} />)
+                )}
+              </Panel>
+
               <Panel title="Ações registradas" hint="Visitantes diferentes por ação na loja">
                 {acoesLista.map((a) => (
                   <Row key={a.name} label={a.label} value={`${a.value} (${pct(a.value, total)})`} />
