@@ -24,7 +24,9 @@ export const recordStoreEvent = createServerFn({ method: "POST" })
     const sessionId = String(input?.sessionId ?? "").slice(0, 100);
     const name = String(input?.name ?? "").slice(0, 60);
     const path = String(input?.path ?? "").slice(0, 300);
-    if (!sessionId || !ALLOWED_EVENTS.has(name)) throw new Error("Evento inválido.");
+    // Etapas detalhadas do checkout: "Etapa:endereco_salvo", "Campo:cep", "ErroCampo:cpf"...
+    const isStep = /^(Etapa|Campo|ErroCampo):[a-z0-9_-]{2,40}$/i.test(name);
+    if (!sessionId || (!ALLOWED_EVENTS.has(name) && !isStep)) throw new Error("Evento inválido.");
     const numericValue = Number(input?.value);
     return {
       sessionId,

@@ -3,7 +3,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { currency, orderBumps, product, shippingOptions } from "@/data/products";
 import { useCart } from "@/lib/cart";
-import { getSessionId, usePresence, type Stage } from "@/lib/analytics";
+import { getSessionId, logStoreEvent, usePresence, type Stage } from "@/lib/analytics";
 import { criarCobrancaPix, consultarPagamentoPix } from "@/lib/pix.functions";
 import {
   identifyTikTok,
@@ -251,6 +251,20 @@ function CheckoutPage() {
   const gerarPix = useServerFn(criarCobrancaPix);
   const conferirPix = useServerFn(consultarPagamentoPix);
 
+  // Marca cada passo do checkout uma única vez por visita, para o painel
+  // mostrar exatamente onde a pessoa parou (campo por campo).
+  const passos = useRef<Set<string>>(new Set());
+  const passo = (nome: string) => {
+    if (passos.current.has(nome)) return;
+    passos.current.add(nome);
+    void logStoreEvent(nome);
+  };
+
+  useEffect(() => {
+    passo("Etapa:checkout_aberto");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   // Gera a imagem do QR Code do copia e cola (só no navegador).
   useEffect(() => {
     if (!pixCode) {
@@ -306,6 +320,7 @@ function CheckoutPage() {
     } catch {
       /* alguns navegadores bloqueiam: o código fica visível para copiar à mão */
     }
+    passo("Etapa:pix_copiado");
     setPixCopiado(true);
     showToast("Código Pix copiado");
     setTimeout(() => setPixCopiado(false), 2500);
@@ -327,12 +342,16 @@ function CheckoutPage() {
   const itemsLabel = `${count} ${count === 1 ? "item" : "itens"}`;
 
   const setField = (id: FieldId, value: string) => {
+    if (value.trim()) passo(`Campo:${id}`);
     setForm((f) => ({ ...f, [id]: value }));
     setErrors((e) => ({ ...e, [id]: undefined }));
   };
 
-  const blurField = (id: FieldId) =>
-    setErrors((e) => ({ ...e, [id]: validarCampo(id, form[id]) ?? undefined }));
+  const blurField = (id: FieldId) => {
+    const msg = validarCampo(id, form[id]);
+    if (msg) passo(`ErroCampo:${id}`);
+    setErrors((e) => ({ ...e, [id]: msg ?? undefined }));
+  };
 
   const lookupCep = async (raw: string) => {
     const digits = raw.replace(/\D/g, "");
@@ -391,12 +410,14 @@ function CheckoutPage() {
         return next;
       });
 
+      passo("Etapa:cep_encontrado");
       setCepMsg({ text: "Endereço preenchido. Só falta o número da casa.", kind: "ok" });
       if (typeof document !== "undefined") {
         const numero = document.getElementById("numero") as HTMLInputElement | null;
         numero?.focus();
       }
     } catch {
+      passo("Etapa:cep_nao_encontrado");
       setCepMsg({
         text: "Não achamos esse CEP. Confira os números ou preencha o endereço abaixo.",
         kind: "error",
@@ -424,7 +445,11 @@ function CheckoutPage() {
   };
 
   const salvarEndereco = () => {
-    if (!validarTudo()) return;
+    if (!validarTudo()) {
+      passo("Etapa:endereco_recusado");
+      return;
+    }
+    passo("Etapa:endereco_salvo");
     setSaved({ ...form });
     setAddressOpen(false);
     carregarFretes();
@@ -432,15 +457,19 @@ function CheckoutPage() {
 
   const finalizarCompra = async () => {
     if (processing) return;
+    passo("Etapa:pedido_clicado");
     if (items.length === 0) {
+      passo("Etapa:carrinho_vazio");
       showToast("Seu carrinho está vazio. Adicione um produto para continuar.");
       return;
     }
     if (!validarTudo()) {
+      passo("Etapa:pedido_travado_no_endereco");
       setAddressOpen(true);
       return;
     }
     if (!shippingOption) {
+      passo("Etapa:sem_frete");
       showToast("Selecione um frete antes de finalizar.");
       return;
     }
@@ -486,6 +515,7 @@ function CheckoutPage() {
     try {
       const res = await gerarPix({ data: pedido });
       if (!res.orderId || !res.qrcode) throw new Error("Pix sem código válido.");
+      passo("Etapa:pix_gerado");
       setOrderId(res.orderId);
       setPixCode(res.qrcode);
       setPixAviso(res.aviso);
@@ -495,6 +525,7 @@ function CheckoutPage() {
       setPlacedStage("pagamento");
       window.scrollTo(0, 0);
     } catch {
+      passo("Etapa:pix_falhou");
       const message = "Não foi possível gerar o Pix agora. Confira sua conexão e tente novamente.";
       setPixAviso(message);
       showToast(message);
@@ -642,7 +673,7 @@ function CheckoutPage() {
           <section className="mt-2 bg-background">
             {!saved ? (
               <button
-                onClick={() => setAddressOpen(true)}
+                onClick={() => { passo("Etapa:endereco_aberto"); setAddressOpen(true); }}
                 className="flex w-full items-center justify-between p-4 text-left"
               >
                 <span className="flex items-center gap-2.5">
@@ -662,7 +693,7 @@ function CheckoutPage() {
               </button>
             ) : (
               <button
-                onClick={() => setAddressOpen(true)}
+                onClick={() => { passo("Etapa:endereco_aberto"); setAddressOpen(true); }}
                 className="flex w-full items-center gap-3 p-4 text-left"
               >
                 <span className="shrink-0 text-brand">
@@ -896,7 +927,7 @@ function CheckoutPage() {
                     return (
                       <button
                         key={opt.id}
-                        onClick={() => setShipping(opt.id)}
+                        onClick={() => { passo(`Etapa:frete_${opt.id}`); setShipping(opt.id); }}
                         className={`flex items-center justify-between gap-3 rounded-xl border-2 px-3.5 py-3 text-left transition-colors ${
                           active ? "border-brand bg-brand-soft" : "border-border bg-background"
                         }`}
