@@ -265,6 +265,26 @@ function CheckoutPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // Aviso fixo de endereço: aparece no primeiro toque/rolagem da pessoa
+  // e só some depois que o endereço é salvo (ela não consegue dispensá-lo).
+  const [avisoEndereco, setAvisoEndereco] = useState(false);
+  useEffect(() => {
+    if (saved || placed) return;
+    const ativar = () => {
+      setAvisoEndereco((v) => {
+        if (!v) passo("Etapa:aviso_endereco_mostrado");
+        return true;
+      });
+    };
+    window.addEventListener("touchstart", ativar, { passive: true });
+    window.addEventListener("wheel", ativar, { passive: true });
+    return () => {
+      window.removeEventListener("touchstart", ativar);
+      window.removeEventListener("wheel", ativar);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [saved, placed]);
+
   // Gera a imagem do QR Code do copia e cola (só no navegador).
   useEffect(() => {
     if (!pixCode) {
@@ -1143,6 +1163,36 @@ function CheckoutPage() {
           </div>
         </footer>
       </div>
+
+      {/* AVISO FIXO: preencher endereço (não pode ser dispensado) */}
+      {avisoEndereco && !saved && !placed && !addressOpen && (
+        <div className="fixed inset-0 z-[250] flex items-center justify-center bg-black/55 px-6">
+          <div className="w-full max-w-sm rounded-2xl bg-background p-6 text-center shadow-2xl">
+            <div className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-teal-soft text-teal-strong">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z" />
+                <circle cx="12" cy="10" r="3" />
+              </svg>
+            </div>
+            <h2 className="mt-4 text-[17px] font-bold leading-snug">
+              Preencha agora as informações do seu endereço para receber a sua compra
+            </h2>
+            <p className="mt-2 text-[13px] text-muted-foreground">
+              Leva menos de 1 minuto e é só preencher uma vez.
+            </p>
+            <button
+              onClick={() => {
+                passo("Etapa:aviso_endereco_clicado");
+                passo("Etapa:endereco_aberto");
+                setAddressOpen(true);
+              }}
+              className="mt-5 w-full rounded-full bg-success py-3.5 text-[15px] font-bold text-white shadow-lg"
+            >
+              Preencher endereço
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* TELA DE ENDEREÇO */}
       {addressOpen && (

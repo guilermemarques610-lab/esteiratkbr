@@ -330,6 +330,8 @@ function AdminOverview() {
   // Passo a passo do checkout: onde cada pessoa parou, campo por campo.
   const PASSO_LABEL: [string, string][] = [
     ["Etapa:checkout_aberto", "Abriram o checkout"],
+    ["Etapa:aviso_endereco_mostrado", "Viram o aviso de endereço"],
+    ["Etapa:aviso_endereco_clicado", "Tocaram em Preencher endereço"],
     ["Etapa:endereco_aberto", "Abriram o formulário de endereço"],
     ["Campo:nome", "Escreveram o nome"],
     ["Campo:telefone", "Escreveram o telefone"],
