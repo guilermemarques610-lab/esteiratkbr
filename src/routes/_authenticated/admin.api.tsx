@@ -10,6 +10,7 @@ import {
   testarSpeedpag,
   type TesteSpeedpag,
 } from "@/lib/speedpag.functions";
+import { KeyRound, Radio, ShieldCheck, Zap } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/admin/api")({
   head: () => ({
@@ -22,6 +23,8 @@ export const Route = createFileRoute("/_authenticated/admin/api")({
       { name: "robots", content: "noindex" },
       { property: "og:title", content: "Speed Pag" },
       { property: "og:description", content: "Configure o Pix real da loja com a Speed Pag." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: AdminSpeedpag,
@@ -125,18 +128,23 @@ function AdminSpeedpag() {
   const ativa = Boolean(data?.ativa);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
+      <section>
+        <p className="text-[11px] font-bold uppercase text-brand">Integração financeira</p>
+        <h1 className="mt-1 font-display text-2xl font-bold sm:text-3xl">Speed Pag</h1>
+        <p className="mt-1 max-w-2xl text-[13px] text-muted-foreground">Gerencie as credenciais, o recebimento de avisos e o Pix real do checkout.</p>
+      </section>
       <section className="admin-card p-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h2 className="text-base font-bold">Speed Pag — Pix da loja</h2>
+            <div className="flex items-center gap-2"><Zap className="size-4 text-brand" /><h2 className="text-base font-bold">Pix da loja</h2></div>
             <p className="mt-1 max-w-2xl text-[13px] text-muted-foreground">
               Esta aba é só da Speed Pag. Cole a chave pública e a chave secreta (elas ficam no menu
               Integrações da sua conta Speed Pag), teste a conexão e ligue o Pix real do checkout.
             </p>
           </div>
           <span
-            className={`rounded-full px-3 py-1 text-[11px] font-bold ${
+            className={`rounded-md px-3 py-1 text-[11px] font-bold ${
               ativa
                 ? "bg-emerald-500/20 text-emerald-300"
                 : "bg-muted text-muted-foreground"
@@ -146,8 +154,8 @@ function AdminSpeedpag() {
           </span>
         </div>
 
-        <div className="mt-4 rounded-xl border border-border bg-muted/30 p-4 text-[13px]">
-          <p className="font-semibold">Aviso de pagamento (postback)</p>
+        <div className="mt-5 rounded-lg border border-border bg-muted/30 p-4 text-[13px]">
+          <p className="flex items-center gap-2 font-semibold"><Radio className="size-4 text-success" />Aviso de pagamento</p>
           <p className="mt-1 text-muted-foreground">
             Cole este endereço no campo de postback da Speed Pag. Assim que o cliente paga, o pedido
             é confirmado sozinho, os e-mails entram na fila e a compra é enviada ao TikTok.
@@ -159,7 +167,7 @@ function AdminSpeedpag() {
             <button
               type="button"
               onClick={() => setForm({ ...form, webhookUrl: webhookPadrao })}
-              className="rounded-full border border-border px-3 py-1.5 text-[12px] font-semibold"
+               className="rounded-lg border border-border px-3 py-1.5 text-[12px] font-semibold"
             >
               Usar este endereço
             </button>
@@ -248,7 +256,7 @@ function AdminSpeedpag() {
             <button
               type="submit"
               disabled={salvar.isPending}
-              className="rounded-full bg-brand px-5 py-2.5 text-[14px] font-bold text-brand-foreground disabled:opacity-60"
+              className="rounded-lg bg-brand px-5 py-2.5 text-[14px] font-bold text-brand-foreground disabled:opacity-60"
             >
               {salvar.isPending ? "Salvando..." : "Salvar chaves"}
             </button>
@@ -256,7 +264,7 @@ function AdminSpeedpag() {
               type="button"
               disabled={testar.isPending || !data?.temChaveSecreta}
               onClick={() => testar.mutate()}
-              className="rounded-full border border-border px-5 py-2.5 text-[14px] font-semibold disabled:opacity-50"
+              className="rounded-lg border border-border px-5 py-2.5 text-[14px] font-semibold disabled:opacity-50"
             >
               {testar.isPending ? "Testando..." : "Testar conexão"}
             </button>
@@ -265,7 +273,7 @@ function AdminSpeedpag() {
                 type="button"
                 disabled={ativar.isPending}
                 onClick={() => ativar.mutate(!ativa)}
-                className={`rounded-full px-5 py-2.5 text-[14px] font-bold disabled:opacity-60 ${
+                className={`rounded-lg px-5 py-2.5 text-[14px] font-bold disabled:opacity-60 ${
                   ativa ? "bg-muted text-foreground" : "bg-emerald-500/20 text-emerald-300"
                 }`}
               >
@@ -277,7 +285,7 @@ function AdminSpeedpag() {
                 type="button"
                 disabled={remover.isPending}
                 onClick={() => remover.mutate()}
-                className="rounded-full border border-border px-5 py-2.5 text-[14px] font-semibold text-muted-foreground disabled:opacity-60"
+                className="rounded-lg border border-border px-5 py-2.5 text-[14px] font-semibold text-muted-foreground disabled:opacity-60"
               >
                 Remover chaves
               </button>
@@ -292,7 +300,7 @@ function AdminSpeedpag() {
             teste.ok ? "border-emerald-500/40" : "border-destructive/40"
           }`}
         >
-          <h2 className="text-base font-bold">
+           <h2 className="flex items-center gap-2 text-base font-bold"><ShieldCheck className="size-4" />
             {teste.ok ? "Conexão aprovada" : "Conexão não aprovada"}
           </h2>
           <p className="mt-1 text-[13px] text-muted-foreground">{teste.mensagem}</p>
@@ -325,9 +333,7 @@ function AdminSpeedpag() {
       )}
 
       <section className="admin-card p-5 text-[13px] text-muted-foreground">
-        <h2 className="text-sm font-bold uppercase tracking-wide text-muted-foreground">
-          Como funciona
-        </h2>
+        <h2 className="flex items-center gap-2 font-display text-base font-bold"><KeyRound className="size-4 text-brand" />Como funciona</h2>
         <ol className="mt-2 list-decimal space-y-1 pl-5">
           <li>Cole as duas chaves e salve.</li>
           <li>Clique em “Testar conexão” — a Speed Pag confirma a conta e se o Pix está liberado.</li>

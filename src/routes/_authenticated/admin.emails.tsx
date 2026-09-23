@@ -5,8 +5,17 @@ import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { currency } from "@/data/products";
 import { markOrderPaid, runEmailQueue, saveTracking } from "@/lib/orders.functions";
+import { Mail, PackageCheck, Send } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/admin/emails")({
+  head: () => ({ meta: [
+    { title: "E-mails e rastreio | Mania De Enxoval" },
+    { name: "description", content: "Mensagens automáticas, fila de envios e rastreio dos pedidos da loja." },
+    { property: "og:title", content: "E-mails e rastreio | Mania De Enxoval" },
+    { property: "og:description", content: "Gerencie mensagens automáticas e rastreio dos pedidos." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+  ] }),
   component: AdminEmails,
 });
 
@@ -155,15 +164,18 @@ function AdminEmails() {
   });
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
+      <section>
+        <p className="text-[11px] font-bold uppercase text-brand">Relacionamento pós-venda</p>
+        <h1 className="mt-1 font-display text-2xl font-bold sm:text-3xl">E-mails e rastreio</h1>
+        <p className="mt-1 max-w-2xl text-[13px] text-muted-foreground">Organize mensagens automáticas, acompanhe a fila e atualize cada pedido.</p>
+      </section>
       {aviso && (
         <p className="rounded-xl border border-brand bg-brand/5 p-3 text-[13px]">{aviso}</p>
       )}
 
       <section>
-        <h2 className="text-sm font-bold uppercase tracking-wide text-muted-foreground">
-          Mensagens automáticas depois do pagamento
-        </h2>
+        <h2 className="flex items-center gap-2 font-display text-lg font-bold"><Mail className="size-4 text-brand" />Mensagens automáticas</h2>
         <p className="mt-1 text-[12px] text-muted-foreground">
           Cada mensagem sai depois do tempo que você definir, contando do momento em que o
           pagamento é confirmado. Use os campos:{" "}
@@ -184,14 +196,12 @@ function AdminEmails() {
 
       <section>
         <div className="flex items-center justify-between gap-3">
-          <h2 className="text-sm font-bold uppercase tracking-wide text-muted-foreground">
-            Fila de envios
-          </h2>
+          <h2 className="flex items-center gap-2 font-display text-lg font-bold"><Send className="size-4 text-brand" />Fila de envios</h2>
           <button
             type="button"
             onClick={() => disparar.mutate()}
             disabled={disparar.isPending}
-            className="rounded-full bg-brand px-3 py-1.5 text-[12px] font-bold text-brand-foreground disabled:opacity-60"
+            className="rounded-lg bg-brand px-3 py-2 text-[12px] font-bold text-brand-foreground disabled:opacity-60"
           >
             {disparar.isPending ? "Enviando..." : "Enviar agora os vencidos"}
           </button>
@@ -234,9 +244,7 @@ function AdminEmails() {
       </section>
 
       <section>
-        <h2 className="text-sm font-bold uppercase tracking-wide text-muted-foreground">
-          Pedidos, pagamento e código de rastreio
-        </h2>
+        <h2 className="flex items-center gap-2 font-display text-lg font-bold"><PackageCheck className="size-4 text-brand" />Pedidos e rastreio</h2>
         <div className="mt-3 space-y-3">
           {(orders.data ?? []).map((order) => (
             <OrderCard
@@ -312,7 +320,7 @@ function TemplateCard({
         type="button"
         onClick={() => onSave(draft)}
         disabled={saving}
-        className="mt-2 rounded-full bg-brand px-4 py-2 text-[12px] font-bold text-brand-foreground disabled:opacity-60"
+        className="mt-2 rounded-lg bg-brand px-4 py-2 text-[12px] font-bold text-brand-foreground disabled:opacity-60"
       >
         Salvar mensagem
       </button>
@@ -356,7 +364,7 @@ function OrderCard({
             type="button"
             onClick={onPay}
             disabled={busy}
-            className="rounded-full bg-brand px-3 py-1.5 text-[12px] font-bold text-brand-foreground disabled:opacity-60"
+            className="rounded-lg bg-brand px-3 py-1.5 text-[12px] font-bold text-brand-foreground disabled:opacity-60"
           >
             Confirmar pagamento
           </button>
@@ -379,7 +387,7 @@ function OrderCard({
           type="button"
           onClick={() => onTrack(code, url)}
           disabled={busy}
-          className="rounded-full border border-border px-4 py-2 text-[12px] font-bold disabled:opacity-60"
+          className="rounded-lg border border-border px-4 py-2 text-[12px] font-bold disabled:opacity-60"
         >
           Salvar rastreio
         </button>

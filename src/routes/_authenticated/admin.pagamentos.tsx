@@ -3,8 +3,17 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { TikTokPixelCard } from "@/components/admin/TikTokPixelCard";
+import { CreditCard, ShieldCheck } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/admin/pagamentos")({
+  head: () => ({ meta: [
+    { title: "Checkout e Pix | Mania De Enxoval" },
+    { name: "description", content: "Configurações do checkout, rastreamento e plataformas de pagamento da loja." },
+    { property: "og:title", content: "Checkout e Pix | Mania De Enxoval" },
+    { property: "og:description", content: "Configurações do checkout e pagamentos da loja." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+  ] }),
   component: AdminPagamentos,
 });
 
@@ -104,11 +113,16 @@ function AdminPagamentos() {
   const list = providers.data ?? [];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
+      <section>
+        <p className="text-[11px] font-bold uppercase text-brand">Conversão e pagamentos</p>
+        <h1 className="mt-1 font-display text-2xl font-bold sm:text-3xl">Checkout e Pix</h1>
+        <p className="mt-1 max-w-2xl text-[13px] text-muted-foreground">Controle o rastreamento de vendas e as formas de pagamento oferecidas na loja.</p>
+      </section>
       <TikTokPixelCard />
 
       <section className="admin-card p-5">
-        <h2 className="text-base font-bold">Como o checkout está hoje</h2>
+        <div className="flex items-center gap-2"><ShieldCheck className="size-4 text-success" /><h2 className="text-base font-bold">Como o checkout está hoje</h2></div>
         <ul className="mt-2 space-y-1 text-[13px] text-muted-foreground">
           <li>• Pix é a única forma de pagamento liberada.</li>
           <li>• Cartão e boleto aparecem, mas mostram o aviso de promoção só no Pix.</li>
@@ -117,7 +131,7 @@ function AdminPagamentos() {
       </section>
 
       <section className="admin-card p-5">
-        <h2 className="text-base font-bold">Cadastrar plataforma de Pix</h2>
+        <div className="flex items-center gap-2"><CreditCard className="size-4 text-brand" /><h2 className="text-base font-bold">Cadastrar plataforma de Pix</h2></div>
         <p className="mt-1 text-[13px] text-muted-foreground">
           Cadastre aqui a plataforma que vai gerar os Pix. Quando você escolher qual usar, eu ligo o
           checkout nela para gerar o QR Code de verdade.
@@ -189,7 +203,7 @@ function AdminPagamentos() {
             <button
               type="submit"
               disabled={save.isPending}
-              className="rounded-full bg-brand px-5 py-2.5 text-[14px] font-bold text-brand-foreground disabled:opacity-70"
+              className="rounded-lg bg-brand px-5 py-2.5 text-[14px] font-bold text-brand-foreground disabled:opacity-70"
             >
               {save.isPending ? "Salvando..." : "Salvar plataforma"}
             </button>
@@ -198,11 +212,11 @@ function AdminPagamentos() {
       </section>
 
       <section>
-        <h2 className="text-sm font-bold uppercase tracking-wide text-muted-foreground">
+        <h2 className="font-display text-lg font-bold">
           Plataformas cadastradas
         </h2>
         {list.length === 0 ? (
-          <p className="mt-3 rounded-2xl border border-dashed border-border p-6 text-center text-[13px] text-muted-foreground">
+             <p className="mt-3 rounded-lg border border-dashed border-border p-6 text-center text-[13px] text-muted-foreground">
             Nenhuma plataforma cadastrada ainda.
           </p>
         ) : (
