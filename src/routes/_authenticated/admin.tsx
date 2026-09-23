@@ -26,6 +26,8 @@ export const Route = createFileRoute("/_authenticated/admin")({
       { name: "robots", content: "noindex" },
       { property: "og:title", content: "Painel da loja" },
       { property: "og:description", content: "Acompanhe visitantes, Pix gerados e pagamentos." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: AdminLayout,

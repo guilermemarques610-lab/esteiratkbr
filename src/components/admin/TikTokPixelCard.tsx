@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useTrackingSettings } from "@/components/Tracking";
 import { isPixelReady, trackClickButton } from "@/lib/tiktok";
 import { getTikTokTokenStatus, saveTikTokServerSettings } from "@/lib/tracking.functions";
+import { RadioTower } from "lucide-react";
 
 const EVENTS = [
   { name: "Pageview", when: "Sempre que alguém abre qualquer página da loja" },
@@ -81,7 +82,7 @@ export function TikTokPixelCard() {
 
   return (
     <section className="admin-card p-5">
-      <h2 className="text-base font-bold">Pixel do TikTok Ads</h2>
+      <div className="flex items-center gap-2"><RadioTower className="size-4 text-brand" /><h2 className="text-base font-bold">Pixel do TikTok Ads</h2></div>
       <p className="mt-1 text-[13px] text-muted-foreground">
         Cole aqui o ID do seu pixel. A loja passa a enviar todos os eventos de venda para o TikTok,
         do primeiro clique até o pagamento.
@@ -192,7 +193,7 @@ export function TikTokPixelCard() {
           <button
             type="submit"
             disabled={save.isPending}
-            className="rounded-full bg-brand px-5 py-2.5 text-[13px] font-bold text-brand-foreground disabled:opacity-60"
+            className="rounded-lg bg-brand px-5 py-2.5 text-[13px] font-bold text-brand-foreground disabled:opacity-60"
           >
             {save.isPending ? "Salvando..." : "Salvar pixel"}
           </button>
@@ -207,7 +208,7 @@ export function TikTokPixelCard() {
                   : "O pixel ainda não carregou nesta página. Salve o ID e recarregue o painel.",
               );
             }}
-            className="rounded-full border border-border px-5 py-2.5 text-[13px] font-semibold"
+            className="rounded-lg border border-border px-5 py-2.5 text-[13px] font-semibold"
           >
             Enviar evento de teste
           </button>
