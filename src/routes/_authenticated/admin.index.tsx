@@ -519,7 +519,7 @@ function AdminOverview() {
               </div>
             </div>
 
-            <div className="grid gap-4 lg:grid-cols-2">
+            <div className="min-w-0 grid gap-4 lg:grid-cols-2">
               <Panel title="Onde eles pararam" hint="Última etapa que cada visitante viu">
                 {abandono.map((a) => (
                   <Row key={a.label} label={a.label} value={`${a.value} (${pct(a.value, total)})`} />
@@ -712,7 +712,7 @@ function Panel({
   children: React.ReactNode;
 }) {
   return (
-    <div className="rounded-lg border border-border bg-muted/20 p-4">
+    <div className="min-w-0 overflow-hidden rounded-lg border border-border bg-muted/20 p-4">
       <p className="text-[13px] font-bold">{title}</p>
       <p className="text-[11px] text-muted-foreground">{hint}</p>
       <div className="mt-2 space-y-1">{children}</div>
@@ -722,9 +722,9 @@ function Panel({
 
 function Row({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex items-baseline justify-between gap-3 border-t border-border/60 pt-1 text-[12px] first:border-0 first:pt-0">
-      <span className="truncate text-muted-foreground">{label}</span>
-      <span className="shrink-0 font-semibold tabular-nums">{value}</span>
+    <div className="flex min-w-0 items-start justify-between gap-3 border-t border-border/60 pt-1 text-[12px] first:border-0 first:pt-0">
+      <span className="min-w-0 break-words text-muted-foreground">{label}</span>
+      <span className="max-w-[58%] shrink-0 break-words text-right font-semibold tabular-nums">{value}</span>
     </div>
   );
 }
