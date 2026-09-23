@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
+import { Activity, Banknote, CheckCircle2, Clock3, Eye, ReceiptText, ShoppingBag, Users } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { currency } from "@/data/products";
 
@@ -385,23 +386,57 @@ function AdminOverview() {
   const origens = [...origensMap.values()].sort((a, b) => b.gerados - a.gerados);
 
   return (
-    <div className="space-y-6">
-      <section>
-        <h2 className="text-sm font-bold uppercase tracking-wide text-muted-foreground">
-          Pessoas na loja agora
-        </h2>
-        <p className="mt-1 text-3xl font-bold">
-          {online.length} <span className="text-base font-semibold text-muted-foreground">online</span>
-        </p>
-        <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+    <div className="space-y-8">
+      <section className="flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between">
+        <div>
+          <p className="text-[11px] font-bold uppercase text-brand">Desempenho da loja</p>
+          <h1 className="mt-1 font-display text-2xl font-bold sm:text-3xl">Sua operação em um só lugar</h1>
+          <p className="mt-1 text-[13px] text-muted-foreground">Vendas, visitantes e pontos de abandono atualizados automaticamente.</p>
+        </div>
+        <div className="inline-flex w-full gap-1 overflow-x-auto rounded-lg border border-border bg-background p-1 sm:w-auto">
+          {PERIODS.map((p) => (
+            <button
+              key={p.id}
+              type="button"
+              onClick={() => setPeriod(p.id)}
+              className={`h-9 shrink-0 rounded-md px-3 text-[11px] font-bold transition-colors ${period === p.id ? "bg-foreground text-background" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}
+            >
+              {p.label}
+            </button>
+          ))}
+        </div>
+      </section>
+
+      <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-6">
+        <MetricCard icon={Users} title="Visitantes" value={String(total)} hint={periodLabel} />
+        <MetricCard icon={ShoppingBag} title="Chegaram ao checkout" value={String(chegouCheckout)} hint={`${pct(chegouCheckout, total)} das visitas`} />
+        <MetricCard icon={ReceiptText} title="Pix gerados" value={String(pedidosPeriodo.length)} hint={periodLabel} />
+        <MetricCard icon={CheckCircle2} title="Pix pagos" value={String(pagosPeriodo.length)} hint={`${conversaoPeriodo}% dos gerados`} success />
+        <MetricCard icon={Banknote} title="Faturamento" value={currency(faturamentoPeriodo)} hint={`Recebido ${periodLabel.toLowerCase()}`} success />
+        <MetricCard icon={Activity} title="Conversão da loja" value={pct(pagosPeriodo.length, total)} hint="Pagos ÷ visitantes" />
+      </section>
+
+      <section className="grid gap-5 xl:grid-cols-[1.35fr_1fr]">
+        <div className="admin-card p-5 sm:p-6">
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <div className="flex items-center gap-2">
+                <span className="relative flex size-2.5"><span className="absolute inline-flex size-full animate-ping rounded-full bg-success opacity-50" /><span className="relative inline-flex size-2.5 rounded-full bg-success" /></span>
+                <h2 className="font-display text-lg font-bold">Pessoas online agora</h2>
+              </div>
+              <p className="mt-1 text-[12px] text-muted-foreground">Atualiza a cada 8 segundos</p>
+            </div>
+            <p className="text-4xl font-bold tabular-nums">{online.length}</p>
+          </div>
+          <div className="mt-5 grid gap-2 sm:grid-cols-2">
           {STAGES.map((stage) => {
             const people = online.filter((p) => p.stage === stage.id);
             const hot = stage.id === "checkout" || stage.id === "pagamento";
             return (
               <div
                 key={stage.id}
-                className={`rounded-xl border p-3 ${
-                  people.length > 0 && hot ? "border-brand bg-brand/5" : "border-border bg-background"
+                className={`rounded-lg border p-3 ${
+                  people.length > 0 && hot ? "border-brand/50 bg-brand/10" : "border-border bg-muted/25"
                 }`}
               >
                 <p className="flex items-center gap-2 text-[13px] font-semibold">
@@ -410,37 +445,33 @@ function AdminOverview() {
                   />
                   {stage.label}
                 </p>
-                <p className="mt-1 text-2xl font-bold">{people.length}</p>
+                <p className="mt-2 text-2xl font-bold tabular-nums">{people.length}</p>
                 <p className="text-[11px] text-muted-foreground">{stage.hint}</p>
               </div>
             );
           })}
+          </div>
+        </div>
+
+        <div className="admin-card p-5 sm:p-6">
+          <div className="flex items-center gap-2"><Clock3 className="size-4 text-brand" /><h2 className="font-display text-lg font-bold">Qualidade das visitas</h2></div>
+          <p className="mt-1 text-[12px] text-muted-foreground">Comportamento no período selecionado</p>
+          <div className="mt-5 grid grid-cols-2 gap-3">
+            <CompactStat label="Tempo médio" value={tempo(tempoMedio)} />
+            <CompactStat label="Rolagem média" value={`${Math.round(rolagemMedia)}%`} />
+            <CompactStat label="Saída rápida" value={pct(rejeicao, total)} />
+            <CompactStat label="Ticket médio" value={currency(ticketMedio)} />
+          </div>
         </div>
       </section>
 
-      <section className="rounded-2xl border border-border bg-background/60 p-4">
+      <section className="admin-card p-4 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 className="text-sm font-bold uppercase tracking-wide text-muted-foreground">
-              Analytics da loja
-            </h2>
+            <h2 className="font-display text-lg font-bold">Jornada dos visitantes</h2>
             <p className="text-[12px] text-muted-foreground">
               Quem entrou, até onde olhou, quanto tempo ficou e onde desistiu.
             </p>
-          </div>
-          <div className="flex gap-1 rounded-full bg-muted p-1">
-            {PERIODS.map((p) => (
-              <button
-                key={p.id}
-                type="button"
-                onClick={() => setPeriod(p.id)}
-                className={`rounded-full px-3 py-1.5 text-[12px] font-semibold transition-colors ${
-                  period === p.id ? "bg-brand text-white" : "text-muted-foreground hover:text-foreground"
-                }`}
-              >
-                {p.label}
-              </button>
-            ))}
           </div>
         </div>
 
@@ -452,29 +483,14 @@ function AdminOverview() {
           </p>
         ) : (
           <div className="mt-4 space-y-5">
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-              <Card title="Visitantes" value={String(total)} hint="Pessoas diferentes" />
-              <Card title="Tempo médio na loja" value={tempo(tempoMedio)} hint="Tempo com a página aberta" />
-              <Card
-                title="Rolagem média"
-                value={`${Math.round(rolagemMedia)}%`}
-                hint="Quanto da página eles veem"
-              />
-              <Card
-                title="Saem na hora"
-                value={pct(rejeicao, total)}
-                hint={`${rejeicao} saíram em menos de 10s`}
-              />
-            </div>
-
             <div>
-              <h3 className="text-[13px] font-bold">Caminho até a compra</h3>
+              <h3 className="font-display text-sm font-bold">Caminho até a compra</h3>
               <div className="mt-2 space-y-2">
                 {funil.map((step, i) => {
                   const anterior = i > 0 ? funil[i - 1]!.value : step.value;
                   const perdeu = Math.max(anterior - step.value, 0);
                   return (
-                    <div key={step.label} className="rounded-xl border border-border bg-background p-3">
+                    <div key={step.label} className="rounded-lg border border-border bg-muted/20 p-3">
                       <div className="flex items-baseline justify-between gap-2">
                         <p className="text-[13px] font-semibold">{step.label}</p>
                         <p className="text-[13px] font-bold tabular-nums">
@@ -583,33 +599,19 @@ function AdminOverview() {
         )}
       </section>
 
-      <section>
-        <h2 className="text-sm font-bold uppercase tracking-wide text-muted-foreground">
-          Dinheiro — {periodLabel.toLowerCase()}
-        </h2>
-        <div className="mt-2 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-          <Card title="Pix gerados" value={String(pedidosPeriodo.length)} hint={periodLabel} />
-          <Card title="Pix pagos" value={String(pagosPeriodo.length)} hint={`Pagos ${periodLabel.toLowerCase()}`} />
-          <Card title="Faturamento" value={currency(faturamentoPeriodo)} hint={`Recebido ${periodLabel.toLowerCase()}`} />
-          <Card title="Conversão" value={`${conversaoPeriodo}%`} hint="Pagos ÷ Pix gerados" />
-          <Card title="Ticket médio" value={currency(ticketMedio)} hint="Valor médio por venda paga" />
-        </div>
-      </section>
-
-
-      <section>
-        <h2 className="text-sm font-bold uppercase tracking-wide text-muted-foreground">
-          De onde vêm seus Pix
-        </h2>
+      <section className="admin-card overflow-hidden">
+        <div className="border-b border-border p-5">
+          <h2 className="font-display text-lg font-bold">Campanhas que geram vendas</h2>
         <p className="mt-1 text-[12px] text-muted-foreground">
-          Origem do clique guardada junto com cada pedido (campanha e anúncio do TikTok).
+          Compare visitas, Pix gerados, pagamentos e faturamento por origem.
         </p>
+        </div>
         {origens.length === 0 ? (
           <p className="mt-3 rounded-xl border border-dashed border-border p-6 text-center text-[13px] text-muted-foreground">
             Ainda sem pedidos com origem registrada.
           </p>
         ) : (
-          <div className="mt-3 overflow-hidden rounded-xl border border-border bg-background">
+          <div className="overflow-x-auto">
             <table className="w-full text-left text-[13px]">
               <thead className="bg-muted/60 text-[11px] uppercase text-muted-foreground">
                 <tr>
@@ -639,17 +641,15 @@ function AdminOverview() {
         )}
       </section>
 
-      <section>
-        <h2 className="text-sm font-bold uppercase tracking-wide text-muted-foreground">
-          Últimos Pix gerados — {periodLabel.toLowerCase()}
-        </h2>
+      <section className="admin-card overflow-hidden">
+        <div className="border-b border-border p-5"><h2 className="font-display text-lg font-bold">Últimos Pix gerados</h2><p className="mt-1 text-[12px] text-muted-foreground">Pedidos de {periodLabel.toLowerCase()}, do mais recente para o mais antigo.</p></div>
         {pedidosPeriodo.length === 0 ? (
 
           <p className="mt-3 rounded-xl border border-dashed border-border p-6 text-center text-[13px] text-muted-foreground">
             Nenhum Pix gerado ainda. Assim que alguém finalizar o pedido, aparece aqui.
           </p>
         ) : (
-          <div className="mt-3 overflow-hidden rounded-xl border border-border bg-background">
+          <div className="overflow-x-auto">
             <table className="w-full text-left text-[13px]">
               <thead className="bg-muted/60 text-[11px] uppercase text-muted-foreground">
                 <tr>
@@ -689,14 +689,17 @@ function AdminOverview() {
   );
 }
 
-function Card({ title, value, hint }: { title: string; value: string; hint: string }) {
+function MetricCard({ icon: Icon, title, value, hint, success = false }: { icon: typeof Eye; title: string; value: string; hint: string; success?: boolean }) {
   return (
-    <div className="admin-card p-3">
-      <p className="text-[11px] font-semibold uppercase text-muted-foreground">{title}</p>
-      <p className="mt-1 text-2xl font-bold">{value}</p>
-      <p className="text-[11px] text-muted-foreground">{hint}</p>
+    <div className="admin-card flex min-h-32 flex-col justify-between p-4">
+      <div className="flex items-start justify-between gap-2"><p className="text-[11px] font-bold uppercase text-muted-foreground">{title}</p><Icon className={`size-4 ${success ? "text-success" : "text-brand"}`} /></div>
+      <div className="mt-4"><p className="text-xl font-bold tabular-nums xl:text-2xl">{value}</p><p className="mt-1 text-[10px] text-muted-foreground">{hint}</p></div>
     </div>
   );
+}
+
+function CompactStat({ label, value }: { label: string; value: string }) {
+  return <div className="rounded-lg border border-border bg-muted/20 p-3"><p className="text-[10px] font-bold uppercase text-muted-foreground">{label}</p><p className="mt-2 text-lg font-bold tabular-nums">{value}</p></div>;
 }
 
 function Panel({
@@ -709,7 +712,7 @@ function Panel({
   children: React.ReactNode;
 }) {
   return (
-    <div className="rounded-xl border border-border bg-background p-3">
+    <div className="rounded-lg border border-border bg-muted/20 p-4">
       <p className="text-[13px] font-bold">{title}</p>
       <p className="text-[11px] text-muted-foreground">{hint}</p>
       <div className="mt-2 space-y-1">{children}</div>
