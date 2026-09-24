@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { Activity, Banknote, CheckCircle2, Clock3, Eye, ReceiptText, ShoppingBag, Users } from "lucide-react";
+import { Activity, Banknote, Bot, CheckCircle2, Clock3, Eye, Globe, ReceiptText, ShoppingBag, Users } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { currency } from "@/data/products";
 
@@ -156,14 +156,12 @@ function AdminOverview() {
     queryFn: async (): Promise<SessionRow[]> => {
       const { data, error } = await supabase
         .from("analytics_sessions")
-        .select(
-          "session_id, created_at, last_seen, entry_path, referrer, utm_source, utm_campaign, utm_content, ttclid, device, max_stage, stage_rank, max_scroll, seconds",
-        )
+        .select("*")
         .gte("created_at", since)
         .order("created_at", { ascending: false })
         .limit(5000);
       if (error) throw error;
-      return (data ?? []) as SessionRow[];
+      return (data ?? []) as unknown as SessionRow[];
     },
   });
 
