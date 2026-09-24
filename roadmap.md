@@ -4,4 +4,4 @@
 - [x] Padronizar Visão geral, Checkout e Pix, Speed Pag, E-mails e rastreio
 - [x] Preservar métricas, atualizações em tempo real e todas as ações existentes
 - [x] Validar em computador e celular
-- [ ] Painel "De onde vêm seus visitantes": fonte, país/estado, dispositivo e detecção de bots
+- [x] Painel "De onde vêm seus visitantes": fonte, país/estado, dispositivo e detecção de bots
