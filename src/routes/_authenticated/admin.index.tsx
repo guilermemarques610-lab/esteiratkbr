@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { Activity, Banknote, CheckCircle2, Clock3, Eye, ReceiptText, ShoppingBag, Users } from "lucide-react";
+import { Activity, Banknote, Bot, CheckCircle2, Clock3, Eye, Globe, ReceiptText, ShoppingBag, Users } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { currency } from "@/data/products";
 
@@ -34,7 +34,39 @@ type SessionRow = {
   stage_rank: number;
   max_scroll: number;
   seconds: number;
+  country: string | null;
+  region: string | null;
+  city: string | null;
+  is_bot: boolean | null;
 };
+
+/** Nome amigável da fonte de tráfego da visita. */
+function fonteDaVisita(v: SessionRow): string {
+  const s = (v.utm_source || "").toLowerCase();
+  const ref = (v.referrer || "").toLowerCase();
+  if (v.ttclid || s.includes("tiktok")) return "TikTok Ads";
+  if (/(^|\b)(fb|ig|facebook|instagram|meta)(\b|_)/.test(s) || ref.includes("facebook.") || ref.includes("instagram.") || ref.includes("l.facebook") || ref.includes("lm.facebook"))
+    return "Facebook / Instagram";
+  if (s.includes("google") || ref.includes("google.")) return "Google";
+  if (s.includes("whats") || ref.includes("whatsapp") || ref.includes("wa.me")) return "WhatsApp";
+  if (s.includes("youtube") || ref.includes("youtube.") || ref.includes("youtu.be")) return "YouTube";
+  if (!s && !ref) return "Link direto";
+  if (ref) {
+    try {
+      return new URL(v.referrer as string).hostname.replace(/^www\./, "");
+    } catch {
+      return v.referrer as string;
+    }
+  }
+  return v.utm_source || "Outros";
+}
+
+/** "Cidade - UF (País)" da visita, quando já identificado. */
+function localDaVisita(v: SessionRow): string {
+  const base = [v.city, v.region].filter(Boolean).join(" - ");
+  if (base && v.country) return `${base} (${v.country})`;
+  return base || v.country || "Identificando…";
+}
 type EventRow = { name: string; session_id: string; created_at: string };
 
 const STAGES: { id: string; label: string; hint: string }[] = [
@@ -131,14 +163,12 @@ function AdminOverview() {
     queryFn: async (): Promise<SessionRow[]> => {
       const { data, error } = await supabase
         .from("analytics_sessions")
-        .select(
-          "session_id, created_at, last_seen, entry_path, referrer, utm_source, utm_campaign, utm_content, ttclid, device, max_stage, stage_rank, max_scroll, seconds",
-        )
+        .select("*")
         .gte("created_at", since)
         .order("created_at", { ascending: false })
         .limit(5000);
       if (error) throw error;
-      return (data ?? []) as SessionRow[];
+      return (data ?? []) as unknown as SessionRow[];
     },
   });
 
@@ -300,6 +330,24 @@ function AdminOverview() {
   }
   const origensVisita = [...origemMap.values()].sort((a, b) => b.visitas - a.visitas).slice(0, 10);
 
+  // ── Origem do tráfego: fonte, localização, dispositivo e bots ─────
+  const fonteMap = new Map<
+    string,
+    { fonte: string; visitas: number; bots: number; checkout: number; pix: number }
+  >();
+  for (const v of visitas) {
+    const fonte = fonteDaVisita(v);
+    const atual = fonteMap.get(fonte) ?? { fonte, visitas: 0, bots: 0, checkout: 0, pix: 0 };
+    atual.visitas += 1;
+    if (v.is_bot) atual.bots += 1;
+    if (v.stage_rank >= 3) atual.checkout += 1;
+    if (v.stage_rank >= 4) atual.pix += 1;
+    fonteMap.set(fonte, atual);
+  }
+  const fontes = [...fonteMap.values()].sort((a, b) => b.visitas - a.visitas);
+  const totalBots = visitas.filter((v) => v.is_bot).length;
+  const ultimasVisitas = visitas.slice(0, 12);
+
   // Aparelhos
   const deviceMap = new Map<string, number>();
   for (const v of visitas) {
@@ -414,6 +462,95 @@ function AdminOverview() {
         <MetricCard icon={CheckCircle2} title="Pix pagos" value={String(pagosPeriodo.length)} hint={`${conversaoPeriodo}% dos gerados`} success />
         <MetricCard icon={Banknote} title="Faturamento" value={currency(faturamentoPeriodo)} hint={`Recebido ${periodLabel.toLowerCase()}`} success />
         <MetricCard icon={Activity} title="Conversão da loja" value={pct(pagosPeriodo.length, total)} hint="Pagos ÷ visitantes" />
+      </section>
+
+      <section className="admin-card p-4 sm:p-6">
+        <div className="flex items-center gap-2">
+          <Globe className="size-4 text-brand" />
+          <h2 className="font-display text-lg font-bold">De onde vêm seus visitantes</h2>
+        </div>
+        <p className="mt-1 text-[12px] text-muted-foreground">
+          Fonte do clique, localização e dispositivo — {periodLabel.toLowerCase()}.
+        </p>
+
+        {totalBots > 0 && (
+          <p className="mt-3 flex items-start gap-2 rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-[12px] text-amber-200">
+            <Bot className="mt-0.5 size-4 shrink-0" />
+            <span>
+              {totalBots} {totalBots === 1 ? "visita parece ser de robô" : "visitas parecem ser de robôs"}
+              (rastreadores, prévias de link, verificadores). Elas não são clientes reais e
+              explicam parte dos cliques “do nada”.
+            </span>
+          </p>
+        )}
+
+        {total === 0 ? (
+          <p className="mt-4 rounded-xl border border-dashed border-border p-6 text-center text-[13px] text-muted-foreground">
+            Ainda sem visitas neste período.
+          </p>
+        ) : (
+          <div className="mt-4 grid gap-5 xl:grid-cols-[1.15fr_1fr]">
+            <div className="min-w-0">
+              <h3 className="font-display text-sm font-bold">Fontes de tráfego</h3>
+              <div className="mt-2 overflow-x-auto">
+                <table className="w-full min-w-[430px] text-left text-[12px]">
+                  <thead>
+                    <tr className="border-b border-border text-[11px] uppercase text-muted-foreground">
+                      <th className="py-2 pr-3 font-semibold">Fonte</th>
+                      <th className="py-2 pr-3 font-semibold">Visitas</th>
+                      <th className="py-2 pr-3 font-semibold">Checkout</th>
+                      <th className="py-2 font-semibold">Pix</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {fontes.map((f) => (
+                      <tr key={f.fonte} className="border-b border-border/50 last:border-0">
+                        <td className="py-2 pr-3 font-semibold">
+                          {f.fonte}
+                          {f.bots > 0 && (
+                            <span className="ml-2 rounded-full bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-bold text-amber-300">
+                              {f.bots} bot{f.bots > 1 ? "s" : ""}
+                            </span>
+                          )}
+                        </td>
+                        <td className="py-2 pr-3 tabular-nums">{f.visitas}</td>
+                        <td className="py-2 pr-3 tabular-nums">{f.checkout}</td>
+                        <td className="py-2 tabular-nums">{f.pix}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div className="min-w-0">
+              <h3 className="font-display text-sm font-bold">Últimas visitas</h3>
+              <div className="mt-2 space-y-1.5">
+                {ultimasVisitas.map((v) => (
+                  <div
+                    key={v.session_id}
+                    className="flex items-center justify-between gap-3 rounded-lg border border-border bg-muted/20 px-3 py-2"
+                  >
+                    <div className="min-w-0">
+                      <p className="flex flex-wrap items-center gap-1.5 text-[12px] font-semibold">
+                        {hora(v.created_at)} · {fonteDaVisita(v)}
+                        {v.is_bot && (
+                          <span className="rounded-full bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-bold text-amber-300">
+                            Bot
+                          </span>
+                        )}
+                      </p>
+                      <p className="truncate text-[11px] text-muted-foreground">{localDaVisita(v)}</p>
+                    </div>
+                    <span className="shrink-0 rounded-full bg-muted px-2 py-0.5 text-[10px] font-bold text-muted-foreground">
+                      {v.device || "—"}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
       </section>
 
       <section className="grid gap-5 xl:grid-cols-[1.35fr_1fr]">
