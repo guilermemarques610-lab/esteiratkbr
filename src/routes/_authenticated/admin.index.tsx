@@ -345,8 +345,17 @@ function AdminOverview() {
     fonteMap.set(fonte, atual);
   }
   const fontes = [...fonteMap.values()].sort((a, b) => b.visitas - a.visitas);
+  const maxFonte = fontes[0]?.visitas ?? 1;
   const totalBots = visitas.filter((v) => v.is_bot).length;
-  const ultimasVisitas = visitas.slice(0, 12);
+
+  // Locais (cidade - UF / país), agregados
+  const localMap = new Map<string, number>();
+  for (const v of visitas) {
+    const local = localDaVisita(v);
+    localMap.set(local, (localMap.get(local) ?? 0) + 1);
+  }
+  const locais = [...localMap.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8);
+  const maxLocal = locais[0]?.[1] ?? 1;
 
   // Aparelhos
   const deviceMap = new Map<string, number>();
