@@ -60,6 +60,13 @@ function fonteDaVisita(v: SessionRow): string {
   }
   return v.utm_source || "Outros";
 }
+
+/** "Cidade - UF (País)" da visita, quando já identificado. */
+function localDaVisita(v: SessionRow): string {
+  const base = [v.city, v.region].filter(Boolean).join(" - ");
+  if (base && v.country) return `${base} (${v.country})`;
+  return base || v.country || "Identificando…";
+}
 type EventRow = { name: string; session_id: string; created_at: string };
 
 const STAGES: { id: string; label: string; hint: string }[] = [
