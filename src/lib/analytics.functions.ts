@@ -58,9 +58,8 @@ export const recordVisitGeo = createServerFn({ method: "POST" })
     return { sessionId };
   })
   .handler(async ({ data }) => {
-    const { getWebRequest } = await import("@tanstack/react-start/server");
-    const request = getWebRequest();
-    const headers = request.headers;
+    const { getRequest } = await import("@tanstack/react-start/server");
+    const headers = getRequest().headers;
     const ua = headers.get("user-agent") ?? "";
     const isBot = BOT_RE.test(ua);
     const ip =
