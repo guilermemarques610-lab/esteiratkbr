@@ -43,13 +43,17 @@ export type Database = {
       }
       analytics_sessions: {
         Row: {
+          city: string | null
+          country: string | null
           created_at: string
           device: string | null
           entry_path: string | null
+          is_bot: boolean
           last_seen: string
           max_scroll: number
           max_stage: string
           referrer: string | null
+          region: string | null
           seconds: number
           session_id: string
           stage_rank: number
@@ -59,13 +63,17 @@ export type Database = {
           utm_source: string | null
         }
         Insert: {
+          city?: string | null
+          country?: string | null
           created_at?: string
           device?: string | null
           entry_path?: string | null
+          is_bot?: boolean
           last_seen?: string
           max_scroll?: number
           max_stage?: string
           referrer?: string | null
+          region?: string | null
           seconds?: number
           session_id: string
           stage_rank?: number
@@ -75,13 +83,17 @@ export type Database = {
           utm_source?: string | null
         }
         Update: {
+          city?: string | null
+          country?: string | null
           created_at?: string
           device?: string | null
           entry_path?: string | null
+          is_bot?: boolean
           last_seen?: string
           max_scroll?: number
           max_stage?: string
           referrer?: string | null
+          region?: string | null
           seconds?: number
           session_id?: string
           stage_rank?: number
