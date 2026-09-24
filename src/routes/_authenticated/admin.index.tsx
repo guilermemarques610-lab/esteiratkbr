@@ -34,7 +34,32 @@ type SessionRow = {
   stage_rank: number;
   max_scroll: number;
   seconds: number;
+  country: string | null;
+  region: string | null;
+  city: string | null;
+  is_bot: boolean | null;
 };
+
+/** Nome amigável da fonte de tráfego da visita. */
+function fonteDaVisita(v: SessionRow): string {
+  const s = (v.utm_source || "").toLowerCase();
+  const ref = (v.referrer || "").toLowerCase();
+  if (v.ttclid || s.includes("tiktok")) return "TikTok Ads";
+  if (/(^|\b)(fb|ig|facebook|instagram|meta)(\b|_)/.test(s) || ref.includes("facebook.") || ref.includes("instagram.") || ref.includes("l.facebook") || ref.includes("lm.facebook"))
+    return "Facebook / Instagram";
+  if (s.includes("google") || ref.includes("google.")) return "Google";
+  if (s.includes("whats") || ref.includes("whatsapp") || ref.includes("wa.me")) return "WhatsApp";
+  if (s.includes("youtube") || ref.includes("youtube.") || ref.includes("youtu.be")) return "YouTube";
+  if (!s && !ref) return "Link direto";
+  if (ref) {
+    try {
+      return new URL(v.referrer as string).hostname.replace(/^www\./, "");
+    } catch {
+      return v.referrer as string;
+    }
+  }
+  return v.utm_source || "Outros";
+}
 type EventRow = { name: string; session_id: string; created_at: string };
 
 const STAGES: { id: string; label: string; hint: string }[] = [

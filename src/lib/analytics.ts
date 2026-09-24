@@ -110,7 +110,7 @@ export async function logStoreEvent(name: string, value?: number) {
 export function usePresence(stage: Stage) {
   useEffect(() => {
     lastTick = Date.now();
-    void ping(stage);
+    void ping(stage).then(() => recordGeoOnce());
     const timer = window.setInterval(() => void ping(stage), 5_000);
     let scrollTimer: number | null = null;
     const onScroll = () => {
