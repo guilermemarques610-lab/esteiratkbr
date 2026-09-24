@@ -323,6 +323,24 @@ function AdminOverview() {
   }
   const origensVisita = [...origemMap.values()].sort((a, b) => b.visitas - a.visitas).slice(0, 10);
 
+  // ── Origem do tráfego: fonte, localização, dispositivo e bots ─────
+  const fonteMap = new Map<
+    string,
+    { fonte: string; visitas: number; bots: number; checkout: number; pix: number }
+  >();
+  for (const v of visitas) {
+    const fonte = fonteDaVisita(v);
+    const atual = fonteMap.get(fonte) ?? { fonte, visitas: 0, bots: 0, checkout: 0, pix: 0 };
+    atual.visitas += 1;
+    if (v.is_bot) atual.bots += 1;
+    if (v.stage_rank >= 3) atual.checkout += 1;
+    if (v.stage_rank >= 4) atual.pix += 1;
+    fonteMap.set(fonte, atual);
+  }
+  const fontes = [...fonteMap.values()].sort((a, b) => b.visitas - a.visitas);
+  const totalBots = visitas.filter((v) => v.is_bot).length;
+  const ultimasVisitas = visitas.slice(0, 12);
+
   // Aparelhos
   const deviceMap = new Map<string, number>();
   for (const v of visitas) {
