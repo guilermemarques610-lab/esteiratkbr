@@ -1,7 +1,21 @@
 import { useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { readClickIds } from "@/lib/tiktok";
-import { recordStoreEvent } from "@/lib/analytics.functions";
+import { recordStoreEvent, recordVisitGeo } from "@/lib/analytics.functions";
+
+const GEO_KEY = "visitorGeoRecorded";
+
+/** Grava país/estado/dispositivo da visita uma única vez por navegador. */
+async function recordGeoOnce() {
+  if (typeof window === "undefined") return;
+  if (window.localStorage.getItem(GEO_KEY)) return;
+  try {
+    await recordVisitGeo({ data: { sessionId: getSessionId() } });
+    window.localStorage.setItem(GEO_KEY, "1");
+  } catch {
+    /* tenta de novo na próxima visita */
+  }
+}
 
 export type Stage = "produto" | "carrinho" | "checkout" | "pagamento";
 

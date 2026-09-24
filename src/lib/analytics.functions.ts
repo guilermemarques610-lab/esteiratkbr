@@ -46,3 +46,65 @@ export const recordStoreEvent = createServerFn({ method: "POST" })
     if (error) throw error;
     return { ok: true };
   });
+
+const BOT_RE =
+  /bot|crawler|spider|crawling|facebookexternalhit|whatsapp|telegrambot|discordbot|headlesschrome|phantom|pingdom|uptimerobot|site24x7|curl\/|python-requests|axios\//i;
+
+/** Grava país, estado, cidade e se a visita parece robô. Roda uma vez por visitante. */
+export const recordVisitGeo = createServerFn({ method: "POST" })
+  .inputValidator((input: { sessionId?: string }) => {
+    const sessionId = String(input?.sessionId ?? "").slice(0, 100);
+    if (!sessionId) throw new Error("Sessão inválida.");
+    return { sessionId };
+  })
+  .handler(async ({ data }) => {
+    const { getWebRequest } = await import("@tanstack/react-start/server");
+    const request = getWebRequest();
+    const headers = request.headers;
+    const ua = headers.get("user-agent") ?? "";
+    const isBot = BOT_RE.test(ua);
+    const ip =
+      headers.get("cf-connecting-ip") ??
+      headers.get("x-forwarded-for")?.split(",")[0]?.trim() ??
+      "";
+
+    let country = headers.get("cf-ipcountry") ?? "";
+    let region = "";
+    let city = "";
+
+    if (ip && !isBot) {
+      try {
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 4000);
+        const res = await fetch(`https://ipapi.co/${encodeURIComponent(ip)}/json/`, {
+          signal: controller.signal,
+        });
+        clearTimeout(timeout);
+        if (res.ok) {
+          const geo = (await res.json()) as {
+            country_code?: string;
+            region_code?: string;
+            region?: string;
+            city?: string;
+          };
+          country = country || geo.country_code || "";
+          region = (geo.region_code || geo.region || "").slice(0, 60);
+          city = (geo.city || "").slice(0, 80);
+        }
+      } catch {
+        /* sem geo não quebra nada */
+      }
+    }
+
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    await supabaseAdmin
+      .from("analytics_sessions")
+      .update({
+        country: country.slice(0, 8),
+        region,
+        city,
+        is_bot: isBot,
+      } as never)
+      .eq("session_id", data.sessionId);
+    return { ok: true };
+  });
