@@ -13,6 +13,13 @@ export default defineNitroConfig({
           map: null,
         };
       },
+      generateBundle(_options, bundle) {
+        // Also cover the bundler's own _runtime chunk, emitted after renderChunk.
+        for (const chunk of Object.values(bundle)) {
+          if (chunk.type !== "chunk") continue;
+          chunk.code = chunk.code.replace(/import\.meta\.url(?!\s*\|\|)/g, '(import.meta.url || "file:///")');
+        }
+      },
     }],
   },
 });
