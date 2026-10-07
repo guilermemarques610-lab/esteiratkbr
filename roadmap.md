@@ -1,6 +1,6 @@
 # Roadmap
 
-- [ ] Igualar sequência do clique e abertura da loja à referência, sem nome da loja na confirmação
+- [x] Igualar sequência do clique e abertura da loja à referência, sem nome da loja na confirmação
 
 - [x] Redesenhar todo o painel administrativo com identidade clara, acolhedora e profissional
 - [x] Padronizar Visão geral, Checkout e Pix, Speed Pag, E-mails e rastreio
