@@ -1,5 +1,8 @@
 # Roadmap
 
+- [ ] Corrigir falha de abertura no site publicado e destino antigo dos redirecionamentos
+- [ ] Validar abertura e fornecer endereço atual de /verificar
+
 - [x] Igualar sequência do clique e abertura da loja à referência, sem nome da loja na confirmação
 
 - [x] Redesenhar todo o painel administrativo com identidade clara, acolhedora e profissional

@@ -17,7 +17,7 @@ import { useEffect, useState } from "react";
 
 export const CANONICAL_URL =
   (import.meta.env['VITE_CANONICAL_URL'] as string | undefined) ??
-  "https://mania-do-enxoval.lovable.app";
+  "https://manienxoval.lovable.app";
 
 /** Domínios próprios da loja (nunca redirecionar a partir deles). */
 export const OWN_HOSTS = ["creamys.online"];
@@ -66,7 +66,7 @@ export function CanonicalHost() {
     try {
       if (framed) {
         try {
-          window.top!.location.replace(url);
+          if (window.top) window.top.location.replace(url);
         } catch {
           window.location.replace(url);
         }
