@@ -180,12 +180,22 @@ export function ProductPage() {
     setBusy(true);
     const item = colorItem();
     startDirectPurchase(item, qty);
-    await trackInitiateCheckout([
-      { id: item.id, title: item.title, price: product.price, quantity: qty },
-    ]);
+    // A slow/blocked tracking request must never trap a buyer on the offer.
+    let trackingTimer: ReturnType<typeof setTimeout> | undefined;
     try {
+      await Promise.race([
+        trackInitiateCheckout([
+          { id: item.id, title: item.title, price: product.price, quantity: qty },
+        ]).catch(() => {}),
+        new Promise<void>((resolve) => {
+          trackingTimer = setTimeout(resolve, 800);
+        }),
+      ]);
       await navigate({ to: "/checkout", search: (prev) => prev });
     } catch {
+      window.location.assign(`/checkout${window.location.search}`);
+    } finally {
+      if (trackingTimer) clearTimeout(trackingTimer);
       setBusy(false);
     }
   };

@@ -289,7 +289,7 @@ export const product: Product = {
       "date": "Item: Azul",
       "stars": 5,
       "text": "Olá, as toalhas Karsten são maravilhosas, macias e de cores lindas e vibrantes, realmente é enorme e de ótima qualidade, tem uma durabilidade enorme. Eu super recomendo!",
-      "avatar": "/__l5e/assets-v1/c3bcdbb8-4141-4e8c-8bdb-5eaeaa609c50/toalhas-24.jpg",
+      "avatar": "",
       "avatarColor": "oklch(0.7 0.14 350)",
       "photos": [
         "/__l5e/assets-v1/0540010f-18b7-435e-8c65-1705f75b5d43/toalhas-25.webp",
@@ -302,7 +302,7 @@ export const product: Product = {
       "date": "Item: Verde",
       "stars": 5,
       "text": "Muito contente com minha compra. As toalhas são maravilhosas, macias, tecido algodão e realmente tamanho gigante (banhão). A entrega foi super rápida ❤️",
-      "avatar": "/__l5e/assets-v1/9bd93896-7d6b-4a30-a28a-a6b94387bc2f/toalhas-28.jpg",
+      "avatar": "",
       "avatarColor": "oklch(0.7 0.14 307)",
       "photos": [
         "/__l5e/assets-v1/9f157e3a-25b1-4249-8021-e713cbdfa863/toalhas-29.webp",
@@ -315,7 +315,7 @@ export const product: Product = {
       "date": "Item: Lunar",
       "stars": 5,
       "text": "É linda, grande só comprem!",
-      "avatar": "/__l5e/assets-v1/7db8f498-6ca1-4f75-96b4-8020eb620567/toalhas-32.jpg",
+      "avatar": "",
       "avatarColor": "oklch(0.7 0.14 264)",
       "photos": [
         "/__l5e/assets-v1/9a2bff73-0edd-4e04-8c71-cece72e46f41/toalhas-33.webp",
@@ -329,7 +329,7 @@ export const product: Product = {
       "date": "Compras verificadas",
       "stars": 5,
       "text": "Genteeeee, podem comprar sem medo! Elas são perfeitas, exatamente como ela mostra. Comprei na segunda e hoje sexta-feira, já chegou! O preço é super justo. Uma toalha dessas na loja custa R$90,0. Só comprem, vocês não vão se arrepender!",
-      "avatar": "/__l5e/assets-v1/325362e3-e1f8-4672-8a8c-215f79e79aa0/toalhas-37.jpg",
+      "avatar": "",
       "avatarColor": "oklch(0.7 0.14 221)",
       "photos": [
         "/__l5e/assets-v1/cfe746d0-eb49-42bb-aec6-c4b6637b959b/toalhas-38.webp",
@@ -341,7 +341,7 @@ export const product: Product = {
       "date": "Compras verificadas",
       "stars": 5,
       "text": "Perfeição define esta toalha macia, elegante, medidas perfeitas com a descrição. Uma das melhores compras qeu eu realizei aqui na plataforma. ❤️❤️❤️",
-      "avatar": "/__l5e/assets-v1/ac2274ed-b0b9-494a-a3c7-442e8eee0a07/toalhas-40.jpg",
+      "avatar": "",
       "avatarColor": "oklch(0.7 0.14 178)",
       "photos": [
         "/__l5e/assets-v1/dff7a0a5-4b74-41af-9c09-3bb2128b7b72/toalhas-41.webp",
@@ -356,7 +356,7 @@ export const product: Product = {
       "date": "Compras verificadas",
       "stars": 5,
       "text": "Macia, grossa, seca super bem. Tamanho ótimo. Minha nova toalha favorita.",
-      "avatar": "/__l5e/assets-v1/e2a1e798-cba6-4c6f-9992-989ddff71041/toalhas-46.jpg",
+      "avatar": "",
       "avatarColor": "oklch(0.7 0.14 135)",
       "photos": [
         "/__l5e/assets-v1/62ec97c2-d33c-49f1-b100-dce38593eadd/toalhas-47.webp",

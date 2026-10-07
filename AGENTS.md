@@ -10,3 +10,4 @@
 <!-- LOVABLE:END -->
 
 - Scope confirmation-page theme overrides to its wrapper so matching a reference never changes storefront or admin styling.
+- Guard server-bundle import.meta.url before minification because Worker execution may omit it and createRequire otherwise prevents startup.
