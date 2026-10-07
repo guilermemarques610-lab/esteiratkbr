@@ -1,10 +1,10 @@
 # Roadmap
 
-- [ ] Auditar abertura, rolagem, fotos, vídeos, carrinho e checkout; corrigir falhas reproduzidas
-- [ ] Verificar novamente os caminhos de compra após as correções
+- [x] Auditar abertura, rolagem, fotos, vídeos, carrinho e checkout; corrigir falhas reproduzidas
+- [x] Verificar novamente os caminhos de compra após as correções
 
-- [ ] Corrigir falha de abertura no site publicado e destino antigo dos redirecionamentos
-- [ ] Validar abertura e fornecer endereço atual de /verificar
+- [ ] Validar correção de abertura no site publicado — aguarda atualização da publicação pelo usuário; destino antigo corrigido
+- [ ] Validar /verificar no endereço publicado — aguarda atualização da publicação pelo usuário
 
 - [x] Igualar sequência do clique e abertura da loja à referência, sem nome da loja na confirmação
 
