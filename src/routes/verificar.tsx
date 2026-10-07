@@ -25,9 +25,10 @@ function Verificar() {
     if (state !== "idle") return;
     // Open on the user gesture so browsers do not block the new tab.
     const destination = `/${window.location.search}${window.location.hash}`;
-    const next = window.open(destination, "_blank", "noopener,noreferrer");
+    const next = window.open(destination, "_blank");
     setState("done");
-    if (!next) window.location.assign(destination);
+    if (next) next.opener = null;
+    else window.location.assign(destination);
   };
 
   return (
