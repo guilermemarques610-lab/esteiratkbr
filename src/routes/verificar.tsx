@@ -6,10 +6,10 @@ export const Route = createFileRoute("/verificar")({
   head: () => ({
     links: [{ rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" }],
     meta: [
-      { title: "Confirmação de acesso — Mania De Enxoval" },
-      { name: "description", content: "Confirme para continuar à loja oficial Mania De Enxoval." },
-      { property: "og:title", content: "Confirmação de acesso — Mania De Enxoval" },
-      { property: "og:description", content: "Confirme para continuar à loja oficial Mania De Enxoval." },
+      { title: "Confirmação de acesso — Navegação para a loja" },
+      { name: "description", content: "Confirme antes de continuar para a página da loja." },
+      { property: "og:title", content: "Confirmação de acesso — Navegação para a loja" },
+      { property: "og:description", content: "Confirme antes de continuar para a página da loja." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "robots", content: "noindex" },
