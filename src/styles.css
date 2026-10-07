@@ -189,9 +189,6 @@
 
 @utility flash-sale-texture {
   background-color: var(--flash);
-  background-image:
-    linear-gradient(110deg, transparent 0 58%, oklch(1 0 0 / 8%) 58% 64%, transparent 64%),
-    repeating-linear-gradient(135deg, oklch(1 0 0 / 4%) 0 1px, transparent 1px 7px);
 }
 
 @utility no-scrollbar {
