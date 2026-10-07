@@ -237,15 +237,26 @@ function CartPage() {
                 onClick={async () => {
                   const selectedItems = items.filter((item) => isOn(item.id));
                   retainItems(selected);
-                  await trackInitiateCheckout(
+                  let timer: ReturnType<typeof setTimeout> | undefined;
+                  const tracking = trackInitiateCheckout(
                     selectedItems.map((i) => ({
                       id: i.id,
                       title: i.title,
                       price: i.price,
                       quantity: i.quantity,
                     })),
-                  );
-                  await navigate({ to: "/checkout", search: (prev) => prev });
+                  ).catch(() => {});
+                  try {
+                    await Promise.race([
+                      tracking,
+                      new Promise<void>((resolve) => { timer = setTimeout(resolve, 800); }),
+                    ]);
+                    await navigate({ to: "/checkout", search: (prev) => prev });
+                  } catch {
+                    window.location.assign(`/checkout${window.location.search}`);
+                  } finally {
+                    if (timer) clearTimeout(timer);
+                  }
                 }}
               >
                 Finalizar compra ({selectedCount})
