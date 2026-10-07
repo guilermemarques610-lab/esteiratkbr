@@ -60,9 +60,9 @@ export const product: Product = {
   "variations": [
     {
       "name": "Azul",
-      "image": "/__l5e/assets-v1/acff1f20-c4b9-4c06-af85-4b5224312225/toalhas-08.webp",
+      "image": "/media/toalhas/limpa-08.webp",
       "images": [
-        "/__l5e/assets-v1/acff1f20-c4b9-4c06-af85-4b5224312225/toalhas-08.webp",
+        "/media/toalhas/limpa-08.webp",
         "/__l5e/assets-v1/b699311b-45af-47d8-b0f3-43d92450f9ba/toalhas-02.webp",
         "/__l5e/assets-v1/9a34815b-437b-489c-8d42-4018a82ff297/toalhas-03.webp",
         "/__l5e/assets-v1/07a24fa5-f311-4e7b-ab80-6b61beeb1ccf/toalhas-04.webp",
@@ -72,9 +72,9 @@ export const product: Product = {
     },
     {
       "name": "Grafite",
-      "image": "/__l5e/assets-v1/9a02d6b6-e8bc-4f32-bac6-3a54466ed186/toalhas-09.webp",
+      "image": "/media/toalhas/limpa-09.webp",
       "images": [
-        "/__l5e/assets-v1/9a02d6b6-e8bc-4f32-bac6-3a54466ed186/toalhas-09.webp",
+        "/media/toalhas/limpa-09.webp",
         "/__l5e/assets-v1/b699311b-45af-47d8-b0f3-43d92450f9ba/toalhas-02.webp",
         "/__l5e/assets-v1/9a34815b-437b-489c-8d42-4018a82ff297/toalhas-03.webp",
         "/__l5e/assets-v1/07a24fa5-f311-4e7b-ab80-6b61beeb1ccf/toalhas-04.webp",
@@ -84,9 +84,9 @@ export const product: Product = {
     },
     {
       "name": "Lunar",
-      "image": "/__l5e/assets-v1/26c7dec9-2bd5-4339-b9c9-5d17a9cc96ea/toalhas-10.webp",
+      "image": "/media/toalhas/limpa-10.webp",
       "images": [
-        "/__l5e/assets-v1/26c7dec9-2bd5-4339-b9c9-5d17a9cc96ea/toalhas-10.webp",
+        "/media/toalhas/limpa-10.webp",
         "/__l5e/assets-v1/b699311b-45af-47d8-b0f3-43d92450f9ba/toalhas-02.webp",
         "/__l5e/assets-v1/9a34815b-437b-489c-8d42-4018a82ff297/toalhas-03.webp",
         "/__l5e/assets-v1/07a24fa5-f311-4e7b-ab80-6b61beeb1ccf/toalhas-04.webp",
@@ -120,9 +120,9 @@ export const product: Product = {
     },
     {
       "name": "Rosa Claro",
-      "image": "/__l5e/assets-v1/1ee984a8-1594-44c4-aee8-0c5cdb7aaa64/toalhas-13.webp",
+      "image": "/media/toalhas/limpa-13.webp",
       "images": [
-        "/__l5e/assets-v1/1ee984a8-1594-44c4-aee8-0c5cdb7aaa64/toalhas-13.webp",
+        "/media/toalhas/limpa-13.webp",
         "/__l5e/assets-v1/b699311b-45af-47d8-b0f3-43d92450f9ba/toalhas-02.webp",
         "/__l5e/assets-v1/9a34815b-437b-489c-8d42-4018a82ff297/toalhas-03.webp",
         "/__l5e/assets-v1/07a24fa5-f311-4e7b-ab80-6b61beeb1ccf/toalhas-04.webp",
@@ -132,9 +132,9 @@ export const product: Product = {
     },
     {
       "name": "Terracota",
-      "image": "/__l5e/assets-v1/827d4f52-aeea-4dd3-adae-f81aa5fa3529/toalhas-14.webp",
+      "image": "/media/toalhas/limpa-14.webp",
       "images": [
-        "/__l5e/assets-v1/827d4f52-aeea-4dd3-adae-f81aa5fa3529/toalhas-14.webp",
+        "/media/toalhas/limpa-14.webp",
         "/__l5e/assets-v1/b699311b-45af-47d8-b0f3-43d92450f9ba/toalhas-02.webp",
         "/__l5e/assets-v1/9a34815b-437b-489c-8d42-4018a82ff297/toalhas-03.webp",
         "/__l5e/assets-v1/07a24fa5-f311-4e7b-ab80-6b61beeb1ccf/toalhas-04.webp",
@@ -443,14 +443,14 @@ export const orderBumps: OrderBump[] = [
     "title": "Leve mais 1 Jogo Lumina — Azul (4 peças)",
     "price": 29.9,
     "originalPrice": 39.9,
-    "image": "/__l5e/assets-v1/acff1f20-c4b9-4c06-af85-4b5224312225/toalhas-08.webp"
+    "image": "/media/toalhas/limpa-08.webp"
   },
   {
     "id": "kit-extra-grafite",
     "title": "Leve mais 1 Jogo Lumina — Grafite (4 peças)",
     "price": 29.9,
     "originalPrice": 39.9,
-    "image": "/__l5e/assets-v1/9a02d6b6-e8bc-4f32-bac6-3a54466ed186/toalhas-09.webp"
+    "image": "/media/toalhas/limpa-09.webp"
   },
   {
     "id": "kit-extra-verde",
@@ -477,7 +477,7 @@ export const combos: ComboOption[] = [
     "subtitle": "8 peças",
     "price": 79.8,
     "originalPrice": 399.8,
-    "image": "/__l5e/assets-v1/9a02d6b6-e8bc-4f32-bac6-3a54466ed186/toalhas-09.webp"
+    "image": "/media/toalhas/limpa-09.webp"
   },
   {
     "id": "kit-3",
