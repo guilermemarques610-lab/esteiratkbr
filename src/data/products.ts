@@ -441,22 +441,22 @@ export const orderBumps: OrderBump[] = [
   {
     "id": "kit-extra-azul",
     "title": "Leve mais 1 Jogo Lumina — Azul (4 peças)",
-    "price": 29.9,
-    "originalPrice": 39.9,
+    "price": 31.45,
+    "originalPrice": 62.9,
     "image": "/media/toalhas/limpa-08.webp"
   },
   {
     "id": "kit-extra-grafite",
     "title": "Leve mais 1 Jogo Lumina — Grafite (4 peças)",
-    "price": 29.9,
-    "originalPrice": 39.9,
+    "price": 31.45,
+    "originalPrice": 62.9,
     "image": "/media/toalhas/limpa-09.webp"
   },
   {
     "id": "kit-extra-verde",
     "title": "Leve mais 1 Jogo Lumina — Verde (4 peças)",
-    "price": 29.9,
-    "originalPrice": 39.9,
+    "price": 31.45,
+    "originalPrice": 62.9,
     "image": "/__l5e/assets-v1/386da487-2409-4461-9e88-a52c593f0ac6/toalhas-12.webp"
   }
 ];
