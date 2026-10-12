@@ -469,13 +469,17 @@ export const combos: ComboOption[] = [
     "subtitle": "4 peças",
     "price": 62.9,
     "originalPrice": 199.9,
-...
+    "image": "/__l5e/assets-v1/9b7c335f-88fc-4494-aa28-9776dfe5bcd4/toalhas-01.webp"
+  },
+  {
     "id": "kit-2",
     "title": "2 Jogos de Toalhas Lumina",
     "subtitle": "8 peças",
     "price": 125.8,
     "originalPrice": 399.8,
-...
+    "image": "/media/toalhas/limpa-09.webp"
+  },
+  {
     "id": "kit-3",
     "title": "3 Jogos de Toalhas Lumina",
     "subtitle": "12 peças",
