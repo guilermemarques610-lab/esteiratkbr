@@ -6,10 +6,10 @@ export const Route = createFileRoute("/verificar")({
   head: () => ({
     links: [{ rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" }],
     meta: [
-      { title: "Confirmação de acesso — Navegação para a loja" },
-      { name: "description", content: "Confirme antes de continuar para a página da loja." },
-      { property: "og:title", content: "Confirmação de acesso — Navegação para a loja" },
-      { property: "og:description", content: "Confirme antes de continuar para a página da loja." },
+      { title: "Verificação de acesso — Navegação para a loja" },
+      { name: "description", content: "Confirme o seu acesso antes de continuar para a loja." },
+      { property: "og:title", content: "Verificação de acesso — Navegação para a loja" },
+      { property: "og:description", content: "Confirme o seu acesso antes de continuar para a loja." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "robots", content: "noindex" },
@@ -48,7 +48,7 @@ function Verificar() {
                 Confirme antes de<br />continuar
               </h1>
               <p className="mt-5 text-[15px] leading-relaxed text-muted-foreground sm:text-[17px]">
-                Precisamos de uma rápida confirmação antes de continuar para a loja.
+                Antes de continuar, precisamos confirmar rapidamente o seu acesso.
               </p>
             </header>
             <Button
@@ -68,7 +68,7 @@ function Verificar() {
                     Confirmar e continuar
                   </span>
                   <span className="mt-1 block text-xs text-muted-foreground sm:text-sm">
-                    Abre a loja em uma nova aba
+                    Continua em uma nova aba
                   </span>
                 </span>
               </div>
@@ -80,12 +80,12 @@ function Verificar() {
               </span>
             </Button>
             <p className="mx-auto mt-8 max-w-[340px] text-center text-[13px] leading-relaxed text-muted-foreground sm:text-sm">
-              Esta confirmação permite continuar para a página da loja.
+              Esta verificação protege o seu acesso antes de abrir a loja.
             </p>
           </div>
           <footer className="border-t border-border bg-secondary/55 px-6 py-5">
             <p className="text-center text-xs font-medium text-muted-foreground sm:text-[13px]">
-              Confirmação de acesso • Navegação para a loja
+              Verificação de acesso • Loja segura
             </p>
           </footer>
         </section>
