@@ -46,8 +46,8 @@ export const product: Product = {
     "/__l5e/assets-v1/4446f793-45bf-4e94-8383-12ab02474d77/toalhas-05.webp",
     "/__l5e/assets-v1/241065b3-6cf2-4aa0-b1ca-c3ae93f35b9b/toalhas-06.webp"
   ],
-  "discountPercent": 69,
-  "price": 62.9,
+  "discountPercent": 80,
+  "price": 39.9,
   "originalPrice": 199.9,
   "couponText": "Cupom de frete grátis · Sem gasto mínimo",
   "bonusText": "Até 85% OFF em produtos selecionados",
@@ -441,21 +441,21 @@ export const orderBumps: OrderBump[] = [
   {
     "id": "kit-extra-azul",
     "title": "Leve mais 1 Jogo Lumina — Azul (4 peças)",
-    "price": 40.95,
+    "price": 39.9,
     "originalPrice": 62.9,
     "image": "/media/toalhas/limpa-08.webp"
   },
   {
     "id": "kit-extra-grafite",
     "title": "Leve mais 1 Jogo Lumina — Grafite (4 peças)",
-    "price": 40.95,
+    "price": 39.9,
     "originalPrice": 62.9,
     "image": "/media/toalhas/limpa-09.webp"
   },
   {
     "id": "kit-extra-verde",
     "title": "Leve mais 1 Jogo Lumina — Verde (4 peças)",
-    "price": 40.95,
+    "price": 39.9,
     "originalPrice": 62.9,
     "image": "/__l5e/assets-v1/386da487-2409-4461-9e88-a52c593f0ac6/toalhas-12.webp"
   }
@@ -467,7 +467,7 @@ export const combos: ComboOption[] = [
     "id": "kit-1",
     "title": "1 Jogo de Toalhas Lumina",
     "subtitle": "4 peças",
-    "price": 62.9,
+    "price": 39.9,
     "originalPrice": 199.9,
     "image": "/__l5e/assets-v1/9b7c335f-88fc-4494-aa28-9776dfe5bcd4/toalhas-01.webp"
   },
@@ -475,7 +475,7 @@ export const combos: ComboOption[] = [
     "id": "kit-2",
     "title": "2 Jogos de Toalhas Lumina",
     "subtitle": "8 peças",
-    "price": 125.8,
+    "price": 79.8,
     "originalPrice": 399.8,
     "image": "/media/toalhas/limpa-09.webp"
   },
@@ -483,7 +483,7 @@ export const combos: ComboOption[] = [
     "id": "kit-3",
     "title": "3 Jogos de Toalhas Lumina",
     "subtitle": "12 peças",
-    "price": 188.7,
+    "price": 119.7,
     "originalPrice": 599.7,
     "image": "/__l5e/assets-v1/386da487-2409-4461-9e88-a52c593f0ac6/toalhas-12.webp"
   }
