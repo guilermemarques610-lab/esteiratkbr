@@ -313,24 +313,38 @@ textarea {
 
 /* Reference confirmation palette: scoped so the storefront stays unchanged. */
 .verification-reference {
-  --background: oklch(0.984 0.004 160);
+  --background: oklch(0.972 0.016 168);
   --foreground: oklch(0.255 0.025 170);
   --card: oklch(1 0 0);
-  --primary: oklch(0.55 0.13 165);
+  --primary: oklch(0.5 0.12 150);
   --primary-foreground: oklch(1 0 0);
-  --secondary: oklch(0.966 0.01 165);
-  --accent: oklch(0.945 0.03 160);
-  --border: oklch(0.915 0.012 165);
-  --input: oklch(0.85 0.022 160);
+  --secondary: oklch(0.955 0.018 168);
+  --accent: oklch(0.935 0.04 155);
+  --border: oklch(0.905 0.018 165);
+  --input: oklch(0.84 0.028 158);
   --muted-foreground: oklch(0.5 0.02 170);
-  --ring: oklch(0.55 0.13 165);
+  --ring: oklch(0.5 0.12 150);
   --font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
   --verification-card-shadow: 0 18px 46px oklch(0.255 0.025 170 / 7%), 0 3px 10px oklch(0.255 0.025 170 / 3%);
-  --verification-icon-shadow: 0 10px 25px oklch(0.55 0.13 165 / 14%);
-  --verification-button-shadow: 0 4px 9px oklch(0.55 0.13 165 / 18%);
+  --verification-icon-shadow: 0 10px 25px oklch(0.5 0.12 150 / 14%);
+  --verification-button-shadow: 0 4px 9px oklch(0.5 0.12 150 / 18%);
   font-family: "DM Sans", ui-sans-serif, system-ui, sans-serif;
   letter-spacing: 0;
 }
-.verification-card { border-radius: 24px; box-shadow: var(--verification-card-shadow); }
-.verification-icon { box-shadow: var(--verification-icon-shadow); }
+.verification-card {
+  border-radius: 24px;
+  box-shadow: var(--verification-card-shadow);
+  background-image: linear-gradient(180deg, oklch(0.995 0.012 160) 0%, oklch(1 0 0) 38%);
+}
+.verification-icon {
+  box-shadow: var(--verification-icon-shadow);
+  animation: verification-breathe 2.8s ease-in-out infinite;
+}
 .verification-shield { box-shadow: var(--verification-button-shadow); }
+@keyframes verification-breathe {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .verification-icon { animation: none; }
+}
