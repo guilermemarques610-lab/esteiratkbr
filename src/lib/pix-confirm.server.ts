@@ -5,6 +5,13 @@ type AdminClient = Awaited<
 >["supabaseAdmin"];
 
 export async function confirmOrderPaid(supabaseAdmin: AdminClient, orderId: string) {
+  const { data: before } = await supabaseAdmin
+    .from("pix_orders")
+    .select("status")
+    .eq("id", orderId)
+    .maybeSingle();
+  const wasPaid = before?.status === "pago";
+
   const { error: paidError } = await supabaseAdmin.rpc("mark_pix_paid", {
     _order_id: orderId,
   });
@@ -17,6 +24,15 @@ export async function confirmOrderPaid(supabaseAdmin: AdminClient, orderId: stri
     .maybeSingle();
   if (orderError) throw orderError;
   if (!order) throw new Error("Pedido não encontrado.");
+
+  if (!wasPaid) {
+    const { notifyPushcut } = await import("@/lib/pushcut.server");
+    await notifyPushcut("pago", {
+      amount: Number(order.amount),
+      items: order.items,
+      customer: order.customer as Record<string, unknown> | null,
+    });
+  }
 
   const { data: settings } = await supabaseAdmin
     .from("tracking_settings")
