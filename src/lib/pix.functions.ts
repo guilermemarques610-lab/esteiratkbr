@@ -98,6 +98,13 @@ export const criarCobrancaPix = createServerFn({ method: "POST" })
     if (error) throw error;
     const id = orderId ? String(orderId) : null;
 
+    const { notifyPushcut } = await import("@/lib/pushcut.server");
+    await notifyPushcut("gerado", {
+      amount: data.amount,
+      items: data.items,
+      customer: data.customer,
+    });
+
     if (data.customer['email']) {
       await supabaseAdmin.from("pix_orders").update({ email: data.customer['email'] }).eq("id", id as string);
     }
