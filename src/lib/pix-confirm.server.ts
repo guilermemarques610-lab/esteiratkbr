@@ -27,11 +27,7 @@ export async function confirmOrderPaid(supabaseAdmin: AdminClient, orderId: stri
 
   if (!wasPaid) {
     const { notifyPushcut } = await import("@/lib/pushcut.server");
-    await notifyPushcut("pago", {
-      amount: Number(order.amount),
-      items: order.items,
-      customer: order.customer as Record<string, unknown> | null,
-    });
+    await notifyPushcut("pago", { amount: Number(order.amount) });
   }
 
   const { data: settings } = await supabaseAdmin
