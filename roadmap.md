@@ -13,3 +13,5 @@
 - [x] Preservar métricas, atualizações em tempo real e todas as ações existentes
 - [x] Validar em computador e celular
 - [x] Painel "De onde vêm seus visitantes": fonte, país/estado, dispositivo e detecção de bots
+
+- [ ] Adaptar oferta e checkout ao produto do novo link Shopee (aguarda identificação da referência)
