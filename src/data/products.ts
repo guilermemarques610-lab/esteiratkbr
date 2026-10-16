@@ -18,12 +18,19 @@ import review6Photo4 from "@/assets/cooktop/reviews/review-6-4.webp.asset.json";
 import review7Photo1 from "@/assets/cooktop/reviews/review-7-1.webp.asset.json";
 import review7Photo2 from "@/assets/cooktop/reviews/review-7-2.webp.asset.json";
 import reviewVideo1 from "@/assets/cooktop/reviews/review-video-1.mp4.asset.json";
+import reviewVideo1Capa from "@/assets/cooktop/reviews/review-video-1-capa.jpg.asset.json";
 import reviewVideo2 from "@/assets/cooktop/reviews/review-video-2.mp4.asset.json";
+import reviewVideo2Capa from "@/assets/cooktop/reviews/review-video-2-capa.jpg.asset.json";
 import reviewVideo3 from "@/assets/cooktop/reviews/review-video-3.mp4.asset.json";
+import reviewVideo3Capa from "@/assets/cooktop/reviews/review-video-3-capa.jpg.asset.json";
 import reviewVideo4 from "@/assets/cooktop/reviews/review-video-4.mp4.asset.json";
+import reviewVideo4Capa from "@/assets/cooktop/reviews/review-video-4-capa.jpg.asset.json";
 import reviewVideo6 from "@/assets/cooktop/reviews/review-video-6.mp4.asset.json";
+import reviewVideo6Capa from "@/assets/cooktop/reviews/review-video-6-capa.jpg.asset.json";
 import reviewVideo7 from "@/assets/cooktop/reviews/review-video-7.mp4.asset.json";
+import reviewVideo7Capa from "@/assets/cooktop/reviews/review-video-7-capa.jpg.asset.json";
 import reviewVideo8 from "@/assets/cooktop/reviews/review-video-8.mp4.asset.json";
+import reviewVideo8Capa from "@/assets/cooktop/reviews/review-video-8-capa.jpg.asset.json";
 import cooktopImage1 from "@/assets/cooktop/shopee/photo-1.webp.asset.json";
 import cooktopImage2 from "@/assets/cooktop/shopee/photo-2.webp.asset.json";
 import cooktopImage3 from "@/assets/cooktop/shopee/photo-3.webp.asset.json";
@@ -46,7 +53,7 @@ export interface StoreProduct {
   id: string; title: string; price: number; originalPrice: number; image: string; tag?: string; offLabel?: string; soldLabel: string;
 }
 export interface CreatorVideo { name: string; video: string; videoMp4: string; avatar: string; thumb: string; embedUrl?: string; source?: "manufacturer" | "product"; }
-export interface Review { name: string; date: string; stars: number; text: string; avatar: string; avatarColor: string; photos: string[]; video?: string; likes?: string; attributes?: string[]; sellerReply?: string; }
+export interface Review { name: string; date: string; stars: number; text: string; avatar: string; avatarColor: string; photos: string[]; video?: string; videoPoster?: string; likes?: string; attributes?: string[]; sellerReply?: string; }
 export interface Variation { name: string; image: string; images: string[]; }
 export interface Product {
   reviewsSourceStoreTotal?: number;
@@ -95,22 +102,22 @@ export const product: Product = {
     {
       name: "c*****y", date: "2026-01-09 09:30", stars: 5, likes: "1,1mil",
       text: "O fogão é lindo, veio muito bem embalado funciona perfeitamente, perfeito perfeito quem comprar não irá se arrepender pois estou apaixonada nele",
-      avatar: "", avatarColor: "var(--muted-foreground)", photos: [review1Photo1.url, review1Photo2.url, review1Photo3.url, review1Photo4.url, review1Photo5.url], video: reviewVideo1.url,
+      avatar: "", avatarColor: "var(--muted-foreground)", photos: [review1Photo1.url, review1Photo2.url, review1Photo3.url, review1Photo4.url, review1Photo5.url], video: reviewVideo1.url, videoPoster: reviewVideo1Capa.url,
     },
     {
       name: "chrisdepaula", date: "2026-04-02 15:14", stars: 5, likes: "382",
       text: "O fogão é muito bonito, as chamas são potentes, estou satisfeita, vem bem embalado, sem defeito",
-      avatar: "", avatarColor: "var(--muted-foreground)", photos: [review2Photo1.url], video: reviewVideo2.url,
+      avatar: "", avatarColor: "var(--muted-foreground)", photos: [review2Photo1.url], video: reviewVideo2.url, videoPoster: reviewVideo2Capa.url,
     },
     {
       name: "glaucianiriam", date: "2026-02-16 11:40", stars: 5, likes: "346",
       text: "Chegou antes do prazo. Bem embalado. Do tamanho do fogão Brastemp que eu tinha, encaixou certinho na pedra. As chamas funcionando muito bem. Recomendo.",
-      avatar: "", avatarColor: "var(--muted-foreground)", photos: [review3Photo1.url, review3Photo2.url, review3Photo3.url], video: reviewVideo3.url,
+      avatar: "", avatarColor: "var(--muted-foreground)", photos: [review3Photo1.url, review3Photo2.url, review3Photo3.url], video: reviewVideo3.url, videoPoster: reviewVideo3Capa.url,
     },
     {
       name: "2020gabilobo", date: "2025-08-26 11:07", stars: 5, likes: "705",
       text: "Gente e lindo e grande amei minha compra super recomendo agora só tenho que comprar umas panelas novas kkkkkk pra usar nele na minha casa nova 😍🙏 Veio muito bem embalado entrega ótimo Vendedor ótimo!",
-      avatar: "", avatarColor: "var(--muted-foreground)", photos: [review4Photo1.url, review4Photo2.url], video: reviewVideo4.url,
+      avatar: "", avatarColor: "var(--muted-foreground)", photos: [review4Photo1.url, review4Photo2.url], video: reviewVideo4.url, videoPoster: reviewVideo4Capa.url,
     },
     {
       name: "elisangeladejesusreinald", date: "2026-01-10 08:05", stars: 5, likes: "255",
@@ -120,20 +127,20 @@ export const product: Product = {
     {
       name: "paula291094", date: "2026-02-28 09:25", stars: 5, likes: "480",
       text: "Estou usando a uma semana, as chamas são bem fortes, tem duas bocas maiores e três menores, ele é quase todo preto, e não tem tanta parte de inox, o que facilita a limpeza, super combinou na minha cozinha e foi o melhor custo benefício da shopee !!",
-      avatar: "", avatarColor: "var(--muted-foreground)", photos: [review6Photo1.url, review6Photo2.url], video: reviewVideo6.url,
+      avatar: "", avatarColor: "var(--muted-foreground)", photos: [review6Photo1.url, review6Photo2.url], video: reviewVideo6.url, videoPoster: reviewVideo6Capa.url,
     },
     {
       name: "gabriellabaltzidis", date: "2025-11-30 12:40", stars: 5, likes: "265",
       attributes: ["Potência: chamas altas", "Resistência: resistente e fácil de limpar"],
       text: "Amei minha compra, achei super lindo",
       sellerReply: "Agradecemos pela preferência, sua avaliação é muito valiosa para nós ! Permanecemos à disposição para qualquer necessidade. Sua satisfação é muito importante para nossa loja.",
-      avatar: "", avatarColor: "var(--muted-foreground)", photos: [review7Photo1.url, review7Photo2.url], video: reviewVideo7.url,
+      avatar: "", avatarColor: "var(--muted-foreground)", photos: [review7Photo1.url, review7Photo2.url], video: reviewVideo7.url, videoPoster: reviewVideo7Capa.url,
     },
     {
       name: "giselleminervino", date: "2026-02-28 12:54", stars: 5, likes: "53",
       attributes: ["Potência: alta", "Limpeza: fácil"],
       text: "Chegou tudo certinho, fogão muito bonito e potente. Entrega rápida",
-      avatar: "", avatarColor: "var(--muted-foreground)", photos: [review6Photo4.url, review6Photo3.url], video: reviewVideo8.url,
+      avatar: "", avatarColor: "var(--muted-foreground)", photos: [review6Photo4.url, review6Photo3.url], video: reviewVideo8.url, videoPoster: reviewVideo8Capa.url,
     },
   ],
   store: { name: "Lar Achadinhos", storeReviews: "", soldCount: "", responseRate: "", onTimeRate: "", avatarColor: "oklch(0.588 0.233 12.18)" },
