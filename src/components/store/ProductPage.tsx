@@ -21,6 +21,7 @@ import {
   ShoppingCart,
   Star,
   Store,
+  ThumbsUp,
   Ticket,
   Trash2,
   Truck,
@@ -530,45 +531,46 @@ export function ProductPage() {
 
 
           <ul className="mt-4 space-y-5">
-            {visibleReviews.map((r, idx) => {
-              const mediaCount = r.photos.length + (r.video ? 1 : 0);
-              const extra = mediaCount - 1;
-              return (
-                <li key={`${r.name}-${idx}`} className="flex gap-3">
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-2">
-                      {r.avatar ? (
-                        <img
-                          src={r.avatar}
-                          alt={r.name}
-                          loading="lazy"
-                          className="h-8 w-8 shrink-0 rounded-full object-cover"
-                        />
-                      ) : (
-                        <span
-                          className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-xs font-bold text-background"
-                          style={{ backgroundColor: r.avatarColor }}
-                        >
-                          {r.name[0]?.toUpperCase()}
-                        </span>
-                      )}
-                      <Stars value={r.stars} />
-                      <span className="truncate text-[11px] uppercase text-muted-foreground">
-                        · Preto · Bivolt 127V/220V
-                      </span>
-                    </div>
-                    <p className="mt-1.5 whitespace-pre-line text-[13px] leading-relaxed">{r.text}</p>
-                    <p className="mt-1 text-[11px] text-review-date">
-                      {r.name} · {r.date}
-                    </p>
-                  </div>
-                  {mediaCount > 0 && (
-                    <button
-                      className="relative h-28 w-24 shrink-0 overflow-hidden rounded-lg bg-muted"
-                      onClick={() => (r.video ? setReviewVideoOpen(r.video!) : setPhotoOpen(r.photos[0]!))}
-                      aria-label={`Mídia da avaliação de ${r.name}`}
+            {visibleReviews.map((r, idx) => (
+              <li key={`${r.name}-${idx}`} className="border-b border-border pb-5 last:border-0">
+                <div className="flex items-center gap-2">
+                  {r.avatar ? (
+                    <img
+                      src={r.avatar}
+                      alt={r.name}
+                      loading="lazy"
+                      className="h-8 w-8 shrink-0 rounded-full object-cover"
+                    />
+                  ) : (
+                    <span
+                      className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-xs font-bold text-background"
+                      style={{ backgroundColor: r.avatarColor }}
                     >
-                      {r.video ? (
+                      {r.name[0]?.toUpperCase()}
+                    </span>
+                  )}
+                  <p className="truncate text-[13px] font-semibold">{r.name}</p>
+                </div>
+                <Stars value={r.stars} className="mt-1.5" />
+                <p className="mt-0.5 text-[11px] text-review-date">{r.date}</p>
+                {r.attributes?.map((a) => {
+                  const sep = a.indexOf(":");
+                  return (
+                    <p key={a} className="mt-1 text-[12px]">
+                      <span className="text-muted-foreground">{a.slice(0, sep + 1)}</span>
+                      {a.slice(sep + 1)}
+                    </p>
+                  );
+                })}
+                <p className="mt-2 whitespace-pre-line text-[13px] leading-relaxed">{r.text}</p>
+                {(r.photos.length > 0 || r.video) && (
+                  <div className="no-scrollbar mt-2 flex gap-1.5 overflow-x-auto">
+                    {r.video && (
+                      <button
+                        onClick={() => setReviewVideoOpen(r.video!)}
+                        aria-label={`Vídeo da avaliação de ${r.name}`}
+                        className="relative h-24 w-24 shrink-0 overflow-hidden rounded-md bg-muted"
+                      >
                         <video
                           src={r.video}
                           muted
@@ -576,30 +578,45 @@ export function ProductPage() {
                           preload="metadata"
                           className="h-full w-full object-cover"
                         />
-                      ) : (
+                        <span className="absolute inset-0 grid place-items-center">
+                          <Play className="h-6 w-6 fill-background/80 text-background/80" />
+                        </span>
+                      </button>
+                    )}
+                    {r.photos.map((p, i) => (
+                      <button
+                        key={i}
+                        onClick={() => setPhotoOpen(p)}
+                        aria-label={`Foto ${i + 1} da avaliação de ${r.name}`}
+                        className="h-24 w-24 shrink-0 overflow-hidden rounded-md"
+                      >
                         <img
-                          src={r.photos[0]}
-                          alt={`Foto da avaliação de ${r.name}`}
+                          src={p}
+                          alt=""
                           loading={idx < 5 ? "eager" : "lazy"}
                           decoding="async"
-                          className="h-full w-full object-cover"
+                          className="h-full w-full bg-muted object-cover"
                         />
-                      )}
-                      {r.video && (
-                        <span className="absolute inset-0 grid place-items-center">
-                          <Play className="h-7 w-7 fill-background/80 text-background/80" />
-                        </span>
-                      )}
-                      {extra > 0 && (
-                        <span className="absolute bottom-1 right-1 rounded bg-foreground/70 px-1.5 py-0.5 text-[10px] font-semibold text-background">
-                          +{extra}
-                        </span>
-                      )}
-                    </button>
-                  )}
-                </li>
-              );
-            })}
+                      </button>
+                    ))}
+                  </div>
+                )}
+                {r.sellerReply && (
+                  <div className="mt-2 rounded-md bg-muted p-3">
+                    <p className="text-[12px] font-bold">Resposta Do Vendedor:</p>
+                    <p className="mt-1 text-[12px] leading-relaxed text-muted-foreground">
+                      {r.sellerReply}
+                    </p>
+                  </div>
+                )}
+                {r.likes && (
+                  <p className="mt-2 flex items-center gap-1.5 text-[11px] text-muted-foreground">
+                    <ThumbsUp className="h-3.5 w-3.5" />
+                    {r.likes}
+                  </p>
+                )}
+              </li>
+            ))}
           </ul>
           {!reviewsExpanded && (
             <button
