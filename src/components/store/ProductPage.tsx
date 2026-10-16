@@ -4,6 +4,7 @@ import {
   ArrowUp,
   BadgeCheck,
   Bookmark,
+  Camera,
   Check,
   ChevronDown,
   ChevronRight,
