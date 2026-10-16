@@ -73,7 +73,7 @@ export const product: Product = {
   id: "cooktop-itatiaia-essencial-5-bocas-preto-bivolt",
   title: "Cooktop Itatiaia Essencial 5 Bocas Preto — Bivolt 127V/220V com Acendimento Superautomático",
   images: cooktopImages,
-  discountPercent: 21,
+  discountPercent: 74,
   price: 84.9,
   originalPrice: 329,
   couponText: "Cupom de frete grátis · Sem gasto mínimo",
