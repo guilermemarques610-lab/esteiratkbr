@@ -283,8 +283,8 @@ export function ProductPage() {
                 -{product.discountPercent}%
               </span>
               <span className="whitespace-nowrap leading-none">
-                <span className="align-bottom text-[12px] font-semibold">A partir de R$ </span>
-                <span className="align-bottom text-[26px] font-extrabold">
+                <span className="align-bottom text-[13px] font-bold">R$ </span>
+                <span className="align-bottom text-[28px] font-extrabold drop-shadow-sm">
                   {Math.floor(product.price)}
                 </span>
                 <span className="align-bottom text-[14px] font-extrabold">
