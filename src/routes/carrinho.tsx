@@ -12,12 +12,12 @@ import cartEmpty from "@/assets/cart-empty.png";
 export const Route = createFileRoute("/carrinho")({
   head: () => ({
     meta: [
-      { title: "Carrinho — Loja Itatiaia" },
+      { title: "Carrinho — Achadinhos para o Celular" },
       {
         name: "description",
         content: "Confira os itens do seu carrinho, ajuste as quantidades e finalize a compra.",
       },
-      { property: "og:title", content: "Carrinho — Loja Itatiaia" },
+      { property: "og:title", content: "Carrinho — Achadinhos para o Celular" },
       {
         property: "og:description",
         content: "Confira os itens do seu carrinho e finalize a compra com frete grátis.",

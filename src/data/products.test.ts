@@ -8,8 +8,8 @@ describe("Cooktop da referência", () => {
     assert.equal(product.reviewsTotal, 8);
     assert.equal(product.ratingCount, product.reviews.length);
   });
-  it("aparece como Loja Itatiaia", () => {
-    assert.equal(product.store.name, "Loja Itatiaia");
+  it("aparece como Achadinhos para o Celular", () => {
+    assert.equal(product.store.name, "Achadinhos para o Celular");
     assert.equal(product.store.name.includes("Enxoval"), false);
   });
 

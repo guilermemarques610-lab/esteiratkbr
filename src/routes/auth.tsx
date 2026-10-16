@@ -5,7 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 export const Route = createFileRoute("/auth")({
   head: () => ({
     meta: [
-      { title: "Acesso ao painel | Loja Itatiaia" },
+      { title: "Acesso ao painel | Achadinhos para o Celular" },
       { name: "description", content: "Entre com seu e-mail e senha para acompanhar as vendas da loja." },
       { name: "robots", content: "noindex" },
       { property: "og:title", content: "Acesso ao painel" },
