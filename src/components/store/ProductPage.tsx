@@ -508,6 +508,7 @@ export function ProductPage() {
         >
           <h2 className="text-base font-bold">Avaliações dos clientes ({product.reviewsTotal})</h2>
           <p className="mt-1 text-xs text-muted-foreground">Avaliações do produto na Shopee</p>
+          {product.reviewsSourceStoreTotal && <p className="mt-1 text-xs text-muted-foreground">{product.reviewsSourceStoreTotal.toLocaleString("pt-BR")} avaliações na loja de origem · Shopee</p>}
           <div className="mt-1 flex items-center gap-2">
             <span className="text-xl font-bold">
               {product.reviewsAverage.toFixed(1)}
@@ -541,7 +542,7 @@ export function ProductPage() {
                   </div>
                 </div>
                 <Stars value={r.stars} className="mt-1.5" />
-                <p className="mt-1.5 text-[13px] leading-relaxed">{r.text}</p>
+                <p className="mt-1.5 whitespace-pre-line text-[13px] leading-relaxed">{r.text}</p>
                 {r.photos.length > 0 && (
                   <div className="mt-2 grid grid-cols-4 gap-1.5">
                     {r.photos.map((p, i) => (
