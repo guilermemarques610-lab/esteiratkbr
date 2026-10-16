@@ -559,7 +559,7 @@ export function ProductPage() {
                   {mediaCount > 0 && (
                     <button
                       className="relative h-28 w-24 shrink-0 overflow-hidden rounded-lg bg-muted"
-                      onClick={() => (r.video ? setReviewVideoOpen(r.video!) : setPhotoOpen(r.photos[0]))}
+                      onClick={() => (r.video ? setReviewVideoOpen(r.video!) : setPhotoOpen(r.photos[0]!))}
                       aria-label={`Mídia da avaliação de ${r.name}`}
                     >
                       {r.video ? (
