@@ -9,9 +9,9 @@ import { Mail, PackageCheck, Send } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/admin/emails")({
   head: () => ({ meta: [
-    { title: "E-mails e rastreio | Mania De Enxoval" },
+    { title: "E-mails e rastreio | Loja Itatiaia" },
     { name: "description", content: "Mensagens automáticas, fila de envios e rastreio dos pedidos da loja." },
-    { property: "og:title", content: "E-mails e rastreio | Mania De Enxoval" },
+    { property: "og:title", content: "E-mails e rastreio | Loja Itatiaia" },
     { property: "og:description", content: "Gerencie mensagens automáticas e rastreio dos pedidos." },
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary" },
