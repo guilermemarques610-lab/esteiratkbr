@@ -73,9 +73,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         content:
           "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover",
       },
-      { title: "Achadinhos para o Celular" },
+      { title: "Lar Achadinhos" },
       { name: "description", content: "Ofertas com frete grátis, devoluções gratuitas e pagamento seguro." },
-      { property: "og:title", content: "Achadinhos para o Celular" },
+      { property: "og:title", content: "Lar Achadinhos" },
       { property: "og:description", content: "Ofertas com frete grátis, devoluções gratuitas e pagamento seguro." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

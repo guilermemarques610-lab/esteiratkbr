@@ -7,9 +7,9 @@ import { currency } from "@/data/products";
 
 export const Route = createFileRoute("/_authenticated/admin/")({
   head: () => ({ meta: [
-    { title: "Visão geral das vendas | Achadinhos para o Celular" },
-    { name: "description", content: "Resumo de visitantes, conversão, campanhas e pagamentos da Achadinhos para o Celular." },
-    { property: "og:title", content: "Visão geral das vendas | Achadinhos para o Celular" },
+    { title: "Visão geral das vendas | Lar Achadinhos" },
+    { name: "description", content: "Resumo de visitantes, conversão, campanhas e pagamentos da Lar Achadinhos." },
+    { property: "og:title", content: "Visão geral das vendas | Lar Achadinhos" },
     { property: "og:description", content: "Acompanhe o funil e os pagamentos da loja por período." },
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary" },

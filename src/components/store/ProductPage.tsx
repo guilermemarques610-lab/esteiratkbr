@@ -358,7 +358,7 @@ export function ProductPage() {
             <span className="text-foreground">{product.rating.toFixed(1)}</span>
             <span className="text-brand">({product.ratingCount})</span>
             <span>{product.soldCount} vendidos</span>
-            <span>Avaliações do produto. Achadinhos para o Celular</span>
+            <span>Avaliações do produto. Lar Achadinhos</span>
           </p>}
 
         </section>

@@ -7,9 +7,9 @@ import { CreditCard, ShieldCheck } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/admin/pagamentos")({
   head: () => ({ meta: [
-    { title: "Checkout e Pix | Achadinhos para o Celular" },
+    { title: "Checkout e Pix | Lar Achadinhos" },
     { name: "description", content: "Configurações do checkout, rastreamento e plataformas de pagamento da loja." },
-    { property: "og:title", content: "Checkout e Pix | Achadinhos para o Celular" },
+    { property: "og:title", content: "Checkout e Pix | Lar Achadinhos" },
     { property: "og:description", content: "Configurações do checkout e pagamentos da loja." },
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary" },
