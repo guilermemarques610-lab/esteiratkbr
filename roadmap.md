@@ -14,4 +14,4 @@
 - [x] Validar em computador e celular
 - [x] Painel "De onde vêm seus visitantes": fonte, país/estado, dispositivo e detecção de bots
 
-- [ ] Adaptar oferta e checkout ao produto do novo link Shopee (aguarda identificação da referência)
+- [ ] Adaptar oferta e checkout ao Cooktop Itatiaia Essencial 5 Bocas Preto Bivolt da nova referência Shopee, incluindo fotos, descrição e mídias verificadas
