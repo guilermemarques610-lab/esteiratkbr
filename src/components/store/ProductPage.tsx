@@ -33,7 +33,7 @@ import ticketImg from "@/assets/ticket.png";
 import truckTeal from "@/assets/truck-teal.png";
 import tagEstrela from "@/assets/tag-loja.png";
 
-const TABS = ["Visão geral", "Conteúdo de criadores", "Opiniões", "Descrição"];
+const TABS = ["Visão geral", ...(product.creatorVideos.length ? ["Conteúdo de criadores"] : []), ...(product.reviews.length ? ["Opiniões"] : []), "Descrição"];
 
 function Stars({ value, className }: { value: number; className?: string }) {
   return (
@@ -159,7 +159,7 @@ export function ProductPage() {
 
   const colorItem = () => ({
     id: `${product.id}-${variation}`,
-    title: `${product.title} — Cor: ${selectedColor?.name ?? ""}`,
+    title: `${product.title} — ${selectedColor?.name ?? ""}`,
     image: galleryImages[0] ?? product.images[0] ?? "",
     price: product.price,
     originalPrice: product.originalPrice,
@@ -319,12 +319,12 @@ export function ProductPage() {
               <Bookmark className="h-5 w-5" />
             </button>
           </div>
-          <p className="mt-1.5 flex items-center gap-1 text-xs text-muted-foreground">
+          {product.ratingCount > 0 && <p className="mt-1.5 flex items-center gap-1 text-xs text-muted-foreground">
             <Star className="h-3.5 w-3.5 fill-star text-star" />
             <span className="text-foreground">{product.rating.toFixed(1)}</span>
             <span className="text-brand">({product.ratingCount})</span>
             <span>{product.soldCount} vendidos</span>
-          </p>
+          </p>}
         </section>
 
         <div className="h-px bg-border" />
@@ -375,7 +375,7 @@ export function ProductPage() {
           <span className="min-w-0 flex-1">
             <span className="block truncate text-sm font-semibold">{selectedColor?.name}</span>
             <span className="block text-xs text-muted-foreground">
-              {product.variations.length} opções disponíveis
+              {product.variations.length === 1 ? "Modelo disponível" : `${product.variations.length} opções disponíveis`}
             </span>
           </span>
           <ChevronRight className="ml-auto h-5 w-5 shrink-0 text-muted-foreground" />
@@ -474,7 +474,7 @@ export function ProductPage() {
               <div className="flex items-start gap-2">
                 <Video className="mt-0.5 h-4 w-4 shrink-0" />
                 <h2 className="max-w-[45%] text-base font-bold leading-snug">Conteúdo de criadores</h2>
-                <p className="mt-0.5 text-xs text-muted-foreground">Vídeos de quem testou</p>
+                <p className="mt-0.5 text-xs text-muted-foreground">{product.creatorVideos.every((v) => v.source === "manufacturer") ? "Vídeo do fabricante" : "Vídeos de quem testou"}</p>
               </div>
               <div className="no-scrollbar mt-3 flex gap-2 overflow-x-auto">
                 {product.creatorVideos.map((c, i) => (
@@ -500,7 +500,7 @@ export function ProductPage() {
         )}
 
         {/* Opiniões */}
-        <section
+        {product.reviews.length > 0 && <section
           className="px-4 py-4"
           ref={(el) => {
             sectionRefs.current["Opiniões"] = el;
@@ -573,11 +573,11 @@ export function ProductPage() {
               Ver todas as {product.reviewsTotal} avaliações
             </button>
           )}
-        </section>
+        </section>}
 
         {/* Avaliações da loja */}
         <section className="px-4 pb-4">
-          <button className="flex w-full items-center text-left">
+          {product.reviews.length > 0 && <button className="flex w-full items-center text-left">
             <div>
               <h2 className="text-[15px] font-bold">
                 Avaliações da loja ({product.store.storeReviews})
@@ -587,8 +587,8 @@ export function ProductPage() {
               </p>
             </div>
             <ChevronRight className="ml-auto h-4 w-4 shrink-0 text-muted-foreground" />
-          </button>
-          <div className="no-scrollbar mt-3 flex gap-2 overflow-x-auto">
+          </button>}
+          {product.reviews.length > 0 && <div className="no-scrollbar mt-3 flex gap-2 overflow-x-auto">
             <span className="flex shrink-0 items-center gap-1 rounded-md border border-border px-3 py-1.5 text-[11px]">
               Inclui imagens ou vídeos
               <strong>({product.reviewsWithMedia})</strong>
@@ -603,7 +603,7 @@ export function ProductPage() {
                 <span className="text-muted-foreground">({row.count})</span>
               </span>
             ))}
-          </div>
+          </div>}
 
           {/* Store card */}
           <div className="mt-3 border-y border-border py-3">
@@ -625,7 +625,7 @@ export function ProductPage() {
                 <p className="truncate text-base font-bold leading-tight">{product.store.name}</p>
                 <p className="mt-[3px] flex items-center gap-1.5 text-xs text-muted-foreground">
                   <img src={tagEstrela} alt="" className="h-[15px] w-auto max-w-[70px]" />
-                  {product.store.soldCount} vendido(s)
+                  {product.store.soldCount ? `${product.store.soldCount} vendido(s)` : "Loja"}
                 </p>
               </div>
               <button className="shrink-0 whitespace-nowrap rounded-full bg-brand px-[22px] py-2 text-sm font-semibold text-brand-foreground">
@@ -890,7 +890,7 @@ export function ProductPage() {
 
             <div className="mt-4">
               <p className="text-[13px] font-bold">
-                Escolha a cor:{" "}
+                {product.variations.length === 1 ? "Modelo:" : "Escolha a opção:"}{" "}
                 <span className="font-normal text-muted-foreground">{selectedColor?.name}</span>
               </p>
               <div className="mt-2 grid grid-cols-2 gap-2">
@@ -1058,8 +1058,17 @@ export function ProductPage() {
             <X className="h-6 w-6" />
           </button>
           <div className="grid h-full place-items-center p-6 text-center">
-            <div>
-              <video
+            <div className="w-full max-w-xl">
+              {product.creatorVideos[videoOpen - 1]?.embedUrl ? (
+                <iframe
+                  title={product.creatorVideos[videoOpen - 1]?.name}
+                  src={`${product.creatorVideos[videoOpen - 1]?.embedUrl}?autoplay=1&rel=0`}
+                  className="aspect-video w-full max-w-xl border-0"
+                  allow="autoplay; encrypted-media; picture-in-picture"
+                  allowFullScreen
+                  referrerPolicy="strict-origin-when-cross-origin"
+                />
+              ) : <video
                 key={product.creatorVideos[videoOpen - 1]?.video}
                 poster={product.creatorVideos[videoOpen - 1]?.thumb}
                 autoPlay
@@ -1073,11 +1082,11 @@ export function ProductPage() {
               >
                 <source src={product.creatorVideos[videoOpen - 1]?.video} type="video/webm" />
                 <source src={product.creatorVideos[videoOpen - 1]?.videoMp4} type="video/mp4" />
-              </video>
+              </video>}
               <p className="mt-3 text-sm font-semibold text-background">
                 {product.creatorVideos[videoOpen - 1]?.name}
               </p>
-              <p className="text-[11px] text-background/60">Criador</p>
+              <p className="text-[11px] text-background/60">{product.creatorVideos[videoOpen - 1]?.source === "manufacturer" ? "Fabricante" : "Criador"}</p>
               <button
                 className="mt-4 rounded-full bg-brand px-8 py-2.5 text-sm font-bold text-brand-foreground"
                 onClick={() => {

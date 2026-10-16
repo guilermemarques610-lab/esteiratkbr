@@ -11,3 +11,5 @@
 
 - Scope confirmation-page theme overrides to its wrapper so matching a reference never changes storefront or admin styling.
 - Guard server-bundle import.meta.url before minification because Worker execution may omit it and createRequire otherwise prevents startup.
+- Keep the active offer in the shared product catalog and version cart storage when switching products so previous offers cannot enter the new checkout.
+- Manufacturer videos may use an explicit embedded-video URL; render manufacturer attribution and hide unavailable product reviews instead of reusing unrelated social proof.

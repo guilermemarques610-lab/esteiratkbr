@@ -1,0 +1,16 @@
+import { describe, it } from "node:test";
+import assert from "node:assert/strict";
+import { product, orderBumps } from "./products";
+
+describe("Cooktop da referência", () => {
+  it("tem cinco bocas", () => {
+    assert.equal(product.specs.find((s) => s.label === "Bocas")?.value, "5");
+  });
+  it("tem acendimento bivolt 127V/220V", () => {
+    assert.equal(product.specs.find((s) => s.label === "Alimentação do acendimento")?.value, "Bivolt · 127V/220V");
+  });
+  it("não vende extras da oferta anterior", () => {
+    assert.equal(orderBumps.some((item) => item.id.startsWith("kit-extra-")), false);
+    assert.equal(product.id, "cooktop-itatiaia-essencial-5-bocas-preto-bivolt");
+  });
+});

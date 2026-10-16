@@ -18,7 +18,7 @@ import tagLoja from "@/assets/tag-loja.png";
 export const Route = createFileRoute("/checkout")({
   head: () => ({
     meta: [
-      { title: "Finalização de Compra" },
+      { title: `Finalizar ${product.title} — Mania De Enxoval` },
       {
         name: "description",
         content:
@@ -977,7 +977,7 @@ function CheckoutPage() {
               </div>
              </section>
 
-           <section className="mt-2 bg-background px-4 py-4">
+           {CHECKOUT_OFFERS.length > 0 && <section className="mt-2 bg-background px-4 py-4">
              <h3 className="mb-3 text-center text-sm font-semibold">
                Acho que você vai gostar destas ofertas ;)
              </h3>
@@ -1024,7 +1024,7 @@ function CheckoutPage() {
                  );
                })}
              </div>
-           </section>
+           </section>}
 
           {/* PAGAMENTO */}
           <section className="mt-2 bg-background p-4">
