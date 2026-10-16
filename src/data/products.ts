@@ -136,7 +136,7 @@ export const product: Product = {
       avatar: "", avatarColor: "var(--muted-foreground)", photos: [review6Photo4.url, review6Photo3.url], video: reviewVideo8.url,
     },
   ],
-  store: { name: "Loja Itatiaia", storeReviews: "", soldCount: "", responseRate: "", onTimeRate: "", avatarColor: "oklch(0.588 0.233 12.18)" },
+  store: { name: "Achadinhos para Sua Casa", storeReviews: "", soldCount: "", responseRate: "", onTimeRate: "", avatarColor: "oklch(0.588 0.233 12.18)" },
   moreFromStore: [],
   description: [
     "INOVAÇÃO E ESTILO COM APROVEITAMENTO DE ESPAÇO! Com design moderno e versatilidade, o Cooktop Essencial é uma tendência para a decoração da sua cozinha e vai bem em qualquer espaço. Além de ser sinônimo de beleza, também é resistente e fácil de limpar.",
