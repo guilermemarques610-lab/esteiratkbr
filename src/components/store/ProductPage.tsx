@@ -596,6 +596,7 @@ export function ProductPage() {
                       >
                         <video
                           src={r.video}
+                          poster={r.videoPoster}
                           muted
                           playsInline
                           preload="metadata"
