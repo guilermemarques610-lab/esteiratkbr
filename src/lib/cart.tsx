@@ -37,8 +37,8 @@ interface CartContextValue {
 }
 
 const CartContext = createContext<CartContextValue | null>(null);
-const STORAGE_KEY = "store-cart-toalhas-v1";
-const DIRECT_KEY = "store-direct-toalhas-v1";
+const STORAGE_KEY = "store-cart-cooktop-v1";
+const DIRECT_KEY = "store-direct-cooktop-v1";
 
 export function CartProvider({ children }: { children: ReactNode }) {
   // Start empty on both server and client so hydration always matches;
