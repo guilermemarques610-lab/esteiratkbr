@@ -1,14 +1,16 @@
-import cooktopImage1 from "@/assets/cooktop/cooktop-1.jpg.asset.json";
-import cooktopImage2 from "@/assets/cooktop/cooktop-2.jpg.asset.json";
-import cooktopImage3 from "@/assets/cooktop/cooktop-3.jpg.asset.json";
-import cooktopImage4 from "@/assets/cooktop/cooktop-4.jpg.asset.json";
-import cooktopImage5 from "@/assets/cooktop/cooktop-5.jpg.asset.json";
-import cooktopImage6 from "@/assets/cooktop/cooktop-6.jpg.asset.json";
+import cooktopImage1 from "@/assets/cooktop/shopee/photo-1.webp.asset.json";
+import cooktopImage2 from "@/assets/cooktop/shopee/photo-2.webp.asset.json";
+import cooktopImage3 from "@/assets/cooktop/shopee/photo-3.webp.asset.json";
+import cooktopImage4 from "@/assets/cooktop/shopee/photo-4.webp.asset.json";
+import cooktopImage5 from "@/assets/cooktop/shopee/photo-5.webp.asset.json";
+import cooktopImage6 from "@/assets/cooktop/shopee/photo-6.webp.asset.json";
+import cooktopVideo from "@/assets/cooktop/shopee/product-video.mp4.asset.json";
+import cooktopVideoCover from "@/assets/cooktop/shopee/video-cover.jpg.asset.json";
 
 export interface StoreProduct {
   id: string; title: string; price: number; originalPrice: number; image: string; tag?: string; offLabel?: string; soldLabel: string;
 }
-export interface CreatorVideo { name: string; video: string; videoMp4: string; avatar: string; thumb: string; embedUrl?: string; source?: "manufacturer"; }
+export interface CreatorVideo { name: string; video: string; videoMp4: string; avatar: string; thumb: string; embedUrl?: string; source?: "manufacturer" | "product"; }
 export interface Review { name: string; date: string; stars: number; text: string; avatar: string; avatarColor: string; photos: string[]; }
 export interface Variation { name: string; image: string; images: string[]; }
 export interface Product {
@@ -28,7 +30,7 @@ export const shippingOptions: ShippingOption[] = [
 
 const cooktopImages = [cooktopImage1.url, cooktopImage2.url, cooktopImage3.url, cooktopImage4.url, cooktopImage5.url, cooktopImage6.url];
 
-/** Dados e mídias: https://www.minhaitatiaia.com.br/cooktop-essencial-5-bocas-preto/p
+/** Mídias enviadas da referência Shopee; especificações complementadas pelo fabricante.
  * Preço provisório de referência; o lojista ainda não definiu outro preço.
  */
 export const product: Product = {
@@ -44,7 +46,7 @@ export const product: Product = {
   deliveryDate: "em até 7 dias úteis", shippingFee: 6.9, freeShipping: true,
   variations: [{ name: "Preto · Bivolt 127V/220V", image: cooktopImage1.url, images: cooktopImages }],
   offers: [{ title: "Cupom de frete grátis", description: "Sem gasto mínimo", tone: "mint" }],
-  creatorVideos: [{ name: "Itatiaia — Apresentação oficial", video: "", videoMp4: "", avatar: cooktopImage1.url, thumb: cooktopImage1.url, embedUrl: "https://www.youtube.com/embed/xiNdNuA-Nis", source: "manufacturer" }],
+  creatorVideos: [{ name: "Cooktop Itatiaia Essencial — Detalhes do produto", video: "", videoMp4: cooktopVideo.url, avatar: cooktopImage1.url, thumb: cooktopVideoCover.url, source: "product" }],
   reviewsTotal: 0, reviewsAverage: 0, reviewsWithMedia: "0", reviewsBreakdown: [], reviews: [],
   store: { name: "Mania De Enxoval", storeReviews: "", soldCount: "", responseRate: "", onTimeRate: "", avatarColor: "oklch(0.588 0.233 12.18)" },
   moreFromStore: [],
@@ -54,7 +56,8 @@ export const product: Product = {
     "SEGURANÇA E CONFORTO — Grades individuais e esmaltadas proporcionam segurança e estabilidade para suas panelas, além de facilidade de limpeza.",
     "ACENDIMENTO FÁCIL, RÁPIDO E SEGURO — Acendimento superautomático para mais praticidade no dia a dia.",
     "FACILIDADE NA LIMPEZA — Manípulos removíveis com sinalização de posição. Mesa de vidro temperado com bordas infinitas, proporcionando melhor limpeza e aumentando o espaço útil do seu fogão.",
-    "O cooktop utiliza gás para o preparo dos alimentos. A alimentação elétrica bivolt (127V/220V) é utilizada no acendimento.",
+    "O cooktop utiliza gás GLP (botijão) para o preparo dos alimentos. Para utilizar gás GN (encanado), é necessário realizar a conversão junto ao fabricante. A alimentação elétrica bivolt (127V/220V) é utilizada no acendimento.",
+    "A mesa mede 73 × 45 cm. O recorte indicado para instalação na bancada é de 63 × 35 cm, com raio de 5 mm nos cantos. Consulte o manual e respeite as distâncias de segurança antes de instalar.",
     "Os objetos que ambientam as imagens não acompanham o produto. As cores podem sofrer alterações dependendo do monitor. Siga as orientações do manual para instalação e montagem. Para limpeza, use pano levemente umedecido com sabão neutro."
   ],
   specs: [
@@ -63,9 +66,11 @@ export const product: Product = {
     { label: "Bocas", value: "5" }, { label: "Cor", value: "Preto" },
     { label: "Acendimento", value: "Superautomático" },
     { label: "Alimentação do acendimento", value: "Bivolt · 127V/220V" },
+    { label: "Tipo de gás", value: "GLP (botijão); GN exige conversão junto ao fabricante" },
     { label: "Mesa", value: "Vidro temperado" },
     { label: "Grades", value: "Individuais e esmaltadas" },
     { label: "Dimensões (A × L × P)", value: "16 × 73 × 45 cm" },
+    { label: "Recorte da bancada (L × P)", value: "63 × 35 cm · raio de 5 mm" },
     { label: "Peso", value: "9,52 kg" },
     { label: "Manual de instalação", value: "Incluso" },
     { label: "Condição", value: "Novo, na caixa" },
