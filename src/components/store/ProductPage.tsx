@@ -507,6 +507,7 @@ export function ProductPage() {
           }}
         >
           <h2 className="text-base font-bold">Avaliações dos clientes ({product.reviewsTotal})</h2>
+          <p className="mt-1 text-xs text-muted-foreground">Avaliações do produto na Shopee</p>
           <div className="mt-1 flex items-center gap-2">
             <span className="text-xl font-bold">
               {product.reviewsAverage.toFixed(1)}
@@ -577,7 +578,7 @@ export function ProductPage() {
 
         {/* Avaliações da loja */}
         <section className="px-4 pb-4">
-          {product.reviews.length > 0 && <button className="flex w-full items-center text-left">
+          {product.store.storeReviews && <button className="flex w-full items-center text-left">
             <div>
               <h2 className="text-[15px] font-bold">
                 Avaliações da loja ({product.store.storeReviews})
@@ -588,7 +589,7 @@ export function ProductPage() {
             </div>
             <ChevronRight className="ml-auto h-4 w-4 shrink-0 text-muted-foreground" />
           </button>}
-          {product.reviews.length > 0 && <div className="no-scrollbar mt-3 flex gap-2 overflow-x-auto">
+          {(Number(product.reviewsWithMedia) > 0 || product.reviewsBreakdown.length > 0) && <div className="no-scrollbar mt-3 flex gap-2 overflow-x-auto">
             <span className="flex shrink-0 items-center gap-1 rounded-md border border-border px-3 py-1.5 text-[11px]">
               Inclui imagens ou vídeos
               <strong>({product.reviewsWithMedia})</strong>
