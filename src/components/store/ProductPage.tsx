@@ -277,15 +277,21 @@ export function ProductPage() {
             onClick={() => setProtectionOpen(true)}
           />
           <div className="pointer-events-none relative z-10 flex min-w-0 flex-1 flex-col leading-tight">
-            <div className="flex flex-nowrap items-center gap-2">
-              <span className="shrink-0 rounded-sm bg-flash-deep px-1.5 py-0.5 text-[11px] font-extrabold leading-none">
+            <div className="flex flex-nowrap items-end gap-2">
+              <span className="mb-0.5 shrink-0 rounded-md bg-brand-foreground px-2 py-1 text-[13px] font-extrabold leading-none text-brand">
                 -{product.discountPercent}%
               </span>
-              <span className="whitespace-nowrap text-[22px] font-extrabold">
-                {currency(product.price)}
+              <span className="whitespace-nowrap leading-none">
+                <span className="align-bottom text-[12px] font-semibold">A partir de R$ </span>
+                <span className="align-bottom text-[26px] font-extrabold">
+                  {Math.floor(product.price)}
+                </span>
+                <span className="align-bottom text-[14px] font-extrabold">
+                  ,{String(Math.round((product.price % 1) * 100)).padStart(2, "0")}
+                </span>
               </span>
             </div>
-            <span className="mt-1 text-[10px] line-through opacity-90">
+            <span className="mt-1 text-[11px] line-through opacity-90">
               {currency(product.originalPrice)}
             </span>
           </div>
