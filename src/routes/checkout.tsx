@@ -18,13 +18,13 @@ import tagLoja from "@/assets/tag-loja.png";
 export const Route = createFileRoute("/checkout")({
   head: () => ({
     meta: [
-      { title: `Finalizar ${product.title} — Loja Itatiaia` },
+      { title: `Finalizar ${product.title} — Achadinhos para o Celular` },
       {
         name: "description",
         content:
           "Revise seu pedido, informe o endereço de entrega, escolha o método de envio e finalize o pagamento via Pix.",
       },
-      { property: "og:title", content: "Resumo do pedido — Loja Itatiaia" },
+      { property: "og:title", content: "Resumo do pedido — Achadinhos para o Celular" },
       {
         property: "og:description",
         content: "Endereço, entrega e pagamento via Pix com desconto exclusivo.",
@@ -758,7 +758,7 @@ function CheckoutPage() {
                   <polyline points="9 22 9 12 15 12 15 22" />
                 </svg>
                 <span className="text-[13px] font-semibold">
-                   Loja Itatiaia ({itemsLabel})
+                   Achadinhos para o Celular ({itemsLabel})
                 </span>
                 <img src={tagLoja} alt="Loja Estrela" className="h-4 w-auto shrink-0" />
               </div>

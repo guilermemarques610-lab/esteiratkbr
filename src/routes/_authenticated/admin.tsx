@@ -21,7 +21,7 @@ import { Button } from "@/components/ui/button";
 export const Route = createFileRoute("/_authenticated/admin")({
   head: () => ({
     meta: [
-      { title: "Painel da loja | Loja Itatiaia" },
+      { title: "Painel da loja | Achadinhos para o Celular" },
       { name: "description", content: "Visitantes online, Pix gerados, pagamentos e serviços de Pix da loja." },
       { name: "robots", content: "noindex" },
       { property: "og:title", content: "Painel da loja" },
@@ -77,7 +77,7 @@ function AdminLayout() {
               <Store className="size-4" />
             </span>
             <div className={`min-w-0 ${collapsed ? "lg:hidden" : ""}`}>
-              <p className="truncate font-display text-sm font-bold">Loja Itatiaia</p>
+              <p className="truncate font-display text-sm font-bold">Achadinhos para o Celular</p>
               <p className="text-[10px] uppercase text-muted-foreground">Central de operações</p>
             </div>
           </div>
