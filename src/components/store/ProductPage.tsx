@@ -474,7 +474,7 @@ export function ProductPage() {
               <div className="flex items-start gap-2">
                 <Video className="mt-0.5 h-4 w-4 shrink-0" />
                 <h2 className="max-w-[45%] text-base font-bold leading-snug">Conteúdo de criadores</h2>
-                <p className="mt-0.5 text-xs text-muted-foreground">{product.creatorVideos.every((v) => v.source === "manufacturer") ? "Vídeo do fabricante" : "Vídeos de quem testou"}</p>
+                <p className="mt-0.5 text-xs text-muted-foreground">{product.creatorVideos.every((v) => v.source === "manufacturer") ? "Vídeo do fabricante" : product.creatorVideos.every((v) => v.source === "product") ? "Detalhes do produto" : "Vídeos de quem testou"}</p>
               </div>
               <div className="no-scrollbar mt-3 flex gap-2 overflow-x-auto">
                 {product.creatorVideos.map((c, i) => (
@@ -1080,13 +1080,13 @@ export function ProductPage() {
 
                 className="mx-auto max-h-[65vh] rounded-xl bg-foreground object-contain"
               >
-                <source src={product.creatorVideos[videoOpen - 1]?.video} type="video/webm" />
+                {product.creatorVideos[videoOpen - 1]?.video && <source src={product.creatorVideos[videoOpen - 1]?.video} type="video/webm" />}
                 <source src={product.creatorVideos[videoOpen - 1]?.videoMp4} type="video/mp4" />
               </video>}
               <p className="mt-3 text-sm font-semibold text-background">
                 {product.creatorVideos[videoOpen - 1]?.name}
               </p>
-              <p className="text-[11px] text-background/60">{product.creatorVideos[videoOpen - 1]?.source === "manufacturer" ? "Fabricante" : "Criador"}</p>
+              <p className="text-[11px] text-background/60">{product.creatorVideos[videoOpen - 1]?.source === "manufacturer" ? "Fabricante" : product.creatorVideos[videoOpen - 1]?.source === "product" ? "Vídeo do produto" : "Criador"}</p>
               <button
                 className="mt-4 rounded-full bg-brand px-8 py-2.5 text-sm font-bold text-brand-foreground"
                 onClick={() => {
