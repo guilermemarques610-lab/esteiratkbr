@@ -4,7 +4,7 @@ import cooktopImage3 from "@/assets/cooktop/shopee/photo-3.webp.asset.json";
 import cooktopImage4 from "@/assets/cooktop/shopee/photo-4.webp.asset.json";
 import cooktopImage5 from "@/assets/cooktop/shopee/photo-5.webp.asset.json";
 import cooktopImage6 from "@/assets/cooktop/shopee/photo-6.webp.asset.json";
-import cooktopVideo from "@/assets/cooktop/shopee/product-video.mp4.asset.json";
+import cooktopVideo from "@/assets/cooktop/shopee/product-video-fast.mp4.asset.json";
 import cooktopVideoCover from "@/assets/cooktop/shopee/video-cover.jpg.asset.json";
 
 export interface StoreProduct {
