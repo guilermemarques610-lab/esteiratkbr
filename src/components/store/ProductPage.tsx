@@ -32,6 +32,8 @@ import { trackAddToCart, trackClickButton, trackInitiateCheckout } from "@/lib/t
 import ticketImg from "@/assets/ticket.png";
 import truckTeal from "@/assets/truck-teal.png";
 import tagEstrela from "@/assets/tag-loja.png";
+import itatiaiaLogoMask from "@/assets/itatiaia/logo-mask.png.asset.json";
+
 
 const TABS = ["Visão geral", ...(product.creatorVideos.length ? ["Conteúdo de criadores"] : []), ...(product.reviews.length ? ["Opiniões"] : []), "Descrição"];
 
@@ -319,12 +321,14 @@ export function ProductPage() {
               <Bookmark className="h-5 w-5" />
             </button>
           </div>
-          {product.ratingCount > 0 && <p className="mt-1.5 flex items-center gap-1 text-xs text-muted-foreground">
+          {product.ratingCount > 0 && <p className="mt-1.5 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-muted-foreground">
             <Star className="h-3.5 w-3.5 fill-star text-star" />
             <span className="text-foreground">{product.rating.toFixed(1)}</span>
             <span className="text-brand">({product.ratingCount})</span>
             <span>{product.soldCount} vendidos</span>
+            <span>Avaliações do produto. Loja Itatiaia</span>
           </p>}
+
         </section>
 
         <div className="h-px bg-border" />
@@ -507,15 +511,15 @@ export function ProductPage() {
           }}
         >
           <h2 className="text-base font-bold">Avaliações dos clientes ({product.reviewsTotal})</h2>
-          <p className="mt-1 text-xs text-muted-foreground">Avaliações do produto na Shopee</p>
-          {product.reviewsSourceStoreTotal && <p className="mt-1 text-xs text-muted-foreground">{product.reviewsSourceStoreTotal.toLocaleString("pt-BR")} avaliações na loja de origem · Shopee</p>}
-          <div className="mt-1 flex items-center gap-2">
+          <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
             <span className="text-xl font-bold">
               {product.reviewsAverage.toFixed(1)}
               <span className="text-xs font-normal text-muted-foreground">/5</span>
             </span>
             <Stars value={5} />
+            {product.reviewsSourceStoreTotal && <span className="text-xs text-muted-foreground">{product.reviewsSourceStoreTotal >= 1000 ? `${Math.floor(product.reviewsSourceStoreTotal / 1000)} mil` : product.reviewsSourceStoreTotal} avaliações na loja</span>}
           </div>
+
 
           <ul className="mt-4 space-y-5">
             {visibleReviews.map((r, idx) => (
@@ -611,14 +615,22 @@ export function ProductPage() {
           <div className="mt-3 border-y border-border py-3">
             <div className="flex items-center gap-3.5">
               <div
-                className="relative grid h-14 w-14 shrink-0 place-items-center overflow-visible rounded-full border border-border bg-background text-foreground"
+                className="relative grid h-14 w-[86px] shrink-0 place-items-center overflow-visible rounded-2xl border border-border bg-background text-foreground"
                 aria-label={`${product.store.name} — loja oficial`}
               >
-                {product.store.logo ? (
-                  <img src={product.store.logo} alt={product.store.name} className="h-full w-full rounded-full object-cover" />
-                ) : (
-                  <Store className="h-7 w-7" strokeWidth={1.8} />
-                )}
+                <span
+                  aria-hidden
+                  className="h-[15px] w-[66px] bg-foreground"
+                  style={{
+                    maskImage: `url(${itatiaiaLogoMask.url})`,
+                    WebkitMaskImage: `url(${itatiaiaLogoMask.url})`,
+                    maskSize: "contain",
+                    WebkitMaskSize: "contain",
+                    maskRepeat: "no-repeat",
+                    WebkitMaskRepeat: "no-repeat",
+                  }}
+                />
+
                 <span className="absolute -bottom-1 -right-1 grid h-5 w-5 place-items-center rounded-full bg-brand text-brand-foreground ring-2 ring-background">
                   <BadgeCheck className="h-3.5 w-3.5" />
                 </span>

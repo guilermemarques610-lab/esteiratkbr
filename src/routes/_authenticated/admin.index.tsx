@@ -7,9 +7,9 @@ import { currency } from "@/data/products";
 
 export const Route = createFileRoute("/_authenticated/admin/")({
   head: () => ({ meta: [
-    { title: "Visão geral das vendas | Mania De Enxoval" },
-    { name: "description", content: "Resumo de visitantes, conversão, campanhas e pagamentos da Mania De Enxoval." },
-    { property: "og:title", content: "Visão geral das vendas | Mania De Enxoval" },
+    { title: "Visão geral das vendas | Loja Itatiaia" },
+    { name: "description", content: "Resumo de visitantes, conversão, campanhas e pagamentos da Loja Itatiaia." },
+    { property: "og:title", content: "Visão geral das vendas | Loja Itatiaia" },
     { property: "og:description", content: "Acompanhe o funil e os pagamentos da loja por período." },
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary" },

@@ -21,3 +21,6 @@
 - [x] Adicionar 17 fotos identificadas às seis avaliações da captura
 - [x] Adicionar os dois comentários da nova captura e corrigir a associação das fotos; indicar 23 mil avaliações como total da loja de origem
 - [ ] Adicionar vídeos às avaliações — aguarda envio do usuário
+- [x] Trocar nome da loja para Loja Itatiaia com a logo do fabricante; "Avaliações do produto. Loja Itatiaia" junto ao 5.0 e "23 mil avaliações na loja" junto às estrelas
+- [ ] Nova leva de mudanças e vídeos para "Conteúdo de criadores" — aguarda envio do usuário
+
