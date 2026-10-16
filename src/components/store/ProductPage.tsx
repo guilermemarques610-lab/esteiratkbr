@@ -1058,7 +1058,7 @@ export function ProductPage() {
             <X className="h-6 w-6" />
           </button>
           <div className="grid h-full place-items-center p-6 text-center">
-            <div>
+            <div className="w-full max-w-xl">
               {product.creatorVideos[videoOpen - 1]?.embedUrl ? (
                 <iframe
                   title={product.creatorVideos[videoOpen - 1]?.name}
