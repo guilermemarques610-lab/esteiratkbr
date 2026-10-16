@@ -26,6 +26,14 @@ import cooktopImage6 from "@/assets/cooktop/shopee/photo-6.webp.asset.json";
 import cooktopVideo from "@/assets/cooktop/shopee/product-video-fast.mp4.asset.json";
 import cooktopVideoWebm from "@/assets/cooktop/shopee/product-video.webm.asset.json";
 import cooktopVideoCover from "@/assets/cooktop/shopee/video-cover.jpg.asset.json";
+import criador1Video from "@/assets/creators/cooktop/criador-1.mp4.asset.json";
+import criador1Capa from "@/assets/creators/cooktop/criador-1-capa.jpg.asset.json";
+import criador2Video from "@/assets/creators/cooktop/criador-2.mp4.asset.json";
+import criador2Capa from "@/assets/creators/cooktop/criador-2-capa.jpg.asset.json";
+import criador3Video from "@/assets/creators/cooktop/criador-3.mp4.asset.json";
+import criador3Capa from "@/assets/creators/cooktop/criador-3-capa.jpg.asset.json";
+import criador4Video from "@/assets/creators/cooktop/criador-4.mp4.asset.json";
+import criador4Capa from "@/assets/creators/cooktop/criador-4-capa.jpg.asset.json";
 
 export interface StoreProduct {
   id: string; title: string; price: number; originalPrice: number; image: string; tag?: string; offLabel?: string; soldLabel: string;
@@ -67,7 +75,13 @@ export const product: Product = {
   deliveryDate: "em até 7 dias úteis", shippingFee: 6.9, freeShipping: true,
   variations: [{ name: "Preto · Bivolt 127V/220V", image: cooktopImage1.url, images: cooktopImages }],
   offers: [{ title: "Cupom de frete grátis", description: "Sem gasto mínimo", tone: "mint" }],
-  creatorVideos: [{ name: "Cooktop Itatiaia Essencial — Detalhes do produto", video: cooktopVideoWebm.url, videoMp4: cooktopVideo.url, avatar: cooktopImage1.url, thumb: cooktopVideoCover.url, source: "product" }],
+  creatorVideos: [
+    { name: "Clarinha Indica", video: criador1Video.url, videoMp4: criador1Video.url, avatar: criador1Capa.url, thumb: criador1Capa.url, source: "product" },
+    { name: "Achadinhos do TikTok", video: criador2Video.url, videoMp4: criador2Video.url, avatar: criador2Capa.url, thumb: criador2Capa.url, source: "product" },
+    { name: "Achadinhos do Momento", video: criador3Video.url, videoMp4: criador3Video.url, avatar: criador3Capa.url, thumb: criador3Capa.url, source: "product" },
+    { name: "Cozinha da Gabi", video: criador4Video.url, videoMp4: criador4Video.url, avatar: criador4Capa.url, thumb: criador4Capa.url, source: "product" },
+    { name: "Cooktop Itatiaia Essencial — Detalhes do produto", video: cooktopVideoWebm.url, videoMp4: cooktopVideo.url, avatar: cooktopImage1.url, thumb: cooktopVideoCover.url, source: "manufacturer" },
+  ],
   reviewsTotal: 8, reviewsAverage: 5, reviewsWithMedia: "8", reviewsBreakdown: [],
   reviewsSourceStoreTotal: 23000,
   reviews: [
