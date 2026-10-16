@@ -6,9 +6,9 @@ export const Route = createFileRoute("/verificar")({
   head: () => ({
     links: [{ rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" }],
     meta: [
-      { title: "Verificação de acesso — Navegação para a loja" },
+      { title: "Verificação de acesso — Achadinhos para o Celular" },
       { name: "description", content: "Confirme o seu acesso antes de continuar para a loja." },
-      { property: "og:title", content: "Verificação de acesso — Navegação para a loja" },
+      { property: "og:title", content: "Verificação de acesso — Achadinhos para o Celular" },
       { property: "og:description", content: "Confirme o seu acesso antes de continuar para a loja." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -85,7 +85,7 @@ function Verificar() {
           </div>
           <footer className="border-t border-border bg-secondary/55 px-6 py-5">
             <p className="text-center text-xs font-medium text-muted-foreground sm:text-[13px]">
-              Verificação de acesso • Loja segura
+              Achadinhos para o Celular • Loja segura
             </p>
           </footer>
         </section>
