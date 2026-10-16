@@ -17,4 +17,5 @@
 - [x] Adaptar oferta e checkout ao Cooktop Itatiaia Essencial 5 Bocas Preto Bivolt: seis fotos, descrição, especificações e vídeo do fabricante; retirar extras e avaliações das toalhas; validar compra até checkout
 - [ ] Definir preço final do cooktop — aguarda valor do usuário; R$479,99 é provisório, conforme referência do fabricante
 - [x] Substituir galeria e vídeo pelas mídias enviadas; adaptar tipo de gás e medidas da bancada; testar fotos, reprodução e compra até checkout
-- [ ] Reproduzir avaliações reais da referência — aguarda fotos das avaliações e textos legíveis
+- [x] Reproduzir os seis comentários reais da captura Shopee, com notas e datas, identificando a origem
+- [ ] Adicionar fotos e vídeos às avaliações correspondentes — aguarda envio do usuário

@@ -43,12 +43,44 @@ export const product: Product = {
   originalPrice: 606.31,
   couponText: "Cupom de frete grátis · Sem gasto mínimo",
   bonusText: "Cozinha prática com Itatiaia",
-  rating: 0, ratingCount: 0, soldCount: 0,
+  rating: 5, ratingCount: 6, soldCount: 0,
   deliveryDate: "em até 7 dias úteis", shippingFee: 6.9, freeShipping: true,
   variations: [{ name: "Preto · Bivolt 127V/220V", image: cooktopImage1.url, images: cooktopImages }],
   offers: [{ title: "Cupom de frete grátis", description: "Sem gasto mínimo", tone: "mint" }],
   creatorVideos: [{ name: "Cooktop Itatiaia Essencial — Detalhes do produto", video: cooktopVideoWebm.url, videoMp4: cooktopVideo.url, avatar: cooktopImage1.url, thumb: cooktopVideoCover.url, source: "product" }],
-  reviewsTotal: 0, reviewsAverage: 0, reviewsWithMedia: "0", reviewsBreakdown: [], reviews: [],
+  reviewsTotal: 6, reviewsAverage: 5, reviewsWithMedia: "0", reviewsBreakdown: [],
+  reviews: [
+    {
+      name: "c*****y", date: "09/01/2026 09:30", stars: 5,
+      text: "O fogão é lindo, veio muito bem embalado funciona perfeitamente, perfeito perfeito quem comprar não irá se arrepender pois estou apaixonada nele",
+      avatar: "", avatarColor: "var(--muted-foreground)", photos: [],
+    },
+    {
+      name: "chrisdepaula", date: "02/04/2026 15:14", stars: 5,
+      text: "O fogão é muito bonito, as chamas são potentes, estou satisfeita, vem bem embalado, sem defeito",
+      avatar: "", avatarColor: "var(--muted-foreground)", photos: [],
+    },
+    {
+      name: "glaucianiriam", date: "16/02/2026 11:40", stars: 5,
+      text: "Chegou antes do prazo. Bem embalado. Do tamanho do fogão Brastemp que eu tinha, encaixou certinho na pedra. As chamas funcionando muito bem. Recomendo.",
+      avatar: "", avatarColor: "var(--muted-foreground)", photos: [],
+    },
+    {
+      name: "2020gabilobo", date: "26/08/2025 11:07", stars: 5,
+      text: "Gente e lindo e grande amei minha compra super recomendo agora só tenho que comprar umas panelas novas kkkkkk pra usar nele na minha casa nova 😍🙏 Veio muito bem embalado entrega ótimo Vendedor ótimo!",
+      avatar: "", avatarColor: "var(--muted-foreground)", photos: [],
+    },
+    {
+      name: "elisangeladejesusreinald", date: "10/01/2026 08:05", stars: 5,
+      text: "Chegou bem rápido, cinco dias após a compra. O cooktop é lindo. Estou muito satisfeita com a compra. Grata ao vendedor e ao entregador.",
+      avatar: "", avatarColor: "var(--muted-foreground)", photos: [],
+    },
+    {
+      name: "paula291094", date: "28/02/2026 09:25", stars: 5,
+      text: "Estou usando a uma semana, as chamas são bem fortes, tem duas bocas maiores e três menores, ele é quase todo preto, e não tem tanta parte de inox, o que facilita a limpeza, super combinou na minha cozinha e foi o melhor custo benefício da shopee !!",
+      avatar: "", avatarColor: "var(--muted-foreground)", photos: [],
+    },
+  ],
   store: { name: "Mania De Enxoval", storeReviews: "", soldCount: "", responseRate: "", onTimeRate: "", avatarColor: "oklch(0.588 0.233 12.18)" },
   moreFromStore: [],
   description: [
