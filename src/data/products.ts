@@ -5,6 +5,7 @@ import cooktopImage4 from "@/assets/cooktop/shopee/photo-4.webp.asset.json";
 import cooktopImage5 from "@/assets/cooktop/shopee/photo-5.webp.asset.json";
 import cooktopImage6 from "@/assets/cooktop/shopee/photo-6.webp.asset.json";
 import cooktopVideo from "@/assets/cooktop/shopee/product-video-fast.mp4.asset.json";
+import cooktopVideoWebm from "@/assets/cooktop/shopee/product-video.webm.asset.json";
 import cooktopVideoCover from "@/assets/cooktop/shopee/video-cover.jpg.asset.json";
 
 export interface StoreProduct {
@@ -46,7 +47,7 @@ export const product: Product = {
   deliveryDate: "em até 7 dias úteis", shippingFee: 6.9, freeShipping: true,
   variations: [{ name: "Preto · Bivolt 127V/220V", image: cooktopImage1.url, images: cooktopImages }],
   offers: [{ title: "Cupom de frete grátis", description: "Sem gasto mínimo", tone: "mint" }],
-  creatorVideos: [{ name: "Cooktop Itatiaia Essencial — Detalhes do produto", video: "", videoMp4: cooktopVideo.url, avatar: cooktopImage1.url, thumb: cooktopVideoCover.url, source: "product" }],
+  creatorVideos: [{ name: "Cooktop Itatiaia Essencial — Detalhes do produto", video: cooktopVideoWebm.url, videoMp4: cooktopVideo.url, avatar: cooktopImage1.url, thumb: cooktopVideoCover.url, source: "product" }],
   reviewsTotal: 0, reviewsAverage: 0, reviewsWithMedia: "0", reviewsBreakdown: [], reviews: [],
   store: { name: "Mania De Enxoval", storeReviews: "", soldCount: "", responseRate: "", onTimeRate: "", avatarColor: "oklch(0.588 0.233 12.18)" },
   moreFromStore: [],
