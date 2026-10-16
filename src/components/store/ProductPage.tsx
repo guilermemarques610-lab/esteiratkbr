@@ -32,6 +32,8 @@ import { trackAddToCart, trackClickButton, trackInitiateCheckout } from "@/lib/t
 import ticketImg from "@/assets/ticket.png";
 import truckTeal from "@/assets/truck-teal.png";
 import tagEstrela from "@/assets/tag-loja.png";
+import itatiaiaLogoMask from "@/assets/itatiaia/logo-mask.png.asset.json";
+
 
 const TABS = ["Visão geral", ...(product.creatorVideos.length ? ["Conteúdo de criadores"] : []), ...(product.reviews.length ? ["Opiniões"] : []), "Descrição"];
 
