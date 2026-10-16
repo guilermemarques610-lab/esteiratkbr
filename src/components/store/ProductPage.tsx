@@ -9,6 +9,7 @@ import {
   ChevronDown,
   ChevronRight,
   Copy,
+  House,
   MessageCircle,
   Minus,
   MoreHorizontal,
