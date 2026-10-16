@@ -15,6 +15,8 @@ import review6Photo1 from "@/assets/cooktop/reviews/review-6-1.webp.asset.json";
 import review6Photo2 from "@/assets/cooktop/reviews/review-6-2.webp.asset.json";
 import review6Photo3 from "@/assets/cooktop/reviews/review-6-3.webp.asset.json";
 import review6Photo4 from "@/assets/cooktop/reviews/review-6-4.webp.asset.json";
+import review7Photo1 from "@/assets/cooktop/reviews/review-7-1.webp.asset.json";
+import review7Photo2 from "@/assets/cooktop/reviews/review-7-2.webp.asset.json";
 import cooktopImage1 from "@/assets/cooktop/shopee/photo-1.webp.asset.json";
 import cooktopImage2 from "@/assets/cooktop/shopee/photo-2.webp.asset.json";
 import cooktopImage3 from "@/assets/cooktop/shopee/photo-3.webp.asset.json";
@@ -32,6 +34,7 @@ export interface CreatorVideo { name: string; video: string; videoMp4: string; a
 export interface Review { name: string; date: string; stars: number; text: string; avatar: string; avatarColor: string; photos: string[]; }
 export interface Variation { name: string; image: string; images: string[]; }
 export interface Product {
+  reviewsSourceStoreTotal?: number;
   id: string; title: string; images: string[]; discountPercent: number; price: number; originalPrice: number; couponText: string; bonusText: string; rating: number; ratingCount: number; soldCount: number; deliveryDate: string; shippingFee: number; freeShipping: boolean; variations: Variation[]; offers: { title: string; description: string; tone: "mint" | "pink" }[]; creatorVideos: CreatorVideo[]; reviewsTotal: number; reviewsAverage: number; reviewsWithMedia: string; reviewsBreakdown: { stars: number; count: string }[]; reviews: Review[]; store: { name: string; storeReviews: string; soldCount: string; responseRate: string; onTimeRate: string; avatarColor: string; logo?: string; }; moreFromStore: StoreProduct[]; description: string[]; specs: { label: string; value: string }[]; differentials: string[]; warranty: string[]; recommendations: StoreProduct[];
 }
 export interface OrderBump { id: string; title: string; price: number; originalPrice: number; image: string; }
@@ -60,12 +63,13 @@ export const product: Product = {
   originalPrice: 606.31,
   couponText: "Cupom de frete grátis · Sem gasto mínimo",
   bonusText: "Cozinha prática com Itatiaia",
-  rating: 5, ratingCount: 6, soldCount: 0,
+  rating: 5, ratingCount: 8, soldCount: 0,
   deliveryDate: "em até 7 dias úteis", shippingFee: 6.9, freeShipping: true,
   variations: [{ name: "Preto · Bivolt 127V/220V", image: cooktopImage1.url, images: cooktopImages }],
   offers: [{ title: "Cupom de frete grátis", description: "Sem gasto mínimo", tone: "mint" }],
   creatorVideos: [{ name: "Cooktop Itatiaia Essencial — Detalhes do produto", video: cooktopVideoWebm.url, videoMp4: cooktopVideo.url, avatar: cooktopImage1.url, thumb: cooktopVideoCover.url, source: "product" }],
-  reviewsTotal: 6, reviewsAverage: 5, reviewsWithMedia: "6", reviewsBreakdown: [],
+  reviewsTotal: 8, reviewsAverage: 5, reviewsWithMedia: "8", reviewsBreakdown: [],
+  reviewsSourceStoreTotal: 23000,
   reviews: [
     {
       name: "c*****y", date: "09/01/2026 09:30", stars: 5,
@@ -95,7 +99,17 @@ export const product: Product = {
     {
       name: "paula291094", date: "28/02/2026 09:25", stars: 5,
       text: "Estou usando a uma semana, as chamas são bem fortes, tem duas bocas maiores e três menores, ele é quase todo preto, e não tem tanta parte de inox, o que facilita a limpeza, super combinou na minha cozinha e foi o melhor custo benefício da shopee !!",
-      avatar: "", avatarColor: "var(--muted-foreground)", photos: [review6Photo1.url, review6Photo2.url, review6Photo3.url, review6Photo4.url],
+      avatar: "", avatarColor: "var(--muted-foreground)", photos: [review6Photo1.url, review6Photo2.url],
+    },
+    {
+      name: "gabriellabaltzidis", date: "30/11/2025 12:40", stars: 5,
+      text: "Potência: chamas altas\nResistência: resistente e fácil de limpar\n\nAmei minha compra, achei super lindo",
+      avatar: "", avatarColor: "var(--muted-foreground)", photos: [review7Photo1.url, review7Photo2.url],
+    },
+    {
+      name: "giselleminervino", date: "28/02/2026 12:54", stars: 5,
+      text: "Potência: alta\nLimpeza: fácil\n\nChegou tudo certinho, fogão muito bonito e potente. Entrega rápida",
+      avatar: "", avatarColor: "var(--muted-foreground)", photos: [review6Photo4.url, review6Photo3.url],
     },
   ],
   store: { name: "Mania De Enxoval", storeReviews: "", soldCount: "", responseRate: "", onTimeRate: "", avatarColor: "oklch(0.588 0.233 12.18)" },

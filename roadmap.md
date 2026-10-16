@@ -19,5 +19,5 @@
 - [x] Substituir galeria e vídeo pelas mídias enviadas; adaptar tipo de gás e medidas da bancada; testar fotos, reprodução e compra até checkout
 - [x] Reproduzir os seis comentários reais da captura Shopee, com notas e datas, identificando a origem
 - [x] Adicionar 17 fotos identificadas às seis avaliações da captura
-- [ ] Identificar avaliação correspondente às duas fotos do cooktop na bancada rosa — aguarda referência do usuário
+- [x] Adicionar os dois comentários da nova captura e corrigir a associação das fotos; indicar 23 mil avaliações como total da loja de origem
 - [ ] Adicionar vídeos às avaliações — aguarda envio do usuário

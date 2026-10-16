@@ -3,6 +3,11 @@ import assert from "node:assert/strict";
 import { product, orderBumps } from "./products";
 
 describe("Cooktop da referência", () => {
+  it("separa as 23 mil avaliações da loja de origem das avaliações do produto", () => {
+    assert.equal(product.reviewsSourceStoreTotal, 23000);
+    assert.equal(product.reviewsTotal, 8);
+    assert.equal(product.ratingCount, product.reviews.length);
+  });
   it("tem cinco bocas", () => {
     assert.equal(product.specs.find((s) => s.label === "Bocas")?.value, "5");
   });
