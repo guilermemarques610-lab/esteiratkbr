@@ -84,6 +84,7 @@ export function ProductPage() {
   const [variation, setVariation] = useState(0);
   const [descExpanded, setDescExpanded] = useState(false);
   const [reviewsExpanded, setReviewsExpanded] = useState(false);
+  const [storeNotesOpen, setStoreNotesOpen] = useState(false);
   const [openSection, setOpenSection] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState(TABS[0]);
   const [showTop, setShowTop] = useState(false);
@@ -579,6 +580,33 @@ export function ProductPage() {
               Ver todas as {product.reviewsTotal} avaliações
             </button>
           )}
+          <div className="mt-4 border-t border-border pt-3">
+            <button
+              className="flex w-full items-center justify-center gap-1 text-[13px] font-semibold text-brand"
+              aria-expanded={storeNotesOpen}
+              onClick={() => setStoreNotesOpen((v) => !v)}
+            >
+              Ver mais avaliações com imagem
+              <ChevronDown className={`h-3.5 w-3.5 transition-transform ${storeNotesOpen ? "rotate-180" : ""}`} />
+            </button>
+            {storeNotesOpen && (
+              <div className="mt-3 space-y-1 text-center text-[12px] leading-relaxed text-muted-foreground">
+                <p>
+                  Este produto possui mais de{" "}
+                  {product.reviewsSourceStoreTotal
+                    ? `${Math.floor(product.reviewsSourceStoreTotal / 1000)} mil`
+                    : "0"}
+                  {" "}avaliações na loja.
+                </p>
+                <p>Tem mais de 11 mil avaliações sem imagens.</p>
+                <p>
+                  <span className="text-brand underline underline-offset-2" aria-disabled="true">
+                    Ver avaliações sem imagens
+                  </span>
+                </p>
+              </div>
+            )}
+          </div>
         </section>}
 
         {/* Avaliações da loja */}
