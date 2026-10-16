@@ -84,7 +84,7 @@ export function ProductPage() {
   const [variation, setVariation] = useState(0);
   const [descExpanded, setDescExpanded] = useState(false);
   const [reviewsExpanded, setReviewsExpanded] = useState(false);
-  const [storeNotesOpen, setStoreNotesOpen] = useState(false);
+  const [reviewVideoOpen, setReviewVideoOpen] = useState<string | null>(null);
   const [openSection, setOpenSection] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState(TABS[0]);
   const [showTop, setShowTop] = useState(false);
@@ -548,8 +548,26 @@ export function ProductPage() {
                 </div>
                 <Stars value={r.stars} className="mt-1.5" />
                 <p className="mt-1.5 whitespace-pre-line text-[13px] leading-relaxed">{r.text}</p>
-                {r.photos.length > 0 && (
+                {(r.photos.length > 0 || r.video) && (
                   <div className="mt-2 grid grid-cols-4 gap-1.5">
+                    {r.video && (
+                      <button
+                        onClick={() => setReviewVideoOpen(r.video!)}
+                        aria-label={`Vídeo da avaliação de ${r.name}`}
+                        className="relative"
+                      >
+                        <video
+                          src={r.video}
+                          muted
+                          playsInline
+                          preload="metadata"
+                          className="aspect-square w-full rounded-md bg-muted object-cover"
+                        />
+                        <span className="absolute inset-0 grid place-items-center">
+                          <Play className="h-6 w-6 fill-background/80 text-background/80" />
+                        </span>
+                      </button>
+                    )}
                     {r.photos.map((p, i) => (
                       <button
                         key={i}
@@ -577,36 +595,9 @@ export function ProductPage() {
               className="mt-4 w-full rounded-full border border-border py-2 text-[13px] font-semibold"
               onClick={() => setReviewsExpanded(true)}
             >
-              Ver todas as {product.reviewsTotal} avaliações
+              Ver todas as {product.reviewsTotal} avaliações com imagens e vídeos
             </button>
           )}
-          <div className="mt-4 border-t border-border pt-3">
-            <button
-              className="flex w-full items-center justify-center gap-1 text-[13px] font-semibold text-brand"
-              aria-expanded={storeNotesOpen}
-              onClick={() => setStoreNotesOpen((v) => !v)}
-            >
-              Ver mais avaliações com imagem
-              <ChevronDown className={`h-3.5 w-3.5 transition-transform ${storeNotesOpen ? "rotate-180" : ""}`} />
-            </button>
-            {storeNotesOpen && (
-              <div className="mt-3 space-y-1 text-center text-[12px] leading-relaxed text-muted-foreground">
-                <p>
-                  Este produto possui mais de{" "}
-                  {product.reviewsSourceStoreTotal
-                    ? `${Math.floor(product.reviewsSourceStoreTotal / 1000)} mil`
-                    : "0"}
-                  {" "}avaliações na loja.
-                </p>
-                <p>Tem mais de 11 mil avaliações sem imagens.</p>
-                <p>
-                  <span className="text-brand underline underline-offset-2" aria-disabled="true">
-                    Ver avaliações sem imagens
-                  </span>
-                </p>
-              </div>
-            )}
-          </div>
         </section>}
 
         {/* Avaliações da loja */}
@@ -626,6 +617,13 @@ export function ProductPage() {
             <span className="flex shrink-0 items-center gap-1 rounded-md border border-border px-3 py-1.5 text-[11px]">
               Inclui imagens ou vídeos
               <strong>({product.reviewsWithMedia})</strong>
+            </span>
+            <span
+              className="flex shrink-0 cursor-default items-center gap-1 rounded-md border border-border px-3 py-1.5 text-[11px] text-muted-foreground"
+              aria-disabled="true"
+            >
+              Avaliações sem imagem e vídeo
+              <strong>(12,4 mil)</strong>
             </span>
             {product.reviewsBreakdown.map((row) => (
               <span
@@ -1164,6 +1162,35 @@ export function ProductPage() {
             <img
               src={photoOpen}
               alt="Imagem do produto em tela cheia"
+              className="max-h-full w-full object-contain"
+              onClick={(e) => e.stopPropagation()}
+            />
+          </div>
+        </div>
+      )}
+
+      {/* Fullscreen review video */}
+      {reviewVideoOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-foreground"
+          onClick={() => setReviewVideoOpen(null)}
+        >
+          <button
+            aria-label="Fechar"
+            className="absolute right-3 top-3 z-10 grid h-11 w-11 place-items-center rounded-full bg-background/20 text-background backdrop-blur"
+            onClick={(e) => {
+              e.stopPropagation();
+              setReviewVideoOpen(null);
+            }}
+          >
+            <X className="h-6 w-6" />
+          </button>
+          <div className="grid h-full place-items-center p-4">
+            <video
+              src={reviewVideoOpen}
+              controls
+              autoPlay
+              playsInline
               className="max-h-full w-full object-contain"
               onClick={(e) => e.stopPropagation()}
             />
