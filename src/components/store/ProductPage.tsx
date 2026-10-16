@@ -34,7 +34,8 @@ import { trackAddToCart, trackClickButton, trackInitiateCheckout } from "@/lib/t
 import ticketImg from "@/assets/ticket.png";
 import truckTeal from "@/assets/truck-teal.png";
 import tagEstrela from "@/assets/tag-loja.png";
-import itatiaiaLogoMask from "@/assets/itatiaia/logo-mask.png.asset.json";
+import mainVideo from "@/assets/cooktop/video-principal.mp4.asset.json";
+import mainVideoCover from "@/assets/cooktop/video-principal-capa.jpg.asset.json";
 
 
 const TABS = ["Visão geral", ...(product.creatorVideos.length ? ["Conteúdo de criadores"] : []), ...(product.reviews.length ? ["Opiniões"] : []), "Descrição"];
@@ -244,6 +245,27 @@ export function ProductPage() {
               setSlide(Math.round(el.scrollLeft / el.clientWidth));
             }}
           >
+            <button
+              className="relative aspect-square w-full shrink-0 snap-center"
+              onClick={(e) => {
+                const v = e.currentTarget.querySelector("video");
+                if (v) v.muted = !v.muted;
+              }}
+              aria-label="Vídeo do produto — toque para ativar o som"
+            >
+              <video
+                src={mainVideo.url}
+                poster={mainVideoCover.url}
+                autoPlay
+                muted
+                loop
+                playsInline
+                className="h-full w-full object-cover"
+              />
+              <span className="absolute bottom-3 left-3 flex items-center gap-1 rounded-full bg-foreground/60 px-2 py-0.5 text-[10px] font-medium text-background">
+                <Play className="h-3 w-3 fill-current" /> Toque para ouvir
+              </span>
+            </button>
             {galleryImages.map((src, i) => (
               <button
                 key={src}
@@ -266,7 +288,7 @@ export function ProductPage() {
             ))}
           </div>
           <span className="absolute bottom-3 right-3 rounded-full bg-foreground/60 px-2 py-0.5 text-[11px] text-background">
-            {slide + 1}/{galleryImages.length}
+            {slide + 1}/{galleryImages.length + 1}
           </span>
         </div>
 
@@ -335,7 +357,7 @@ export function ProductPage() {
             <span className="text-foreground">{product.rating.toFixed(1)}</span>
             <span className="text-brand">({product.ratingCount})</span>
             <span>{product.soldCount} vendidos</span>
-            <span>Avaliações do produto. Loja Itatiaia</span>
+            <span>Avaliações do produto. Achadinhos para Sua Casa</span>
           </p>}
 
         </section>
@@ -669,21 +691,10 @@ export function ProductPage() {
           <div className="mt-3 border-y border-border py-3">
             <div className="flex items-center gap-3.5">
               <div
-                className="relative grid h-14 w-[86px] shrink-0 place-items-center overflow-visible rounded-2xl border border-border bg-background text-foreground"
+                className="relative grid h-14 w-14 shrink-0 place-items-center overflow-visible rounded-2xl bg-brand text-brand-foreground"
                 aria-label={`${product.store.name} — loja oficial`}
               >
-                <span
-                  aria-hidden
-                  className="h-[15px] w-[66px] bg-foreground"
-                  style={{
-                    maskImage: `url(${itatiaiaLogoMask.url})`,
-                    WebkitMaskImage: `url(${itatiaiaLogoMask.url})`,
-                    maskSize: "contain",
-                    WebkitMaskSize: "contain",
-                    maskRepeat: "no-repeat",
-                    WebkitMaskRepeat: "no-repeat",
-                  }}
-                />
+                <House className="h-7 w-7" />
 
                 <span className="absolute -bottom-1 -right-1 grid h-5 w-5 place-items-center rounded-full bg-brand text-brand-foreground ring-2 ring-background">
                   <BadgeCheck className="h-3.5 w-3.5" />
