@@ -1,3 +1,20 @@
+import review1Photo1 from "@/assets/cooktop/reviews/review-1-1.webp.asset.json";
+import review1Photo2 from "@/assets/cooktop/reviews/review-1-2.webp.asset.json";
+import review1Photo3 from "@/assets/cooktop/reviews/review-1-3.webp.asset.json";
+import review1Photo4 from "@/assets/cooktop/reviews/review-1-4.webp.asset.json";
+import review1Photo5 from "@/assets/cooktop/reviews/review-1-5.webp.asset.json";
+import review2Photo1 from "@/assets/cooktop/reviews/review-2-1.webp.asset.json";
+import review3Photo1 from "@/assets/cooktop/reviews/review-3-1.webp.asset.json";
+import review3Photo2 from "@/assets/cooktop/reviews/review-3-2.webp.asset.json";
+import review3Photo3 from "@/assets/cooktop/reviews/review-3-3.webp.asset.json";
+import review4Photo1 from "@/assets/cooktop/reviews/review-4-1.webp.asset.json";
+import review4Photo2 from "@/assets/cooktop/reviews/review-4-2.webp.asset.json";
+import review5Photo1 from "@/assets/cooktop/reviews/review-5-1.webp.asset.json";
+import review5Photo2 from "@/assets/cooktop/reviews/review-5-2.webp.asset.json";
+import review6Photo1 from "@/assets/cooktop/reviews/review-6-1.webp.asset.json";
+import review6Photo2 from "@/assets/cooktop/reviews/review-6-2.webp.asset.json";
+import review6Photo3 from "@/assets/cooktop/reviews/review-6-3.webp.asset.json";
+import review6Photo4 from "@/assets/cooktop/reviews/review-6-4.webp.asset.json";
 import cooktopImage1 from "@/assets/cooktop/shopee/photo-1.webp.asset.json";
 import cooktopImage2 from "@/assets/cooktop/shopee/photo-2.webp.asset.json";
 import cooktopImage3 from "@/assets/cooktop/shopee/photo-3.webp.asset.json";
@@ -48,37 +65,37 @@ export const product: Product = {
   variations: [{ name: "Preto · Bivolt 127V/220V", image: cooktopImage1.url, images: cooktopImages }],
   offers: [{ title: "Cupom de frete grátis", description: "Sem gasto mínimo", tone: "mint" }],
   creatorVideos: [{ name: "Cooktop Itatiaia Essencial — Detalhes do produto", video: cooktopVideoWebm.url, videoMp4: cooktopVideo.url, avatar: cooktopImage1.url, thumb: cooktopVideoCover.url, source: "product" }],
-  reviewsTotal: 6, reviewsAverage: 5, reviewsWithMedia: "0", reviewsBreakdown: [],
+  reviewsTotal: 6, reviewsAverage: 5, reviewsWithMedia: "6", reviewsBreakdown: [],
   reviews: [
     {
       name: "c*****y", date: "09/01/2026 09:30", stars: 5,
       text: "O fogão é lindo, veio muito bem embalado funciona perfeitamente, perfeito perfeito quem comprar não irá se arrepender pois estou apaixonada nele",
-      avatar: "", avatarColor: "var(--muted-foreground)", photos: [],
+      avatar: "", avatarColor: "var(--muted-foreground)", photos: [review1Photo1.url, review1Photo2.url, review1Photo3.url, review1Photo4.url, review1Photo5.url],
     },
     {
       name: "chrisdepaula", date: "02/04/2026 15:14", stars: 5,
       text: "O fogão é muito bonito, as chamas são potentes, estou satisfeita, vem bem embalado, sem defeito",
-      avatar: "", avatarColor: "var(--muted-foreground)", photos: [],
+      avatar: "", avatarColor: "var(--muted-foreground)", photos: [review2Photo1.url],
     },
     {
       name: "glaucianiriam", date: "16/02/2026 11:40", stars: 5,
       text: "Chegou antes do prazo. Bem embalado. Do tamanho do fogão Brastemp que eu tinha, encaixou certinho na pedra. As chamas funcionando muito bem. Recomendo.",
-      avatar: "", avatarColor: "var(--muted-foreground)", photos: [],
+      avatar: "", avatarColor: "var(--muted-foreground)", photos: [review3Photo1.url, review3Photo2.url, review3Photo3.url],
     },
     {
       name: "2020gabilobo", date: "26/08/2025 11:07", stars: 5,
       text: "Gente e lindo e grande amei minha compra super recomendo agora só tenho que comprar umas panelas novas kkkkkk pra usar nele na minha casa nova 😍🙏 Veio muito bem embalado entrega ótimo Vendedor ótimo!",
-      avatar: "", avatarColor: "var(--muted-foreground)", photos: [],
+      avatar: "", avatarColor: "var(--muted-foreground)", photos: [review4Photo1.url, review4Photo2.url],
     },
     {
       name: "elisangeladejesusreinald", date: "10/01/2026 08:05", stars: 5,
       text: "Chegou bem rápido, cinco dias após a compra. O cooktop é lindo. Estou muito satisfeita com a compra. Grata ao vendedor e ao entregador.",
-      avatar: "", avatarColor: "var(--muted-foreground)", photos: [],
+      avatar: "", avatarColor: "var(--muted-foreground)", photos: [review5Photo1.url, review5Photo2.url],
     },
     {
       name: "paula291094", date: "28/02/2026 09:25", stars: 5,
       text: "Estou usando a uma semana, as chamas são bem fortes, tem duas bocas maiores e três menores, ele é quase todo preto, e não tem tanta parte de inox, o que facilita a limpeza, super combinou na minha cozinha e foi o melhor custo benefício da shopee !!",
-      avatar: "", avatarColor: "var(--muted-foreground)", photos: [],
+      avatar: "", avatarColor: "var(--muted-foreground)", photos: [review6Photo1.url, review6Photo2.url, review6Photo3.url, review6Photo4.url],
     },
   ],
   store: { name: "Mania De Enxoval", storeReviews: "", soldCount: "", responseRate: "", onTimeRate: "", avatarColor: "oklch(0.588 0.233 12.18)" },

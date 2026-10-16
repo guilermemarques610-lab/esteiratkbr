@@ -18,4 +18,6 @@
 - [ ] Definir preço final do cooktop — aguarda valor do usuário; R$479,99 é provisório, conforme referência do fabricante
 - [x] Substituir galeria e vídeo pelas mídias enviadas; adaptar tipo de gás e medidas da bancada; testar fotos, reprodução e compra até checkout
 - [x] Reproduzir os seis comentários reais da captura Shopee, com notas e datas, identificando a origem
-- [ ] Adicionar fotos e vídeos às avaliações correspondentes — aguarda envio do usuário
+- [x] Adicionar 17 fotos identificadas às seis avaliações da captura
+- [ ] Identificar avaliação correspondente às duas fotos do cooktop na bancada rosa — aguarda referência do usuário
+- [ ] Adicionar vídeos às avaliações — aguarda envio do usuário
