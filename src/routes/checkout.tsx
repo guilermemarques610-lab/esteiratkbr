@@ -865,7 +865,7 @@ function CheckoutPage() {
           {/* DESCONTO */}
           <section className="mt-2 flex items-center gap-3 bg-background px-4 py-3">
             <img src={ticketImg} alt="" className="h-5 w-5 shrink-0 object-contain" />
-             <span className="flex-1 text-[13px] text-muted-foreground">Desconto do TikTok Shop</span>
+             <span className="flex-1 text-[13px] text-muted-foreground">Desconto exclusivo</span>
             <span className="rounded-full bg-brand px-3 py-[3px] text-xs font-bold text-brand-foreground">
               {currency(discount)}
             </span>
