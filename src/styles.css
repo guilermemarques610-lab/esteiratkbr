@@ -316,6 +316,24 @@ textarea {
 }
 
 /* Reference confirmation palette: scoped so the storefront stays unchanged. */
+.verification-offer {
+  --background: oklch(0.975 0.02 60);
+  --foreground: oklch(0.24 0.03 40);
+  --card: oklch(1 0 0);
+  --primary: oklch(0.68 0.2 42);
+  --primary-foreground: oklch(1 0 0);
+  --secondary: oklch(0.96 0.025 60);
+  --accent: oklch(0.94 0.06 55);
+  --border: oklch(0.91 0.03 55);
+  --muted-foreground: oklch(0.5 0.03 45);
+  --ring: oklch(0.68 0.2 42);
+  --font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  font-family: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+}
+@keyframes verify-pulse { 0%,100% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--primary) 45%, transparent); } 50% { box-shadow: 0 0 0 10px color-mix(in oklab, var(--primary) 0%, transparent); } }
+@keyframes verify-shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+.verify-target { animation: verify-pulse 1.6s ease-in-out infinite; }
+.verify-shake { animation: verify-shake 0.3s ease-in-out 2; }
 .verification-reference {
   --background: oklch(0.972 0.016 168);
   --foreground: oklch(0.255 0.025 170);
