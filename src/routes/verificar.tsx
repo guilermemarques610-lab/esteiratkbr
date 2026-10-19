@@ -1,5 +1,5 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { useEffect } from "react";
+import { createFileRoute, useRouterState } from "@tanstack/react-router";
+import { useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { logStoreEvent } from "@/lib/analytics";
 
@@ -20,7 +20,8 @@ export const Route = createFileRoute("/verificar")({
 });
 
 function Verificar() {
-  const search = Route.useLocation ? "" : "";
+  const destination = useRouterState({ select: (state) => `/${state.location.searchStr}${state.location.hash ? `#${state.location.hash}` : ""}` });
+  const lastClick = useRef(0);
   useEffect(() => { void logStoreEvent("VerificationView"); }, []);
 
   return (
@@ -49,9 +50,13 @@ function Verificar() {
               variant="ghost"
               className="group mt-9 flex h-auto min-h-[104px] w-full cursor-pointer items-center justify-between gap-4 whitespace-normal rounded-lg border border-border bg-secondary/45 p-4 text-left font-normal shadow-sm transition duration-300 hover:border-primary/50 hover:bg-accent/50 hover:text-foreground focus-visible:ring-2 active:scale-[0.98] disabled:cursor-wait disabled:opacity-80 motion-reduce:transition-none sm:px-6 sm:py-5 [&_svg]:size-6"
             >
-              <a href={`/${search}`} target="_blank" rel="noopener noreferrer"
+              <a href={destination} target="_blank" rel="noopener noreferrer"
                 aria-label="Confirmar e continuar para a loja"
-                onClick={() => { void logStoreEvent("VerificationContinue"); }}>
+                onClick={(event) => {
+                  if (Date.now() - lastClick.current < 700) { event.preventDefault(); return; }
+                  lastClick.current = Date.now();
+                  void logStoreEvent("VerificationContinue");
+                }}>
               <div className="flex min-w-0 items-center gap-3 sm:gap-4">
                 <span className="flex size-8 shrink-0 items-center justify-center rounded-lg border-2 border-input bg-secondary transition-colors group-hover:border-primary">
                   <span className="size-1.5 rounded-full bg-primary opacity-0 transition-opacity group-hover:opacity-100" />
