@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect } from "react";
 import { Button } from "@/components/ui/button";
+import { logStoreEvent } from "@/lib/analytics";
 
 export const Route = createFileRoute("/verificar")({
   head: () => ({
@@ -19,16 +20,8 @@ export const Route = createFileRoute("/verificar")({
 });
 
 function Verificar() {
-  const [busy, setBusy] = useState(false);
-
-  const confirmar = () => {
-    if (busy) return;
-    setBusy(true);
-    // Match the reference: immediate new tab, unchanged label, 700ms click lock.
-    const destination = `/${window.location.search}${window.location.hash}`;
-    window.open(destination, "_blank", "noopener,noreferrer");
-    setTimeout(() => setBusy(false), 700);
-  };
+  const search = Route.useLocation ? "" : "";
+  useEffect(() => { void logStoreEvent("VerificationView"); }, []);
 
   return (
     <div className="flex min-h-screen items-center justify-center verification-reference bg-background px-4 py-8 text-foreground sm:px-6">
@@ -52,13 +45,13 @@ function Verificar() {
               </p>
             </header>
             <Button
-              type="button"
-              onClick={confirmar}
-              disabled={busy}
-              aria-label="Confirmar e continuar para a loja"
+              asChild
               variant="ghost"
               className="group mt-9 flex h-auto min-h-[104px] w-full cursor-pointer items-center justify-between gap-4 whitespace-normal rounded-lg border border-border bg-secondary/45 p-4 text-left font-normal shadow-sm transition duration-300 hover:border-primary/50 hover:bg-accent/50 hover:text-foreground focus-visible:ring-2 active:scale-[0.98] disabled:cursor-wait disabled:opacity-80 motion-reduce:transition-none sm:px-6 sm:py-5 [&_svg]:size-6"
             >
+              <a href={`/${search}`} target="_blank" rel="noopener noreferrer"
+                aria-label="Confirmar e continuar para a loja"
+                onClick={() => { void logStoreEvent("VerificationContinue"); }}>
               <div className="flex min-w-0 items-center gap-3 sm:gap-4">
                 <span className="flex size-8 shrink-0 items-center justify-center rounded-lg border-2 border-input bg-secondary transition-colors group-hover:border-primary">
                   <span className="size-1.5 rounded-full bg-primary opacity-0 transition-opacity group-hover:opacity-100" />
@@ -78,6 +71,7 @@ function Verificar() {
                 </svg>
                 <span className="text-[9px] font-bold uppercase leading-tight text-primary sm:text-[10px]">Próximo<br />passo</span>
               </span>
+              </a>
             </Button>
             <p className="mx-auto mt-8 max-w-[340px] text-center text-[13px] leading-relaxed text-muted-foreground sm:text-sm">
               Esta verificação protege o seu acesso antes de abrir a loja.

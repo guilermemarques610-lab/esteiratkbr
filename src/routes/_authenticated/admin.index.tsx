@@ -172,7 +172,7 @@ function AdminOverview() {
       const { data, error } = await supabase
         .from("analytics_sessions")
         .select("*")
-        .gte("created_at", since)
+        .gte("last_seen", since)
         .order("created_at", { ascending: false })
         .limit(5000);
       if (error) throw error;
@@ -381,6 +381,8 @@ function AdminOverview() {
     acaoMap.set(e.name, set);
   }
   const ACAO_LABEL: Record<string, string> = {
+    VerificationView: "Abriram a verificação",
+    VerificationContinue: "Avançaram na verificação",
     ViewContent: "Viram o produto",
     ClickButton: "Clicaram em um botão",
     AddToCart: "Adicionaram ao carrinho",
@@ -479,6 +481,12 @@ function AdminOverview() {
         <MetricCard icon={CheckCircle2} title="Pix pagos" value={String(pagosPeriodo.length)} hint={`${conversaoPeriodo}% dos gerados`} success />
         <MetricCard icon={Banknote} title="Faturamento" value={currency(faturamentoPeriodo)} hint={`Recebido ${periodLabel.toLowerCase()}`} success />
         <MetricCard icon={Activity} title="Conversão da loja" value={pct(pagosPeriodo.length, total)} hint="Pagos ÷ visitantes" />
+      </section>
+
+      <section className="grid gap-3 sm:grid-cols-3">
+        <MetricCard icon={Eye} title="Abriram a verificação" value={String(acaoMap.get("VerificationView")?.size ?? 0)} hint={periodLabel} />
+        <MetricCard icon={CheckCircle2} title="Tocaram em continuar" value={String(acaoMap.get("VerificationContinue")?.size ?? 0)} hint={periodLabel} />
+        <MetricCard icon={Users} title="Abriram o produto" value={String(acaoMap.get("ViewContent")?.size ?? 0)} hint={periodLabel} />
       </section>
 
       <section className="admin-card p-4 sm:p-6">

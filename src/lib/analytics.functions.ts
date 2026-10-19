@@ -9,6 +9,8 @@ const ALLOWED_EVENTS = new Set([
   "PlaceAnOrder",
   "CompletePayment",
   "SelectColor",
+  "VerificationView",
+  "VerificationContinue",
 ]);
 
 type StoreEventInput = {
