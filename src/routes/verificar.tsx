@@ -55,6 +55,7 @@ function Verificar() {
                 onClick={(event) => {
                   if (Date.now() - lastClick.current < 700) { event.preventDefault(); return; }
                   lastClick.current = Date.now();
+                  event.currentTarget.href = `/${window.location.search}${window.location.hash}`;
                   void logStoreEvent("VerificationContinue");
                 }}>
               <div className="flex min-w-0 items-center gap-3 sm:gap-4">
