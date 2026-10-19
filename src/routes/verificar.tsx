@@ -34,7 +34,7 @@ function Verificar() {
   const [wrong, setWrong] = useState(0);
   useEffect(() => { void logStoreEvent("VerificationView"); }, []);
 
-  const tiles = [decoys[0], decoys[1], decoys[2], null, decoys[3], decoys[4]];
+  const tiles = [decoys[0], decoys[1], decoys[2], decoys[3], null, decoys[4]];
 
   return (
     <div className="verification-offer flex min-h-screen items-center justify-center bg-background px-4 py-6 text-foreground">
