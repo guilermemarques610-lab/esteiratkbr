@@ -1,6 +1,7 @@
 # Roadmap
 
-- [ ] Investigar diferença entre 140 cliques de 18/10 e visitas: verificar, redirecionamentos, carregamento e contagem; corrigir falhas confirmadas
+- [x] Investigar diferença entre 140 cliques de 18/10 e visitas: link publicado abriu sem erros; 13 novos visitantes, 16 visitantes com eventos, nenhuma medição anterior da verificação; link nativo, medição da verificação e recorrência diária validados
+- [ ] Quantificar onde se perderam os cliques de 18/10 — depende de registros do TikTok/Lines; a verificação não registrava entradas naquela data
 
 - [x] Auditar abertura, rolagem, fotos, vídeos, carrinho e checkout; corrigir falhas reproduzidas
 - [x] Verificar novamente os caminhos de compra após as correções
@@ -17,12 +18,12 @@
 - [x] Painel "De onde vêm seus visitantes": fonte, país/estado, dispositivo e detecção de bots
 
 - [x] Adaptar oferta e checkout ao Cooktop Itatiaia Essencial 5 Bocas Preto Bivolt: seis fotos, descrição, especificações e vídeo do fabricante; retirar extras e avaliações das toalhas; validar compra até checkout
-- [ ] Definir preço final do cooktop — aguarda valor do usuário; R$479,99 é provisório, conforme referência do fabricante
+- [x] Definir preço final do cooktop — R$84,90 definido pelo usuário
 - [x] Substituir galeria e vídeo pelas mídias enviadas; adaptar tipo de gás e medidas da bancada; testar fotos, reprodução e compra até checkout
 - [x] Reproduzir os seis comentários reais da captura Shopee, com notas e datas, identificando a origem
 - [x] Adicionar 17 fotos identificadas às seis avaliações da captura
 - [x] Adicionar os dois comentários da nova captura e corrigir a associação das fotos; indicar 23 mil avaliações como total da loja de origem
-- [ ] Adicionar vídeos às avaliações — aguarda envio do usuário
+- [x] Adicionar vídeos às avaliações — sete vídeos com capas vinculadas às avaliações
 - [x] Trocar nome da loja para Loja Itatiaia com a logo do fabricante; "Avaliações do produto. Loja Itatiaia" junto ao 5.0 e "23 mil avaliações na loja" junto às estrelas
-- [ ] Nova leva de mudanças e vídeos para "Conteúdo de criadores" — aguarda envio do usuário
+- [x] Nova leva de mudanças e vídeos para "Conteúdo de criadores" — quatro vídeos do cooktop incorporados
 

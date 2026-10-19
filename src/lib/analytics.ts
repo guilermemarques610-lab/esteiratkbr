@@ -1,17 +1,19 @@
 import { useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { readClickIds } from "@/lib/tiktok";
+import { captureClickIds } from "@/lib/tiktok";
 import { recordStoreEvent, recordVisitGeo } from "@/lib/analytics.functions";
+import { needsNewVisit, visitDay } from "@/lib/visit-session";
 
 const GEO_KEY = "visitorGeoRecorded";
 
 /** Grava país/estado/dispositivo da visita uma única vez por navegador. */
 async function recordGeoOnce() {
   if (typeof window === "undefined") return;
-  if (window.localStorage.getItem(GEO_KEY)) return;
   try {
-    await recordVisitGeo({ data: { sessionId: getSessionId() } });
-    window.localStorage.setItem(GEO_KEY, "1");
+    const sessionId = getSessionId();
+    if (window.localStorage.getItem(GEO_KEY) === sessionId) return;
+    await recordVisitGeo({ data: { sessionId } });
+    window.localStorage.setItem(GEO_KEY, sessionId);
   } catch {
     /* tenta de novo na próxima visita */
   }
@@ -20,18 +22,33 @@ async function recordGeoOnce() {
 export type Stage = "produto" | "carrinho" | "checkout" | "pagamento";
 
 const SESSION_KEY = "visitorSessionId";
+const SESSION_DAY_KEY = "visitorSessionDay";
+let memorySession: string | null = null;
+let memoryDay: string | null = null;
 
 export function getSessionId(): string {
   if (typeof window === "undefined") return "ssr";
-  let id = window.localStorage.getItem(SESSION_KEY);
-  if (!id) {
+  const now = new Date();
+  let id = memorySession;
+  let day = memoryDay;
+  try {
+    id = window.localStorage.getItem(SESSION_KEY);
+    day = window.localStorage.getItem(SESSION_DAY_KEY);
+  } catch { /* Restricted webviews still receive an in-memory identity. */ }
+  if (needsNewVisit(id, day, now)) {
     id =
       typeof crypto !== "undefined" && "randomUUID" in crypto
         ? crypto.randomUUID()
         : `s-${Date.now()}-${Math.random().toString(36).slice(2)}`;
-    window.localStorage.setItem(SESSION_KEY, id);
+    day = visitDay(now);
+    try {
+      window.localStorage.setItem(SESSION_KEY, id);
+      window.localStorage.setItem(SESSION_DAY_KEY, day);
+    } catch { /* Do not prevent tracking when storage is unavailable. */ }
   }
-  return id;
+  memorySession = id;
+  memoryDay = day;
+  return id ?? "unavailable";
 }
 
 function deviceKind(): string {
@@ -68,7 +85,7 @@ async function ping(stage: Stage) {
   try {
     tickTime();
     maxScroll = Math.max(maxScroll, scrollDepth());
-    const ids = readClickIds();
+    const ids = captureClickIds();
     await supabase.rpc("track_visit", {
       _session_id: getSessionId(),
       _stage: stage,
