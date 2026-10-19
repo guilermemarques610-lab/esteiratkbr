@@ -1,5 +1,7 @@
 # Roadmap
 
+- [ ] Investigar diferença entre 140 cliques de 18/10 e visitas: verificar, redirecionamentos, carregamento e contagem; corrigir falhas confirmadas
+
 - [x] Auditar abertura, rolagem, fotos, vídeos, carrinho e checkout; corrigir falhas reproduzidas
 - [x] Verificar novamente os caminhos de compra após as correções
 
