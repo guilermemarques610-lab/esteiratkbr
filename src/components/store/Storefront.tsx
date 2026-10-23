@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { BadgeCheck, ChevronLeft, House, LayoutList, LayoutGrid, Search, Share2, ShoppingCart, Star, X } from "lucide-react";
 import { currency, product as legacyProduct, products, type Product } from "@/data/products";
 import { Button } from "@/components/ui/button";
+import { StoreLogo } from "./StoreLogo";
 import { useCart } from "@/lib/cart";
 import ticketImg from "@/assets/ticket.png";
 import cartPink from "@/assets/cart-pink.png";
@@ -109,12 +110,7 @@ export function Storefront() {
 
           <div className="rounded-b-xl bg-card p-3 shadow-sm">
             <div className="flex items-center gap-3">
-              <div className="relative grid h-14 w-14 shrink-0 place-items-center rounded-full bg-countdown text-brand-foreground ring-2 ring-band-cream">
-                <House className="h-7 w-7" />
-                <span className="absolute -bottom-0.5 -right-0.5 grid h-5 w-5 place-items-center rounded-full bg-brand ring-2 ring-card">
-                  <BadgeCheck className="h-3.5 w-3.5" />
-                </span>
-              </div>
+              <StoreLogo />
               <div className="min-w-0 flex-1">
                 <p className="truncate text-lg font-bold leading-tight">{product.store.name}</p>
                 <p className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
