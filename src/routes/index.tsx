@@ -17,6 +17,6 @@ export const Route = createFileRoute("/")({
 });
 
 function Index() {
-  usePresence("loja");
+  usePresence("produto");
   return <Storefront />;
 }
