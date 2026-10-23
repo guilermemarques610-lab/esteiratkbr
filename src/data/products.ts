@@ -1,3 +1,4 @@
+import { referenceProducts } from "./reference-products";
 import review1Photo1 from "@/assets/cooktop/reviews/review-1-1.webp.asset.json";
 import review1Photo2 from "@/assets/cooktop/reviews/review-1-2.webp.asset.json";
 import review1Photo3 from "@/assets/cooktop/reviews/review-1-3.webp.asset.json";
@@ -56,6 +57,9 @@ export interface CreatorVideo { name: string; video: string; videoMp4: string; a
 export interface Review { name: string; date: string; stars: number; text: string; avatar: string; avatarColor: string; photos: string[]; video?: string; videoPoster?: string; likes?: string; attributes?: string[]; sellerReply?: string; }
 export interface Variation { name: string; image: string; images: string[]; }
 export interface Product {
+  category?: string;
+  sourceUrl?: string;
+  reviewsOrigin?: string;
   reviewsSourceStoreTotal?: number;
   id: string; title: string; images: string[]; discountPercent: number; price: number; originalPrice: number; couponText: string; bonusText: string; rating: number; ratingCount: number; soldCount: number; deliveryDate: string; shippingFee: number; freeShipping: boolean; variations: Variation[]; offers: { title: string; description: string; tone: "mint" | "pink" }[]; creatorVideos: CreatorVideo[]; reviewsTotal: number; reviewsAverage: number; reviewsWithMedia: string; reviewsBreakdown: { stars: number; count: string }[]; reviews: Review[]; store: { name: string; storeReviews: string; soldCount: string; responseRate: string; onTimeRate: string; avatarColor: string; logo?: string; }; moreFromStore: StoreProduct[]; description: string[]; specs: { label: string; value: string }[]; differentials: string[]; warranty: string[]; recommendations: StoreProduct[];
 }
@@ -179,3 +183,18 @@ export const product: Product = {
 // Sem extras ou combos até existir uma oferta específica para o cooktop.
 export const orderBumps: OrderBump[] = [];
 export const combos: ComboOption[] = [];
+
+/** Public storefront follows the reference; legacy cooktop links remain purchasable. */
+export const products: Product[] = referenceProducts;
+export const getProduct = (id?: string): Product | undefined =>
+  id ? [...products, product].find((item) => item.id === id) : product;
+
+export function getCatalogItem(id: string) {
+  for (const item of [...products, product]) {
+    if (item.id === id) return { ...item, image: item.images[0] ?? "" };
+    const index = item.variations.findIndex((_, i) => id === `${item.id}-${i}`);
+    const variant = item.variations[index];
+    if (variant) return { ...item, id, title: `${item.title} — ${variant.name}`, image: variant.image };
+  }
+  return orderBumps.find((item) => item.id === id);
+}

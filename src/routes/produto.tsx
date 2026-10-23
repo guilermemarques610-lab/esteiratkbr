@@ -1,12 +1,18 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { product } from "@/data/products";
+import { getProduct, product } from "@/data/products";
 import { ProductPage } from "@/components/store/ProductPage";
 import { usePresence } from "@/lib/analytics";
 import { useEffect } from "react";
 import { trackViewContent } from "@/lib/tiktok";
 
 export const Route = createFileRoute("/produto")({
-  head: () => ({
+  validateSearch: (search: Record<string, unknown>): { id?: string } => ({ id: typeof search.id === "string" ? search.id : undefined }),
+  loaderDeps: ({ search }) => ({ id: search.id }),
+  loader: ({ deps }) => getProduct(deps.id) ?? product,
+  head: ({ loaderData }) => {
+    const product = loaderData ?? getProduct();
+    if (!product) return {};
+    return ({
     meta: [
       { title: `${product.title} — Lar Achadinhos` },
       { name: "description", content: `${product.title}. Frete grátis, devoluções gratuitas em 30 dias e pagamento 100% seguro.` },
@@ -15,14 +21,15 @@ export const Route = createFileRoute("/produto")({
       { property: "og:type", content: "product" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
-  }),
+  }); },
   component: Produto,
 });
 
 function Produto() {
+  const product = Route.useLoaderData();
   usePresence("produto");
   useEffect(() => {
     trackViewContent({ id: product.id, title: product.title, price: product.price });
-  }, []);
-  return <ProductPage />;
+  }, [product]);
+  return <ProductPage key={product.id} product={product} />;
 }

@@ -543,6 +543,7 @@ export function ProductPage({ product = defaultProduct }: { product?: Product })
           }}
         >
           <h2 className="text-base font-bold">Avaliações dos clientes ({product.reviewsTotal})</h2>
+          {product.reviewsOrigin && <p className="mt-1 text-xs text-muted-foreground">{product.reviewsOrigin}</p>}
           <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
             <span className="text-xl font-bold">
               {product.reviewsAverage.toFixed(1)}
@@ -670,13 +671,13 @@ export function ProductPage({ product = defaultProduct }: { product?: Product })
               <Camera className="h-3.5 w-3.5 text-muted-foreground" />
               Inclui imagens ou vídeos ({product.reviewsWithMedia})
             </span>
-            <span
+            {!product.reviewsOrigin && <span
               className="flex shrink-0 cursor-default items-center gap-1.5 rounded-md bg-muted px-3 py-1.5 text-[11px] font-semibold"
               aria-disabled="true"
             >
               <Star className="h-3.5 w-3.5 fill-star text-star" />
               Avaliações sem imagem e vídeo (12,4 mil)
-            </span>
+            </span>}
             {product.reviewsBreakdown.map((row) => (
               <span
                 key={row.stars}

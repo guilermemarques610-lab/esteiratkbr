@@ -12,6 +12,7 @@
 - Scope confirmation-page theme overrides to its wrapper so matching a reference never changes storefront or admin styling.
 - Guard server-bundle import.meta.url before minification because Worker execution may omit it and createRequire otherwise prevents startup.
 - Keep the active offer in the shared product catalog and version cart storage when switching products so previous offers cannot enter the new checkout.
+- Keep reference products in a typed catalog consumed by storefront, product search IDs, cart normalization and exact Pix SKU validation; legacy cooktop links remain available without appearing in the reference storefront.
 - Manufacturer videos may use an explicit embedded-video URL; render manufacturer attribution and hide unavailable product reviews instead of reusing unrelated social proof.
 - Keep reference-store review totals separate from product review counts so imported marketplace metrics never imply reviews collected by this storefront.
 - Record verification entry and continuation separately from product presence; use native links for the verification destination so opening does not depend on React click code.
