@@ -156,7 +156,7 @@ export function Storefront() {
               <div className="no-scrollbar mt-3 flex gap-3 overflow-x-auto pb-1">
                 {products.map((item) => <Link key={item.id} to={PRODUCT_PATH} search={(prev) => ({ ...prev, id: item.id })} className="w-[70%] shrink-0 overflow-hidden rounded-lg border border-border bg-card">
                   <div className="relative"><img src={item.images[0]} alt={item.title} className="aspect-square w-full object-contain" loading="lazy" /><span className="absolute left-2 top-2 rounded-md bg-brand px-2 py-1 text-xs font-bold text-brand-foreground">-{item.discountPercent}%</span></div>
-                  <div className="p-3"><p className="line-clamp-2 text-sm leading-snug"><Tags />{item.title}</p><PriceTags product={item} /><Rating product={item} /><p className="mt-2 text-xl font-bold text-brand">{currency(item.price)}</p><p className="text-xs text-muted-foreground line-through">{currency(item.originalPrice)}</p></div>
+                  <div className="p-3"><p className="line-clamp-2 text-sm leading-snug"><OfficialTags />{item.title}</p><PriceTags product={item} /><Rating product={item} /><p className="mt-2 text-xl font-bold text-brand">{currency(item.price)}</p><p className="text-xs text-muted-foreground line-through">{currency(item.originalPrice)}</p></div>
                 </Link>)}
               </div>
             </section>
