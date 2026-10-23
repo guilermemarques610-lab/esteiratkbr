@@ -14,6 +14,8 @@ import {
 } from "@/lib/tiktok";
 import ticketImg from "@/assets/ticket.png";
 import tagLoja from "@/assets/tag-loja.png";
+import { Button } from "@/components/ui/button";
+import { StoreInfoDialog } from "@/components/store/StoreInfoDialog";
 
 export const Route = createFileRoute("/checkout")({
   head: () => ({
@@ -232,6 +234,7 @@ function CheckoutPage() {
   const [shippingLoading, setShippingLoading] = useState(false);
   const [summaryOpen, setSummaryOpen] = useState(true);
   const [cardModal, setCardModal] = useState(false);
+  const [infoOpen, setInfoOpen] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [processing, setProcessing] = useState(false);
   const [placed, setPlaced] = useState(false);
@@ -762,7 +765,6 @@ function CheckoutPage() {
                 </span>
                 <img src={tagLoja} alt="Loja Estrela" className="h-4 w-auto shrink-0" />
               </div>
-              <span className="text-xs text-brand">Adicionar nota ›</span>
             </div>
 
             {items.length === 0 ? (
@@ -1068,7 +1070,7 @@ function CheckoutPage() {
               <span className="flex-1">
                 <span className="block text-sm font-semibold">Cartão de crédito</span>
                 <span className="mt-[3px] inline-block rounded-full bg-info px-2 py-0.5 text-[10px] font-bold text-info-foreground">
-                  Sem juros em até 12 parcelas
+                  Indisponível nesta oferta
                 </span>
                 <span className="mt-1.5 flex items-center gap-1">
                   <svg width="34" height="22" viewBox="0 0 34 22" xmlns="http://www.w3.org/2000/svg">
@@ -1124,8 +1126,8 @@ function CheckoutPage() {
 
           {/* TERMOS */}
           <p className="px-8 py-5 text-center text-[11px] leading-relaxed text-muted-foreground">
-            Ao continuar, você concorda com os <span className="underline">Termos de Serviços</span>{" "}
-            e a <span className="underline">Política de Privacidade</span>.
+            Ao continuar, você concorda com os <Button variant="link" className="h-auto p-0 text-[11px]" onClick={() => setInfoOpen("Termos de Serviços")}>Termos de Serviços</Button>{" "}
+            e a <Button variant="link" className="h-auto p-0 text-[11px]" onClick={() => setInfoOpen("Política de Privacidade")}>Política de Privacidade</Button>.
           </p>
         </main>
 
@@ -1453,6 +1455,7 @@ function CheckoutPage() {
       )}
 
       {/* TOAST */}
+      {infoOpen && <StoreInfoDialog title={infoOpen} onClose={() => setInfoOpen(null)} />}
       {toast && (
         <div className="fixed left-1/2 top-1/2 z-[9999] inline-flex min-w-[240px] max-w-[90vw] -translate-x-1/2 -translate-y-1/2 items-center gap-3 rounded-[14px] bg-toast px-5 py-4 text-toast-foreground shadow-lg">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">

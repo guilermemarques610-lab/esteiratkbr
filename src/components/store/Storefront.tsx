@@ -1,5 +1,7 @@
 import { Link } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { shareStoreLink } from "@/lib/store-share";
+import { StoreInfoDialog } from "./StoreInfoDialog";
 import { BadgeCheck, ChevronLeft, House, LayoutList, LayoutGrid, Search, Share2, ShoppingBag, ShoppingCart, Star, X } from "lucide-react";
 import { currency, product as legacyProduct, products, type Product } from "@/data/products";
 import { Button } from "@/components/ui/button";
@@ -36,8 +38,8 @@ function PriceTags({ product }: { product: Product }) {
 
 function Rating({ product }: { product: Product }) {
   return (
-    <p className="mt-1 flex items-center gap-1 text-[11px] text-muted-foreground">
-      <Star className="h-3 w-3 fill-star text-star" /> {product.rating} | {product.reviewsTotal} avaliações
+    <p className="mt-1 flex flex-wrap items-center gap-1 text-[11px] text-muted-foreground">
+      <Star className="h-3 w-3 fill-star text-star" /> {product.rating} | {product.reviewsTotal} avaliações | {product.soldCount} vendidos
     </p>
   );
 }
@@ -45,6 +47,9 @@ function Rating({ product }: { product: Product }) {
 export function Storefront() {
   const product = products[0] ?? legacyProduct;
   const [query, setQuery] = useState("");
+  const searchRef = useRef<HTMLInputElement>(null);
+  const [shareFeedback, setShareFeedback] = useState("");
+  const [infoOpen, setInfoOpen] = useState(false);
   const [category, setCategory] = useState("");
   const { cartCount } = useCart();
   const [following, setFollowing] = useState(false);
@@ -57,7 +62,7 @@ export function Storefront() {
   const categories = [...new Set(products.map((item) => item.category ?? "Outros"))];
   const visible = products.filter((item) => item.title.toLocaleLowerCase("pt-BR").includes(query.toLocaleLowerCase("pt-BR")) && (!category || item.category === category));
   if (sort === 3) visible.sort((a, b) => a.price - b.price);
-  if (sort === 1) visible.sort((a, b) => b.ratingCount - a.ratingCount);
+  if (sort === 1) visible.sort((a, b) => b.soldCount - a.soldCount);
   if (sort === 2) visible.reverse();
 
   useEffect(() => {
@@ -70,7 +75,7 @@ export function Storefront() {
   }, []);
 
   const share = async () => {
-    try { await navigator.share?.({ title: product.store.name, url: location.href }); } catch { /* cancelado */ }
+    setShareFeedback(await shareStoreLink(product.store.name));
   };
 
   const coupons = [
@@ -88,7 +93,7 @@ export function Storefront() {
               <ChevronLeft className="h-6 w-6" />
             </button>
             <div className="flex items-center gap-4">
-              <Search className="h-5 w-5" aria-hidden />
+              <Button variant="ghost" size="icon" aria-label="Pesquisar" onClick={() => { searchRef.current?.focus(); searchRef.current?.scrollIntoView({ block: "center", behavior: "smooth" }); }}><Search className="h-5 w-5" /></Button>
               <button onClick={share} aria-label="Compartilhar"><Share2 className="h-5 w-5" /></button>
               <Link to="/carrinho" aria-label="Sacola" className="relative">
                 <ShoppingBag className="h-5 w-5" />
@@ -115,7 +120,7 @@ export function Storefront() {
                 <button onClick={() => setFollowing((v) => !v)} className={`rounded-full px-5 py-1.5 text-xs font-bold ${following ? "border border-border bg-muted text-foreground" : "bg-brand text-brand-foreground"}`}>
                   {following ? "Seguindo" : "Seguir"}
                 </button>
-                <a href="#produtos" className="rounded-full border border-border px-5 py-1.5 text-center text-xs font-bold">Mensagem</a>
+                <Button variant="outline" size="sm" onClick={() => setInfoOpen(true)} className="rounded-full px-5 py-1.5 text-center text-xs font-bold">Mensagem</Button>
               </div>
             </div>
 
@@ -140,11 +145,12 @@ export function Storefront() {
           </div>
         </div>
 
-        <div className="px-3 pb-3"><input aria-label="Pesquisar produtos" placeholder="Buscar produtos" value={query} onChange={(e) => { setQuery(e.target.value); setTab(1); }} className="h-10 w-full rounded-md border border-border bg-background px-3 text-sm" /></div>
+        {shareFeedback && <p role="status" className="px-3 py-2 text-xs">{shareFeedback}</p>}
+        <div className="px-3 pb-3"><input ref={searchRef} aria-label="Pesquisar produtos" placeholder="Buscar produtos" value={query} onChange={(e) => { setQuery(e.target.value); setCategory(""); setTab(1); }} className="h-10 w-full rounded-md border border-border bg-background px-3 text-sm" /></div>
         {/* Abas da loja */}
         <nav className="sticky top-0 z-20 flex border-b border-border bg-background text-sm">
           {["Página inicial", "Produtos", "Categorias"].map((t, i) => (
-            <button key={t} onClick={() => setTab(i)} className={`flex-1 py-3 font-semibold ${tab === i ? "border-b-2 border-foreground text-foreground" : "text-muted-foreground"}`}>{t}</button>
+            <button key={t} onClick={() => { setTab(i); if (i !== 2) setCategory(""); }} className={`flex-1 py-3 font-semibold ${tab === i ? "border-b-2 border-foreground text-foreground" : "text-muted-foreground"}`}>{t}</button>
           ))}
         </nav>
 
@@ -270,6 +276,7 @@ export function Storefront() {
           </div>
         </div>
       )}
+      {infoOpen && <StoreInfoDialog title="Atendimento" onClose={() => setInfoOpen(false)} />}
     </div>
   );
 }

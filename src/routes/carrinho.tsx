@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ChevronRight, Check, X } from "lucide-react";
 import { currency } from "@/data/products";
 import { useCart } from "@/lib/cart";
@@ -8,6 +8,7 @@ import { trackInitiateCheckout } from "@/lib/tiktok";
 import truckTeal from "@/assets/truck-teal.png";
 import ticketImg from "@/assets/ticket.png";
 import cartEmpty from "@/assets/cart-empty.png";
+import { reconcileCartSelection } from "@/lib/cart-selection";
 
 export const Route = createFileRoute("/carrinho")({
   head: () => ({
@@ -37,7 +38,7 @@ function Checkbox({ checked, onClick }: { checked: boolean; onClick: () => void 
       tabIndex={0}
       onClick={onClick}
       onKeyDown={(e) => {
-        if (e.key === "Enter" || e.key === " ") onClick();
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onClick(); }
       }}
       className={`grid h-[22px] w-[22px] shrink-0 cursor-pointer place-items-center rounded-full border-2 ${
         checked ? "border-brand bg-brand" : "border-border bg-background"
@@ -60,6 +61,7 @@ function CartPage() {
   } = useCart();
   const navigate = useNavigate();
   const [selected, setSelected] = useState<string[]>([]);
+  const previousItemIds = useRef<string[]>([]);
 
   // Ao abrir o carrinho, o pedido volta a ser o do carrinho (encerra "Comprar agora").
   useEffect(() => {
@@ -67,12 +69,10 @@ function CartPage() {
   }, [endDirectPurchase]);
 
   useEffect(() => {
-    setSelected((prev) => {
-      const ids = items.map((i) => i.id);
-      const kept = prev.filter((id) => ids.includes(id));
-      const added = ids.filter((id) => !prev.includes(id));
-      return [...kept, ...added];
-    });
+    const ids = items.map((item) => item.id);
+    const previousIds = previousItemIds.current;
+    previousItemIds.current = ids;
+    setSelected((prev) => reconcileCartSelection(prev, previousIds, ids));
   }, [items]);
 
   const isOn = (id: string) => selected.includes(id);

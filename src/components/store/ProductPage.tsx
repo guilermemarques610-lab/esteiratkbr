@@ -7,6 +7,7 @@ import {
   Camera,
   Check,
   ChevronDown,
+  ChevronLeft,
   ChevronRight,
   Copy,
   House,
@@ -37,6 +38,9 @@ import truckTeal from "@/assets/truck-teal.png";
 import tagEstrela from "@/assets/tag-loja.png";
 import { StoreLogo } from "./StoreLogo";
 import { OfficialTags } from "./OfficialTags";
+import { Button } from "@/components/ui/button";
+import { shareStoreLink } from "@/lib/store-share";
+import { StoreInfoDialog } from "./StoreInfoDialog";
 import mainVideo from "@/assets/cooktop/video-principal.mp4.asset.json";
 import mainVideoCover from "@/assets/cooktop/video-principal-capa.jpg.asset.json";
 
@@ -88,6 +92,12 @@ export function ProductPage({ product = defaultProduct }: { product?: Product })
   const [showTop, setShowTop] = useState(false);
   const [videoOpen, setVideoOpen] = useState<number | null>(null);
   const [photoOpen, setPhotoOpen] = useState<string | null>(null);
+  const [photoImages, setPhotoImages] = useState<string[]>([]);
+  const [saved, setSaved] = useState(false);
+  const [infoOpen, setInfoOpen] = useState<string | null>(null);
+  const [shareFeedback, setShareFeedback] = useState("");
+  const [claimedOffers, setClaimedOffers] = useState<string[]>([]);
+  const photoTouch = useRef<number | null>(null);
   const [added, setAdded] = useState(false);
   const [busy, setBusy] = useState(false);
   const {
@@ -122,6 +132,8 @@ export function ProductPage({ product = defaultProduct }: { product?: Product })
       setProtectionOpen(false);
       setVideoOpen(null);
       setPhotoOpen(null);
+      setReviewVideoOpen(null);
+      setInfoOpen(null);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -141,6 +153,7 @@ export function ProductPage({ product = defaultProduct }: { product?: Product })
 
   const scrollTo = (tab: string) => {
     setActiveTab(tab);
+    if (tab === "Visão geral") { window.scrollTo({ top: 0, behavior: "smooth" }); return; }
     sectionRefs.current[tab]?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
@@ -149,6 +162,16 @@ export function ProductPage({ product = defaultProduct }: { product?: Product })
     selectedColor?.images && selectedColor.images.length > 0
       ? selectedColor.images
       : product.images;
+  const moveGallery = (direction: number) => {
+    const next = Math.max(0, Math.min(galleryImages.length + (hasMainVideo ? 1 : 0) - 1, slide + direction));
+    galleryRef.current?.scrollTo({ left: next * galleryRef.current.clientWidth, behavior: "smooth" });
+  };
+  const openPhoto = (src: string, images: string[]) => { setPhotoImages(images); setPhotoOpen(src); };
+  const movePhoto = (direction: number) => {
+    if (!photoOpen || !photoImages.length) return;
+    const index = photoImages.indexOf(photoOpen);
+    setPhotoOpen(photoImages[(index + direction + photoImages.length) % photoImages.length] ?? photoOpen);
+  };
 
   /** Troca de cor: galeria volta para a primeira foto da cor escolhida. */
   const selectColor = (i: number) => {
@@ -210,7 +233,7 @@ export function ProductPage({ product = defaultProduct }: { product?: Product })
           <button aria-label="Voltar" className="p-1" onClick={() => void navigate({ to: "/" })}>
             <ChevronRight className="h-5 w-5 rotate-180" />
           </button>
-          <button className="flex h-9 min-w-0 flex-1 items-center gap-2 rounded-full bg-muted px-3 text-left">
+          <button aria-label="Pesquisar produtos" onClick={() => void navigate({ to: "/", search: (prev) => prev })} className="flex h-9 min-w-0 flex-1 items-center gap-2 rounded-full bg-muted px-3 text-left">
             <Search className="h-4 w-4 shrink-0 text-muted-foreground" />
             <span className="truncate text-xs text-muted-foreground">{product.title}</span>
           </button>
@@ -225,7 +248,7 @@ export function ProductPage({ product = defaultProduct }: { product?: Product })
               </span>
             )}
           </Link>
-          <button aria-label="Mais opções" className="p-1">
+          <button aria-label="Mais opções" className="p-1" onClick={() => setShareOpen(true)}>
             <MoreHorizontal className="h-5 w-5" />
           </button>
         </header>
@@ -265,7 +288,7 @@ export function ProductPage({ product = defaultProduct }: { product?: Product })
               <button
                 key={src}
                 className="aspect-square w-full shrink-0 snap-center"
-                onClick={() => setPhotoOpen(src)}
+                onClick={() => openPhoto(src, galleryImages)}
                 aria-label={`Ampliar imagem ${i + 1}`}
               >
                 <img
@@ -282,6 +305,8 @@ export function ProductPage({ product = defaultProduct }: { product?: Product })
               </button>
             ))}
           </div>
+          <Button variant="ghost" size="icon" aria-label="Foto anterior" disabled={slide === 0} onClick={() => moveGallery(-1)} className="absolute left-2 top-1/2 -translate-y-1/2 rounded-full bg-background/80"><ChevronLeft /></Button>
+          <Button variant="ghost" size="icon" aria-label="Próxima foto" disabled={slide === galleryImages.length + (hasMainVideo ? 1 : 0) - 1} onClick={() => moveGallery(1)} className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full bg-background/80"><ChevronRight /></Button>
           <span className="absolute bottom-3 right-3 rounded-full bg-foreground/60 px-2 py-0.5 text-[11px] text-background">
             {slide + 1}/{galleryImages.length + (hasMainVideo ? 1 : 0)}
           </span>
@@ -343,8 +368,8 @@ export function ProductPage({ product = defaultProduct }: { product?: Product })
               <OfficialTags />
               {product.title}
             </h1>
-            <button aria-label="Salvar" className="shrink-0 p-1">
-              <Bookmark className="h-5 w-5" />
+            <button aria-label={saved ? "Remover dos salvos" : "Salvar"} aria-pressed={saved} onClick={() => setSaved((value) => !value)} className="shrink-0 p-1">
+              <Bookmark className={`h-5 w-5 ${saved ? "fill-brand text-brand" : ""}`} />
             </button>
           </div>
           {product.ratingCount > 0 && <p className="mt-1.5 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-muted-foreground">
@@ -352,7 +377,7 @@ export function ProductPage({ product = defaultProduct }: { product?: Product })
             <span className="text-foreground">{product.rating.toFixed(1)}</span>
             <span className="text-brand">({product.ratingCount})</span>
             <span>{product.soldCount} vendidos</span>
-            <span>Avaliações do produto. Lar Achadinhos</span>
+            <span>{product.reviewsOrigin ? "Dados da loja de referência" : "Avaliações do produto. Lar Achadinhos"}</span>
           </p>}
 
         </section>
@@ -447,7 +472,7 @@ export function ProductPage({ product = defaultProduct }: { product?: Product })
             sectionRefs.current["Visão geral"] = el;
           }}
         >
-          <button className="flex w-full items-center text-left">
+          <button onClick={() => setProtectionOpen(true)} className="flex w-full items-center text-left">
             <h2 className="text-sm font-bold">Ofertas</h2>
             <ChevronRight className="ml-auto h-4 w-4 text-muted-foreground" />
           </button>
@@ -465,8 +490,8 @@ export function ProductPage({ product = defaultProduct }: { product?: Product })
                     {offer.description}
                   </p>
                 </div>
-                <button className="shrink-0 rounded-full border border-brand px-3 py-1 text-[11px] font-bold text-brand">
-                  Usar
+                <button onClick={() => setClaimedOffers((current) => [...current, offer.title])} disabled={claimedOffers.includes(offer.title)} className="shrink-0 rounded-full border border-brand px-3 py-1 text-[11px] font-bold text-brand">
+                  {claimedOffers.includes(offer.title) ? "Aplicado" : "Usar"}
                 </button>
               </div>
             ))}
@@ -543,7 +568,7 @@ export function ProductPage({ product = defaultProduct }: { product?: Product })
               {product.reviewsAverage.toFixed(1)}
               <span className="text-xs font-normal text-muted-foreground">/5</span>
             </span>
-            <Stars value={5} />
+            <Stars value={product.reviewsAverage} />
             {product.reviewsSourceStoreTotal && <span className="text-xs text-muted-foreground">{product.reviewsSourceStoreTotal >= 1000 ? `${Math.floor(product.reviewsSourceStoreTotal / 1000)} mil` : product.reviewsSourceStoreTotal} avaliações na loja</span>}
           </div>
 
@@ -605,7 +630,7 @@ export function ProductPage({ product = defaultProduct }: { product?: Product })
                     {r.photos.map((p, i) => (
                       <button
                         key={i}
-                        onClick={() => setPhotoOpen(p)}
+                        onClick={() => openPhoto(p, r.photos)}
                         aria-label={`Foto ${i + 1} da avaliação de ${r.name}`}
                         className="h-24 w-24 shrink-0 overflow-hidden rounded-md"
                       >
@@ -637,19 +662,19 @@ export function ProductPage({ product = defaultProduct }: { product?: Product })
               </li>
             ))}
           </ul>
-          {!reviewsExpanded && (
+          {product.reviews.length > 5 && (
             <button
               className="mt-4 w-full rounded-full border border-border py-2 text-[13px] font-semibold"
-              onClick={() => setReviewsExpanded(true)}
+              onClick={() => setReviewsExpanded((value) => !value)}
             >
-              Ver todas as {product.reviewsTotal} avaliações com imagens e vídeos
+              {reviewsExpanded ? "Ver menos avaliações" : `Ver todas as ${product.reviewsTotal} avaliações`}
             </button>
           )}
         </section>}
 
         {/* Avaliações da loja */}
         <section className="px-4 pb-4">
-          {product.store.storeReviews && <button className="flex w-full items-center text-left">
+          {product.store.storeReviews && <button onClick={() => scrollTo("Opiniões")} className="flex w-full items-center text-left">
             <div>
               <h2 className="text-[15px] font-bold">
                 Avaliações da loja ({product.store.storeReviews})
@@ -695,7 +720,7 @@ export function ProductPage({ product = defaultProduct }: { product?: Product })
                   {product.store.soldCount ? `${product.store.soldCount} vendido(s)` : "Loja"}
                 </p>
               </div>
-              <button className="shrink-0 whitespace-nowrap rounded-full bg-brand px-[22px] py-2 text-sm font-semibold text-brand-foreground">
+              <button onClick={() => void navigate({ to: "/", search: (prev) => prev })} className="shrink-0 whitespace-nowrap rounded-full bg-brand px-[22px] py-2 text-sm font-semibold text-brand-foreground">
                 Visitar
               </button>
             </div>
@@ -766,7 +791,7 @@ export function ProductPage({ product = defaultProduct }: { product?: Product })
             { id: "specs", label: "Especificações Técnicas" },
             { id: "differentials", label: "Diferenciais" },
             { id: "warranty", label: "Garantia" },
-          ].map((sec) => (
+          ].filter((sec) => sec.id === "specs" ? product.specs.length > 0 : sec.id === "differentials" ? product.differentials.length > 0 : product.warranty.length > 0).map((sec) => (
             <div key={sec.id} className="mt-3 border-t border-border">
               <button
                 className="flex w-full items-center justify-between py-3 text-[15px] font-bold"
@@ -834,7 +859,7 @@ export function ProductPage({ product = defaultProduct }: { product?: Product })
         {/* Footer */}
         <footer className="border-t border-border px-6 py-6 text-center">
           <p className="text-[13px] font-bold">Políticas e Privacidade</p>
-          <p className="mt-1 text-[13px] font-medium text-brand underline">Política de Privacidade</p>
+          <Button variant="link" className="mt-1 text-[13px] font-medium text-brand underline" onClick={() => setInfoOpen("Política de Privacidade")}>Política de Privacidade</Button>
           <p className="mt-2 text-[11px] leading-relaxed text-muted-foreground">
             Seus dados são tratados conforme a legislação vigente e usados apenas para processar
             pedidos e atendimento.
@@ -843,11 +868,11 @@ export function ProductPage({ product = defaultProduct }: { product?: Product })
 
         {/* Sticky bottom bar */}
         <div className="fixed bottom-0 left-1/2 z-30 flex w-full max-w-md -translate-x-1/2 items-center gap-2 border-t border-border bg-background px-3 py-2">
-          <button className="flex flex-col items-center gap-0.5 px-1 text-[10px]">
+          <button onClick={() => void navigate({ to: "/", search: (prev) => prev })} className="flex flex-col items-center gap-0.5 px-1 text-[10px]">
             <Store className="h-5 w-5" />
             Loja
           </button>
-          <button className="flex flex-col items-center gap-0.5 px-1 text-[10px]">
+          <button onClick={() => setInfoOpen("Atendimento")} className="flex flex-col items-center gap-0.5 px-1 text-[10px]">
             <MessageCircle className="h-5 w-5" />
             Chat
           </button>
@@ -1191,8 +1216,14 @@ export function ProductPage({ product = defaultProduct }: { product?: Product })
               alt="Imagem do produto em tela cheia"
               className="max-h-full w-full object-contain"
               onClick={(e) => e.stopPropagation()}
+              onTouchStart={(event) => { photoTouch.current = event.touches[0]?.clientX ?? null; }}
+              onTouchEnd={(event) => { const end = event.changedTouches[0]?.clientX; if (photoTouch.current !== null && end !== undefined && Math.abs(end - photoTouch.current) > 40) movePhoto(end < photoTouch.current ? 1 : -1); photoTouch.current = null; }}
             />
           </div>
+          {photoImages.length > 1 && <>
+            <Button variant="ghost" size="icon" aria-label="Imagem ampliada anterior" className="absolute left-2 top-1/2 bg-background/80" onClick={(event) => { event.stopPropagation(); movePhoto(-1); }}><ChevronLeft /></Button>
+            <Button variant="ghost" size="icon" aria-label="Próxima imagem ampliada" className="absolute right-2 top-1/2 bg-background/80" onClick={(event) => { event.stopPropagation(); movePhoto(1); }}><ChevronRight /></Button>
+          </>}
         </div>
       )}
 
@@ -1310,6 +1341,7 @@ export function ProductPage({ product = defaultProduct }: { product?: Product })
                 (label) => (
                   <button
                     key={label}
+                    onClick={async () => setShareFeedback(await shareStoreLink(product.title, label))}
                     className="flex w-14 shrink-0 flex-col items-center gap-1 text-[10px]"
                   >
                     <span className="grid h-12 w-12 place-items-center rounded-full bg-muted">
@@ -1324,16 +1356,18 @@ export function ProductPage({ product = defaultProduct }: { product?: Product })
                 ),
               )}
             </div>
+            {shareFeedback && <p role="status" className="mt-3 text-xs">{shareFeedback}</p>}
             <button
               className="mt-4 w-full rounded-full border border-border py-2.5 text-sm font-semibold"
               onClick={() => setShareOpen(false)}
             >
               Cancelar
             </button>
-            <button className="mt-2 w-full py-1 text-xs text-muted-foreground">Denunciar</button>
+            <button onClick={() => { setShareOpen(false); setInfoOpen("Denunciar"); }} className="mt-2 w-full py-1 text-xs text-muted-foreground">Denunciar</button>
           </div>
         </div>
       )}
+      {infoOpen && <StoreInfoDialog title={infoOpen} onClose={() => setInfoOpen(null)} />}
     </div>
   );
 }

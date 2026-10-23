@@ -75,12 +75,12 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!loaded) return;
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+    try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(items)); } catch { /* Keep the in-memory cart when storage is blocked. */ }
   }, [items, loaded]);
 
   useEffect(() => {
     if (!loaded) return;
-    window.sessionStorage.setItem(DIRECT_KEY, JSON.stringify(direct));
+    try { window.sessionStorage.setItem(DIRECT_KEY, JSON.stringify(direct)); } catch { /* Keep the in-memory purchase when storage is blocked. */ }
   }, [direct, loaded]);
 
   const directMode = direct.length > 0;
