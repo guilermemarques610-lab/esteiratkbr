@@ -8,6 +8,7 @@ import { trackInitiateCheckout } from "@/lib/tiktok";
 import truckTeal from "@/assets/truck-teal.png";
 import ticketImg from "@/assets/ticket.png";
 import cartEmpty from "@/assets/cart-empty.png";
+import { reconcileCartSelection } from "@/lib/cart-selection";
 
 export const Route = createFileRoute("/carrinho")({
   head: () => ({
@@ -69,12 +70,9 @@ function CartPage() {
 
   useEffect(() => {
     const ids = items.map((item) => item.id);
-    const added = ids.filter((id) => !previousItemIds.current.includes(id));
+    const previousIds = previousItemIds.current;
     previousItemIds.current = ids;
-    setSelected((prev) => {
-      const kept = prev.filter((id) => ids.includes(id));
-      return [...kept, ...added];
-    });
+    setSelected((prev) => reconcileCartSelection(prev, previousIds, ids));
   }, [items]);
 
   const isOn = (id: string) => selected.includes(id);

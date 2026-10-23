@@ -20,3 +20,4 @@
 - Reuse StoreLogo for storefront and product branding, and keep its SVG mark synchronized with the favicon so the shop has one consistent identity.
 - Reuse OfficialTags for product badges in storefront and product details so both display the same reference artwork.
 - Share storefront and product links through one browser-only helper with clipboard fallback so unsupported native sharing never becomes a dead control.
+- Reconcile cart selection by changes in item IDs, not quantity updates, so deselected items stay excluded from checkout.

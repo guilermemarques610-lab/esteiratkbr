@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { shareStoreLink } from "@/lib/store-share";
+import { StoreInfoDialog } from "./StoreInfoDialog";
 import { BadgeCheck, ChevronLeft, House, LayoutList, LayoutGrid, Search, Share2, ShoppingBag, ShoppingCart, Star, X } from "lucide-react";
 import { currency, product as legacyProduct, products, type Product } from "@/data/products";
 import { Button } from "@/components/ui/button";
@@ -37,8 +38,8 @@ function PriceTags({ product }: { product: Product }) {
 
 function Rating({ product }: { product: Product }) {
   return (
-    <p className="mt-1 flex items-center gap-1 text-[11px] text-muted-foreground">
-      <Star className="h-3 w-3 fill-star text-star" /> {product.rating} | {product.reviewsTotal} avaliações
+    <p className="mt-1 flex flex-wrap items-center gap-1 text-[11px] text-muted-foreground">
+      <Star className="h-3 w-3 fill-star text-star" /> {product.rating} | {product.reviewsTotal} avaliações | {product.soldCount} vendidos
     </p>
   );
 }
@@ -48,6 +49,7 @@ export function Storefront() {
   const [query, setQuery] = useState("");
   const searchRef = useRef<HTMLInputElement>(null);
   const [shareFeedback, setShareFeedback] = useState("");
+  const [infoOpen, setInfoOpen] = useState(false);
   const [category, setCategory] = useState("");
   const { cartCount } = useCart();
   const [following, setFollowing] = useState(false);
@@ -118,7 +120,7 @@ export function Storefront() {
                 <button onClick={() => setFollowing((v) => !v)} className={`rounded-full px-5 py-1.5 text-xs font-bold ${following ? "border border-border bg-muted text-foreground" : "bg-brand text-brand-foreground"}`}>
                   {following ? "Seguindo" : "Seguir"}
                 </button>
-                <a href="#produtos" className="rounded-full border border-border px-5 py-1.5 text-center text-xs font-bold">Mensagem</a>
+                <Button variant="outline" size="sm" onClick={() => setInfoOpen(true)} className="rounded-full px-5 py-1.5 text-center text-xs font-bold">Mensagem</Button>
               </div>
             </div>
 
@@ -274,6 +276,7 @@ export function Storefront() {
           </div>
         </div>
       )}
+      {infoOpen && <StoreInfoDialog title="Atendimento" onClose={() => setInfoOpen(false)} />}
     </div>
   );
 }
