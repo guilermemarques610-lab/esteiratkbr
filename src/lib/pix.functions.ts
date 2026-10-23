@@ -1,5 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
-import { orderBumps, product, shippingOptions } from "@/data/products";
+import { getCatalogItem, shippingOptions } from "@/data/products";
 
 /**
  * Cobrança Pix da loja.
@@ -34,12 +34,7 @@ const text = (value: unknown, max: number) =>
 const round2 = (v: number) => Math.round(v * 100) / 100;
 
 /** Preço oficial de um item pelo identificador; null se não existe no catálogo. */
-const catalogPrice = (id: string): number | null => {
-  if (id === product.id || id.startsWith(`${product.id}-`)) return product.price;
-  const bump = orderBumps.find((b) => b.id === id);
-  if (bump) return bump.price;
-  return null;
-};
+const catalogPrice = (id: string): number | null => getCatalogItem(id)?.price ?? null;
 
 const ALLOWED_SHIPPING_FEES = shippingOptions.map((o) => o.preco);
 
@@ -55,7 +50,7 @@ export const criarCobrancaPix = createServerFn({ method: "POST" })
       if (price === null) throw new Error("Produto não encontrado no catálogo.");
       return {
         id,
-        title: text(item?.title, 120) || product.title,
+        title: text(getCatalogItem(id)?.title, 120),
         quantity: Math.max(1, Math.min(99, Math.round(Number(item?.quantity) || 1))),
         price,
       };

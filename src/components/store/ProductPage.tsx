@@ -29,7 +29,7 @@ import {
   Video,
   X,
 } from "lucide-react";
-import { currency, product, type StoreProduct } from "@/data/products";
+import { currency, product as defaultProduct, type Product, type StoreProduct } from "@/data/products";
 import { useCart } from "@/lib/cart";
 import { trackAddToCart, trackClickButton, trackInitiateCheckout } from "@/lib/tiktok";
 import ticketImg from "@/assets/ticket.png";
@@ -38,8 +38,6 @@ import tagEstrela from "@/assets/tag-loja.png";
 import mainVideo from "@/assets/cooktop/video-principal.mp4.asset.json";
 import mainVideoCover from "@/assets/cooktop/video-principal-capa.jpg.asset.json";
 
-
-const TABS = ["Visão geral", ...(product.creatorVideos.length ? ["Conteúdo de criadores"] : []), ...(product.reviews.length ? ["Opiniões"] : []), "Descrição"];
 
 function Stars({ value, className }: { value: number; className?: string }) {
   return (
@@ -77,7 +75,9 @@ function useCountdown(seconds: number) {
   return `00:${mm}:${ss}`;
 }
 
-export function ProductPage() {
+export function ProductPage({ product = defaultProduct }: { product?: Product }) {
+  const TABS = ["Visão geral", ...(product.creatorVideos.length ? ["Conteúdo de criadores"] : []), ...(product.reviews.length ? ["Opiniões"] : []), "Descrição"];
+  const hasMainVideo = product.id === defaultProduct.id;
   const [slide, setSlide] = useState(0);
   const [cartOpen, setCartOpen] = useState(false);
   const [protectionOpen, setProtectionOpen] = useState(false);
@@ -142,7 +142,7 @@ export function ProductPage() {
 
   const visibleReviews = useMemo(
     () => (reviewsExpanded ? product.reviews : product.reviews.slice(0, 5)),
-    [reviewsExpanded],
+    [reviewsExpanded, product],
   );
 
   const scrollTo = (tab: string) => {
@@ -213,7 +213,7 @@ export function ProductPage() {
       <div className="mx-auto max-w-md bg-background pb-24 shadow-sm">
         {/* Header */}
         <header className="sticky top-0 z-30 flex items-center gap-2 border-b border-border bg-background px-3 py-2">
-          <button aria-label="Voltar" className="p-1">
+          <button aria-label="Voltar" className="p-1" onClick={() => void navigate({ to: "/" })}>
             <ChevronRight className="h-5 w-5 rotate-180" />
           </button>
           <button className="flex h-9 min-w-0 flex-1 items-center gap-2 rounded-full bg-muted px-3 text-left">
@@ -246,7 +246,7 @@ export function ProductPage() {
               setSlide(Math.round(el.scrollLeft / el.clientWidth));
             }}
           >
-            <button
+            {hasMainVideo && <button
               className="relative aspect-square w-full shrink-0 snap-center"
               onClick={(e) => {
                 const v = e.currentTarget.querySelector("video");
@@ -266,7 +266,7 @@ export function ProductPage() {
               <span className="absolute bottom-3 left-3 flex items-center gap-1 rounded-full bg-foreground/60 px-2 py-0.5 text-[10px] font-medium text-background">
                 <Play className="h-3 w-3 fill-current" /> Toque para ouvir
               </span>
-            </button>
+            </button>}
             {galleryImages.map((src, i) => (
               <button
                 key={src}
@@ -289,7 +289,7 @@ export function ProductPage() {
             ))}
           </div>
           <span className="absolute bottom-3 right-3 rounded-full bg-foreground/60 px-2 py-0.5 text-[11px] text-background">
-            {slide + 1}/{galleryImages.length + 1}
+            {slide + 1}/{galleryImages.length + (hasMainVideo ? 1 : 0)}
           </span>
         </div>
 
@@ -543,6 +543,7 @@ export function ProductPage() {
           }}
         >
           <h2 className="text-base font-bold">Avaliações dos clientes ({product.reviewsTotal})</h2>
+          {product.reviewsOrigin && <p className="mt-1 text-xs text-muted-foreground">{product.reviewsOrigin}</p>}
           <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
             <span className="text-xl font-bold">
               {product.reviewsAverage.toFixed(1)}
@@ -590,7 +591,7 @@ export function ProductPage() {
                   <div className="no-scrollbar mt-2 flex gap-1.5 overflow-x-auto">
                     {r.video && (
                       <button
-                        onClick={() => setReviewVideoOpen(r.video!)}
+                        onClick={() => { if (r.video) setReviewVideoOpen(r.video); }}
                         aria-label={`Vídeo da avaliação de ${r.name}`}
                         className="relative h-24 w-24 shrink-0 overflow-hidden rounded-md bg-muted"
                       >
@@ -670,13 +671,13 @@ export function ProductPage() {
               <Camera className="h-3.5 w-3.5 text-muted-foreground" />
               Inclui imagens ou vídeos ({product.reviewsWithMedia})
             </span>
-            <span
+            {!product.reviewsOrigin && <span
               className="flex shrink-0 cursor-default items-center gap-1.5 rounded-md bg-muted px-3 py-1.5 text-[11px] font-semibold"
               aria-disabled="true"
             >
               <Star className="h-3.5 w-3.5 fill-star text-star" />
               Avaliações sem imagem e vídeo (12,4 mil)
-            </span>
+            </span>}
             {product.reviewsBreakdown.map((row) => (
               <span
                 key={row.stars}

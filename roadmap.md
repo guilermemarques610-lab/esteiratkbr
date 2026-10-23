@@ -1,5 +1,9 @@
 # Roadmap
 
+- [x] Copiar os sete produtos da referência loja.achadinap.shop, com fotos, preços, opções e 34 avaliações identificadas pela origem; validar produto, carrinho misto e checkout em celular e computador
+- [ ] Confirmar emissão de Pix no catálogo novo — teste do pedido de R$134,37 permaneceu em processamento sem retornar código; depende de resposta da conexão de pagamento
+- [ ] Confirmar disponibilidade comercial das sete ofertas — referência informa estoque zero; depende de confirmação do fornecedor
+
 - [x] Investigar diferença entre 140 cliques de 18/10 e visitas: link publicado abriu sem erros; 13 novos visitantes, 16 visitantes com eventos, nenhuma medição anterior da verificação; link nativo, medição da verificação e recorrência diária validados
 - [ ] Quantificar onde se perderam os cliques de 18/10 — depende de registros do TikTok/Lines; a verificação não registrava entradas naquela data
 

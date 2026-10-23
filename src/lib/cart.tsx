@@ -7,6 +7,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { getCatalogItem } from "@/data/products";
 
 export interface CartItem {
   id: string;
@@ -37,8 +38,8 @@ interface CartContextValue {
 }
 
 const CartContext = createContext<CartContextValue | null>(null);
-const STORAGE_KEY = "store-cart-cooktop-v1";
-const DIRECT_KEY = "store-direct-cooktop-v1";
+const STORAGE_KEY = "store-cart-catalog-v2";
+const DIRECT_KEY = "store-direct-catalog-v2";
 
 export function CartProvider({ children }: { children: ReactNode }) {
   // Start empty on both server and client so hydration always matches;
@@ -53,7 +54,14 @@ export function CartProvider({ children }: { children: ReactNode }) {
         const raw = storage.getItem(key);
         if (!raw) return null;
         const parsed = JSON.parse(raw);
-        return Array.isArray(parsed) ? (parsed as CartItem[]) : null;
+        if (!Array.isArray(parsed)) return null;
+        return parsed.flatMap((entry) => {
+          const canonical = getCatalogItem(entry?.id);
+          if (!canonical) return [];
+          return [{ id: canonical.id, title: canonical.title, image: canonical.image,
+            price: canonical.price, originalPrice: canonical.originalPrice,
+            quantity: Math.max(1, Math.min(99, Math.round(Number(entry.quantity) || 1))) }];
+        });
       } catch {
         return null;
       }
@@ -80,7 +88,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   const addItem = useCallback(
     (item: Omit<CartItem, "quantity">, quantity = 1) => {
-      setActive((prev) => {
+      setItems((prev) => {
         const existing = prev.find((i) => i.id === item.id);
         if (existing) {
           return prev.map((i) =>
@@ -90,7 +98,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
         return [...prev, { ...item, quantity }];
       });
     },
-    [setActive],
+    [],
   );
 
   const removeItem = useCallback(
