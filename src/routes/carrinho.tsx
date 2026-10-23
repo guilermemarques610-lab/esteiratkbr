@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { ChevronRight, Check, X } from "lucide-react";
-import { currency, product } from "@/data/products";
+import { currency } from "@/data/products";
 import { useCart } from "@/lib/cart";
 import { usePresence } from "@/lib/analytics";
 import { trackInitiateCheckout } from "@/lib/tiktok";
@@ -169,7 +169,7 @@ function CartPage() {
                         {currency(item.originalPrice)}
                       </span>
                       <span className="rounded-[3px] bg-brand px-1.5 py-px text-[10px] font-bold text-brand-foreground">
-                        -{product.discountPercent}%
+                        -{Math.round((1 - item.price / item.originalPrice) * 100)}%
                       </span>
                     </div>
                     <div className="mt-1.5 flex items-center self-end overflow-hidden rounded-lg border border-border">

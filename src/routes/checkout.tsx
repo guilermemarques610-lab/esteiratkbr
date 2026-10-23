@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { currency, orderBumps, product, shippingOptions } from "@/data/products";
+import { currency, orderBumps, shippingOptions } from "@/data/products";
 import { useCart } from "@/lib/cart";
 import { getSessionId, logStoreEvent, usePresence, type Stage } from "@/lib/analytics";
 import { criarCobrancaPix, consultarPagamentoPix } from "@/lib/pix.functions";
@@ -18,7 +18,7 @@ import tagLoja from "@/assets/tag-loja.png";
 export const Route = createFileRoute("/checkout")({
   head: () => ({
     meta: [
-      { title: `Finalizar ${product.title} — Lar Achadinhos` },
+      { title: "Finalizar pedido — Lar Achadinhos" },
       {
         name: "description",
         content:
