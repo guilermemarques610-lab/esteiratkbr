@@ -1,18 +1,15 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { product } from "@/data/products";
-import { ProductPage } from "@/components/store/ProductPage";
+import { Storefront } from "@/components/store/Storefront";
 import { usePresence } from "@/lib/analytics";
-import { useEffect } from "react";
-import { trackViewContent } from "@/lib/tiktok";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: `${product.title} — Lar Achadinhos` },
-      { name: "description", content: `${product.title}. Frete grátis, devoluções gratuitas em 30 dias e pagamento 100% seguro.` },
-      { property: "og:title", content: `${product.title} — Lar Achadinhos` },
-      { property: "og:description", content: "Frete grátis, devoluções gratuitas em 30 dias e pagamento 100% seguro." },
-      { property: "og:type", content: "product" },
+      { title: "Lar Achadinhos — Loja oficial" },
+      { name: "description", content: "Achados para sua casa com frete grátis, cupons e devolução gratuita em 30 dias." },
+      { property: "og:title", content: "Lar Achadinhos — Loja oficial" },
+      { property: "og:description", content: "Achados para sua casa com frete grátis, cupons e devolução gratuita." },
+      { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
@@ -21,8 +18,5 @@ export const Route = createFileRoute("/")({
 
 function Index() {
   usePresence("produto");
-  useEffect(() => {
-    trackViewContent({ id: product.id, title: product.title, price: product.price });
-  }, []);
-  return <ProductPage />;
+  return <Storefront />;
 }
