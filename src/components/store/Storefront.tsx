@@ -1,7 +1,8 @@
 import { Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { BadgeCheck, ChevronLeft, House, LayoutList, LayoutGrid, Search, Share2, ShoppingCart, Star, X } from "lucide-react";
-import { currency, product } from "@/data/products";
+import { currency, product as legacyProduct, products, type Product } from "@/data/products";
+import { Button } from "@/components/ui/button";
 import { useCart } from "@/lib/cart";
 import ticketImg from "@/assets/ticket.png";
 import cartPink from "@/assets/cart-pink.png";
@@ -29,7 +30,7 @@ function Tags() {
   );
 }
 
-function PriceTags() {
+function PriceTags({ product }: { product: Product }) {
   return (
     <div className="mt-1 flex flex-wrap items-center gap-1">
       <span className="inline-flex items-center gap-0.5 rounded-sm bg-brand-soft px-1 py-0.5 text-[10px] font-bold text-brand">
@@ -40,7 +41,7 @@ function PriceTags() {
   );
 }
 
-function Rating() {
+function Rating({ product }: { product: Product }) {
   return (
     <p className="mt-1 flex items-center gap-1 text-[11px] text-muted-foreground">
       <Star className="h-3 w-3 fill-star text-star" /> {product.rating} | {product.reviewsTotal} avaliações
@@ -49,6 +50,9 @@ function Rating() {
 }
 
 export function Storefront() {
+  const product = products[0] ?? legacyProduct;
+  const [query, setQuery] = useState("");
+  const [category, setCategory] = useState("");
   const { cartCount } = useCart();
   const [following, setFollowing] = useState(false);
   const [claimed, setClaimed] = useState<Record<string, boolean>>({});
@@ -57,6 +61,11 @@ export function Storefront() {
   const [list, setList] = useState(true);
   const [popup, setPopup] = useState(false);
   const countdown = useDayCountdown();
+  const categories = [...new Set(products.map((item) => item.category ?? "Outros"))];
+  const visible = products.filter((item) => item.title.toLocaleLowerCase("pt-BR").includes(query.toLocaleLowerCase("pt-BR")) && (!category || item.category === category));
+  if (sort === 3) visible.sort((a, b) => a.price - b.price);
+  if (sort === 1) visible.sort((a, b) => b.ratingCount - a.ratingCount);
+  if (sort === 2) visible.reverse();
 
   useEffect(() => {
     try {
@@ -84,7 +93,7 @@ export function Storefront() {
           <header className="flex items-center justify-between text-brand-foreground">
             <ChevronLeft className="h-6 w-6 opacity-0" aria-hidden />
             <div className="flex items-center gap-4">
-              <Search className="h-5 w-5" aria-label="Pesquisar" />
+              <Search className="h-5 w-5" aria-hidden />
               <button onClick={share} aria-label="Compartilhar"><Share2 className="h-5 w-5" /></button>
               <Link to="/carrinho" aria-label="Carrinho" className="relative">
                 <ShoppingCart className="h-5 w-5" />
@@ -141,6 +150,7 @@ export function Storefront() {
           </div>
         </div>
 
+        <div className="px-3 pb-3"><input aria-label="Pesquisar produtos" placeholder="Buscar produtos" value={query} onChange={(e) => { setQuery(e.target.value); setTab(1); }} className="h-10 w-full rounded-md border border-border bg-background px-3 text-sm" /></div>
         {/* Abas da loja */}
         <nav className="sticky top-0 z-20 flex border-b border-border bg-background text-sm">
           {["Página inicial", "Produtos", "Categorias"].map((t, i) => (
@@ -155,24 +165,12 @@ export function Storefront() {
                 <h2 className="text-base font-bold">Principais produtos</h2>
                 <button onClick={() => setTab(1)} className="text-xs text-muted-foreground">Ver mais ›</button>
               </div>
-              <Link to={PRODUCT_PATH} className="mt-3 block overflow-hidden rounded-xl border border-border bg-card">
-                <div className="relative">
-                  <img src={product.images[0]} alt={product.title} className="aspect-square w-full object-cover" />
-                  <span className="absolute left-2 top-2 rounded-md bg-brand px-2 py-1 text-xs font-bold text-brand-foreground">-{product.discountPercent}%</span>
-                </div>
-                <div className="p-3">
-                  <p className="line-clamp-2 text-sm leading-snug"><Tags />{product.title}</p>
-                  <PriceTags />
-                  <Rating />
-                  <div className="mt-1.5 flex items-end justify-between">
-                    <div>
-                      <p className="text-xl font-bold text-brand">{currency(product.price)}</p>
-                      <p className="text-xs text-muted-foreground line-through">{currency(product.originalPrice)}</p>
-                    </div>
-                    <img src={cartPink} alt="" className="h-8 w-8 object-contain" />
-                  </div>
-                </div>
-              </Link>
+              <div className="no-scrollbar mt-3 flex gap-3 overflow-x-auto pb-1">
+                {products.map((item) => <Link key={item.id} to={PRODUCT_PATH} search={(prev) => ({ ...prev, id: item.id })} className="w-[70%] shrink-0 overflow-hidden rounded-lg border border-border bg-card">
+                  <div className="relative"><img src={item.images[0]} alt={item.title} className="aspect-square w-full object-contain" loading="lazy" /><span className="absolute left-2 top-2 rounded-md bg-brand px-2 py-1 text-xs font-bold text-brand-foreground">-{item.discountPercent}%</span></div>
+                  <div className="p-3"><p className="line-clamp-2 text-sm leading-snug"><Tags />{item.title}</p><PriceTags product={item} /><Rating product={item} /><p className="mt-2 text-xl font-bold text-brand">{currency(item.price)}</p><p className="text-xs text-muted-foreground line-through">{currency(item.originalPrice)}</p></div>
+                </Link>)}
+              </div>
             </section>
           </>
         )}
@@ -188,39 +186,22 @@ export function Storefront() {
               </button>
             </div>
 
-            {list ? (
-              <div className="flex gap-3 border-b border-border py-3">
-                <Link to={PRODUCT_PATH} className="shrink-0"><img src={product.images[0]} alt={product.title} className="h-28 w-28 rounded-lg object-cover" /></Link>
-                <div className="min-w-0 flex-1">
-                  <Link to={PRODUCT_PATH} className="line-clamp-2 text-sm font-semibold leading-snug"><Tags />{product.title}</Link>
-                  <PriceTags />
-                  <Rating />
-                  <div className="mt-1 flex items-end justify-between gap-2">
-                    <div>
-                      <p className="text-lg font-bold text-brand">{currency(product.price)}</p>
-                      <p className="text-[11px] text-muted-foreground line-through">{currency(product.originalPrice)}</p>
-                    </div>
-                    <Link to={PRODUCT_PATH} className="flex items-center gap-1 rounded-md bg-brand px-4 py-2 text-xs font-bold text-brand-foreground">
-                      <ShoppingCart className="h-4 w-4" /> Comprar
-                    </Link>
+            {visible.length === 0 && <p className="py-8 text-center text-sm text-muted-foreground">Nenhum produto encontrado.</p>}
+            <div className={list ? "divide-y divide-border" : "grid grid-cols-2 gap-2 py-3"}>
+              {visible.map((item) => <article key={item.id} className={list ? "flex gap-3 py-3" : "overflow-hidden rounded-lg border border-border bg-card"}>
+                <Link to={PRODUCT_PATH} search={(prev) => ({ ...prev, id: item.id })} className={list ? "shrink-0" : "block"}><img src={item.images[0]} alt={item.title} loading="lazy" className={list ? "h-28 w-28 rounded-lg object-contain" : "aspect-square w-full object-contain"} /></Link>
+                <div className={list ? "min-w-0 flex-1" : "p-2"}>
+                  <Link to={PRODUCT_PATH} search={(prev) => ({ ...prev, id: item.id })} className="line-clamp-2 text-sm font-semibold leading-snug"><Tags />{item.title}</Link>
+                  <PriceTags product={item} /><Rating product={item} />
+                  <div className="mt-2 flex flex-wrap items-end justify-between gap-2"><div><p className="text-lg font-bold text-brand">{currency(item.price)}</p><p className="text-[11px] text-muted-foreground line-through">{currency(item.originalPrice)}</p></div>
+                    <Button asChild size="sm" className="bg-brand text-brand-foreground"><Link to={PRODUCT_PATH} search={(prev) => ({ ...prev, id: item.id })}><ShoppingCart className="h-4 w-4" /> Comprar</Link></Button>
                   </div>
                 </div>
-              </div>
-            ) : (
-              <div className="grid grid-cols-2 gap-2 py-3">
-                <Link to={PRODUCT_PATH} className="overflow-hidden rounded-lg border border-border bg-card">
-                  <img src={product.images[0]} alt={product.title} className="aspect-square w-full object-cover" />
-                  <div className="p-2">
-                    <p className="line-clamp-2 text-xs">{product.title}</p>
-                    <PriceTags />
-                    <p className="mt-1 text-base font-bold text-brand">{currency(product.price)}</p>
-                  </div>
-                </Link>
-              </div>
-            )}
+              </article>)}
+            </div>
           </section>
         ) : (
-          <p className="px-3 py-10 text-center text-sm text-muted-foreground">Cozinha · 1 produto</p>
+          <div className="divide-y divide-border px-3">{categories.map((name) => <Button key={name} variant="ghost" className="h-14 w-full justify-between rounded-none" onClick={() => { setCategory(name); setTab(1); }}>{name}<span>{products.filter((item) => item.category === name).length} produtos ›</span></Button>)}<Button variant="ghost" className="w-full" onClick={() => { setCategory(""); setTab(1); }}>Todos os produtos</Button></div>
         )}
 
         <p className="px-3 pt-6 text-center text-[11px] text-muted-foreground">Pagamento 100% seguro · Devolução gratuita em 30 dias</p>
@@ -260,19 +241,19 @@ export function Storefront() {
                 {product.discountPercent}% OFF
               </div>
               <div style={{ fontSize: "1.1rem", fontWeight: 700, marginTop: 8, color: "#fe2d55", textShadow: "0 2px 8px #fff" }}>
-                no seu cooktop!
+                no seu pedido!
               </div>
               <div style={{ fontSize: "0.95rem", marginTop: 10, color: "#333", textShadow: "0 2px 8px #fff", lineHeight: 1.45, maxWidth: "68%", padding: "0 6px", textAlign: "center" }}>
-                <span className="block">Você pode renovar sua cozinha</span>
-                <span className="block">com um cooktop novo.</span>
-                <span className="mt-1.5 block text-[0.93em] opacity-90">Aproveita: cooktop está com {product.discountPercent}% OFF.</span>
+                <span className="block">Encontre seus próximos achadinhos</span>
+                <span className="block">para sua casa e seu dia a dia.</span>
+                <span className="mt-1.5 block text-[0.93em] opacity-90">Aproveite as ofertas da loja.</span>
               </div>
               <div style={{ fontSize: "1.1rem", fontWeight: 600, color: "#fff", background: "#fe2d55cc", borderRadius: 8, padding: "6px 18px", marginTop: 18, boxShadow: "0 2px 8px #0002" }}>
                 Termina em {countdown}
               </div>
               <Link
-                to={PRODUCT_PATH}
-                onClick={() => setPopup(false)}
+                to="/"
+                onClick={() => { setPopup(false); setTab(1); }}
                 style={{
                   marginTop: 18,
                   background: "#fff",
