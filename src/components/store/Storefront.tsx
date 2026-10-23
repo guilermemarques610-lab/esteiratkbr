@@ -234,10 +234,10 @@ export function Storefront() {
         >
           <div
             className="relative flex flex-col items-center"
-            style={{ maxWidth: 400, width: "92vw", borderRadius: 22, overflow: "hidden", background: "transparent" }}
+            style={{ width: "min(92vw, 400px)", height: "calc(min(92vw, 400px) * 1.22)", borderRadius: 22, overflow: "hidden", background: "transparent" }}
             onClick={(e) => e.stopPropagation()}
           >
-            <img src={cartinha} alt="Cartinha de Desconto" style={{ width: "100%", display: "block" }} />
+            <img src={cartinha} alt="Cartinha de Desconto" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "fill", display: "block" }} />
             <div
               className="pointer-events-none absolute inset-0 flex flex-col items-center"
               style={{ padding: "56px 0 26px 0", gap: 12 }}
