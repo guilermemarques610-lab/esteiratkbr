@@ -1,0 +1,252 @@
+import { Link } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import { BadgeCheck, ChevronLeft, House, LayoutList, LayoutGrid, Search, Share2, ShoppingCart, Star, X } from "lucide-react";
+import { currency, product } from "@/data/products";
+import { useCart } from "@/lib/cart";
+import ticketImg from "@/assets/ticket.png";
+import cartPink from "@/assets/cart-pink.png";
+import tagEstrela from "@/assets/tag-loja.png";
+
+const PRODUCT_PATH = "/produto";
+
+function useDayCountdown() {
+  const [now, setNow] = useState<number | null>(null);
+  useEffect(() => {
+    setNow(Date.now());
+    const id = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(id);
+  }, []);
+  if (now === null) return "23:59:59";
+  const d = new Date(now);
+  const left = 86400 - (d.getHours() * 3600 + d.getMinutes() * 60 + d.getSeconds());
+  const p = (n: number) => String(n).padStart(2, "0");
+  return `${p(Math.floor(left / 3600))}:${p(Math.floor((left % 3600) / 60))}:${p(left % 60)}`;
+}
+
+function Tags() {
+  return (
+    <span className="mr-1 inline-flex gap-1 align-middle">
+      <span className="rounded-sm bg-foreground px-1 py-0.5 text-[9px] font-bold leading-none text-background">Oficial</span>
+      <span className="rounded-sm bg-brand px-1 py-0.5 text-[9px] font-bold leading-none text-brand-foreground">Oferta</span>
+    </span>
+  );
+}
+
+function PriceTags() {
+  return (
+    <div className="mt-1 flex flex-wrap items-center gap-1">
+      <span className="inline-flex items-center gap-0.5 rounded-sm bg-brand-soft px-1 py-0.5 text-[10px] font-bold text-brand">
+        <img src={ticketImg} alt="" className="h-3 w-auto" /> {product.discountPercent}% OFF
+      </span>
+      <span className="rounded-sm bg-teal-soft px-1 py-0.5 text-[10px] font-semibold text-teal-fg">Frete grátis</span>
+    </div>
+  );
+}
+
+function Rating() {
+  return (
+    <p className="mt-1 flex items-center gap-1 text-[11px] text-muted-foreground">
+      <Star className="h-3 w-3 fill-star text-star" /> {product.rating} | {product.reviewsTotal} avaliações
+    </p>
+  );
+}
+
+export function Storefront() {
+  const { cartCount } = useCart();
+  const [following, setFollowing] = useState(false);
+  const [claimed, setClaimed] = useState<Record<string, boolean>>({});
+  const [tab, setTab] = useState(0);
+  const [sort, setSort] = useState(0);
+  const [list, setList] = useState(true);
+  const [popup, setPopup] = useState(false);
+  const countdown = useDayCountdown();
+
+  useEffect(() => {
+    try {
+      if (sessionStorage.getItem("store-popup-seen")) return;
+      sessionStorage.setItem("store-popup-seen", "1");
+    } catch { /* storage bloqueado */ }
+    const t = setTimeout(() => setPopup(true), 900);
+    return () => clearTimeout(t);
+  }, []);
+
+  const share = async () => {
+    try { await navigator.share?.({ title: product.store.name, url: location.href }); } catch { /* cancelado */ }
+  };
+
+  const coupons = [
+    { id: "envio", title: "Cupom de envio", extra: "x7", line: "em pedidos acima de", value: "R$ 59" },
+    { id: "desc", title: "Desconto de R$ 5", extra: "", line: "nos pedidos acima de", value: "R$ 80" },
+  ];
+
+  return (
+    <div className="min-h-screen bg-muted/60">
+      <div className="mx-auto min-h-screen max-w-md bg-background pb-10">
+        {/* Topo escuro com a loja */}
+        <div className="bg-gradient-to-b from-brand via-brand/80 to-background px-3 pb-3 pt-3">
+          <header className="flex items-center justify-between text-brand-foreground">
+            <ChevronLeft className="h-6 w-6 opacity-0" aria-hidden />
+            <div className="flex items-center gap-4">
+              <Search className="h-5 w-5" aria-label="Pesquisar" />
+              <button onClick={share} aria-label="Compartilhar"><Share2 className="h-5 w-5" /></button>
+              <Link to="/carrinho" aria-label="Carrinho" className="relative">
+                <ShoppingCart className="h-5 w-5" />
+                <span className="absolute -right-2 -top-2 grid h-4 min-w-4 place-items-center rounded-full bg-background px-1 text-[10px] font-bold text-brand">{cartCount}</span>
+              </Link>
+            </div>
+          </header>
+
+          <div className="mt-3 flex items-center justify-between rounded-t-xl bg-foreground/85 px-3 py-1.5 text-[11px] text-background">
+            <span className="flex items-center gap-1 font-bold"><BadgeCheck className="h-3.5 w-3.5" /> Oficial</span>
+            <span className="opacity-80">Devoluções gratuitas · Frete grátis ›</span>
+          </div>
+
+          <div className="rounded-b-xl bg-card p-3 shadow-sm">
+            <div className="flex items-center gap-3">
+              <div className="relative grid h-14 w-14 shrink-0 place-items-center rounded-full bg-brand text-brand-foreground ring-2 ring-brand-soft">
+                <House className="h-7 w-7" />
+                <span className="absolute -bottom-0.5 -right-0.5 grid h-5 w-5 place-items-center rounded-full bg-brand ring-2 ring-card">
+                  <BadgeCheck className="h-3.5 w-3.5" />
+                </span>
+              </div>
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-lg font-bold leading-tight">{product.store.name}</p>
+                <p className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
+                  <img src={tagEstrela} alt="" className="h-[15px] w-auto max-w-[70px]" /> Loja verificada
+                </p>
+              </div>
+              <div className="flex flex-col gap-1.5">
+                <button onClick={() => setFollowing((v) => !v)} className={`rounded-full px-5 py-1.5 text-xs font-bold ${following ? "border border-border bg-muted text-foreground" : "bg-brand text-brand-foreground"}`}>
+                  {following ? "Seguindo" : "Seguir"}
+                </button>
+                <a href="#produtos" className="rounded-full border border-border px-5 py-1.5 text-center text-xs font-bold">Mensagem</a>
+              </div>
+            </div>
+
+            <div className="-mx-1 mt-3 flex gap-2 overflow-x-auto px-1 pb-1">
+              {coupons.map((c) => (
+                <div key={c.id} className="flex min-w-[78%] items-center justify-between gap-2 rounded-lg border border-teal-border bg-teal-soft p-2.5">
+                  <div>
+                    <p className="text-xs font-bold">{c.title} <span className="text-teal-fg">{c.extra}</span></p>
+                    <p className="text-[10px] text-muted-foreground">{c.line}</p>
+                    <p className="text-xs font-bold">{c.value}</p>
+                  </div>
+                  <button
+                    onClick={() => setClaimed((s) => ({ ...s, [c.id]: true }))}
+                    disabled={claimed[c.id]}
+                    className="rounded-md bg-teal-strong px-3 py-1.5 text-xs font-bold text-background disabled:opacity-60"
+                  >
+                    {claimed[c.id] ? "Resgatado" : "Resgatar"}
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* Abas da loja */}
+        <nav className="sticky top-0 z-20 flex border-b border-border bg-background text-sm">
+          {["Página inicial", "Produtos", "Categorias"].map((t, i) => (
+            <button key={t} onClick={() => setTab(i)} className={`flex-1 py-3 font-semibold ${tab === i ? "border-b-2 border-foreground text-foreground" : "text-muted-foreground"}`}>{t}</button>
+          ))}
+        </nav>
+
+        {tab === 0 && (
+          <>
+            <section className="px-3 pt-4">
+              <div className="flex items-center justify-between">
+                <h2 className="text-base font-bold">Principais produtos</h2>
+                <button onClick={() => setTab(1)} className="text-xs text-muted-foreground">Ver mais ›</button>
+              </div>
+              <Link to={PRODUCT_PATH} className="mt-3 block overflow-hidden rounded-xl border border-border bg-card">
+                <div className="relative">
+                  <img src={product.images[0]} alt={product.title} className="aspect-square w-full object-cover" />
+                  <span className="absolute left-2 top-2 rounded-md bg-brand px-2 py-1 text-xs font-bold text-brand-foreground">-{product.discountPercent}%</span>
+                </div>
+                <div className="p-3">
+                  <p className="line-clamp-2 text-sm leading-snug"><Tags />{product.title}</p>
+                  <PriceTags />
+                  <Rating />
+                  <div className="mt-1.5 flex items-end justify-between">
+                    <div>
+                      <p className="text-xl font-bold text-brand">{currency(product.price)}</p>
+                      <p className="text-xs text-muted-foreground line-through">{currency(product.originalPrice)}</p>
+                    </div>
+                    <img src={cartPink} alt="" className="h-8 w-8 object-contain" />
+                  </div>
+                </div>
+              </Link>
+            </section>
+          </>
+        )}
+
+        {tab !== 2 ? (
+          <section id="produtos" className="px-3 pt-5">
+            <div className="flex items-center gap-4 border-b border-border pb-2 text-sm">
+              {["Recomendado", "Mais vendidos", "Lançamentos", "Preço"].map((s, i) => (
+                <button key={s} onClick={() => setSort(i)} className={sort === i ? "font-bold text-foreground" : "text-muted-foreground"}>{s}</button>
+              ))}
+              <button onClick={() => setList((v) => !v)} className="ml-auto" aria-label="Mudar visualização">
+                {list ? <LayoutGrid className="h-4 w-4" /> : <LayoutList className="h-4 w-4" />}
+              </button>
+            </div>
+
+            {list ? (
+              <div className="flex gap-3 border-b border-border py-3">
+                <Link to={PRODUCT_PATH} className="shrink-0"><img src={product.images[0]} alt={product.title} className="h-28 w-28 rounded-lg object-cover" /></Link>
+                <div className="min-w-0 flex-1">
+                  <Link to={PRODUCT_PATH} className="line-clamp-2 text-sm font-semibold leading-snug"><Tags />{product.title}</Link>
+                  <PriceTags />
+                  <Rating />
+                  <div className="mt-1 flex items-end justify-between gap-2">
+                    <div>
+                      <p className="text-lg font-bold text-brand">{currency(product.price)}</p>
+                      <p className="text-[11px] text-muted-foreground line-through">{currency(product.originalPrice)}</p>
+                    </div>
+                    <Link to={PRODUCT_PATH} className="flex items-center gap-1 rounded-md bg-brand px-4 py-2 text-xs font-bold text-brand-foreground">
+                      <ShoppingCart className="h-4 w-4" /> Comprar
+                    </Link>
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <div className="grid grid-cols-2 gap-2 py-3">
+                <Link to={PRODUCT_PATH} className="overflow-hidden rounded-lg border border-border bg-card">
+                  <img src={product.images[0]} alt={product.title} className="aspect-square w-full object-cover" />
+                  <div className="p-2">
+                    <p className="line-clamp-2 text-xs">{product.title}</p>
+                    <PriceTags />
+                    <p className="mt-1 text-base font-bold text-brand">{currency(product.price)}</p>
+                  </div>
+                </Link>
+              </div>
+            )}
+          </section>
+        ) : (
+          <p className="px-3 py-10 text-center text-sm text-muted-foreground">Cozinha · 1 produto</p>
+        )}
+
+        <p className="px-3 pt-6 text-center text-[11px] text-muted-foreground">Pagamento 100% seguro · Devolução gratuita em 30 dias</p>
+      </div>
+
+      {popup && (
+        <div className="fixed inset-0 z-50 grid place-items-center bg-foreground/60 px-6 backdrop-blur-sm" onClick={() => setPopup(false)}>
+          <div className="relative w-full max-w-[300px] text-center" onClick={(e) => e.stopPropagation()}>
+            <button onClick={() => setPopup(false)} aria-label="Fechar" className="absolute -top-9 right-0 text-background"><X className="h-6 w-6" /></button>
+            <p className="mb-3 text-lg font-extrabold tracking-wide text-star">OFERTA DO LAR</p>
+            <div className="overflow-hidden rounded-2xl bg-brand shadow-xl">
+              <div className="mx-3 mt-3 rounded-xl bg-card px-4 py-5">
+                <p className="text-4xl font-extrabold">{product.discountPercent}% OFF</p>
+                <p className="mt-2 text-lg font-bold text-brand">no seu cooktop!</p>
+                <img src={product.images[0]} alt="" className="mx-auto mt-3 h-24 w-24 rounded-lg object-cover" />
+                <p className="mt-2 text-sm">De <s>{currency(product.originalPrice)}</s> por <b className="text-brand">{currency(product.price)}</b></p>
+              </div>
+              <Link to={PRODUCT_PATH} className="mx-3 my-3 block rounded-full bg-background py-2.5 text-sm font-bold text-brand">Ver oferta</Link>
+              <p className="bg-brand pb-3 text-base font-bold text-brand-foreground">Termina em {countdown}</p>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
