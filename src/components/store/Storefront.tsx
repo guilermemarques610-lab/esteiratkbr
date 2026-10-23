@@ -24,7 +24,7 @@ function useDayCountdown() {
 function Tags() {
   return (
     <span className="mr-1 inline-flex gap-1 align-middle">
-      <span className="rounded-sm bg-foreground px-1 py-0.5 text-[9px] font-bold leading-none text-background">Oficial</span>
+      <span className="rounded-sm bg-tag-official px-1 py-0.5 text-[9px] font-bold leading-none text-deal-foreground">Oficial</span>
       <span className="rounded-sm bg-brand px-1 py-0.5 text-[9px] font-bold leading-none text-brand-foreground">Oferta</span>
     </span>
   );
@@ -33,10 +33,10 @@ function Tags() {
 function PriceTags({ product }: { product: Product }) {
   return (
     <div className="mt-1 flex flex-wrap items-center gap-1">
-      <span className="inline-flex items-center gap-0.5 rounded-sm bg-brand-soft px-1 py-0.5 text-[10px] font-bold text-brand">
+      <span className="inline-flex items-center gap-0.5 rounded-sm bg-brand-soft px-1 py-0.5 text-[10px] font-bold text-brand-soft-foreground">
         <img src={ticketImg} alt="" className="h-3 w-auto" /> {product.discountPercent}% OFF
       </span>
-      <span className="rounded-sm bg-teal-soft px-1 py-0.5 text-[10px] font-semibold text-teal-fg">Frete grátis</span>
+      <span className="rounded-sm bg-teal-border px-1 py-0.5 text-[10px] font-semibold text-teal-fg">Frete grátis</span>
     </div>
   );
 }
@@ -89,7 +89,7 @@ export function Storefront() {
     <div className="min-h-screen bg-muted/60">
       <div className="mx-auto min-h-screen max-w-md bg-background pb-10">
         {/* Topo escuro com a loja */}
-        <div className="bg-gradient-to-b from-brand via-brand/80 to-background px-3 pb-3 pt-3">
+        <div className="store-header-background px-3 pb-3 pt-3">
           <header className="flex items-center justify-between text-brand-foreground">
             <ChevronLeft className="h-6 w-6 opacity-0" aria-hidden />
             <div className="flex items-center gap-4">
@@ -102,14 +102,14 @@ export function Storefront() {
             </div>
           </header>
 
-          <div className="mt-3 flex items-center justify-between rounded-t-xl bg-foreground/85 px-3 py-1.5 text-[11px] text-background">
+          <div className="store-header-background mt-3 flex items-center justify-between rounded-t-xl px-3 py-1.5 text-[11px] text-store-header-foreground">
             <span className="flex items-center gap-1 font-bold"><BadgeCheck className="h-3.5 w-3.5" /> Oficial</span>
             <span className="opacity-80">Devoluções gratuitas · Frete grátis ›</span>
           </div>
 
           <div className="rounded-b-xl bg-card p-3 shadow-sm">
             <div className="flex items-center gap-3">
-              <div className="relative grid h-14 w-14 shrink-0 place-items-center rounded-full bg-brand text-brand-foreground ring-2 ring-brand-soft">
+              <div className="relative grid h-14 w-14 shrink-0 place-items-center rounded-full bg-countdown text-brand-foreground ring-2 ring-band-cream">
                 <House className="h-7 w-7" />
                 <span className="absolute -bottom-0.5 -right-0.5 grid h-5 w-5 place-items-center rounded-full bg-brand ring-2 ring-card">
                   <BadgeCheck className="h-3.5 w-3.5" />
@@ -131,7 +131,7 @@ export function Storefront() {
 
             <div className="-mx-1 mt-3 flex gap-2 overflow-x-auto px-1 pb-1">
               {coupons.map((c) => (
-                <div key={c.id} className="flex min-w-[78%] items-center justify-between gap-2 rounded-lg border border-teal-border bg-teal-soft p-2.5">
+                <div key={c.id} className={`flex min-w-[78%] items-center justify-between gap-2 rounded-lg border p-2.5 ${c.id === "envio" ? "border-teal-border bg-teal-soft" : "border-brand-soft bg-background"}`}>
                   <div>
                     <p className="text-xs font-bold">{c.title} <span className="text-teal-fg">{c.extra}</span></p>
                     <p className="text-[10px] text-muted-foreground">{c.line}</p>
@@ -140,7 +140,7 @@ export function Storefront() {
                   <button
                     onClick={() => setClaimed((s) => ({ ...s, [c.id]: true }))}
                     disabled={claimed[c.id]}
-                    className="rounded-md bg-teal-strong px-3 py-1.5 text-xs font-bold text-background disabled:opacity-60"
+                    className={`rounded-md px-3 py-1.5 text-xs font-bold text-background disabled:opacity-60 ${c.id === "envio" ? "bg-teal-strong" : "bg-brand"}`}
                   >
                     {claimed[c.id] ? "Resgatado" : "Resgatar"}
                   </button>
