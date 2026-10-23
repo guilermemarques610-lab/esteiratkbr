@@ -234,30 +234,28 @@ export function Storefront() {
         >
           <div
             className="relative flex flex-col items-center"
-            style={{ width: "min(92vw, 400px)", height: "calc(min(92vw, 400px) * 1.22)", borderRadius: 22, overflow: "hidden", background: "transparent" }}
+            style={{ width: "min(92vw, 400px)", padding: "56px 0 26px 0", borderRadius: 22, overflow: "hidden", background: "transparent" }}
             onClick={(e) => e.stopPropagation()}
           >
             <img src={cartinha} alt="Cartinha de Desconto" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "fill", display: "block" }} />
-            <div
-              className="pointer-events-none absolute inset-0 flex flex-col items-center"
-              style={{ padding: "56px 0 26px 0", gap: 12 }}
+            <span
+              className="absolute left-0 flex w-full justify-center"
+              style={{
+                top: 14,
+                fontWeight: 900,
+                fontSize: "1.05rem",
+                letterSpacing: "0.6px",
+                background: "linear-gradient(90deg,#ffd700,#fffbe6)",
+                WebkitBackgroundClip: "text",
+                backgroundClip: "text",
+                color: "transparent",
+                textShadow: "0 2px 8px rgba(0,0,0,0.2)",
+                zIndex: 1,
+              }}
             >
-              <span
-                className="absolute left-0 flex w-full justify-center"
-                style={{
-                  top: 14,
-                  fontWeight: 900,
-                  fontSize: "1.05rem",
-                  letterSpacing: "0.6px",
-                  background: "linear-gradient(90deg,#ffd700,#fffbe6)",
-                  WebkitBackgroundClip: "text",
-                  backgroundClip: "text",
-                  color: "transparent",
-                  textShadow: "0 2px 8px rgba(0,0,0,0.2)",
-                }}
-              >
-                OFERTA DO LAR
-              </span>
+              OFERTA DO LAR
+            </span>
+            <div className="pointer-events-none relative flex flex-col items-center" style={{ gap: 12, zIndex: 1 }}>
               <div style={{ marginTop: 18, fontSize: "2.1rem", fontWeight: 900, letterSpacing: "1px", lineHeight: 1.1, color: "#222", textShadow: "0 2px 8px #fff" }}>
                 {product.discountPercent}% OFF
               </div>
