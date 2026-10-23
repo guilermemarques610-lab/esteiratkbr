@@ -37,7 +37,7 @@ function Checkbox({ checked, onClick }: { checked: boolean; onClick: () => void 
       tabIndex={0}
       onClick={onClick}
       onKeyDown={(e) => {
-        if (e.key === "Enter" || e.key === " ") onClick();
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onClick(); }
       }}
       className={`grid h-[22px] w-[22px] shrink-0 cursor-pointer place-items-center rounded-full border-2 ${
         checked ? "border-brand bg-brand" : "border-border bg-background"

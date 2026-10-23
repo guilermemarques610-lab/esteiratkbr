@@ -15,6 +15,24 @@ describe("catálogo completo da referência", () => {
       assert.equal(getCatalogItem(`${id}-0`)?.price, price);
     });
   }
+  const metrics = [["ref-20449", 456, 2], ["ref-20450", 3790, 7], ["ref-20451", 28, 5], ["ref-20452", 37, 5], ["ref-20453", 327, 5], ["ref-20454", 68, 5], ["ref-20455", 4123, 5]] as const;
+  for (const [id, sold, reviews] of metrics) {
+    it(`mantém vendidos e avaliações da referência para ${id}`, () => {
+      assert.equal(getProduct(id)?.soldCount, sold);
+      assert.equal(getProduct(id)?.ratingCount, reviews);
+      assert.equal(getProduct(id)?.reviewsTotal, reviews);
+    });
+  }
+  it("resolve todas as opções com foto, título e preço oficiais", () => {
+    for (const product of products) {
+      for (const [index, variation] of product.variations.entries()) {
+        const item = getCatalogItem(`${product.id}-${index}`);
+        assert.equal(item?.price, product.price);
+        assert.equal(item?.image, variation.image);
+        assert.ok(item?.title.includes(variation.name));
+      }
+    }
+  });
   it("mantém quatro cores da bicicleta e duas voltagens da esteira", () => {
     assert.deepEqual(getProduct("ref-20449")?.variations.map((v) => v.name), ["preta", "Rosa", "azul", "Branca"]);
     assert.deepEqual(getProduct("ref-20455")?.variations.map((v) => v.name), ["120V", "220V"]);
