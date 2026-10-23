@@ -35,6 +35,7 @@ import { trackAddToCart, trackClickButton, trackInitiateCheckout } from "@/lib/t
 import ticketImg from "@/assets/ticket.png";
 import truckTeal from "@/assets/truck-teal.png";
 import tagEstrela from "@/assets/tag-loja.png";
+import { StoreLogo } from "./StoreLogo";
 import mainVideo from "@/assets/cooktop/video-principal.mp4.asset.json";
 import mainVideoCover from "@/assets/cooktop/video-principal-capa.jpg.asset.json";
 
@@ -693,16 +694,7 @@ export function ProductPage({ product = defaultProduct }: { product?: Product })
           {/* Store card */}
           <div className="mt-3 border-y border-border py-3">
             <div className="flex items-center gap-3.5">
-              <div
-                className="relative grid h-14 w-14 shrink-0 place-items-center overflow-visible rounded-2xl bg-brand text-brand-foreground"
-                aria-label={`${product.store.name} — loja oficial`}
-              >
-                <House className="h-7 w-7" />
-
-                <span className="absolute -bottom-1 -right-1 grid h-5 w-5 place-items-center rounded-full bg-brand text-brand-foreground ring-2 ring-background">
-                  <BadgeCheck className="h-3.5 w-3.5" />
-                </span>
-              </div>
+              <StoreLogo />
               <div className="min-w-0 flex-1">
                 <p className="truncate text-base font-bold leading-tight">{product.store.name}</p>
                 <p className="mt-[3px] flex items-center gap-1.5 text-xs text-muted-foreground">
