@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ChevronRight, Check, X } from "lucide-react";
 import { currency } from "@/data/products";
 import { useCart } from "@/lib/cart";
@@ -60,6 +60,7 @@ function CartPage() {
   } = useCart();
   const navigate = useNavigate();
   const [selected, setSelected] = useState<string[]>([]);
+  const previousItemIds = useRef<string[]>([]);
 
   // Ao abrir o carrinho, o pedido volta a ser o do carrinho (encerra "Comprar agora").
   useEffect(() => {
@@ -67,10 +68,11 @@ function CartPage() {
   }, [endDirectPurchase]);
 
   useEffect(() => {
+    const ids = items.map((item) => item.id);
+    const added = ids.filter((id) => !previousItemIds.current.includes(id));
+    previousItemIds.current = ids;
     setSelected((prev) => {
-      const ids = items.map((i) => i.id);
       const kept = prev.filter((id) => ids.includes(id));
-      const added = ids.filter((id) => !prev.includes(id));
       return [...kept, ...added];
     });
   }, [items]);
