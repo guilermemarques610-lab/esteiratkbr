@@ -6,19 +6,16 @@ import { useCart } from "@/lib/cart";
 import ticketImg from "@/assets/ticket.png";
 import cartPink from "@/assets/cart-pink.png";
 import tagEstrela from "@/assets/tag-loja.png";
+import cartinha from "@/assets/cartinha.png";
 
 const PRODUCT_PATH = "/produto";
 
 function useDayCountdown() {
-  const [now, setNow] = useState<number | null>(null);
+  const [left, setLeft] = useState(24 * 60 * 60 - 1);
   useEffect(() => {
-    setNow(Date.now());
-    const id = setInterval(() => setNow(Date.now()), 1000);
+    const id = setInterval(() => setLeft((v) => (v > 0 ? v - 1 : 0)), 1000);
     return () => clearInterval(id);
   }, []);
-  if (now === null) return "23:59:59";
-  const d = new Date(now);
-  const left = 86400 - (d.getHours() * 3600 + d.getMinutes() * 60 + d.getSeconds());
   const p = (n: number) => String(n).padStart(2, "0");
   return `${p(Math.floor(left / 3600))}:${p(Math.floor((left % 3600) / 60))}:${p(left % 60)}`;
 }
@@ -66,7 +63,7 @@ export function Storefront() {
       if (sessionStorage.getItem("store-popup-seen")) return;
       sessionStorage.setItem("store-popup-seen", "1");
     } catch { /* storage bloqueado */ }
-    const t = setTimeout(() => setPopup(true), 900);
+    const t = setTimeout(() => setPopup(true), 600);
     return () => clearTimeout(t);
   }, []);
 
@@ -230,20 +227,75 @@ export function Storefront() {
       </div>
 
       {popup && (
-        <div className="fixed inset-0 z-50 grid place-items-center bg-foreground/60 px-6 backdrop-blur-sm" onClick={() => setPopup(false)}>
-          <div className="relative w-full max-w-[300px] text-center" onClick={(e) => e.stopPropagation()}>
-            <button onClick={() => setPopup(false)} aria-label="Fechar" className="absolute -top-9 right-0 text-background"><X className="h-6 w-6" /></button>
-            <p className="mb-3 text-lg font-extrabold tracking-wide text-star">OFERTA DO LAR</p>
-            <div className="overflow-hidden rounded-2xl bg-brand shadow-xl">
-              <div className="mx-3 mt-3 rounded-xl bg-card px-4 py-5">
-                <p className="text-4xl font-extrabold">{product.discountPercent}% OFF</p>
-                <p className="mt-2 text-lg font-bold text-brand">no seu cooktop!</p>
-                <img src={product.images[0]} alt="" className="mx-auto mt-3 h-24 w-24 rounded-lg object-cover" />
-                <p className="mt-2 text-sm">De <s>{currency(product.originalPrice)}</s> por <b className="text-brand">{currency(product.price)}</b></p>
+        <div
+          className="fixed inset-0 z-[99999] flex items-center justify-center"
+          style={{ background: "rgba(0, 0, 0, 0.45)", backdropFilter: "blur(1.5px)" }}
+          onClick={() => setPopup(false)}
+        >
+          <div
+            className="relative flex flex-col items-center"
+            style={{ width: "min(92vw, 400px)", padding: "56px 0 26px 0", borderRadius: 22, overflow: "hidden", background: "transparent" }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <img src={cartinha} alt="Cartinha de Desconto" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "fill", display: "block" }} />
+            <span
+              className="absolute left-0 flex w-full justify-center"
+              style={{
+                top: 14,
+                fontWeight: 900,
+                fontSize: "1.05rem",
+                letterSpacing: "0.6px",
+                background: "linear-gradient(90deg,#ffd700,#fffbe6)",
+                WebkitBackgroundClip: "text",
+                backgroundClip: "text",
+                color: "transparent",
+                textShadow: "0 2px 8px rgba(0,0,0,0.2)",
+                zIndex: 1,
+              }}
+            >
+              OFERTA DO LAR
+            </span>
+            <div className="pointer-events-none relative flex flex-col items-center" style={{ gap: 12, zIndex: 1 }}>
+              <div style={{ marginTop: 18, fontSize: "2.1rem", fontWeight: 900, letterSpacing: "1px", lineHeight: 1.1, color: "#222", textShadow: "0 2px 8px #fff" }}>
+                {product.discountPercent}% OFF
               </div>
-              <Link to={PRODUCT_PATH} className="mx-3 my-3 block rounded-full bg-background py-2.5 text-sm font-bold text-brand">Ver oferta</Link>
-              <p className="bg-brand pb-3 text-base font-bold text-brand-foreground">Termina em {countdown}</p>
+              <div style={{ fontSize: "1.1rem", fontWeight: 700, marginTop: 8, color: "#fe2d55", textShadow: "0 2px 8px #fff" }}>
+                no seu cooktop!
+              </div>
+              <div style={{ fontSize: "0.95rem", marginTop: 10, color: "#333", textShadow: "0 2px 8px #fff", lineHeight: 1.45, maxWidth: "68%", padding: "0 6px", textAlign: "center" }}>
+                <span className="block">Você pode renovar sua cozinha</span>
+                <span className="block">com um cooktop novo.</span>
+                <span className="mt-1.5 block text-[0.93em] opacity-90">Aproveita: cooktop está com {product.discountPercent}% OFF.</span>
+              </div>
+              <div style={{ fontSize: "1.1rem", fontWeight: 600, color: "#fff", background: "#fe2d55cc", borderRadius: 8, padding: "6px 18px", marginTop: 18, boxShadow: "0 2px 8px #0002" }}>
+                Termina em {countdown}
+              </div>
+              <Link
+                to={PRODUCT_PATH}
+                onClick={() => setPopup(false)}
+                style={{
+                  marginTop: 18,
+                  background: "#fff",
+                  color: "#fe2d55",
+                  fontWeight: 900,
+                  fontSize: "1.08rem",
+                  padding: "10px 34px",
+                  borderRadius: 28,
+                  boxShadow: "0 2px 10px rgba(0,0,0,0.1)",
+                  letterSpacing: "0.4px",
+                  pointerEvents: "auto",
+                }}
+              >
+                Resgatar agora
+              </Link>
             </div>
+            <button
+              onClick={() => setPopup(false)}
+              aria-label="Fechar"
+              style={{ position: "absolute", top: 10, right: 14, background: "none", border: "none", fontSize: 28, color: "#fe2d55", cursor: "pointer", zIndex: 2, pointerEvents: "auto", lineHeight: 1 }}
+            >
+              ×
+            </button>
           </div>
         </div>
       )}
