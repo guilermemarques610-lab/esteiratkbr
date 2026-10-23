@@ -6,7 +6,7 @@ import { useEffect } from "react";
 import { trackViewContent } from "@/lib/tiktok";
 
 export const Route = createFileRoute("/produto")({
-  validateSearch: (search: Record<string, unknown>): { id?: string } => ({ id: typeof search.id === "string" ? search.id : undefined }),
+  validateSearch: (search: Record<string, unknown>): { id?: string } => typeof search['id'] === "string" ? { id: search['id'] } : {},
   loaderDeps: ({ search }) => ({ id: search.id }),
   loader: ({ deps }) => getProduct(deps.id) ?? product,
   head: ({ loaderData }) => {
