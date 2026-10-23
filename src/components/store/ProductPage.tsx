@@ -36,6 +36,7 @@ import ticketImg from "@/assets/ticket.png";
 import truckTeal from "@/assets/truck-teal.png";
 import tagEstrela from "@/assets/tag-loja.png";
 import { StoreLogo } from "./StoreLogo";
+import { OfficialTags } from "./OfficialTags";
 import mainVideo from "@/assets/cooktop/video-principal.mp4.asset.json";
 import mainVideoCover from "@/assets/cooktop/video-principal-capa.jpg.asset.json";
 
@@ -55,14 +56,6 @@ function Stars({ value, className }: { value: number; className?: string }) {
 
 function TicketIcon({ className }: { className?: string }) {
   return <img src={ticketImg} alt="" aria-hidden className={`object-contain ${className ?? ""}`} />;
-}
-
-function OfficialTags() {
-  return (
-    <span className="mr-1 inline-flex shrink-0 items-center rounded-sm bg-teal-strong px-1.5 py-0.5 align-middle text-[10px] font-bold leading-none text-background">
-      Promoção Relâmpago
-    </span>
-  );
 }
 
 function useCountdown(seconds: number) {
