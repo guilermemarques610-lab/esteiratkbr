@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { BadgeCheck, ChevronLeft, House, LayoutList, LayoutGrid, Search, Share2, ShoppingCart, Star, X } from "lucide-react";
+import { BadgeCheck, ChevronLeft, House, LayoutList, LayoutGrid, Search, Share2, ShoppingBag, ShoppingCart, Star, X } from "lucide-react";
 import { currency, product as legacyProduct, products, type Product } from "@/data/products";
 import { Button } from "@/components/ui/button";
 import { StoreLogo } from "./StoreLogo";
