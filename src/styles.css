@@ -97,6 +97,7 @@
   --color-toast-foreground: var(--toast-foreground);
   --color-flash: var(--flash);
   --color-flash-deep: var(--flash-deep);
+  --color-store-header-foreground: var(--store-header-foreground);
   --font-display: "Urbanist", sans-serif;
   --font-admin: "Epilogue", sans-serif;
 }
@@ -105,24 +106,24 @@
 :root {
   --radius: 0.625rem;
   --background: oklch(1 0 0);
-  --foreground: oklch(0.129 0.042 264.695);
+  --foreground: oklch(0.177638 0 0);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.129 0.042 264.695);
+  --card-foreground: var(--foreground);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.129 0.042 264.695);
-  --primary: oklch(0.208 0.042 265.755);
+  --primary: var(--brand);
   --primary-foreground: oklch(0.984 0.003 247.858);
   --secondary: oklch(0.968 0.007 247.896);
   --secondary-foreground: oklch(0.208 0.042 265.755);
-  --muted: oklch(0.968 0.007 247.896);
-  --muted-foreground: oklch(0.554 0.046 257.417);
+  --muted: oklch(0.966956 0.002874 264.5419);
+  --muted-foreground: oklch(0.551019 0.023361 264.3637);
   --accent: oklch(0.968 0.007 247.896);
   --accent-foreground: oklch(0.208 0.042 265.755);
   --destructive: oklch(0.577 0.245 27.325);
   --destructive-foreground: oklch(0.984 0.003 247.858);
-  --border: oklch(0.929 0.013 255.508);
-  --input: oklch(0.929 0.013 255.508);
-  --ring: oklch(0.704 0.04 256.788);
+  --border: oklch(0.927582 0.005814 264.5313);
+  --input: var(--border);
+  --ring: var(--brand);
   --chart-1: oklch(0.646 0.222 41.116);
   --chart-2: oklch(0.6 0.118 184.704);
   --chart-3: oklch(0.398 0.07 227.392);
@@ -136,14 +137,14 @@
   --sidebar-accent-foreground: oklch(0.208 0.042 265.755);
   --sidebar-border: oklch(0.929 0.013 255.508);
   --sidebar-ring: oklch(0.704 0.04 256.788);
-  --brand: oklch(0.588 0.233 12.18);
+  --brand: oklch(0.647907 0.237494 17.8137);
   --brand-foreground: oklch(1 0 0);
-  --brand-soft: oklch(0.955 0.03 12.18);
-  --brand-soft-foreground: oklch(0.52 0.22 12.18);
+  --brand-soft: oklch(0.933835 0.035015 4.6103);
+  --brand-soft-foreground: oklch(0.554659 0.222501 19.1775);
   --deal: oklch(0.21 0.04 60);
   --deal-foreground: oklch(0.86 0.1 85);
   --deal-muted: oklch(0.72 0.06 80);
-  --star: oklch(0.79 0.16 85);
+  --star: oklch(0.768590 0.164659 70.0804);
   --success: oklch(0.6 0.15 160);
   --deal-badge: oklch(0.88 0.07 65);
   --deal-badge-foreground: oklch(0.32 0.06 40);
@@ -152,28 +153,30 @@
   --tag-official: oklch(0.42 0.07 90);
   --tag-hot: oklch(0.3 0.02 40);
   --review-date: oklch(0.64 0.14 165);
-  --teal-soft: oklch(0.977 0.019 185);
-  --teal-border: oklch(0.886 0.043 185);
-  --teal-fg: oklch(0.478 0.083 180);
-  --teal-strong: oklch(0.575 0.098 178);
+  --teal-soft: oklch(0.975445 0.019075 204.8518);
+  --teal-border: oklch(0.915063 0.062576 202.3538);
+  --teal-fg: oklch(0.473839 0.081867 209.6972);
+  --teal-strong: oklch(0.729115 0.126462 210.8169);
   --teal-banner: oklch(0.965 0.026 183);
   --teal-banner-border: oklch(0.795 0.062 183);
   --protect-bg: oklch(0.982 0.01 85);
   --protect-border: oklch(0.895 0.028 85);
   --protect-fg: oklch(0.451 0.08 85);
-  --coupon-bg: oklch(0.947 0.024 5);
-  --coupon-fg: oklch(0.494 0.196 10);
+  --coupon-bg: var(--brand-soft);
+  --coupon-fg: var(--brand-soft-foreground);
   --band-cream: #fae7d0;
   --info: oklch(0.617 0.181 256);
   --info-foreground: oklch(1 0 0);
   --countdown: oklch(0.573 0.185 45);
   --pix: oklch(0.72 0.084 180);
   --pix-foreground: oklch(0.99 0 0);
-  --page: oklch(0.955 0 0);
+  --page: var(--muted);
   --toast: oklch(0.35 0 0);
   --toast-foreground: oklch(1 0 0);
-  --flash: oklch(0.69 0.22 35);
-  --flash-deep: oklch(0.57 0.24 30);
+  --flash: var(--brand);
+  --flash-deep: var(--brand-soft-foreground);
+  --store-header-foreground: oklch(0.763467 0.087950 73.8570);
+  --store-header-gradient: linear-gradient(110deg, oklch(0.233971 0.052992 41.7553), oklch(0.163852 0.028726 48.4621) 55%, oklch(0.108139 0.015389 37.8680));
 
   --deal-gradient: linear-gradient(
     100deg,
@@ -185,6 +188,10 @@
 
 @utility bg-deal-gradient {
   background-image: var(--deal-gradient);
+}
+
+@utility store-header-background {
+  background-image: var(--store-header-gradient);
 }
 
 @utility flash-sale-texture {
