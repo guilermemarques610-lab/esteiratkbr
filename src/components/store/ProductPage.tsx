@@ -38,6 +38,7 @@ import truckTeal from "@/assets/truck-teal.png";
 import tagEstrela from "@/assets/tag-loja.png";
 import { StoreLogo } from "./StoreLogo";
 import { OfficialTags } from "./OfficialTags";
+import referencePriceBand from "@/assets/reference-price-band-clean.png.asset.json";
 import { Button } from "@/components/ui/button";
 import { shareStoreLink } from "@/lib/store-share";
 import { StoreInfoDialog } from "./StoreInfoDialog";
@@ -313,35 +314,13 @@ export function ProductPage({ product = defaultProduct }: { product?: Product })
         </div>
 
         {/* Price banner */}
-        <div className="flash-sale-texture relative flex min-h-[64px] items-center justify-between gap-3 overflow-hidden px-3 py-2 text-brand-foreground">
-          <button
-            className="absolute inset-0 h-full w-full"
-            aria-label="Oferta relâmpago · 100% autêntico · Devolução gratuita"
-            onClick={() => setProtectionOpen(true)}
-          />
-          <div className="pointer-events-none relative z-10 flex min-w-0 flex-1 flex-col leading-tight">
-            <div className="flex flex-nowrap items-end gap-2">
-              <span className="mb-0.5 shrink-0 rounded-md bg-brand-foreground px-2 py-1 text-[13px] font-extrabold leading-none text-brand">
-                -{product.discountPercent}%
-              </span>
-              <span className="whitespace-nowrap leading-none">
-                <span className="align-bottom text-[13px] font-bold">R$ </span>
-                <span className="align-bottom text-[28px] font-extrabold drop-shadow-sm">
-                  {Math.floor(product.price)}
-                </span>
-                <span className="align-bottom text-[14px] font-extrabold">
-                  ,{String(Math.round((product.price % 1) * 100)).padStart(2, "0")}
-                </span>
-              </span>
-            </div>
-            <span className="mt-1 text-[11px] line-through opacity-90">
-              {currency(product.originalPrice)}
-            </span>
-          </div>
-          <div className="pointer-events-none relative z-10 shrink-0 border-l border-brand-foreground/30 pl-3 text-right">
-            <p className="text-[11px] font-extrabold leading-tight">⚡ Oferta Relâmpago</p>
-            <p className="mt-1 text-[10px] font-bold leading-tight">Termina em {timer}</p>
-            <p className="mt-1 text-[8px] leading-tight opacity-90">100% autêntico · Devolução gratuita</p>
+        <div className="reference-price-band relative aspect-[1774/308] w-full overflow-hidden">
+          <img src={referencePriceBand.url} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full" />
+          <Button variant="ghost" aria-label="Oficial · 100% autêntico · Devoluções gratuitas" onClick={() => setProtectionOpen(true)} className="absolute inset-0 h-full w-full rounded-none hover:bg-transparent" />
+          <div className="pointer-events-none absolute inset-0">
+            <span className="absolute left-[2.8%] top-[23%] flex h-[33%] w-[12.8%] items-center justify-center text-[12px] font-extrabold leading-none text-deal-badge-foreground">-{product.discountPercent}%</span>
+            <span className="absolute left-[22%] top-[23%] flex h-[33%] items-center gap-1 whitespace-nowrap text-[18px] font-bold leading-none text-deal-foreground">{currency(product.price)}<Ticket className="h-5 w-5" /></span>
+            <span className="absolute left-[3.6%] top-[69%] text-[11px] leading-none text-deal-muted line-through">{currency(product.originalPrice)}</span>
           </div>
         </div>
 
