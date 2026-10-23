@@ -4,6 +4,7 @@ import { BadgeCheck, ChevronLeft, House, LayoutList, LayoutGrid, Search, Share2,
 import { currency, product as legacyProduct, products, type Product } from "@/data/products";
 import { Button } from "@/components/ui/button";
 import { StoreLogo } from "./StoreLogo";
+import { OfficialTags } from "./OfficialTags";
 import { useCart } from "@/lib/cart";
 import ticketImg from "@/assets/ticket.png";
 import cartPink from "@/assets/cart-pink.png";
@@ -20,15 +21,6 @@ function useDayCountdown() {
   }, []);
   const p = (n: number) => String(n).padStart(2, "0");
   return `${p(Math.floor(left / 3600))}:${p(Math.floor((left % 3600) / 60))}:${p(left % 60)}`;
-}
-
-function Tags() {
-  return (
-    <span className="mr-1 inline-flex gap-1 align-middle">
-      <span className="rounded-sm bg-tag-official px-1 py-0.5 text-[9px] font-bold leading-none text-deal-foreground">Oficial</span>
-      <span className="rounded-sm bg-brand px-1 py-0.5 text-[9px] font-bold leading-none text-brand-foreground">Oferta</span>
-    </span>
-  );
 }
 
 function PriceTags({ product }: { product: Product }) {
@@ -187,7 +179,7 @@ export function Storefront() {
               {visible.map((item) => <article key={item.id} className={list ? "flex gap-3 py-3" : "overflow-hidden rounded-lg border border-border bg-card"}>
                 <Link to={PRODUCT_PATH} search={(prev) => ({ ...prev, id: item.id })} className={list ? "shrink-0" : "block"}><img src={item.images[0]} alt={item.title} loading="lazy" className={list ? "h-28 w-28 rounded-lg object-contain" : "aspect-square w-full object-contain"} /></Link>
                 <div className={list ? "min-w-0 flex-1" : "p-2"}>
-                  <Link to={PRODUCT_PATH} search={(prev) => ({ ...prev, id: item.id })} className="line-clamp-2 text-sm font-semibold leading-snug"><Tags />{item.title}</Link>
+                  <Link to={PRODUCT_PATH} search={(prev) => ({ ...prev, id: item.id })} className="line-clamp-2 text-sm font-semibold leading-snug"><OfficialTags />{item.title}</Link>
                   <PriceTags product={item} /><Rating product={item} />
                   <div className="mt-2 flex flex-wrap items-end justify-between gap-2"><div><p className="text-lg font-bold text-brand">{currency(item.price)}</p><p className="text-[11px] text-muted-foreground line-through">{currency(item.originalPrice)}</p></div>
                     <Button asChild size="sm" className="bg-brand text-brand-foreground"><Link to={PRODUCT_PATH} search={(prev) => ({ ...prev, id: item.id })}><ShoppingCart className="h-4 w-4" /> Comprar</Link></Button>

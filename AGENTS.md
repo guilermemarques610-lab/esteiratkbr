@@ -18,3 +18,4 @@
 - Record verification entry and continuation separately from product presence; use native links for the verification destination so opening does not depend on React click code.
 - Scope visitor identities to the São Paulo reporting day, with an in-memory fallback for blocked storage; count active sessions by last_seen rather than first-ever creation.
 - Reuse StoreLogo for storefront and product branding, and keep its SVG mark synchronized with the favicon so the shop has one consistent identity.
+- Reuse OfficialTags for product badges in storefront and product details so both display the same reference artwork.
