@@ -1,5 +1,8 @@
 # Roadmap
 
+- [ ] Conferir vendidos e avaliações dos sete produtos com a referência e corrigir divergências comprovadas
+- [ ] Testar todas as galerias, variantes, expansão/recolhimento, navegação, carrinho e checkout; corrigir controles sem ação
+
 - [x] Copiar os sete produtos da referência loja.achadinap.shop, com fotos, preços, opções e 34 avaliações identificadas pela origem; validar produto, carrinho misto e checkout em celular e computador
 - [ ] Confirmar emissão de Pix no catálogo novo — teste do pedido de R$134,37 permaneceu em processamento sem retornar código; depende de resposta da conexão de pagamento
 - [ ] Confirmar disponibilidade comercial das sete ofertas — referência informa estoque zero; depende de confirmação do fornecedor
