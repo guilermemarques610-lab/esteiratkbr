@@ -1,5 +1,7 @@
 # Roadmap
 
+- [ ] Copiar todos os produtos disponíveis da referência loja.achadinap.shop, mantendo seus dados e o fluxo de compra funcional
+
 - [x] Investigar diferença entre 140 cliques de 18/10 e visitas: link publicado abriu sem erros; 13 novos visitantes, 16 visitantes com eventos, nenhuma medição anterior da verificação; link nativo, medição da verificação e recorrência diária validados
 - [ ] Quantificar onde se perderam os cliques de 18/10 — depende de registros do TikTok/Lines; a verificação não registrava entradas naquela data
 
