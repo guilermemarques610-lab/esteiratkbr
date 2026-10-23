@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { BadgeCheck, ChevronLeft, House, LayoutList, LayoutGrid, Search, Share2, ShoppingCart, Star, X } from "lucide-react";
+import { BadgeCheck, ChevronLeft, House, LayoutList, LayoutGrid, Search, Share2, ShoppingBag, ShoppingCart, Star, X } from "lucide-react";
 import { currency, product as legacyProduct, products, type Product } from "@/data/products";
 import { Button } from "@/components/ui/button";
 import { StoreLogo } from "./StoreLogo";
@@ -84,13 +84,15 @@ export function Storefront() {
         {/* Topo escuro com a loja */}
         <div className="store-header-background px-3 pb-3 pt-3">
           <header className="flex items-center justify-between text-brand-foreground">
-            <ChevronLeft className="h-6 w-6 opacity-0" aria-hidden />
+            <button aria-label="Voltar" onClick={() => window.history.back()}>
+              <ChevronLeft className="h-6 w-6" />
+            </button>
             <div className="flex items-center gap-4">
               <Search className="h-5 w-5" aria-hidden />
               <button onClick={share} aria-label="Compartilhar"><Share2 className="h-5 w-5" /></button>
-              <Link to="/carrinho" aria-label="Carrinho" className="relative">
-                <ShoppingCart className="h-5 w-5" />
-                <span className="absolute -right-2 -top-2 grid h-4 min-w-4 place-items-center rounded-full bg-background px-1 text-[10px] font-bold text-brand">{cartCount}</span>
+              <Link to="/carrinho" aria-label="Sacola" className="relative">
+                <ShoppingBag className="h-5 w-5" />
+                <span className="absolute -right-2 -top-1.5 grid h-4 min-w-4 place-items-center rounded-full bg-brand px-1 text-[10px] font-bold text-background">{cartCount}</span>
               </Link>
             </div>
           </header>
