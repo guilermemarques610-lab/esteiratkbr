@@ -20,9 +20,19 @@ describe("catálogo completo da referência", () => {
     it(`mantém vendidos e avaliações da referência para ${id}`, () => {
       assert.equal(getProduct(id)?.soldCount, sold);
       assert.equal(getProduct(id)?.ratingCount, reviews);
-      assert.equal(getProduct(id)?.reviewsTotal, reviews);
+      assert.equal(getProduct(id)?.reviews.length, reviews);
+      assert.equal(getProduct(id)?.reviewsWithMedia, String(reviews));
     });
   }
+  it("separa as 207 avaliações totais da referência da amostra importada com fotos", () => {
+    for (const product of products) {
+      assert.equal(product.reviewsTotal, 207);
+      assert.ok(product.reviewsTotal > product.reviews.length);
+    }
+  });
+  it("mantém a nota geral 4.7 exibida na seção de avaliações da referência", () => {
+    for (const product of products) assert.equal(product.reviewsAverage, 4.7);
+  });
   it("resolve todas as opções com foto, título e preço oficiais", () => {
     for (const product of products) {
       for (const [index, variation] of product.variations.entries()) {

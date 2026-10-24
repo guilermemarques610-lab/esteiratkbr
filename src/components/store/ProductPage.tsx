@@ -354,7 +354,8 @@ export function ProductPage({ product = defaultProduct }: { product?: Product })
           {product.ratingCount > 0 && <p className="mt-1.5 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-muted-foreground">
             <Star className="h-3.5 w-3.5 fill-star text-star" />
             <span className="text-foreground">{product.rating.toFixed(1)}</span>
-            <span className="text-brand">({product.ratingCount})</span>
+            <span className="text-brand">({product.ratingCount}{product.reviewsOrigin ? " com fotos" : ""})</span>
+            {product.reviewsOrigin && <span>· {product.reviewsTotal} avaliações no total</span>}
             <span>{product.soldCount} vendidos</span>
             <span>{product.reviewsOrigin ? "Dados da loja de referência" : "Avaliações do produto. Lar Achadinhos"}</span>
           </p>}
@@ -542,6 +543,7 @@ export function ProductPage({ product = defaultProduct }: { product?: Product })
         >
           <h2 className="text-base font-bold">Avaliações dos clientes ({product.reviewsTotal})</h2>
           {product.reviewsOrigin && <p className="mt-1 text-xs text-muted-foreground">{product.reviewsOrigin}</p>}
+          {product.reviewsOrigin && <p className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground"><Camera className="size-3.5" /> {product.reviewsWithMedia} avaliações com fotos nesta amostra</p>}
           <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
             <span className="text-xl font-bold">
               {product.reviewsAverage.toFixed(1)}
@@ -646,7 +648,7 @@ export function ProductPage({ product = defaultProduct }: { product?: Product })
               className="mt-4 w-full rounded-full border border-border py-2 text-[13px] font-semibold"
               onClick={() => setReviewsExpanded((value) => !value)}
             >
-              {reviewsExpanded ? "Ver menos avaliações" : `Ver todas as ${product.reviewsTotal} avaliações`}
+              {reviewsExpanded ? "Ver menos avaliações" : `Ver todas as ${product.reviews.length} avaliações com imagens e vídeos`}
             </button>
           )}
         </section>}
