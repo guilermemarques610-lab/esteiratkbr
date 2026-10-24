@@ -6,7 +6,7 @@ import { getPaymentSettings, savePaymentSettings, selectPaymentProvider, testPay
 import { paymentProviders, providerNames, providerBases, parseProvider, type PaymentProvider } from "@/lib/payment-providers";
 import { products } from "@/data/products";
 import { Button } from "@/components/ui/button";
-import { Radio, Save, ShieldCheck, Zap } from "lucide-react";
+import { CheckCircle2, Circle, Radio, Save, ShieldCheck, Zap } from "lucide-react";
 export const Route = createFileRoute("/_authenticated/admin/api")({
   head: () => ({ meta: [
     { title: "API de pagamentos — Lar Achadinhos" },
@@ -28,7 +28,7 @@ function PaymentSettings() {
   const getFn = useServerFn(getPaymentSettings); const saveFn = useServerFn(savePaymentSettings);
   const selectFn = useServerFn(selectPaymentProvider); const testFn = useServerFn(testPaymentProvider);
   const qc = useQueryClient();
-  const config = useQuery({ queryKey: ["admin", "payment-settings", provider], queryFn: () => getFn({ data: { provider } }) });
+  const config = useQuery({ queryKey: ["admin", "payment-settings", provider], queryFn: () => getFn({ data: { provider } }), staleTime: 30_000 });
   useEffect(() => {
     const data = config.data;
     if (!data) return;
@@ -42,27 +42,41 @@ function PaymentSettings() {
   const activate = useMutation({ mutationFn: (enabled: boolean) => selectFn({ data: { provider, enabled } }),
     onSuccess: () => { setFeedback({ ok: true, mensagem: "Plataforma de pagamento atualizada." }); refresh(); }, onError: failed });
   const test = useMutation({ mutationFn: () => testFn({ data: { provider } }), onSuccess: setFeedback, onError: failed });
-  const busy = config.isFetching || save.isPending || activate.isPending || test.isPending;
+  const busy = config.isPending || save.isPending || activate.isPending || test.isPending;
   const active = config.data?.activeProvider;
   const webhook = `https://larachadinhos.lovable.app/api/public/webhooks/${provider}`;
   return <div className="space-y-6">
     <section>
       <p className="text-xs font-bold uppercase text-brand">Integração financeira</p>
       <h1 className="mt-1 font-display text-2xl font-bold">API de pagamentos</h1>
-      <p className="mt-2 text-sm text-muted-foreground">Pix ativo: <strong className="text-foreground">{active ? providerNames[parseProvider(active)] : "Nenhuma plataforma"}</strong></p>
+      <p className="mt-2 text-sm text-muted-foreground" aria-live="polite">Pix ativo: <strong className="text-foreground">{config.isPending ? "Carregando..." : config.error ? "Não foi possível conferir" : active ? providerNames[parseProvider(active)] : "Nenhuma plataforma"}</strong></p>
     </section>
     <section className="space-y-5 border-t border-border pt-5">
-      <label className="block max-w-sm text-sm font-semibold">Plataforma
-        <select aria-label="Plataforma" className={field} value={provider} disabled={save.isPending || activate.isPending || test.isPending}
-          onChange={e => { setProvider(parseProvider(e.target.value)); setSecret(""); setFeedback(null); }}>
-          {paymentProviders.map(p => <option key={p} value={p}>{providerNames[p]}</option>)}
-        </select>
-      </label>
+      <div>
+        <h2 className="text-sm font-semibold">Gateways</h2>
+        <div role="group" aria-label="Plataforma" className="mt-3 grid gap-3 sm:grid-cols-2">
+          {paymentProviders.map(p => {
+            const enabled = active === p;
+            const StatusIcon = enabled ? CheckCircle2 : Circle;
+            return <Button key={p} type="button" variant="outline" aria-pressed={provider === p}
+              disabled={save.isPending || activate.isPending || test.isPending}
+              onPointerEnter={() => { void qc.prefetchQuery({ queryKey: ["admin", "payment-settings", p], queryFn: () => getFn({ data: { provider: p } }), staleTime: 30_000 }); }}
+              onFocus={() => { void qc.prefetchQuery({ queryKey: ["admin", "payment-settings", p], queryFn: () => getFn({ data: { provider: p } }), staleTime: 30_000 }); }}
+              onClick={() => { setProvider(p); setSecret(""); setFeedback(null); }}
+              className={`h-auto min-h-20 justify-between gap-3 px-4 py-4 ${provider === p ? "border-brand bg-brand/10" : ""}`}>
+              <span className="flex items-center gap-2"><Zap className="size-4 shrink-0 text-brand"/>{providerNames[p]}</span>
+              <span className={`flex items-center gap-1.5 text-xs ${enabled ? "text-success" : "text-muted-foreground"}`}>
+                <StatusIcon className="size-4 shrink-0"/>{config.isPending ? "Carregando..." : config.error ? "Indisponível" : enabled ? "Ativado" : "Desativado"}
+              </span>
+            </Button>;
+          })}
+        </div>
+      </div>
       <div className="flex items-center gap-2"><Zap className="size-4 text-brand"/><h2 className="text-lg font-bold">{providerNames[provider]}</h2>
-        <span className={`rounded px-2 py-1 text-xs ${config.data?.enabled ? "bg-success/15 text-success" : "bg-muted text-muted-foreground"}`}>{config.data?.enabled ? "Ativa no checkout" : "Inativa"}</span>
+        <span className={`rounded px-2 py-1 text-xs ${config.data?.enabled ? "bg-success/15 text-success" : "bg-muted text-muted-foreground"}`}>{config.isPending ? "Carregando..." : config.error ? "Indisponível" : config.data?.enabled ? "Ativado no checkout" : "Desativado"}</span>
       </div>
       {config.error && <p role="alert" className="text-destructive">Não foi possível carregar as configurações.</p>}
-      <form className="grid gap-4 sm:grid-cols-2" onSubmit={e => { e.preventDefault(); save.mutate(); }}>
+      {config.isPending ? <p role="status" className="text-sm text-muted-foreground">Carregando configuração...</p> : config.data && <form className="grid gap-4 sm:grid-cols-2" onSubmit={e => { e.preventDefault(); save.mutate(); }}>
         {provider === "speedpag" && <label className="text-sm font-medium sm:col-span-2">Chave pública (public key)
           <input className={field} value={publicKey} onChange={e => setPublicKey(e.target.value)} maxLength={500} autoComplete="off" />
         </label>}
@@ -102,7 +116,7 @@ function PaymentSettings() {
           <Button type="button" variant="outline" disabled={busy || !config.data?.hasSecret} onClick={() => test.mutate()}><ShieldCheck className="size-4"/>{test.isPending ? "Testando..." : "Testar conexão"}</Button>
           <Button type="button" variant="outline" disabled={busy || !config.data?.hasSecret} onClick={() => activate.mutate(!config.data?.enabled)}>{config.data?.enabled ? "Desativar Pix" : `Usar ${providerNames[provider]} no checkout`}</Button>
         </div>
-      </form>
+      </form>}
       {feedback && <p role="status" className={`border-l-2 p-3 text-sm ${feedback.ok ? "border-success text-success" : "border-destructive text-destructive"}`}>{feedback.mensagem}</p>}
     </section>
   </div>;
