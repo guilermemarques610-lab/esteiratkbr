@@ -33,6 +33,15 @@ describe("catálogo completo da referência", () => {
       }
     }
   });
+  it("mantém 8829 vendidos na loja de referência, separados das vendas por produto", () => {
+    for (const product of products) assert.equal(product.store.soldCount, "8829");
+  });
+  it("mantém 94% de respostas da loja de referência", () => {
+    for (const product of products) assert.equal(product.store.responseRate, "94%");
+  });
+  it("mantém 95% de envios pontuais da loja de referência", () => {
+    for (const product of products) assert.equal(product.store.onTimeRate, "95%");
+  });
   it("mantém quatro cores da bicicleta e duas voltagens da esteira", () => {
     assert.deepEqual(getProduct("ref-20449")?.variations.map((v) => v.name), ["preta", "Rosa", "azul", "Branca"]);
     assert.deepEqual(getProduct("ref-20455")?.variations.map((v) => v.name), ["120V", "220V"]);

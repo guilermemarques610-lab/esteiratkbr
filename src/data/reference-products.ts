@@ -368,9 +368,9 @@ export const referenceProducts: Product[] = [
     "store": {
       "name": "Lar Achadinhos",
       "storeReviews": "",
-      "soldCount": "",
-      "responseRate": "",
-      "onTimeRate": "",
+      "soldCount": "8829",
+      "responseRate": "94%",
+      "onTimeRate": "95%",
       "avatarColor": "var(--brand)"
     },
     "moreFromStore": [],
@@ -516,9 +516,9 @@ export const referenceProducts: Product[] = [
     "store": {
       "name": "Lar Achadinhos",
       "storeReviews": "",
-      "soldCount": "",
-      "responseRate": "",
-      "onTimeRate": "",
+      "soldCount": "8829",
+      "responseRate": "94%",
+      "onTimeRate": "95%",
       "avatarColor": "var(--brand)"
     },
     "moreFromStore": [],
@@ -698,9 +698,9 @@ export const referenceProducts: Product[] = [
     "store": {
       "name": "Lar Achadinhos",
       "storeReviews": "",
-      "soldCount": "",
-      "responseRate": "",
-      "onTimeRate": "",
+      "soldCount": "8829",
+      "responseRate": "94%",
+      "onTimeRate": "95%",
       "avatarColor": "var(--brand)"
     },
     "moreFromStore": [],
@@ -864,9 +864,9 @@ export const referenceProducts: Product[] = [
     "store": {
       "name": "Lar Achadinhos",
       "storeReviews": "",
-      "soldCount": "",
-      "responseRate": "",
-      "onTimeRate": "",
+      "soldCount": "8829",
+      "responseRate": "94%",
+      "onTimeRate": "95%",
       "avatarColor": "var(--brand)"
     },
     "moreFromStore": [],
@@ -1009,9 +1009,9 @@ export const referenceProducts: Product[] = [
     "store": {
       "name": "Lar Achadinhos",
       "storeReviews": "",
-      "soldCount": "",
-      "responseRate": "",
-      "onTimeRate": "",
+      "soldCount": "8829",
+      "responseRate": "94%",
+      "onTimeRate": "95%",
       "avatarColor": "var(--brand)"
     },
     "moreFromStore": [],
@@ -1151,9 +1151,9 @@ export const referenceProducts: Product[] = [
     "store": {
       "name": "Lar Achadinhos",
       "storeReviews": "",
-      "soldCount": "",
-      "responseRate": "",
-      "onTimeRate": "",
+      "soldCount": "8829",
+      "responseRate": "94%",
+      "onTimeRate": "95%",
       "avatarColor": "var(--brand)"
     },
     "moreFromStore": [],
@@ -1284,9 +1284,9 @@ export const referenceProducts: Product[] = [
     "store": {
       "name": "Lar Achadinhos",
       "storeReviews": "",
-      "soldCount": "",
-      "responseRate": "",
-      "onTimeRate": "",
+      "soldCount": "8829",
+      "responseRate": "94%",
+      "onTimeRate": "95%",
       "avatarColor": "var(--brand)"
     },
     "moreFromStore": [],
