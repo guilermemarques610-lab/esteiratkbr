@@ -1,0 +1,39 @@
+import { ironpayPayload, ironpayStatus, type IronpayInput, type IronpayMappings } from "./ironpay-payload";
+import { providerBases } from "./payment-providers";
+type AdminClient = Awaited<typeof import("@/integrations/supabase/client.server")>["supabaseAdmin"];
+export class IronpayRequestError extends Error {
+  constructor(public readonly status: number) { super(`IronPay HTTP ${status}`); }
+}
+export async function getIronpayCredentials(client: AdminClient, onlyEnabled = true) {
+  let query = client.from("payment_apis").select("secret_key,provider_config,webhook_url").eq("provider", "ironpay");
+  if (onlyEnabled) query = query.eq("enabled", true);
+  const { data } = await query.order("created_at", { ascending: false }).limit(1).maybeSingle();
+  if (!data?.secret_key) return null;
+  return { token: data.secret_key, mappings: data.provider_config as unknown as IronpayMappings, webhookUrl: data.webhook_url };
+}
+type Credentials = NonNullable<Awaited<ReturnType<typeof getIronpayCredentials>>>;
+async function request(creds: Credentials, path: string, body?: unknown) {
+  const url = new URL(`${providerBases.ironpay}${path}`);
+  url.searchParams.set("api_token", creds.token);
+  // Never expose the URL or provider payload: either can contain credentials.
+  let response: Response;
+  try {
+    response = await fetch(url, { method: body ? "POST" : "GET", redirect: "error", signal: AbortSignal.timeout(20000),
+      headers: { "Content-Type": "application/json", Accept: "application/json" }, ...(body ? { body: JSON.stringify(body) } : {}) });
+  } catch { throw new Error("IronPay não respondeu a tempo."); }
+  if (!response.ok) throw new IronpayRequestError(response.status);
+  try { return await response.json(); } catch { throw new Error("Resposta IronPay inválida."); }
+}
+export async function createIronpayCharge(creds: Credentials, input: IronpayInput) {
+  const payload: any = await request(creds, "/transactions", ironpayPayload(input, creds.mappings));
+  const data = payload?.data ?? payload;
+  if (!data?.hash || !data?.pix?.pix_qr_code) throw new Error("IronPay não retornou o código Pix.");
+  return { chargeId: String(data.hash), qrcode: String(data.pix.pix_qr_code), expiresAt: null };
+}
+export async function findIronpayCharge(creds: Credentials, hash: string) {
+  return ironpayStatus(await request(creds, `/transactions/${encodeURIComponent(hash)}`));
+}
+export async function testIronpayConnection(creds: Credentials) {
+  await request(creds, "/balance");
+  return { ok: true, mensagem: "Conexão IronPay aprovada. A emissão do Pix precisa ser testada após configurar as ofertas." };
+}
