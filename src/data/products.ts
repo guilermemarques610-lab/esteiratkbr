@@ -189,6 +189,21 @@ export const products: Product[] = referenceProducts;
 export const getProduct = (id?: string): Product | undefined =>
   id ? [...products, product].find((item) => item.id === id) : product;
 
+/** Suggestions share the live storefront catalog, never legacy or unrelated offers. */
+export function getStoreSuggestions(currentId: string) {
+  const recommendations: StoreProduct[] = products.map((item) => ({
+    id: item.id,
+    title: item.title,
+    price: item.price,
+    originalPrice: item.originalPrice,
+    image: item.images[0] ?? "",
+    tag: `${item.discountPercent}% OFF`,
+    offLabel: `${item.discountPercent}% OFF`,
+    soldLabel: `${item.rating.toFixed(1)} | ${item.soldCount} vendidos`,
+  }));
+  return { moreFromStore: recommendations.filter((item) => item.id !== currentId), recommendations };
+}
+
 export function getCatalogItem(id: string) {
   for (const item of [...products, product]) {
     if (item.id === id) return { ...item, image: item.images[0] ?? "" };
