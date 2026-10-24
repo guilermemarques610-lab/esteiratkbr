@@ -8,6 +8,7 @@ import {
   type ReactNode,
 } from "react";
 import { getCatalogItem } from "@/data/products";
+import { normalizeQuantity } from "./quantity";
 
 export interface CartItem {
   id: string;
@@ -60,15 +61,17 @@ export function CartProvider({ children }: { children: ReactNode }) {
           if (!canonical) return [];
           return [{ id: canonical.id, title: canonical.title, image: canonical.image,
             price: canonical.price, originalPrice: canonical.originalPrice,
-            quantity: Math.max(1, Math.min(99, Math.round(Number(entry.quantity) || 1))) }];
+            quantity: normalizeQuantity(Number(entry.quantity)) }];
         });
       } catch {
         return null;
       }
     };
-    const cart = read(window.localStorage, STORAGE_KEY);
+    let cart: CartItem[] | null = null;
+    let dir: CartItem[] | null = null;
+    try { cart = read(window.localStorage, STORAGE_KEY); } catch { /* Storage access itself may be blocked. */ }
+    try { dir = read(window.sessionStorage, DIRECT_KEY); } catch { /* Keep purchase usable without storage. */ }
     if (cart) setItems(cart);
-    const dir = read(window.sessionStorage, DIRECT_KEY);
     if (dir) setDirect(dir);
     setLoaded(true);
   }, []);
@@ -88,14 +91,16 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   const addItem = useCallback(
     (item: Omit<CartItem, "quantity">, quantity = 1) => {
+      const canonical = getCatalogItem(item.id);
+      if (!canonical) return;
       setItems((prev) => {
         const existing = prev.find((i) => i.id === item.id);
         if (existing) {
           return prev.map((i) =>
-            i.id === item.id ? { ...i, quantity: i.quantity + quantity } : i,
+            i.id === item.id ? { ...i, quantity: normalizeQuantity(i.quantity + quantity) } : i,
           );
         }
-        return [...prev, { ...item, quantity }];
+        return [...prev, { id: canonical.id, title: canonical.title, image: canonical.image, price: canonical.price, originalPrice: canonical.originalPrice, quantity: normalizeQuantity(quantity) }];
       });
     },
     [],
@@ -111,7 +116,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       setActive((prev) =>
         quantity <= 0
           ? prev.filter((i) => i.id !== id)
-          : prev.map((i) => (i.id === id ? { ...i, quantity } : i)),
+          : prev.map((i) => (i.id === id ? { ...i, quantity: normalizeQuantity(quantity) } : i)),
       );
     },
     [setActive],
@@ -129,7 +134,9 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   const startDirectPurchase = useCallback(
     (item: Omit<CartItem, "quantity">, quantity = 1) => {
-      setDirect([{ ...item, quantity }]);
+      const canonical = getCatalogItem(item.id);
+      if (!canonical) return;
+      setDirect([{ id: canonical.id, title: canonical.title, image: canonical.image, price: canonical.price, originalPrice: canonical.originalPrice, quantity: normalizeQuantity(quantity) }]);
     },
     [],
   );

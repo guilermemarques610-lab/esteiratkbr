@@ -30,10 +30,11 @@ export const Route = createFileRoute("/carrinho")({
   component: CartPage,
 });
 
-function Checkbox({ checked, onClick }: { checked: boolean; onClick: () => void }) {
+function Checkbox({ checked, onClick, label }: { checked: boolean; onClick: () => void; label: string }) {
   return (
     <span
       role="checkbox"
+      aria-label={label}
       aria-checked={checked}
       tabIndex={0}
       onClick={onClick}
@@ -127,7 +128,7 @@ function CartPage() {
                 className="mb-3 overflow-hidden rounded-2xl bg-background shadow-sm"
               >
                 <div className="flex items-center gap-2 border-b border-muted px-3.5 pb-2.5 pt-3">
-                  <Checkbox checked={isOn(item.id)} onClick={() => toggle(item.id)} />
+                  <Checkbox label={`Selecionar ${item.title}`} checked={isOn(item.id)} onClick={() => toggle(item.id)} />
                   <span className="flex-1 truncate text-sm font-bold">
                     {item.title.split(" ").slice(0, 3).join(" ")}
                   </span>
@@ -185,6 +186,7 @@ function CartPage() {
                       </span>
                       <button
                         aria-label="Aumentar"
+                        disabled={item.quantity >= 99}
                         className="grid h-[30px] w-[30px] place-items-center text-lg font-light"
                         onClick={() => setQuantity(item.id, item.quantity + 1)}
                       >
@@ -222,7 +224,7 @@ function CartPage() {
           <footer className="fixed bottom-0 left-1/2 z-30 w-full max-w-md -translate-x-1/2 border-t border-border bg-background px-3.5 py-2.5">
             <div className="flex items-center gap-2.5">
               <div className="flex shrink-0 items-center gap-1.5">
-                <Checkbox checked={allOn} onClick={toggleAll} />
+                <Checkbox label="Selecionar todos os produtos" checked={allOn} onClick={toggleAll} />
                 <span className="text-xs font-semibold">Tudo</span>
               </div>
               <div className="min-w-0 flex-1">
