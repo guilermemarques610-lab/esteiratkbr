@@ -91,11 +91,6 @@ async function request(
     payload = { message: text };
   }
   if (!response.ok) {
-    const message =
-      payload?.message ??
-      payload?.error ??
-      (Array.isArray(payload?.errors) ? payload.errors.join(", ") : null) ??
-      `SpeedPag respondeu ${response.status}`;
     throw new SpeedpagRequestError(response.status);
   }
   return payload;
