@@ -207,6 +207,7 @@ export type Database = {
           name: string
           notes: string | null
           provider: string
+          provider_config: Json
           public_key: string | null
           secret_key: string | null
           updated_at: string
@@ -221,6 +222,7 @@ export type Database = {
           name: string
           notes?: string | null
           provider?: string
+          provider_config?: Json
           public_key?: string | null
           secret_key?: string | null
           updated_at?: string
@@ -235,6 +237,7 @@ export type Database = {
           name?: string
           notes?: string | null
           provider?: string
+          provider_config?: Json
           public_key?: string | null
           secret_key?: string | null
           updated_at?: string
