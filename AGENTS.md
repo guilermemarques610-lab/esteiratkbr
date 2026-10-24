@@ -17,7 +17,7 @@
 - Keep reference-store review totals separate from product review counts so imported marketplace metrics never imply reviews collected by this storefront.
 - Record verification entry and continuation separately from product presence; use native links for the verification destination so opening does not depend on React click code.
 - Scope visitor identities to the São Paulo reporting day, with an in-memory fallback for blocked storage; count active sessions by last_seen rather than first-ever creation.
-- Reuse StoreLogo for storefront and product branding, and keep its SVG mark synchronized with the favicon so the shop has one consistent identity.
+- Reuse StoreLogo for visual store branding across storefront, products, checkout, verification and admin; derive the favicon from the same uploaded asset so the shop has one consistent identity.
 - Reuse OfficialTags for product badges in storefront and product details so both display the same reference artwork.
 - Share storefront and product links through one browser-only helper with clipboard fallback so unsupported native sharing never becomes a dead control.
 - Reconcile cart selection by changes in item IDs, not quantity updates, so deselected items stay excluded from checkout.
