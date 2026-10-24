@@ -8,6 +8,13 @@
       "when": 1792816599617,
       "tag": "0000_pix_creation_recovery",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1792817319893,
+      "tag": "0001_select_payment_provider_atomically",
+      "breakpoints": true
     }
   ]
 }
