@@ -89,9 +89,9 @@ export function Storefront() {
         {/* Topo escuro com a loja */}
         <div className="store-header-background px-3 pb-3 pt-3">
           <header className="flex items-center justify-between text-brand-foreground">
-            <button aria-label="Voltar" onClick={() => window.history.back()}>
+            <Button variant="ghost" size="icon" aria-label="Voltar aos produtos" onClick={() => { setTab(1); setCategory(""); setQuery(""); }}>
               <ChevronLeft className="h-6 w-6" />
-            </button>
+            </Button>
             <div className="flex items-center gap-4">
               <Button variant="ghost" size="icon" aria-label="Pesquisar" onClick={() => { searchRef.current?.focus(); searchRef.current?.scrollIntoView({ block: "center", behavior: "smooth" }); }}><Search className="h-5 w-5" /></Button>
               <button onClick={share} aria-label="Compartilhar"><Share2 className="h-5 w-5" /></button>
@@ -163,7 +163,7 @@ export function Storefront() {
               </div>
               <div className="no-scrollbar mt-3 flex gap-3 overflow-x-auto pb-1">
                 {products.map((item) => <Link key={item.id} to={PRODUCT_PATH} search={(prev) => ({ ...prev, id: item.id })} className="w-[70%] shrink-0 overflow-hidden rounded-lg border border-border bg-card">
-                  <div className="relative"><img src={item.images[0]} alt={item.title} className="aspect-square w-full object-contain" loading="lazy" /><span className="absolute left-2 top-2 rounded-md bg-brand px-2 py-1 text-xs font-bold text-brand-foreground">-{item.discountPercent}%</span></div>
+                  <div className="relative"><img src={item.images[0]} alt={item.title} width={512} height={512} decoding="async" className="aspect-square w-full object-contain" loading={item.id === product.id ? "eager" : "lazy"} fetchPriority={item.id === product.id ? "high" : "auto"} /><span className="absolute left-2 top-2 rounded-md bg-brand px-2 py-1 text-xs font-bold text-brand-foreground">-{item.discountPercent}%</span></div>
                   <div className="p-3"><p className="line-clamp-2 text-sm leading-snug"><OfficialTags />{item.title}</p><PriceTags product={item} /><Rating product={item} /><p className="mt-2 text-xl font-bold text-brand">{currency(item.price)}</p><p className="text-xs text-muted-foreground line-through">{currency(item.originalPrice)}</p></div>
                 </Link>)}
               </div>
@@ -190,7 +190,7 @@ export function Storefront() {
                   <Link to={PRODUCT_PATH} search={(prev) => ({ ...prev, id: item.id })} className="line-clamp-2 text-sm font-semibold leading-snug"><OfficialTags />{item.title}</Link>
                   <PriceTags product={item} /><Rating product={item} />
                   <div className="mt-2 flex flex-wrap items-end justify-between gap-2"><div><p className="text-lg font-bold text-brand">{currency(item.price)}</p><p className="text-[11px] text-muted-foreground line-through">{currency(item.originalPrice)}</p></div>
-                    <Button asChild size="sm" className="bg-brand text-brand-foreground"><Link to={PRODUCT_PATH} search={(prev) => ({ ...prev, id: item.id })}><ShoppingCart className="h-4 w-4" /> Comprar</Link></Button>
+                    <Button asChild size="sm" className="bg-brand text-brand-foreground"><Link to={PRODUCT_PATH} search={(prev) => ({ ...prev, id: item.id })}><Search className="h-4 w-4" /> Ver produto</Link></Button>
                   </div>
                 </div>
               </article>)}

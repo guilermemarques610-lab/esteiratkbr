@@ -10,11 +10,12 @@ export async function notifyPushcut(kind: "gerado" | "pago", info: { amount: num
   const text = brl(info.amount);
   try {
     await fetch(url, {
+      signal: AbortSignal.timeout(3000),
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ title, text }),
     });
-  } catch (err) {
-    console.error("[pushcut]", err);
+  } catch {
+    console.error("[pushcut] notification unavailable");
   }
 }

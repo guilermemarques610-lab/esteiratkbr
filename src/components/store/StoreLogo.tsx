@@ -1,8 +1,8 @@
-import logo from "@/assets/lar-achadinhos-logo.png.asset.json";
+import logo from "@/assets/lar-achadinhos-logo.webp";
 
 export function StoreLogo({ className = "h-14 w-14" }: { className?: string }) {
   return (
-    <img src={logo.url} alt="Logo Lar Achadinhos" width={768} height={768}
+    <img src={logo} alt="Logo Lar Achadinhos" width={256} height={256} decoding="async"
       className={`shrink-0 rounded-full object-contain ${className}`} />
   );
 }

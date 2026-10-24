@@ -1,11 +1,16 @@
 # Roadmap
 
+- [x] Auditar navegação, mídia, acessibilidade e desempenho em celular; sete compras até checkout, endereço e telas 320/390/809/1280 conferidos; marca comprimida e quantidade sem corte
+- [x] Conferir preços, onze variantes, quantidades e três fretes; 35 testes passaram; emissão real testada sem retorno de QR — pendência registrada abaixo
+- [ ] Comparar checkout da referência — vitrine recuperada, mas fluxo interativo de checkout não pôde ser acessado; comparação exata depende desse acesso
+- [ ] Integrar novo método de pagamento — aguardando documentação e credenciais da nova API
+
 - [x] Conferir vendidos e avaliações dos sete produtos com a referência e corrigir divergências comprovadas; métricas verificadas por produto
 - [x] Testar galerias (58 fotos), onze variantes, expansão/recolhimento, compartilhamento, navegação, carrinho e checkout com endereço; corrigir controles sem ação e seleção do carrinho
 - [ ] Disponibilizar atendimento/chat — nenhum contato real fornecido; botões informam indisponibilidade sem inventar canal
 
 - [x] Copiar os sete produtos da referência loja.achadinap.shop, com fotos, preços, opções e 34 avaliações identificadas pela origem; validar produto, carrinho misto e checkout em celular e computador
-- [ ] Confirmar emissão de Pix no catálogo novo — teste do pedido de R$134,37 permaneceu em processamento sem retornar código; depende de resposta da conexão de pagamento
+- [ ] Confirmar emissão de Pix no catálogo novo — conta Speed Pag testada e Pix liberado, mas emissões de R$79,90 não retornaram código; depende de resolução na plataforma/conexão de emissão; comprador recebe erro persistente e tentativas ambíguas não duplicam cobranças
 - [ ] Confirmar disponibilidade comercial das sete ofertas — referência informa estoque zero; depende de confirmação do fornecedor
 
 - [x] Investigar diferença entre 140 cliques de 18/10 e visitas: link publicado abriu sem erros; 13 novos visitantes, 16 visitantes com eventos, nenhuma medição anterior da verificação; link nativo, medição da verificação e recorrência diária validados

@@ -30,7 +30,8 @@ import {
   Video,
   X,
 } from "lucide-react";
-import { currency, product as defaultProduct, type Product, type StoreProduct } from "@/data/products";
+import { currency, getProduct, product as defaultProduct, type Product, type StoreProduct } from "@/data/products";
+import { useDialogFocus } from "@/lib/dialog-focus";
 import { useCart } from "@/lib/cart";
 import { trackAddToCart, trackClickButton, trackInitiateCheckout } from "@/lib/tiktok";
 import ticketImg from "@/assets/ticket.png";
@@ -116,6 +117,7 @@ export function ProductPage({ product = defaultProduct }: { product?: Product })
   const galleryRef = useRef<HTMLDivElement | null>(null);
   const addedTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const timer = useCountdown(10 * 60);
+  useDialogFocus(sheetOpen || shareOpen);
 
   useEffect(() => {
     const onScroll = () => setShowTop(window.scrollY > 600);
@@ -231,7 +233,7 @@ export function ProductPage({ product = defaultProduct }: { product?: Product })
       <div className="mx-auto max-w-md bg-background pb-24 shadow-sm">
         {/* Header */}
         <header className="sticky top-0 z-30 flex items-center gap-2 border-b border-border bg-background px-3 py-2">
-          <button aria-label="Voltar" className="p-1" onClick={() => void navigate({ to: "/" })}>
+          <button aria-label="Voltar" className="p-1" onClick={() => void navigate({ to: "/", search: (prev) => prev })}>
             <ChevronRight className="h-5 w-5 rotate-180" />
           </button>
           <button aria-label="Pesquisar produtos" onClick={() => void navigate({ to: "/", search: (prev) => prev })} className="flex h-9 min-w-0 flex-1 items-center gap-2 rounded-full bg-muted px-3 text-left">
@@ -279,6 +281,7 @@ export function ProductPage({ product = defaultProduct }: { product?: Product })
                 muted
                 loop
                 playsInline
+                preload="metadata"
                 className="h-full w-full object-cover"
               />
               <span className="absolute bottom-3 left-3 flex items-center gap-1 rounded-full bg-foreground/60 px-2 py-0.5 text-[10px] font-medium text-background">
@@ -595,12 +598,11 @@ export function ProductPage({ product = defaultProduct }: { product?: Product })
                         aria-label={`Vídeo da avaliação de ${r.name}`}
                         className="relative h-24 w-24 shrink-0 overflow-hidden rounded-md bg-muted"
                       >
-                        <video
+                        <img
                           src={r.video}
-                          poster={r.videoPoster}
-                          muted
-                          playsInline
-                          preload="metadata"
+                          {...(r.videoPoster ? { src: r.videoPoster } : {})}
+                          alt=""
+                          loading="lazy"
                           className="h-full w-full object-cover"
                         />
                         <span className="absolute inset-0 grid place-items-center">
@@ -618,7 +620,7 @@ export function ProductPage({ product = defaultProduct }: { product?: Product })
                         <img
                           src={p}
                           alt=""
-                          loading={idx < 5 ? "eager" : "lazy"}
+                          loading="lazy"
                           decoding="async"
                           className="h-full w-full bg-muted object-cover"
                         />
@@ -926,7 +928,7 @@ export function ProductPage({ product = defaultProduct }: { product?: Product })
             className="absolute inset-0 bg-foreground/50"
             onClick={() => setSheetOpen(false)}
           />
-          <div className="absolute bottom-0 left-1/2 max-h-[85vh] w-full max-w-md -translate-x-1/2 overflow-y-auto rounded-t-2xl bg-background p-4">
+          <div role="dialog" aria-modal="true" aria-label="Escolha a opção e a quantidade" className="absolute bottom-0 left-1/2 max-h-[85vh] w-full max-w-md -translate-x-1/2 overflow-y-auto rounded-t-2xl bg-background p-4">
             <button
               aria-label="Fechar"
               className="absolute right-3 top-3 p-1"
@@ -1013,8 +1015,9 @@ export function ProductPage({ product = defaultProduct }: { product?: Product })
                 <span className="text-sm">{sheetQty}</span>
                 <button
                   aria-label="Aumentar"
+                  disabled={sheetQty >= 99}
                   className="grid h-7 w-7 place-items-center rounded-full bg-muted"
-                  onClick={() => setSheetQty((q) => q + 1)}
+                  onClick={() => setSheetQty((q) => Math.min(99, q + 1))}
                 >
                   <Plus className="h-3.5 w-3.5" />
                 </button>
@@ -1254,7 +1257,7 @@ export function ProductPage({ product = defaultProduct }: { product?: Product })
             className="absolute inset-0 bg-foreground/50"
             onClick={() => setProtectionOpen(false)}
           />
-          <div className="absolute bottom-0 left-1/2 w-full max-w-md -translate-x-1/2 rounded-t-2xl bg-background p-5">
+          <div role="dialog" aria-modal="true" aria-label="Compartilhar produto" className="absolute bottom-0 left-1/2 w-full max-w-md -translate-x-1/2 rounded-t-2xl bg-background p-5">
             <div className="flex items-center justify-between">
               <h2 className="flex items-center gap-1 text-base font-bold">
                 <ShoppingBag className="h-4 w-4" /> Loja Oficial
@@ -1366,7 +1369,7 @@ function RecommendationCard({ item }: { item: StoreProduct }) {
   const { addItem } = useCart();
   return (
     <article className="overflow-hidden rounded-xl border border-border">
-      <div className="grid aspect-square place-items-center bg-muted/60 p-2">
+      <Link to="/produto" search={(prev) => ({ ...prev, id: item.id })} className="grid aspect-square place-items-center bg-muted/60 p-2">
         <img
           src={item.image}
           alt={item.title}
@@ -1375,12 +1378,12 @@ function RecommendationCard({ item }: { item: StoreProduct }) {
           height={1024}
           className="h-full w-full object-contain"
         />
-      </div>
+      </Link>
       <div className="p-2">
         <div className="flex gap-1">
           <OfficialTags />
         </div>
-        <p className="mt-1 line-clamp-2 text-[12px] font-semibold leading-snug">{item.title}</p>
+        <Link to="/produto" search={(prev) => ({ ...prev, id: item.id })} className="mt-1 line-clamp-2 text-[12px] font-semibold leading-snug">{item.title}</Link>
         <span className="mt-1 inline-flex items-center gap-1 rounded bg-brand-soft px-1.5 py-0.5 text-[10px] font-bold text-brand">
           <Ticket className="h-2.5 w-2.5" />
           {item.offLabel}

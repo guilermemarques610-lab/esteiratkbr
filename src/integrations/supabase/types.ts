@@ -252,6 +252,8 @@ export type Database = {
           id: string
           items: Json
           paid_at: string | null
+          payment_attempt_key: string | null
+          payment_creation_state: string
           pix_expires_at: string | null
           pix_qrcode: string | null
           provider: string | null
@@ -269,6 +271,8 @@ export type Database = {
           id?: string
           items?: Json
           paid_at?: string | null
+          payment_attempt_key?: string | null
+          payment_creation_state?: string
           pix_expires_at?: string | null
           pix_qrcode?: string | null
           provider?: string | null
@@ -286,6 +290,8 @@ export type Database = {
           id?: string
           items?: Json
           paid_at?: string | null
+          payment_attempt_key?: string | null
+          payment_creation_state?: string
           pix_expires_at?: string | null
           pix_qrcode?: string | null
           provider?: string | null
