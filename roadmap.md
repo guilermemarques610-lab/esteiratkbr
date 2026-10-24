@@ -1,5 +1,10 @@
 # Roadmap
 
+- [ ] Auditar navegação, mídia, acessibilidade e desempenho em celular; corrigir falhas comprovadas
+- [ ] Conferir preços, variantes, quantidades e fretes no checkout e pagamento; testar emissão Pix real
+- [ ] Comparar checkout e navegação da referência com a loja oficial e informar diferenças
+- [ ] Integrar novo método de pagamento — aguardando documentação e credenciais da nova API
+
 - [x] Conferir vendidos e avaliações dos sete produtos com a referência e corrigir divergências comprovadas; métricas verificadas por produto
 - [x] Testar galerias (58 fotos), onze variantes, expansão/recolhimento, compartilhamento, navegação, carrinho e checkout com endereço; corrigir controles sem ação e seleção do carrinho
 - [ ] Disponibilizar atendimento/chat — nenhum contato real fornecido; botões informam indisponibilidade sem inventar canal
