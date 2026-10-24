@@ -136,6 +136,7 @@ function AdminOverview() {
   const presence = useQuery({
     enabled: admin.data === true,
     queryKey: ["admin", "presence"],
+    staleTime: 8000,
     refetchInterval: 8000,
     queryFn: async (): Promise<PresenceRow[]> => {
       const sinceOnline = new Date(Date.now() - 70_000).toISOString();
@@ -152,6 +153,7 @@ function AdminOverview() {
   const orders = useQuery({
     enabled: admin.data === true,
     queryKey: ["admin", "orders"],
+    staleTime: 10_000,
     refetchInterval: 10_000,
     queryFn: async (): Promise<OrderRow[]> => {
       const { data, error } = await supabase
@@ -167,6 +169,7 @@ function AdminOverview() {
   const sessions = useQuery({
     enabled: admin.data === true,
     queryKey: ["admin", "sessions", period],
+    staleTime: 15_000,
     refetchInterval: 15_000,
     queryFn: async (): Promise<SessionRow[]> => {
       const { data, error } = await supabase
@@ -183,6 +186,7 @@ function AdminOverview() {
   const events = useQuery({
     enabled: admin.data === true,
     queryKey: ["admin", "events", period],
+    staleTime: 15_000,
     refetchInterval: 15_000,
     queryFn: async (): Promise<EventRow[]> => {
       const { data, error } = await supabase

@@ -53,6 +53,7 @@ function AdminPagamentos() {
 
   const providers = useQuery({
     queryKey: ["admin", "providers"],
+    staleTime: 30_000,
     queryFn: async (): Promise<Provider[]> => {
       const { data, error: queryError } = await supabase
         .from("pix_providers")
