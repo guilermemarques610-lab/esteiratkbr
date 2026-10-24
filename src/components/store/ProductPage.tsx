@@ -721,11 +721,11 @@ export function ProductPage({ product = defaultProduct, chooseOptions = false }:
         </section>
 
         {/* Mais desta loja */}
-        {moreFromStore.length > 0 && <section aria-label="Mais desta loja" className="px-4 pb-4">
+        {moreFromStore.length > 0 && <section aria-label="Mais desta loja" className="px-4 py-6">
           <h2 className="text-base font-bold">Mais desta loja</h2>
           <div className="no-scrollbar mt-3 flex gap-2 overflow-x-auto">
             {moreFromStore.map((item) => (
-              <Link to="/produto" search={(prev) => ({ ...prev, id: item.id })} key={item.id} className="w-[125px] shrink-0" aria-label={`Ver ${item.title}`}>
+              <Link to="/produto" search={(prev) => ({ ...prev, id: item.id, add: undefined })} key={item.id} className="w-[calc((100%-1rem)/3)] shrink-0" aria-label={`Ver ${item.title}`}>
                 <img
                   src={item.image}
                   alt={item.title}
@@ -734,12 +734,11 @@ export function ProductPage({ product = defaultProduct, chooseOptions = false }:
                   height={1024}
                   className="aspect-square w-full rounded-lg bg-muted object-contain"
                 />
-                <p className="mt-1 line-clamp-2 text-xs leading-snug">{item.title}</p>
                 <p className="mt-1.5 text-[15px] font-bold">
                   {currency(item.price)}
                 </p>
                 <span className="mt-0.5 inline-block rounded bg-brand-soft px-1 text-[10px] font-bold text-brand">
-                  {item.tag}
+                  -{Math.round((1 - item.price / item.originalPrice) * 100)}%
                 </span>
               </Link>
             ))}
