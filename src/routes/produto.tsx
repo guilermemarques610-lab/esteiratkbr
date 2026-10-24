@@ -6,7 +6,10 @@ import { useEffect } from "react";
 import { trackViewContent } from "@/lib/tiktok";
 
 export const Route = createFileRoute("/produto")({
-  validateSearch: (search: Record<string, unknown>): { id?: string } => typeof search['id'] === "string" ? { id: search['id'] } : {},
+  validateSearch: (search: Record<string, unknown>): { id?: string; add?: string } => ({
+    ...(typeof search['id'] === "string" ? { id: search['id'] } : {}),
+    ...(search['add'] === "1" ? { add: "1" } : {}),
+  }),
   loaderDeps: ({ search }) => ({ id: search.id }),
   loader: ({ deps }) => getProduct(deps.id) ?? product,
   head: ({ loaderData }) => {
@@ -27,9 +30,10 @@ export const Route = createFileRoute("/produto")({
 
 function Produto() {
   const product = Route.useLoaderData();
+  const { add } = Route.useSearch();
   usePresence("produto");
   useEffect(() => {
     trackViewContent({ id: product.id, title: product.title, price: product.price });
   }, [product]);
-  return <ProductPage key={product.id} product={product} />;
+  return <ProductPage key={`${product.id}-${add ?? ""}`} product={product} chooseOptions={add === "1"} />;
 }

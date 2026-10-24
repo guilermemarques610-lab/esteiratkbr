@@ -30,7 +30,7 @@ import {
   Video,
   X,
 } from "lucide-react";
-import { currency, getProduct, product as defaultProduct, type Product, type StoreProduct } from "@/data/products";
+import { currency, getProduct, getStoreSuggestions, product as defaultProduct, type Product, type StoreProduct } from "@/data/products";
 import { useDialogFocus } from "@/lib/dialog-focus";
 import { useCart } from "@/lib/cart";
 import { trackAddToCart, trackClickButton, trackInitiateCheckout } from "@/lib/tiktok";
@@ -76,6 +76,7 @@ function useCountdown(seconds: number) {
 }
 
 export function ProductPage({ product = defaultProduct }: { product?: Product }) {
+  const { moreFromStore, recommendations } = getStoreSuggestions(product.id);
   const TABS = ["Visão geral", ...(product.creatorVideos.length ? ["Conteúdo de criadores"] : []), ...(product.reviews.length ? ["Opiniões"] : []), "Descrição"];
   const hasMainVideo = product.id === defaultProduct.id;
   const [slide, setSlide] = useState(0);
@@ -720,26 +721,27 @@ export function ProductPage({ product = defaultProduct }: { product?: Product })
         </section>
 
         {/* Mais desta loja */}
-        {product.moreFromStore.length > 0 && <section className="px-4 pb-4">
+        {moreFromStore.length > 0 && <section aria-label="Mais desta loja" className="px-4 pb-4">
           <h2 className="text-base font-bold">Mais desta loja</h2>
           <div className="no-scrollbar mt-3 flex gap-2 overflow-x-auto">
-            {product.moreFromStore.map((item) => (
-              <div key={item.id} className="w-[125px] shrink-0">
+            {moreFromStore.map((item) => (
+              <Link to="/produto" search={(prev) => ({ ...prev, id: item.id })} key={item.id} className="w-[125px] shrink-0" aria-label={`Ver ${item.title}`}>
                 <img
                   src={item.image}
                   alt={item.title}
                   loading="lazy"
                   width={1024}
                   height={1024}
-                  className="aspect-square w-full rounded-lg bg-muted object-cover"
+                  className="aspect-square w-full rounded-lg bg-muted object-contain"
                 />
+                <p className="mt-1 line-clamp-2 text-xs leading-snug">{item.title}</p>
                 <p className="mt-1.5 text-[15px] font-bold">
-                  R$ {item.price.toFixed(2)}
+                  {currency(item.price)}
                 </p>
                 <span className="mt-0.5 inline-block rounded bg-brand-soft px-1 text-[10px] font-bold text-brand">
                   {item.tag}
                 </span>
-              </div>
+              </Link>
             ))}
           </div>
         </section>}
@@ -831,7 +833,8 @@ export function ProductPage({ product = defaultProduct }: { product?: Product })
         <div className="h-2 bg-muted" />
 
         {/* Recomendações */}
-        {product.recommendations.length > 0 && <section
+        {recommendations.length > 0 && <section
+          aria-label="Você também pode gostar"
           className="px-4 py-4"
           ref={(el) => {
             sectionRefs.current["Recomendações"] = el;
@@ -842,8 +845,8 @@ export function ProductPage({ product = defaultProduct }: { product?: Product })
             Você também pode gostar
           </h2>
           <div className="mt-3 grid grid-cols-2 gap-3">
-            {product.recommendations.map((item) => (
-              <RecommendationCard key={item.id} item={item} />
+            {recommendations.map((item) => (
+              <RecommendationCard key={item.id} item={item} onChoose={() => { void navigate({ to: "/produto", search: (prev) => ({ ...prev, id: item.id, add: "1" }) }); }} />
             ))}
           </div>
         </section>}
@@ -1365,10 +1368,9 @@ export function ProductPage({ product = defaultProduct }: { product?: Product })
   );
 }
 
-function RecommendationCard({ item }: { item: StoreProduct }) {
-  const { addItem } = useCart();
+function RecommendationCard({ item, onChoose }: { item: StoreProduct; onChoose: () => void }) {
   return (
-    <article className="overflow-hidden rounded-xl border border-border">
+    <article className="overflow-hidden rounded-lg border border-border">
       <Link to="/produto" search={(prev) => ({ ...prev, id: item.id })} className="grid aspect-square place-items-center bg-muted/60 p-2">
         <img
           src={item.image}
@@ -1404,21 +1406,13 @@ function RecommendationCard({ item }: { item: StoreProduct }) {
               {currency(item.originalPrice)}
             </p>
           </div>
-          <button
-            aria-label="Adicionar ao carrinho"
+          <Button variant="ghost" size="icon"
+            aria-label={`Escolher opções de ${item.title}`}
             className="grid h-8 w-8 place-items-center rounded-full bg-brand-soft text-brand"
-            onClick={() =>
-              addItem({
-                id: item.id,
-                title: item.title,
-                image: item.image,
-                price: item.price,
-                originalPrice: item.originalPrice,
-              })
-            }
+            onClick={onChoose}
           >
             <ShoppingCart className="h-4 w-4" />
-          </button>
+          </Button>
         </div>
       </div>
     </article>
