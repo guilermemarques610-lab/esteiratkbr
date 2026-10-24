@@ -2,6 +2,8 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { parseProvider, providerForOrder, ironpayProductHash } from "./payment-providers";
 import { ironpayPayload, ironpayStatus } from "./ironpay-payload";
+import { products, shippingOptions } from "@/data/products";
+import { validatePaymentItems } from "./payment-validation";
 describe("payment provider switching", () => {
   it("accepts Speed Pag and IronPay only", () => {
     assert.equal(parseProvider("speedpag"), "speedpag"); assert.equal(parseProvider("ironpay"), "ironpay");
@@ -23,6 +25,21 @@ describe("payment provider switching", () => {
   });
   it("never fabricates mandatory customer details", () => {
     assert.throws(() => ironpayPayload({ amount: 89.8, items: [{ id: "ref-20449", title: "Produto", price: 89.8, quantity: 1 }], customer: {} }, { offers: {}, products: {} }));
+  });
+  it("preserves all seven product tickets, eleven variants, quantities and three shipping totals in IronPay", () => {
+    assert.equal(products.length, 7);
+    assert.equal(products.reduce((n, p) => n + p.variations.length, 0), 11);
+    for (const p of products) for (let variant = 0; variant < p.variations.length; variant++) {
+      for (const quantity of [1, 2, 3]) for (const shipping of shippingOptions) {
+        const items = validatePaymentItems([{ id: `${p.id}-${variant}`, quantity }]);
+        const amount = p.price * quantity + shipping.preco;
+        const body = ironpayPayload({ amount, items, customer: { nome: "Teste local", email: "local@example.com", cpf: "12345678901", telefone: "11987654321" } },
+          { products: { [p.id]: "local-product" }, offers: { [p.id]: "local-offer" } });
+        assert.equal(body.amount, Math.round(amount * 100));
+        assert.equal(body.cart[0]?.price, Math.round(p.price * 100));
+        assert.equal(body.cart[0]?.quantity, quantity);
+      }
+    }
   });
   it("only confirms the documented paid status and total amount", () => {
     assert.deepEqual(ironpayStatus({ data: { status: "paid", amount_total: 8980 } }), { status: "paid", paid: true, amount: 89.8 });

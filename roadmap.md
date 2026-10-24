@@ -1,11 +1,13 @@
 # Roadmap
 
+- [x] Cadastrar token IronPay protegido, aprovar conexão inicial, identificar links como taxas alheias ao catálogo e criar/mapear sete produtos físicos com preços e links corretos
+- [ ] Validar emissão real IronPay com identidade legítima de teste — consultas passaram a retornar HTTP 429; não gerar cobranças com CPF inventado nem ativar sem emissão conferida
 - [x] Mostrar Speed Pag e IronPay em Gateways com estados ativado/desativado; reutilizar leituras recentes, preservar ativação e conferir navegação autenticada sem erros
 - [x] Auditar navegação, mídia, acessibilidade e desempenho em celular; sete compras até checkout, endereço e telas 320/390/809/1280 conferidos; marca comprimida e quantidade sem corte
 - [x] Conferir preços, onze variantes, quantidades e três fretes; 35 testes passaram; emissão real testada sem retorno de QR — pendência registrada abaixo
 - [ ] Comparar checkout da referência — vitrine recuperada, mas fluxo interativo de checkout não pôde ser acessado; comparação exata depende desse acesso
 - [x] Adicionar IronPay (não existia), seletor Speed Pag/IronPay, ativação exclusiva, confirmação pela plataforma original e campos de ofertas; nove testes passaram e painel autenticado conferido
-- [ ] Validar emissão real IronPay — aguardando token e códigos de ofertas/produtos da conta; Speed Pag continua ativa
+- [ ] Validar emissão real IronPay — token e sete mapeamentos cadastrados; limite temporário HTTP 429 e falta de identidade legítima de teste; Speed Pag continua ativa
 
 - [x] Conferir vendidos e avaliações dos sete produtos com a referência e corrigir divergências comprovadas; métricas verificadas por produto
 - [x] Testar galerias (58 fotos), onze variantes, expansão/recolhimento, compartilhamento, navegação, carrinho e checkout com endereço; corrigir controles sem ação e seleção do carrinho
