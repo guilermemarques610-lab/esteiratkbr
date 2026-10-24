@@ -17,6 +17,7 @@ import tagLoja from "@/assets/tag-loja.png";
 import { Button } from "@/components/ui/button";
 import { StoreInfoDialog } from "@/components/store/StoreInfoDialog";
 import { StoreLogo } from "@/components/store/StoreLogo";
+import { useDialogFocus } from "@/lib/dialog-focus";
 
 export const Route = createFileRoute("/checkout")({
   head: () => ({
@@ -249,6 +250,9 @@ function CheckoutPage() {
     Object.fromEntries(CHECKOUT_OFFERS.map((offer) => [offer.id, 1])),
   );
   const lastCep = useRef("");
+  const currentCep = useRef("");
+  const paymentAttempt = useRef<string | null>(null);
+  useDialogFocus(addressOpen);
   const pedidoTracked = useRef<{ id: string; title: string; price: number; quantity: number }[]>([]);
   const pedidoValor = useRef(0);
   const compraEnviada = useRef<string | null>(null);
@@ -329,11 +333,12 @@ function CheckoutPage() {
         /* silencioso: o cliente continua vendo o Pix */
       }
     };
-    void checar();
-    const timer = window.setInterval(() => void checar(), 6000);
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const poll = async () => { await checar(); if (ativo) timer = setTimeout(() => void poll(), 6000); };
+    void poll();
     return () => {
       ativo = false;
-      window.clearInterval(timer);
+      if (timer) clearTimeout(timer);
     };
   }, [placed, orderId, pago, conferirPix]);
 
@@ -342,7 +347,8 @@ function CheckoutPage() {
     try {
       await navigator.clipboard.writeText(pixCode);
     } catch {
-      /* alguns navegadores bloqueiam: o código fica visível para copiar à mão */
+      showToast("Não foi possível copiar. Selecione o código Pix e copie manualmente.");
+      return;
     }
     passo("Etapa:pix_copiado");
     setPixCopiado(true);
@@ -379,6 +385,7 @@ function CheckoutPage() {
 
   const lookupCep = async (raw: string) => {
     const digits = raw.replace(/\D/g, "");
+    currentCep.current = digits;
     if (digits.length !== 8) {
       setCepMsg(null);
       return;
@@ -389,7 +396,7 @@ function CheckoutPage() {
     type Cep = { uf: string; localidade: string; bairro: string; logradouro: string };
     const buscar = async (): Promise<Cep> => {
       try {
-        const res = await fetch(`https://viacep.com.br/ws/${digits}/json/`);
+        const res = await fetch(`https://viacep.com.br/ws/${digits}/json/`, { signal: AbortSignal.timeout(5000) });
         const data = (await res.json()) as Partial<Cep> & { erro?: boolean };
         if (!res.ok || data.erro) throw new Error("CEP não encontrado");
         return {
@@ -400,7 +407,7 @@ function CheckoutPage() {
         };
       } catch {
         // Segunda fonte, para o cliente não travar se a primeira falhar
-        const res = await fetch(`https://brasilapi.com.br/api/cep/v1/${digits}`);
+        const res = await fetch(`https://brasilapi.com.br/api/cep/v1/${digits}`, { signal: AbortSignal.timeout(5000) });
         if (!res.ok) throw new Error("CEP não encontrado");
         const b = (await res.json()) as {
           state?: string;
@@ -418,6 +425,7 @@ function CheckoutPage() {
     };
     try {
       const data = await buscar();
+      if (currentCep.current !== digits) return;
       setForm((f) => ({
         ...f,
         endereco: data.logradouro.trim() || f.endereco,
@@ -441,6 +449,8 @@ function CheckoutPage() {
         numero?.focus();
       }
     } catch {
+      if (currentCep.current !== digits) return;
+      lastCep.current = "";
       passo("Etapa:cep_nao_encontrado");
       setCepMsg({
         text: "Não achamos esse CEP. Confira os números ou preencha o endereço abaixo.",
@@ -452,7 +462,7 @@ function CheckoutPage() {
 
   const validarTudo = () => {
     const next: Partial<Record<FieldId, string>> = {};
-    for (const id of REQUIRED_FIELDS) {
+    for (const id of [...REQUIRED_FIELDS, "email", "cpf"] as FieldId[]) {
       const msg = validarCampo(id, form[id]);
       if (msg) next[id] = msg;
     }
@@ -511,9 +521,11 @@ function CheckoutPage() {
     pedidoTracked.current = tracked;
     pedidoValor.current = total;
     const pedido = {
+      paymentAttempt: paymentAttempt.current ?? (paymentAttempt.current = crypto.randomUUID()),
       sessionId: getSessionId(),
       amount: total,
       shippingFee: shippingCost,
+      shippingId: shippingOption.id,
       items: items.map((item) => ({
         id: item.id,
         title: item.title,
@@ -538,7 +550,13 @@ function CheckoutPage() {
     };
     try {
       const res = await gerarPix({ data: pedido });
-      if (!res.orderId || !res.qrcode) throw new Error("Pix sem código válido.");
+      if (!res.orderId || !res.qrcode) {
+        passo("Etapa:pix_falhou");
+        const message = res.aviso || "Não foi possível gerar o Pix agora.";
+        setPixAviso(message);
+        showToast(message);
+        return;
+      }
       passo("Etapa:pix_gerado");
       setOrderId(res.orderId);
       setPixCode(res.qrcode);
@@ -559,6 +577,7 @@ function CheckoutPage() {
   };
 
   const editarPedido = () => {
+    paymentAttempt.current = null;
     setPlaced(false);
     setOrderId(null);
     setPixCode(null);
@@ -838,6 +857,7 @@ function CheckoutPage() {
                             <span className="px-2.5 text-[13px] font-bold">{item.quantity}</span>
                             <button
                               aria-label="Aumentar"
+                              disabled={item.quantity >= 99}
                               onClick={() => setQuantity(item.id, item.quantity + 1)}
                               className="grid h-7 w-[30px] place-items-center border-l border-border text-lg font-bold text-brand"
                             >
@@ -1196,7 +1216,7 @@ function CheckoutPage() {
 
       {/* TELA DE ENDEREÇO */}
       {addressOpen && (
-        <div className="fixed inset-0 z-[300] bg-page">
+        <div role="dialog" aria-modal="true" aria-label="Endereço de envio" className="fixed inset-0 z-[300] bg-page">
           <div className="mx-auto flex h-full max-w-md flex-col">
             <div className="flex h-12 shrink-0 items-center border-b border-muted bg-background px-4">
               <button
@@ -1499,6 +1519,9 @@ function Field({
       </label>
       <input
         id={id}
+        aria-invalid={Boolean(error)}
+        aria-describedby={error ? `${id}-error` : undefined}
+        autoComplete={({ nome: "name", email: "email", endereco: "address-line1", numero: "address-line2", bairro: "address-level3", complemento: "address-line2" } as Partial<Record<FieldId, string>>)[id]}
         type={type}
         inputMode={inputMode}
         maxLength={maxLength}
@@ -1508,7 +1531,7 @@ function Field({
         onChange={(e) => onChange(e.target.value)}
         onBlur={onBlur}
       />
-      {error && <small className="mt-1 block text-[11px] font-medium text-destructive">{error}</small>}
+      {error && <small id={`${id}-error`} role="alert" className="mt-1 block text-[11px] font-medium text-destructive">{error}</small>}
     </div>
   );
 }

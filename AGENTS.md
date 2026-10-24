@@ -21,3 +21,8 @@
 - Reuse OfficialTags for product badges in storefront and product details so both display the same reference artwork.
 - Share storefront and product links through one browser-only helper with clipboard fallback so unsupported native sharing never becomes a dead control.
 - Reconcile cart selection by changes in item IDs, not quantity updates, so deselected items stay excluded from checkout.
+- Normalize quantities through one shared helper and validate payment items against canonical catalog values so cart totals never diverge from charged totals.
+- Enforce Pix attempts with a database-unique key, reuse saved codes, and hold ambiguous attempts for reconciliation so retries never blindly issue duplicate charges.
+- Compare provider paid amounts in cents with recorded totals before confirming payment; notifications must have deadlines and run only after a usable Pix is stored.
+- Use compressed derivatives of uploaded branding and poster images for review videos so initial visits do not download full-resolution logos or offscreen videos.
+- Give custom sheets dialog semantics with shared focus management so keyboard navigation stays inside the active sheet.
