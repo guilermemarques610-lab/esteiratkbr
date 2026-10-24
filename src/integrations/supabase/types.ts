@@ -207,6 +207,7 @@ export type Database = {
           name: string
           notes: string | null
           provider: string
+          provider_config: Json
           public_key: string | null
           secret_key: string | null
           updated_at: string
@@ -221,6 +222,7 @@ export type Database = {
           name: string
           notes?: string | null
           provider?: string
+          provider_config?: Json
           public_key?: string | null
           secret_key?: string | null
           updated_at?: string
@@ -235,6 +237,7 @@ export type Database = {
           name?: string
           notes?: string | null
           provider?: string
+          provider_config?: Json
           public_key?: string | null
           secret_key?: string | null
           updated_at?: string
@@ -448,6 +451,10 @@ export type Database = {
       }
       mark_pix_paid: { Args: { _order_id: string }; Returns: undefined }
       mark_pix_paid_by_charge: { Args: { _charge_id: string }; Returns: string }
+      select_payment_provider: {
+        Args: { _provider: string }
+        Returns: undefined
+      }
       touch_presence: {
         Args: {
           _path: string

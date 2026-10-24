@@ -1,0 +1,77 @@
+import { createServerFn } from "@tanstack/react-start";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { parseProvider, providerNames, providerBases } from "./payment-providers";
+import { z } from "zod";
+async function admin(context: { supabase: any; userId: string }) {
+  const { data, error } = await context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" });
+  if (error || data !== true) throw new Error("Acesso restrito ao administrador.");
+}
+const providerInput = z.object({ provider: z.enum(["speedpag", "ironpay"]) });
+export const getPaymentSettings = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth])
+  .inputValidator(providerInput).handler(async ({ data, context }) => {
+    await admin(context);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: row, error } = await supabaseAdmin.from("payment_apis")
+      .select("id,public_key,secret_key,provider_config,webhook_url,enabled,notes").eq("provider", data.provider)
+      .order("created_at", { ascending: false }).limit(1).maybeSingle();
+    if (error) throw new Error("Não foi possível ler a configuração.");
+    const { data: active } = await supabaseAdmin.from("payment_apis").select("provider").eq("enabled", true).limit(1).maybeSingle();
+    return { configured: Boolean(row), activeProvider: active?.provider ?? null, enabled: Boolean(row?.enabled),
+      publicKey: data.provider === "speedpag" ? row?.public_key ?? "" : "",
+      hasSecret: Boolean(row?.secret_key), mappings: (row?.provider_config ?? {}) as { offers?: Record<string,string>; products?: Record<string,string> },
+      webhookUrl: row?.webhook_url ?? "", notes: row?.notes ?? "" };
+  });
+export const savePaymentSettings = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth])
+  .inputValidator(providerInput.extend({ publicKey: z.string().max(500), secret: z.string().max(500),
+    offers: z.record(z.string(), z.string().max(160)), products: z.record(z.string(), z.string().max(160)),
+    webhookUrl: z.union([z.literal(""), z.string().url().max(300)]), notes: z.string().max(300) }))
+  .handler(async ({ data, context }) => {
+    await admin(context);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: existing } = await supabaseAdmin.from("payment_apis").select("id,secret_key").eq("provider", data.provider)
+      .order("created_at", { ascending: false }).limit(1).maybeSingle();
+    const secret = data.secret.trim() || existing?.secret_key;
+    if (!secret) throw new Error(data.provider === "ironpay" ? "Informe o token da IronPay." : "Informe a chave secreta da Speed Pag.");
+    if (data.provider === "speedpag" && !data.publicKey.trim()) throw new Error("Informe a chave pública da Speed Pag.");
+    const row = { provider: data.provider, name: providerNames[data.provider], api_url: providerBases[data.provider],
+      public_key: data.provider === "speedpag" ? data.publicKey.trim() : null, secret_key: secret,
+      provider_config: { offers: data.offers, products: data.products }, webhook_url: data.webhookUrl || null,
+      notes: data.notes, updated_at: new Date().toISOString() };
+    const result = existing ? await supabaseAdmin.from("payment_apis").update(row).eq("id", existing.id)
+      : await supabaseAdmin.from("payment_apis").insert({ ...row, enabled: false, environment: "producao" });
+    if (result.error) throw new Error("Não foi possível salvar a plataforma.");
+    return { ok: true };
+  });
+export const selectPaymentProvider = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth])
+  .inputValidator(providerInput.extend({ enabled: z.boolean() })).handler(async ({ data, context }) => {
+    await admin(context);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    if (data.enabled && data.provider === "ironpay") {
+      const { data: row } = await supabaseAdmin.from("payment_apis").select("provider_config").eq("provider", "ironpay")
+        .order("created_at", { ascending: false }).limit(1).maybeSingle();
+      const mappings = row?.provider_config as { offers?: Record<string,string>; products?: Record<string,string> } | undefined;
+      const { products } = await import("@/data/products");
+      if (products.some(p => !mappings?.offers?.[p.id] || !mappings?.products?.[p.id])) throw new Error("Preencha os códigos de oferta e produto dos sete produtos antes de ativar a IronPay.");
+    }
+    const { error } = await supabaseAdmin.rpc("select_payment_provider", { _provider: data.enabled ? data.provider : null as unknown as string });
+    if (error) throw new Error("Não foi possível trocar a plataforma. Confira as credenciais salvas.");
+    return { ok: true };
+  });
+export const testPaymentProvider = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth])
+  .inputValidator(providerInput).handler(async ({ data, context }) => {
+    await admin(context);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    try {
+      if (data.provider === "ironpay") {
+        const { getIronpayCredentials, testIronpayConnection } = await import("./ironpay.server");
+        const creds = await getIronpayCredentials(supabaseAdmin, false);
+        if (!creds) return { ok: false, mensagem: "Salve o token IronPay antes de testar." };
+        return await testIronpayConnection(creds);
+      }
+      const { getSpeedpagCredentials, fetchAccount } = await import("./speedpag.server");
+      const creds = await getSpeedpagCredentials(supabaseAdmin, { onlyEnabled: false });
+      if (!creds) return { ok: false, mensagem: "Salve as chaves Speed Pag antes de testar." };
+      const account = await fetchAccount(creds);
+      return { ok: account.pixLiberado && !account.apiBloqueada, mensagem: account.pixLiberado && !account.apiBloqueada ? "Conexão Speed Pag aprovada. Pix liberado na conta." : "Conta Speed Pag sem liberação para Pix." };
+    } catch { return { ok: false, mensagem: `Não foi possível confirmar a conexão ${providerNames[parseProvider(data.provider)]}. Confira as credenciais e a liberação da conta.` }; }
+  });
