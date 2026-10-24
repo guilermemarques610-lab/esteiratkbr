@@ -3,7 +3,7 @@
 - [x] Auditar navegação, mídia, acessibilidade e desempenho em celular; sete compras até checkout, endereço e telas 320/390/809/1280 conferidos; marca comprimida e quantidade sem corte
 - [x] Conferir preços, onze variantes, quantidades e três fretes; 35 testes passaram; emissão real testada sem retorno de QR — pendência registrada abaixo
 - [ ] Comparar checkout da referência — vitrine recuperada, mas fluxo interativo de checkout não pôde ser acessado; comparação exata depende desse acesso
-- [ ] Integrar novo método de pagamento — aguardando documentação e credenciais da nova API
+- [ ] Integrar IronPay se ainda não existir e permitir selecionar Speed Pag ou IronPay no admin — documentação recebida; credenciais ainda não fornecidas
 
 - [x] Conferir vendidos e avaliações dos sete produtos com a referência e corrigir divergências comprovadas; métricas verificadas por produto
 - [x] Testar galerias (58 fotos), onze variantes, expansão/recolhimento, compartilhamento, navegação, carrinho e checkout com endereço; corrigir controles sem ação e seleção do carrinho
