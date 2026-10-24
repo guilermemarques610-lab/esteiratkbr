@@ -3,8 +3,8 @@ import { validatePaymentItems, resolveShipping, paymentAmountMatches } from "./p
 
 /**
  * Cobrança Pix da loja.
- * Se houver uma API da SpeedPag ativa no painel, o Pix é real (copia e cola do banco).
- * Sem API cadastrada, o pedido é registrado normalmente em modo demonstrativo.
+ * Usa a plataforma selecionada no painel para gerar Pix real.
+ * Sem plataforma ativa, retorna indisponibilidade sem criar pedido demonstrativo.
  *
  * Segurança: preços e frete NUNCA vêm do navegador — o servidor recalcula tudo
  * a partir do catálogo (src/data/products.ts) e rejeita itens desconhecidos.
@@ -92,7 +92,7 @@ export const criarCobrancaPix = createServerFn({ method: "POST" })
     if (error || !created) throw new Error("Não foi possível registrar o pedido.");
     const id = created.id;
 
-    const site = process.env['PUBLIC_SITE_URL'] ?? "";
+    const site = process.env['PUBLIC_SITE_URL'] || "https://larachadinhos.lovable.app";
     try {
       const charge = await gateway.create({
         amount: data.amount,

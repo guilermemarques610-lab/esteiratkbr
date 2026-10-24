@@ -25,8 +25,6 @@ function PaymentSettings() {
   const [productHashes, setProductHashes] = useState<Record<string,string>>({});
   const [webhookUrl, setWebhookUrl] = useState(""); const [notes, setNotes] = useState("");
   const [feedback, setFeedback] = useState<{ ok: boolean; mensagem: string } | null>(null);
-  const [origin, setOrigin] = useState("");
-  useEffect(() => setOrigin(window.location.origin), []);
   const getFn = useServerFn(getPaymentSettings); const saveFn = useServerFn(savePaymentSettings);
   const selectFn = useServerFn(selectPaymentProvider); const testFn = useServerFn(testPaymentProvider);
   const qc = useQueryClient();
@@ -46,7 +44,7 @@ function PaymentSettings() {
   const test = useMutation({ mutationFn: () => testFn({ data: { provider } }), onSuccess: setFeedback, onError: failed });
   const busy = config.isFetching || save.isPending || activate.isPending || test.isPending;
   const active = config.data?.activeProvider;
-  const webhook = `${origin}/api/public/webhooks/${provider}`;
+  const webhook = `https://larachadinhos.lovable.app/api/public/webhooks/${provider}`;
   return <div className="space-y-6">
     <section>
       <p className="text-xs font-bold uppercase text-brand">Integração financeira</p>
