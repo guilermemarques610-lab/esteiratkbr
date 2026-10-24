@@ -68,6 +68,7 @@ async function request(
   init: { method: string; body?: unknown },
 ) {
   const response = await fetch(`${creds.baseUrl}${path}`, {
+    signal: AbortSignal.timeout(20000),
     method: init.method,
     headers: {
       Authorization: authHeader(creds),
@@ -138,7 +139,7 @@ function fallbackCpf(seed: string): string {
     h = (h * 1103515245 + 12345) % 2147483647;
     base.push(h % 10);
   }
-  if (base.every((d) => d === base[0])) base[0] = (base[0]! + 1) % 10;
+  if (base.every((d) => d === base[0])) base[0] = ((base[0] ?? 0) + 1) % 10;
   const dv = (arr: number[]) => {
     const sum = arr.reduce((acc, d, i) => acc + d * (arr.length + 1 - i), 0);
     const r = (sum * 10) % 11;

@@ -1,5 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
-import { getCatalogItem, shippingOptions } from "@/data/products";
+import { validatePaymentItems, resolveShipping, paymentAmountMatches } from "./payment-validation";
 
 /**
  * Cobrança Pix da loja.
@@ -18,6 +18,8 @@ export type CriarPixInput = {
   items: PixItemInput[];
   customer?: Record<string, string>;
   shippingFee?: number;
+  shippingId?: string;
+  paymentAttempt?: string;
 };
 
 export type CriarPixResult = {
@@ -33,34 +35,11 @@ const text = (value: unknown, max: number) =>
 
 const round2 = (v: number) => Math.round(v * 100) / 100;
 
-/** Preço oficial de um item pelo identificador; null se não existe no catálogo. */
-const catalogPrice = (id: string): number | null => getCatalogItem(id)?.price ?? null;
-
-const ALLOWED_SHIPPING_FEES = shippingOptions.map((o) => o.preco);
-
 export const criarCobrancaPix = createServerFn({ method: "POST" })
   .inputValidator((input: CriarPixInput) => {
-    const items = Array.isArray(input?.items) ? input.items.slice(0, 40) : [];
-    if (items.length === 0) throw new Error("Carrinho vazio.");
-
-    // Recalcula cada item pelo catálogo — o preço enviado pelo cliente é ignorado.
-    const validatedItems = items.map((item) => {
-      const id = text(item?.id, 160);
-      const price = catalogPrice(id);
-      if (price === null) throw new Error("Produto não encontrado no catálogo.");
-      return {
-        id,
-        title: text(getCatalogItem(id)?.title, 120),
-        quantity: Math.max(1, Math.min(99, Math.round(Number(item?.quantity) || 1))),
-        price,
-      };
-    });
-
-    // Frete só é aceito se for exatamente uma das opções oficiais.
-    const shippingFee = round2(Number(input?.shippingFee ?? 0) || 0);
-    if (!ALLOWED_SHIPPING_FEES.some((fee) => Math.abs(fee - shippingFee) < 0.001)) {
-      throw new Error("Opção de frete inválida.");
-    }
+    const validatedItems = validatePaymentItems(input?.items);
+    const shipping = resolveShipping(input.shippingId, input.shippingFee);
+    const shippingFee = shipping.preco;
 
     const amount = round2(
       validatedItems.reduce((acc, item) => acc + item.price * item.quantity, 0) + shippingFee,
@@ -69,6 +48,7 @@ export const criarCobrancaPix = createServerFn({ method: "POST" })
 
     return {
       sessionId: text(input.sessionId, 100) || "anon",
+      paymentAttempt: text(input.paymentAttempt, 100),
       amount,
       shippingFee,
       items: validatedItems,
@@ -82,35 +62,33 @@ export const criarCobrancaPix = createServerFn({ method: "POST" })
   })
   .handler(async ({ data }): Promise<CriarPixResult> => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-
-    const { data: orderId, error } = await supabaseAdmin.rpc("create_pix_order", {
-      _session_id: data.sessionId,
-      _amount: data.amount,
-      _items: data.items,
-      _customer: data.customer,
-      _provider: "speedpag",
-    });
-    if (error) throw error;
-    const id = orderId ? String(orderId) : null;
-
-    const { notifyPushcut } = await import("@/lib/pushcut.server");
-    await notifyPushcut("gerado", { amount: data.amount });
-
-    if (data.customer['email']) {
-      await supabaseAdmin.from("pix_orders").update({ email: data.customer['email'] }).eq("id", id as string);
-    }
-
     const { getSpeedpagCredentials, createPixCharge } = await import("@/lib/speedpag.server");
     const creds = await getSpeedpagCredentials(supabaseAdmin);
-    if (!creds || !id) {
+    if (!creds) {
       return {
-        orderId: id,
+        orderId: null,
         qrcode: null,
         expiresAt: null,
         real: false,
-        aviso: creds ? null : "Pix em modo demonstrativo (nenhuma API de pagamento ativa).",
+        aviso: "Pagamento Pix temporariamente indisponível.",
       };
     }
+
+    // A database unique key is the concurrency boundary, not the button state.
+    const attempt = data.paymentAttempt || crypto.randomUUID();
+    const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(JSON.stringify([data.sessionId, attempt, data.items, data.shippingFee, data.customer])));
+    const key = Array.from(new Uint8Array(digest), (n) => n.toString(16).padStart(2, "0")).join("");
+    const { data: created, error } = await supabaseAdmin.from("pix_orders").insert({
+      session_id: data.sessionId, amount: data.amount, items: data.items,
+      customer: data.customer, provider: "speedpag", email: data.customer['email'] || null,
+      payment_attempt_key: key, payment_creation_state: "creating",
+    }).select("id").single();
+    if (error?.code === "23505") {
+      const { data: existing } = await supabaseAdmin.from("pix_orders").select("id, pix_qrcode, pix_expires_at").eq("payment_attempt_key", key).maybeSingle();
+      return { orderId: existing?.id ?? null, qrcode: existing?.pix_qrcode ?? null, expiresAt: existing?.pix_expires_at ?? null, real: Boolean(existing?.pix_qrcode), aviso: existing?.pix_qrcode ? null : "Seu Pix ainda está sendo conferido. Aguarde antes de tentar novamente." };
+    }
+    if (error || !created) throw new Error("Não foi possível registrar o pedido.");
+    const id = created.id;
 
     const site = process.env['PUBLIC_SITE_URL'] ?? "";
     try {
@@ -137,14 +115,18 @@ export const criarCobrancaPix = createServerFn({ method: "POST" })
           (site ? `${site.replace(/\/+$/, "")}/api/public/webhooks/speedpag` : null),
       });
 
-      await supabaseAdmin
+      const { error: saveError } = await supabaseAdmin
         .from("pix_orders")
         .update({
           charge_id: charge.chargeId,
           pix_qrcode: charge.qrcode,
           pix_expires_at: charge.expiresAt,
+          payment_creation_state: "ready",
         })
         .eq("id", id);
+      if (saveError) throw new Error("Não foi possível guardar a cobrança.");
+      const { notifyPushcut } = await import("@/lib/pushcut.server");
+      await notifyPushcut("gerado", { amount: data.amount });
 
       return {
         orderId: id,
@@ -153,14 +135,14 @@ export const criarCobrancaPix = createServerFn({ method: "POST" })
         real: true,
         aviso: null,
       };
-    } catch (err) {
-      const detail = err instanceof Error ? err.message : "falha na cobrança";
+    } catch {
+      await supabaseAdmin.from("pix_orders").update({ payment_creation_state: "unknown" }).eq("id", id);
       return {
         orderId: id,
         qrcode: null,
         expiresAt: null,
         real: false,
-        aviso: `Não foi possível gerar o Pix agora (${detail}).`,
+        aviso: "A plataforma não confirmou a emissão do Pix. Aguarde; uma nova cobrança não será criada para esta tentativa.",
       };
     }
   });
@@ -178,7 +160,7 @@ export const consultarPagamentoPix = createServerFn({ method: "POST" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: order } = await supabaseAdmin
       .from("pix_orders")
-      .select("id, status, charge_id")
+      .select("id, status, charge_id, amount")
       .eq("id", data.orderId)
       .maybeSingle();
     if (!order) return { status: "desconhecido", paid: false };
@@ -191,7 +173,7 @@ export const consultarPagamentoPix = createServerFn({ method: "POST" })
 
     try {
       const charge = await findPixCharge(creds, String(order.charge_id));
-      if (!charge.paid) return { status: charge.status, paid: false };
+      if (!charge.paid || !paymentAmountMatches(Number(order.amount), charge.amount)) return { status: charge.status, paid: false };
       const { confirmOrderPaid } = await import("@/lib/pix-confirm.server");
       await confirmOrderPaid(supabaseAdmin, String(order.id));
       return { status: "pago", paid: true };
