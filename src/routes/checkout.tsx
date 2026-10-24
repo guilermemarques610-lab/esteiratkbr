@@ -830,8 +830,8 @@ function CheckoutPage() {
                             Devolução gratuita
                           </span>
                         </div>
-                        <div className="mt-2 flex items-center justify-between">
-                          <div className="flex items-center gap-1">
+                        <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+                          <div className="flex flex-wrap items-center gap-1">
                             <span className="text-base font-extrabold text-brand">
                               {currency(item.price)}
                             </span>
@@ -846,7 +846,7 @@ function CheckoutPage() {
                               </>
                             )}
                           </div>
-                          <div className="flex items-center overflow-hidden rounded-full border border-border">
+                          <div className="flex shrink-0 items-center overflow-hidden rounded-full border border-border">
                             <button
                               aria-label="Diminuir"
                               onClick={() => setQuantity(item.id, item.quantity - 1)}
@@ -1141,6 +1141,10 @@ function CheckoutPage() {
               Ver todos os métodos ›
             </button>
           </section>
+
+          {pixAviso && (
+            <p role="alert" className="mx-4 my-3 border-l-2 border-destructive bg-brand-soft p-3 text-sm text-destructive">{pixAviso}</p>
+          )}
 
           {/* TERMOS */}
           <p className="px-8 py-5 text-center text-[11px] leading-relaxed text-muted-foreground">
@@ -1475,7 +1479,7 @@ function CheckoutPage() {
       {/* TOAST */}
       {infoOpen && <StoreInfoDialog title={infoOpen} onClose={() => setInfoOpen(null)} />}
       {toast && (
-        <div className="fixed left-1/2 top-1/2 z-[9999] inline-flex min-w-[240px] max-w-[90vw] -translate-x-1/2 -translate-y-1/2 items-center gap-3 rounded-[14px] bg-toast px-5 py-4 text-toast-foreground shadow-lg">
+        <div role="status" className="fixed left-1/2 top-1/2 z-[9999] inline-flex min-w-[240px] max-w-[90vw] -translate-x-1/2 -translate-y-1/2 items-center gap-3 rounded-[14px] bg-toast px-5 py-4 text-toast-foreground shadow-lg">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
             <circle cx="12" cy="12" r="10" />
             <path d="M8 12l3 3 5-5" />

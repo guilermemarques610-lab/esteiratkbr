@@ -62,7 +62,7 @@ export const criarCobrancaPix = createServerFn({ method: "POST" })
   })
   .handler(async ({ data }): Promise<CriarPixResult> => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { getSpeedpagCredentials, createPixCharge } = await import("@/lib/speedpag.server");
+    const { getSpeedpagCredentials, createPixCharge, SpeedpagRequestError } = await import("@/lib/speedpag.server");
     const creds = await getSpeedpagCredentials(supabaseAdmin);
     if (!creds) {
       return {
@@ -135,14 +135,16 @@ export const criarCobrancaPix = createServerFn({ method: "POST" })
         real: true,
         aviso: null,
       };
-    } catch {
-      await supabaseAdmin.from("pix_orders").update({ payment_creation_state: "unknown" }).eq("id", id);
+    } catch (error) {
+      const rejected = error instanceof SpeedpagRequestError && error.status >= 400 && error.status < 500;
+      console.warn("Pix creation failed", error instanceof SpeedpagRequestError ? { status: error.status } : { category: "timeout_or_invalid_response" });
+      await supabaseAdmin.from("pix_orders").update({ payment_creation_state: rejected ? "rejected" : "unknown" }).eq("id", id);
       return {
         orderId: id,
         qrcode: null,
         expiresAt: null,
         real: false,
-        aviso: "A plataforma não confirmou a emissão do Pix. Aguarde; uma nova cobrança não será criada para esta tentativa.",
+        aviso: rejected ? "A plataforma recusou a emissão do Pix. Nenhum código de pagamento foi gerado. Entre em contato com a loja." : "A plataforma não confirmou a emissão do Pix. Aguarde; uma nova cobrança não será criada para esta tentativa.",
       };
     }
   });

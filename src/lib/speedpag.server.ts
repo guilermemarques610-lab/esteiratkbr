@@ -11,6 +11,12 @@
 
 const DEFAULT_BASE = "https://api.speedpag.com.br/v1";
 
+export class SpeedpagRequestError extends Error {
+  constructor(public readonly status: number) {
+    super(`Speed Pag HTTP ${status}`);
+  }
+}
+
 export type SpeedpagCredentials = {
   id: string;
   name: string;
@@ -90,7 +96,7 @@ async function request(
       payload?.error ??
       (Array.isArray(payload?.errors) ? payload.errors.join(", ") : null) ??
       `SpeedPag respondeu ${response.status}`;
-    throw new Error(String(message));
+    throw new SpeedpagRequestError(response.status);
   }
   return payload;
 }
