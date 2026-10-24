@@ -1,5 +1,7 @@
 # Roadmap
 
+- [ ] Retestar IronPay, valores/variações/fretes e entregar exportação com mídias reais — Pix real exige identidade legítima de teste; instalação Hostinger depende do suporte a aplicações com servidor, não somente public_html
+
 - [x] Adicionar Mais desta loja e Você também pode gostar nas sete páginas; comparar formato da referência; testar opções, quatro produtos no carrinho, persistência e checkout com totais R$300,56/R$318,06/R$326,06 nos três fretes; 35 testes passaram, sem gerar cobrança. Adição interativa no carrinho da referência não respondeu, impedindo comparação exata dessa ação.
 - [x] Cadastrar token IronPay protegido, aprovar conexão inicial, identificar links como taxas alheias ao catálogo e criar/mapear sete produtos físicos com preços e links corretos
 - [ ] Validar emissão real IronPay com identidade legítima de teste — consultas passaram a retornar HTTP 429; não gerar cobranças com CPF inventado nem ativar sem emissão conferida
