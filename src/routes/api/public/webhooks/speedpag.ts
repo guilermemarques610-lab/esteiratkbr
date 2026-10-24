@@ -27,13 +27,14 @@ export const Route = createFileRoute("/api/public/webhooks/speedpag")({
         const { data: order } = await supabaseAdmin
           .from("pix_orders")
           .select("id, status, amount")
+          .eq("provider", "speedpag")
           .eq("charge_id", String(chargeId))
           .maybeSingle();
         if (!order) return new Response("ok");
         if (order.status === "pago") return new Response("ok");
 
         const { getSpeedpagCredentials, findPixCharge } = await import("@/lib/speedpag.server");
-        const creds = await getSpeedpagCredentials(supabaseAdmin);
+        const creds = await getSpeedpagCredentials(supabaseAdmin, { onlyEnabled: false });
         if (!creds) return new Response("ok");
 
         try {

@@ -50,7 +50,7 @@ function AdminLayout() {
   const tabs = [
     { to: "/admin", label: "Visão geral", icon: Gauge },
     { to: "/admin/pagamentos", label: "Checkout e Pix", icon: CreditCard },
-    { to: "/admin/api", label: "Speed Pag", icon: Zap },
+    { to: "/admin/api", label: "API de pagamentos", icon: Zap },
     { to: "/admin/emails", label: "E-mails e rastreio", icon: Mail },
   ] as const;
 

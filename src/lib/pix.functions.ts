@@ -62,9 +62,9 @@ export const criarCobrancaPix = createServerFn({ method: "POST" })
   })
   .handler(async ({ data }): Promise<CriarPixResult> => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { getSpeedpagCredentials, createPixCharge, SpeedpagRequestError } = await import("@/lib/speedpag.server");
-    const creds = await getSpeedpagCredentials(supabaseAdmin);
-    if (!creds) {
+    const { getPaymentGateway, paymentFailureStatus } = await import("@/lib/payment-gateway.server");
+    const gateway = await getPaymentGateway(supabaseAdmin);
+    if (!gateway) {
       return {
         orderId: null,
         qrcode: null,
@@ -74,13 +74,15 @@ export const criarCobrancaPix = createServerFn({ method: "POST" })
       };
     }
 
+    try { gateway.validate({ amount: data.amount, items: data.items, customer: data.customer }); }
+    catch (error) { return { orderId: null, qrcode: null, expiresAt: null, real: false, aviso: error instanceof Error ? error.message : "Confira os dados de pagamento." }; }
     // A database unique key is the concurrency boundary, not the button state.
     const attempt = data.paymentAttempt || crypto.randomUUID();
     const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(JSON.stringify([data.sessionId, attempt, data.items, data.shippingFee, data.customer])));
     const key = Array.from(new Uint8Array(digest), (n) => n.toString(16).padStart(2, "0")).join("");
     const { data: created, error } = await supabaseAdmin.from("pix_orders").insert({
       session_id: data.sessionId, amount: data.amount, items: data.items,
-      customer: data.customer, provider: "speedpag", email: data.customer['email'] || null,
+      customer: data.customer, provider: gateway.provider, email: data.customer['email'] || null,
       payment_attempt_key: key, payment_creation_state: "creating",
     }).select("id").single();
     if (error?.code === "23505") {
@@ -92,7 +94,7 @@ export const criarCobrancaPix = createServerFn({ method: "POST" })
 
     const site = process.env['PUBLIC_SITE_URL'] ?? "";
     try {
-      const charge = await createPixCharge(creds, {
+      const charge = await gateway.create({
         amount: data.amount,
         items: data.items,
         shippingFee: data.shippingFee,
@@ -111,8 +113,8 @@ export const criarCobrancaPix = createServerFn({ method: "POST" })
         },
         externalRef: id,
         postbackUrl:
-          creds.webhookUrl ??
-          (site ? `${site.replace(/\/+$/, "")}/api/public/webhooks/speedpag` : null),
+          gateway.webhookUrl ??
+          (site ? `${site.replace(/\/+$/, "")}/api/public/webhooks/${gateway.provider}` : null),
       });
 
       const { error: saveError } = await supabaseAdmin
@@ -136,8 +138,9 @@ export const criarCobrancaPix = createServerFn({ method: "POST" })
         aviso: null,
       };
     } catch (error) {
-      const rejected = error instanceof SpeedpagRequestError && error.status >= 400 && error.status < 500;
-      console.warn("Pix creation failed", error instanceof SpeedpagRequestError ? { status: error.status } : { category: "timeout_or_invalid_response" });
+      const status = paymentFailureStatus(error);
+      const rejected = status !== null && status >= 400 && status < 500;
+      console.warn("Pix creation failed", { provider: gateway.provider, status, category: "provider_failure" });
       await supabaseAdmin.from("pix_orders").update({ payment_creation_state: rejected ? "rejected" : "unknown" }).eq("id", id);
       return {
         orderId: id,
@@ -162,19 +165,19 @@ export const consultarPagamentoPix = createServerFn({ method: "POST" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: order } = await supabaseAdmin
       .from("pix_orders")
-      .select("id, status, charge_id, amount")
+      .select("id, status, charge_id, amount, provider")
       .eq("id", data.orderId)
       .maybeSingle();
     if (!order) return { status: "desconhecido", paid: false };
     if (order.status === "pago") return { status: "pago", paid: true };
     if (!order.charge_id) return { status: order.status, paid: false };
 
-    const { getSpeedpagCredentials, findPixCharge } = await import("@/lib/speedpag.server");
-    const creds = await getSpeedpagCredentials(supabaseAdmin);
-    if (!creds) return { status: order.status, paid: false };
+    const { getPaymentGateway } = await import("@/lib/payment-gateway.server");
+    const gateway = await getPaymentGateway(supabaseAdmin, order.provider);
+    if (!gateway) return { status: order.status, paid: false };
 
     try {
-      const charge = await findPixCharge(creds, String(order.charge_id));
+      const charge = await gateway.find(String(order.charge_id));
       if (!charge.paid || !paymentAmountMatches(Number(order.amount), charge.amount)) return { status: charge.status, paid: false };
       const { confirmOrderPaid } = await import("@/lib/pix-confirm.server");
       await confirmOrderPaid(supabaseAdmin, String(order.id));
