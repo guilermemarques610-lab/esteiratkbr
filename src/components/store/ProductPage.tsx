@@ -1370,7 +1370,7 @@ export function ProductPage({ product = defaultProduct, chooseOptions = false }:
 function RecommendationCard({ item, onChoose }: { item: StoreProduct; onChoose: () => void }) {
   return (
     <article className="overflow-hidden rounded-lg border border-border">
-      <Link to="/produto" search={(prev) => ({ ...prev, id: item.id })} className="grid aspect-square place-items-center bg-muted/60 p-2">
+      <Link to="/produto" search={(prev) => ({ ...prev, id: item.id, add: undefined })} className="grid aspect-square place-items-center bg-muted/60 p-2">
         <img
           src={item.image}
           alt={item.title}
@@ -1384,7 +1384,7 @@ function RecommendationCard({ item, onChoose }: { item: StoreProduct; onChoose: 
         <div className="flex gap-1">
           <OfficialTags />
         </div>
-        <Link to="/produto" search={(prev) => ({ ...prev, id: item.id })} className="mt-1 line-clamp-2 text-[12px] font-semibold leading-snug">{item.title}</Link>
+        <Link to="/produto" search={(prev) => ({ ...prev, id: item.id, add: undefined })} className="mt-1 line-clamp-2 text-[12px] font-semibold leading-snug">{item.title}</Link>
         <span className="mt-1 inline-flex items-center gap-1 rounded bg-brand-soft px-1.5 py-0.5 text-[10px] font-bold text-brand">
           <Ticket className="h-2.5 w-2.5" />
           {item.offLabel}
