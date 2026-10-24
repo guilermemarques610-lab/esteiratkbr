@@ -30,7 +30,7 @@ describe("payment provider switching", () => {
     assert.equal(products.length, 7);
     assert.equal(products.reduce((n, p) => n + p.variations.length, 0), 11);
     for (const p of products) for (let variant = 0; variant < p.variations.length; variant++) {
-      for (const quantity of [1, 2, 3]) for (const shipping of shippingOptions) {
+      for (const quantity of Array.from({ length: 99 }, (_, i) => i + 1)) for (const shipping of shippingOptions) {
         const items = validatePaymentItems([{ id: `${p.id}-${variant}`, quantity }]);
         const amount = p.price * quantity + shipping.preco;
         const body = ironpayPayload({ amount, items, customer: { nome: "Teste local", email: "local@example.com", cpf: "12345678901", telefone: "11987654321" } },
@@ -45,5 +45,18 @@ describe("payment provider switching", () => {
     assert.deepEqual(ironpayStatus({ data: { status: "paid", amount_total: 8980 } }), { status: "paid", paid: true, amount: 89.8 });
     assert.equal(ironpayStatus({ payment_status: "pending", amount: 8980 }).paid, false);
     assert.equal(ironpayStatus({ status: "approved", amount: 8980 }).paid, false);
+  });
+  it("keeps four mapped cart items and charges each shipping option only once", () => {
+    const ids = ["ref-20455", "ref-20449", "ref-20454", "ref-20452"];
+    const items = validatePaymentItems(ids.map(id => ({ id: `${id}-0`, quantity: 1 })));
+    const mappings = { offers: Object.fromEntries(ids.map(id => [id, `offer-${id}`])), products: Object.fromEntries(ids.map(id => [id, `product-${id}`])) };
+    for (const shipping of shippingOptions) {
+      const body = ironpayPayload({ amount: 300.56 + shipping.preco, items, customer: { nome: "Teste local", email: "local@example.com", cpf: "12345678901", telefone: "11987654321" } }, mappings);
+      assert.equal(body.cart.length, 4);
+      assert.equal(body.offer_hash, "offer-ref-20455");
+      assert.equal(body.cart.reduce((total, item) => total + item.price * item.quantity, 0), 30056);
+      assert.equal(body.amount, 30056 + Math.round(shipping.preco * 100));
+      assert.deepEqual(body.cart.map(item => item.product_hash), ids.map(id => `product-${id}`));
+    }
   });
 });
