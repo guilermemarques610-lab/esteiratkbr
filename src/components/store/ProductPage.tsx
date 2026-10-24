@@ -542,6 +542,7 @@ export function ProductPage({ product = defaultProduct }: { product?: Product })
         >
           <h2 className="text-base font-bold">Avaliações dos clientes ({product.reviewsTotal})</h2>
           {product.reviewsOrigin && <p className="mt-1 text-xs text-muted-foreground">{product.reviewsOrigin}</p>}
+          {product.reviewsOrigin && <p className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground"><Camera className="size-3.5" /> {product.reviewsWithMedia} avaliações com fotos nesta amostra</p>}
           <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
             <span className="text-xl font-bold">
               {product.reviewsAverage.toFixed(1)}
@@ -646,7 +647,7 @@ export function ProductPage({ product = defaultProduct }: { product?: Product })
               className="mt-4 w-full rounded-full border border-border py-2 text-[13px] font-semibold"
               onClick={() => setReviewsExpanded((value) => !value)}
             >
-              {reviewsExpanded ? "Ver menos avaliações" : `Ver todas as ${product.reviewsTotal} avaliações`}
+              {reviewsExpanded ? "Ver menos avaliações" : `Ver todas as ${product.reviews.length} avaliações com imagens e vídeos`}
             </button>
           )}
         </section>}
