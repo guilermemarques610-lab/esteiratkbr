@@ -29,3 +29,4 @@
 - Select payment providers through an admin-authorized atomic RPC; reconcile existing orders with their recorded provider even after switching the active platform.
 - Keep provider adapters server-only, validate IronPay offer/product mappings before charging, and never invent required customer identity or expose token-bearing URLs.
 - Give admin data short query freshness windows, preserving live polling and mutation invalidation, to reuse recent reads during navigation without weakening authorization.
+- IronPay may use its protected project token when no account-row credential exists; resolve it only inside server handlers and never send it to the browser.
