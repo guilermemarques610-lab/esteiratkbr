@@ -75,7 +75,7 @@ function useCountdown(seconds: number) {
   return `00:${mm}:${ss}`;
 }
 
-export function ProductPage({ product = defaultProduct }: { product?: Product }) {
+export function ProductPage({ product = defaultProduct, chooseOptions = false }: { product?: Product; chooseOptions?: boolean }) {
   const { moreFromStore, recommendations } = getStoreSuggestions(product.id);
   const TABS = ["Visão geral", ...(product.creatorVideos.length ? ["Conteúdo de criadores"] : []), ...(product.reviews.length ? ["Opiniões"] : []), "Descrição"];
   const hasMainVideo = product.id === defaultProduct.id;
@@ -83,7 +83,7 @@ export function ProductPage({ product = defaultProduct }: { product?: Product })
   const [cartOpen, setCartOpen] = useState(false);
   const [protectionOpen, setProtectionOpen] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
-  const [sheetOpen, setSheetOpen] = useState(false);
+  const [sheetOpen, setSheetOpen] = useState(chooseOptions);
   const [sheetQty, setSheetQty] = useState(1);
   const [sheetMode, setSheetMode] = useState<"cart" | "buy">("cart");
   const [variation, setVariation] = useState(0);
