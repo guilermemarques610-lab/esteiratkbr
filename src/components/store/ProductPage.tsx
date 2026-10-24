@@ -689,9 +689,13 @@ export function ProductPage({ product = defaultProduct }: { product?: Product })
           </div>}
 
           {/* Store card */}
-          <div className="mt-3 border-y border-border py-3">
-            <div className="flex items-center gap-3.5">
-              <StoreLogo />
+          <div className="mt-3 overflow-hidden rounded-[20px] bg-card shadow-sm">
+            <Button variant="ghost" onClick={() => setProtectionOpen(true)} className="store-header-background flex h-auto w-full justify-between gap-2 rounded-none px-3 py-2 text-store-header-foreground hover:opacity-90">
+              <span className="flex shrink-0 items-center gap-1 text-sm font-bold"><ShoppingBag className="size-4" /> Oficial</span>
+              <span className="flex items-center text-right text-[11px] font-medium">Devoluções gratuitas · Frete grátis<ChevronRight className="size-3 shrink-0" /></span>
+            </Button>
+            <div className="flex items-center gap-3 px-3 py-4">
+              <StoreLogo className="size-14" />
               <div className="min-w-0 flex-1">
                 <p className="truncate text-base font-bold leading-tight">{product.store.name}</p>
                 <p className="mt-[3px] flex items-center gap-1.5 text-xs text-muted-foreground">
@@ -699,10 +703,15 @@ export function ProductPage({ product = defaultProduct }: { product?: Product })
                   {product.store.soldCount ? `${product.store.soldCount} vendido(s)` : "Loja"}
                 </p>
               </div>
-              <button onClick={() => void navigate({ to: "/", search: (prev) => prev })} className="shrink-0 whitespace-nowrap rounded-full bg-brand px-[22px] py-2 text-sm font-semibold text-brand-foreground">
+              <Button onClick={() => void navigate({ to: "/", search: (prev) => prev })} className="h-10 shrink-0 whitespace-nowrap rounded-full bg-brand px-5 text-sm font-bold text-brand-foreground">
                 Visitar
-              </button>
+              </Button>
             </div>
+            {(product.store.responseRate || product.store.onTimeRate) && <div className="mx-3 flex flex-wrap gap-x-5 gap-y-1 border-t border-border py-3 text-xs text-muted-foreground">
+              {product.store.responseRate && <span><strong className="font-bold text-foreground">{product.store.responseRate}</strong> responde em 24h</span>}
+              {product.store.onTimeRate && <span><strong className="font-bold text-foreground">{product.store.onTimeRate}</strong> envios pontuais</span>}
+            </div>}
+            {product.reviewsOrigin && product.store.soldCount && <p className="px-3 pb-2 text-[10px] text-muted-foreground">Indicadores da loja de referência</p>}
           </div>
         </section>
 
