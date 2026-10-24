@@ -1,16 +1,18 @@
 # Roadmap
 
-- [ ] Retestar IronPay, valores/variações/fretes e entregar exportação com mídias reais — Pix real exige identidade legítima de teste; instalação Hostinger depende do suporte a aplicações com servidor, não somente public_html
+- [x] Retestar conexão IronPay e sete ofertas/preços; corrigir classificação digital para fisico com leitura posterior; 48 testes e 3.267 combinações locais aprovados; conferir sete produtos em 390/809/1280 px e carrinho com quatro itens/três fretes; preparar exportação de código com 704 mídias reais e instruções Hostinger
+- [ ] Gerar Pix IronPay visível e confirmar pagamento/evento TikTok — falta identidade legítima de teste; Speed Pag permanece ativa, nenhuma cobrança real criada neste turno
+- [ ] Instalar exportação na Hostinger — plano informado sem confirmação de suporte a Node/VPS; código não é instalável somente descompactando em public_html; configuração de servidor/backend e teste na hospedagem ainda necessários
 
 - [x] Adicionar Mais desta loja e Você também pode gostar nas sete páginas; comparar formato da referência; testar opções, quatro produtos no carrinho, persistência e checkout com totais R$300,56/R$318,06/R$326,06 nos três fretes; 35 testes passaram, sem gerar cobrança. Adição interativa no carrinho da referência não respondeu, impedindo comparação exata dessa ação.
 - [x] Cadastrar token IronPay protegido, aprovar conexão inicial, identificar links como taxas alheias ao catálogo e criar/mapear sete produtos físicos com preços e links corretos
-- [ ] Validar emissão real IronPay com identidade legítima de teste — consultas passaram a retornar HTTP 429; não gerar cobranças com CPF inventado nem ativar sem emissão conferida
+- [ ] Validar emissão real IronPay com identidade legítima de teste — HTTP 429 cessou e conexão aprovada; não gerar cobranças com CPF inventado nem ativar sem emissão conferida
 - [x] Mostrar Speed Pag e IronPay em Gateways com estados ativado/desativado; reutilizar leituras recentes, preservar ativação e conferir navegação autenticada sem erros
 - [x] Auditar navegação, mídia, acessibilidade e desempenho em celular; sete compras até checkout, endereço e telas 320/390/809/1280 conferidos; marca comprimida e quantidade sem corte
 - [x] Conferir preços, onze variantes, quantidades e três fretes; 35 testes passaram; emissão real testada sem retorno de QR — pendência registrada abaixo
 - [ ] Comparar checkout da referência — vitrine recuperada, mas fluxo interativo de checkout não pôde ser acessado; comparação exata depende desse acesso
 - [x] Adicionar IronPay (não existia), seletor Speed Pag/IronPay, ativação exclusiva, confirmação pela plataforma original e campos de ofertas; nove testes passaram e painel autenticado conferido
-- [ ] Validar emissão real IronPay — token e sete mapeamentos cadastrados; limite temporário HTTP 429 e falta de identidade legítima de teste; Speed Pag continua ativa
+- [ ] Validar emissão real IronPay — token e sete mapeamentos cadastrados e reconferidos; falta identidade legítima de teste; Speed Pag continua ativa
 
 - [x] Conferir vendidos e avaliações dos sete produtos com a referência e corrigir divergências comprovadas; métricas verificadas por produto
 - [x] Testar galerias (58 fotos), onze variantes, expansão/recolhimento, compartilhamento, navegação, carrinho e checkout com endereço; corrigir controles sem ação e seleção do carrinho
