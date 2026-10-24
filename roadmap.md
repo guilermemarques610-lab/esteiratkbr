@@ -1,5 +1,6 @@
 # Roadmap
 
+- [ ] Comparar e igualar Mais desta loja e Você também pode gostar; validar navegação entre produtos e carrinho com quatro itens até checkout
 - [x] Cadastrar token IronPay protegido, aprovar conexão inicial, identificar links como taxas alheias ao catálogo e criar/mapear sete produtos físicos com preços e links corretos
 - [ ] Validar emissão real IronPay com identidade legítima de teste — consultas passaram a retornar HTTP 429; não gerar cobranças com CPF inventado nem ativar sem emissão conferida
 - [x] Mostrar Speed Pag e IronPay em Gateways com estados ativado/desativado; reutilizar leituras recentes, preservar ativação e conferir navegação autenticada sem erros
