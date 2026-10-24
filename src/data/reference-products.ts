@@ -330,7 +330,7 @@ export const referenceProducts: Product[] = [
       }
     ],
     "creatorVideos": [],
-    "reviewsTotal": 207,
+    "reviewsTotal": 214,
     "reviewsAverage": 4.7,
     "reviewsWithMedia": "2",
     "reviewsBreakdown": [],
@@ -449,7 +449,7 @@ export const referenceProducts: Product[] = [
       }
     ],
     "creatorVideos": [],
-    "reviewsTotal": 207,
+    "reviewsTotal": 231,
     "reviewsAverage": 4.7,
     "reviewsWithMedia": "5",
     "reviewsBreakdown": [],
@@ -592,7 +592,7 @@ export const referenceProducts: Product[] = [
       }
     ],
     "creatorVideos": [],
-    "reviewsTotal": 207,
+    "reviewsTotal": 189,
     "reviewsAverage": 4.7,
     "reviewsWithMedia": "7",
     "reviewsBreakdown": [],
@@ -780,7 +780,7 @@ export const referenceProducts: Product[] = [
       }
     ],
     "creatorVideos": [],
-    "reviewsTotal": 207,
+    "reviewsTotal": 243,
     "reviewsAverage": 4.7,
     "reviewsWithMedia": "5",
     "reviewsBreakdown": [],
@@ -1066,7 +1066,7 @@ export const referenceProducts: Product[] = [
       }
     ],
     "creatorVideos": [],
-    "reviewsTotal": 207,
+    "reviewsTotal": 198,
     "reviewsAverage": 4.7,
     "reviewsWithMedia": "5",
     "reviewsBreakdown": [],
@@ -1211,7 +1211,7 @@ export const referenceProducts: Product[] = [
       }
     ],
     "creatorVideos": [],
-    "reviewsTotal": 207,
+    "reviewsTotal": 222,
     "reviewsAverage": 4.7,
     "reviewsWithMedia": "5",
     "reviewsBreakdown": [],

@@ -24,10 +24,11 @@ describe("catálogo completo da referência", () => {
       assert.equal(getProduct(id)?.reviewsWithMedia, String(reviews));
     });
   }
-  it("separa as 207 avaliações totais da referência da amostra importada com fotos", () => {
-    for (const product of products) {
-      assert.equal(product.reviewsTotal, 207);
-      assert.ok(product.reviewsTotal > product.reviews.length);
+  it("separa os totais variados de avaliações da amostra importada com fotos", () => {
+    const totals = [["ref-20449", 214], ["ref-20450", 189], ["ref-20451", 222], ["ref-20452", 207], ["ref-20453", 198], ["ref-20454", 243], ["ref-20455", 231]] as const;
+    for (const [id, total] of totals) {
+      assert.equal(getProduct(id)?.reviewsTotal, total);
+      assert.ok(total > (getProduct(id)?.reviews.length ?? 0));
     }
   });
   it("mantém a nota geral 4.7 exibida na seção de avaliações da referência", () => {
