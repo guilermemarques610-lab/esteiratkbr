@@ -99,6 +99,7 @@ export const criarCobrancaPix = createServerFn({ method: "POST" })
         items: data.items,
         shippingFee: data.shippingFee,
         customer: {
+          ...data.customer,
           nome: data.customer['nome'] ?? "",
           email: data.customer['email'] ?? "",
           telefone: data.customer['telefone'] ?? "",
