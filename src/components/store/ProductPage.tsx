@@ -354,7 +354,8 @@ export function ProductPage({ product = defaultProduct }: { product?: Product })
           {product.ratingCount > 0 && <p className="mt-1.5 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-muted-foreground">
             <Star className="h-3.5 w-3.5 fill-star text-star" />
             <span className="text-foreground">{product.rating.toFixed(1)}</span>
-            <span className="text-brand">({product.ratingCount})</span>
+            <span className="text-brand">({product.ratingCount}{product.reviewsOrigin ? " com fotos" : ""})</span>
+            {product.reviewsOrigin && <span>· {product.reviewsTotal} avaliações no total</span>}
             <span>{product.soldCount} vendidos</span>
             <span>{product.reviewsOrigin ? "Dados da loja de referência" : "Avaliações do produto. Lar Achadinhos"}</span>
           </p>}
