@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { Circle, Heart, Home, Moon, Square, Star, Triangle, ShieldCheck, Hand } from "lucide-react";
 import { logStoreEvent } from "@/lib/analytics";
 import { currency, product } from "@/data/products";
+import { StoreLogo } from "@/components/store/StoreLogo";
 
 export const Route = createFileRoute("/verificar")({
   head: () => ({
@@ -87,7 +88,8 @@ function Verificar() {
               {wrong ? "Quase! Toque na estrela destacada ⭐" : "Leva só 1 segundo • Abre a página oficial"}
             </p>
           </div>
-          <footer className="border-t border-border bg-secondary px-5 py-3">
+          <footer className="flex items-center justify-center gap-2 border-t border-border bg-secondary px-5 py-3">
+            <StoreLogo className="size-10" />
             <p className="text-center text-xs font-medium text-muted-foreground">Lar Achadinhos • Loja segura</p>
           </footer>
         </section>

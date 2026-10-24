@@ -11,12 +11,12 @@ import {
   LogOut,
   Mail,
   Menu,
-  Store,
   X,
   Zap,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
+import { StoreLogo } from "@/components/store/StoreLogo";
 
 export const Route = createFileRoute("/_authenticated/admin")({
   head: () => ({
@@ -73,9 +73,7 @@ function AdminLayout() {
       >
         <div className="flex h-20 items-center justify-between border-b border-border px-5">
           <div className={`flex min-w-0 items-center gap-3 ${collapsed ? "lg:justify-center" : ""}`}>
-            <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-brand text-brand-foreground">
-              <Store className="size-4" />
-            </span>
+            <StoreLogo className="size-9" />
             <div className={`min-w-0 ${collapsed ? "lg:hidden" : ""}`}>
               <p className="truncate font-display text-sm font-bold">Lar Achadinhos</p>
               <p className="text-[10px] uppercase text-muted-foreground">Central de operações</p>
