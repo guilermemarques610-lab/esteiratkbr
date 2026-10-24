@@ -1,5 +1,6 @@
 # Roadmap
 
+- [ ] Cadastrar token IronPay protegido, identificar links de ofertas, criar/mapear sete produtos e validar tickets/fretes e emissão
 - [x] Mostrar Speed Pag e IronPay em Gateways com estados ativado/desativado; reutilizar leituras recentes, preservar ativação e conferir navegação autenticada sem erros
 - [x] Auditar navegação, mídia, acessibilidade e desempenho em celular; sete compras até checkout, endereço e telas 320/390/809/1280 conferidos; marca comprimida e quantidade sem corte
 - [x] Conferir preços, onze variantes, quantidades e três fretes; 35 testes passaram; emissão real testada sem retorno de QR — pendência registrada abaixo

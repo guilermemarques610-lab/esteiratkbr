@@ -8,8 +8,9 @@ export async function getIronpayCredentials(client: AdminClient, onlyEnabled = t
   let query = client.from("payment_apis").select("secret_key,provider_config,webhook_url").eq("provider", "ironpay");
   if (onlyEnabled) query = query.eq("enabled", true);
   const { data } = await query.order("created_at", { ascending: false }).limit(1).maybeSingle();
-  if (!data?.secret_key) return null;
-  return { token: data.secret_key, mappings: data.provider_config as unknown as IronpayMappings, webhookUrl: data.webhook_url };
+  const token = data?.secret_key || process.env['IRONPAY_API_TOKEN'];
+  if (!token || (onlyEnabled && !data)) return null;
+  return { token, mappings: (data?.provider_config ?? { offers: {}, products: {} }) as unknown as IronpayMappings, webhookUrl: data?.webhook_url ?? null };
 }
 type Credentials = NonNullable<Awaited<ReturnType<typeof getIronpayCredentials>>>;
 async function request(creds: Credentials, path: string, body?: unknown) {
