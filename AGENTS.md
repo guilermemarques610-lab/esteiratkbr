@@ -15,7 +15,7 @@
 - Keep reference products in a typed catalog consumed by storefront, product search IDs, cart normalization and exact Pix SKU validation; legacy cooktop links remain available without appearing in the reference storefront.
 - Manufacturer videos may use an explicit embedded-video URL; render manufacturer attribution and hide unavailable product reviews instead of reusing unrelated social proof.
 - Keep reference-store review totals separate from product review counts so imported marketplace metrics never imply reviews collected by this storefront.
-- Record verification entry and continuation separately from product presence; use native links for the verification destination so opening does not depend on React click code.
+- Keep /verificar as a direct storefront alias for existing campaign links, using storefront presence tracking rather than verification events because there is no challenge to complete.
 - Scope visitor identities to the São Paulo reporting day, with an in-memory fallback for blocked storage; count active sessions by last_seen rather than first-ever creation.
 - Reuse StoreLogo for visual store branding across storefront, products, checkout, verification and admin; derive the favicon from the same uploaded asset so the shop has one consistent identity.
 - Reuse OfficialTags for product badges in storefront and product details so both display the same reference artwork.
