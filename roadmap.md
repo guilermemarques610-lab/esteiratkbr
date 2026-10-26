@@ -1,5 +1,7 @@
 # Roadmap
 
+- [ ] Direcionar verificação à esteira ref-20455, reproduzir/corrigir travamento da rolagem e enquadramento mobile, otimizar abertura e investigar novamente espera na emissão Pix; validar sem cobranças inventadas.
+
 - [x] Investigar lentidão: banco sem saturação; remover espera de tracking na compra e 500 ms no frete, reduzir prazo do CEP, vídeo sob demanda, notificação Pushcut fora do caminho crítico no host compatível, validação real de email/documento, carrinho com estado de leitura e endereço sem sobreposição. 51 testes aprovados; sete produtos até checkout em 390/1280 px sem erros JS; busca/ordenação e mensagens dos campos conferidas. Speed Pag ativa com dois Pix reais recentes salvos; webhook corrigido e destino conferido. Não foi emitida nova cobrança nesta revisão.
 
 - [x] Retestar conexão IronPay e sete ofertas/preços; corrigir classificação digital para fisico com leitura posterior; 48 testes e 3.267 combinações locais aprovados; conferir sete produtos em 390/809/1280 px e carrinho com quatro itens/três fretes; preparar exportação de código com 704 mídias reais e instruções Hostinger

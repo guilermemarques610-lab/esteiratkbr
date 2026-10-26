@@ -4,6 +4,7 @@ import { Circle, Heart, Home, Moon, Star, Triangle, Hand, ShoppingBag } from "lu
 import { logStoreEvent } from "@/lib/analytics";
 import { StoreLogo } from "@/components/store/StoreLogo";
 import { Button } from "@/components/ui/button";
+import { verificationDestination } from "@/lib/verification-destination";
 
 export const Route = createFileRoute("/verificar")({
   head: () => ({
@@ -21,7 +22,7 @@ export const Route = createFileRoute("/verificar")({
 });
 
 function Verificar() {
-  const destination = useRouterState({ select: (state) => `/${state.location.searchStr}${state.location.hash ? `#${state.location.hash}` : ""}` });
+  const destination = useRouterState({ select: (state) => verificationDestination(state.location.searchStr, state.location.hash) });
   const lastClick = useRef(0);
   const [wrong, setWrong] = useState(0);
   useEffect(() => { void logStoreEvent("VerificationView"); }, []);
@@ -49,7 +50,7 @@ function Verificar() {
             onClick={(event) => {
               if (Date.now() - lastClick.current < 700) { event.preventDefault(); return; }
               lastClick.current = Date.now();
-              event.currentTarget.href = `/${window.location.search}${window.location.hash}`;
+              event.currentTarget.href = verificationDestination(window.location.search, window.location.hash);
               void logStoreEvent("VerificationContinue");
             }} className="verify-target relative flex aspect-square items-center justify-center rounded-lg border-2 border-brand bg-brand-soft text-brand-soft-foreground ring-4 ring-brand/25 active:scale-95">
             <Star className="size-9 fill-current" /><Hand className="absolute -bottom-2 -right-2 size-6 rotate-[-20deg] fill-card text-foreground" />
