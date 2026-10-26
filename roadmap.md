@@ -1,5 +1,7 @@
 # Roadmap
 
+- [ ] Conferir novamente lentidão da verificação e emissão com IronPay selecionada pelo usuário; validar carrinho com vários produtos e três fretes, corrigir problemas comprovados sem emitir cobranças de teste com identidade inventada.
+
 - [x] Direcionar verificação à esteira ref-20455 preservando campanha e removendo abertura automática do sheet; corrigir locks concorrentes de rolagem, foco sem salto e galeria limitada à tela; preload da foto e leitura única de configuração Pix. 54 testes aprovados; estrela até checkout e arraste sobre a foto nos dois sentidos conferidos em 390 px; sete compras em 390/1280 px sem erros JS, checkout entre 1,38 e 1,88 s no ambiente local. Nenhuma nova cobrança Pix emitida; latência real do provedor permanece não validada.
 
 - [x] Investigar lentidão: banco sem saturação; remover espera de tracking na compra e 500 ms no frete, reduzir prazo do CEP, vídeo sob demanda, notificação Pushcut fora do caminho crítico no host compatível, validação real de email/documento, carrinho com estado de leitura e endereço sem sobreposição. 51 testes aprovados; sete produtos até checkout em 390/1280 px sem erros JS; busca/ordenação e mensagens dos campos conferidas. Speed Pag ativa com dois Pix reais recentes salvos; webhook corrigido e destino conferido. Não foi emitida nova cobrança nesta revisão.
