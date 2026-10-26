@@ -7,14 +7,14 @@ const speed = { id: "local", name: "local", baseUrl: "https://local.invalid", pu
 const input = { amount: 97.4, shippingFee: 17.5, items: [{ id: "ref-20455", title: "Local", price: 79.9, quantity: 1 }], customer: { email: "local@example.com", documento: "52998224725" } };
 const iron = { token: "local", webhookUrl: null, mappings: { offers: { "ref-20455": "local" }, products: { "ref-20455": "local" } } };
 
-it("Speed Pag accepts an optional document, all shipping cents and wrapped response dates", async () => {
+it("Speed Pag sends the payer document, all shipping cents and wrapped response dates", async () => {
   const original = globalThis.fetch;
   globalThis.fetch = async (_url, init) => {
     const body = JSON.parse(String(init?.body));
     assert.equal(body.amount, 9740);
     assert.equal(body.shipping.fee, 1750);
     assert.equal(body.items[0].unitPrice, 7990);
-    assert.equal("document" in body.customer, false);
+    assert.equal(body.customer.document.number, "52998224725");
     return Response.json({ data: { id: 123, status: "waiting_payment", pix: { qrcode: "local-pix", expirationDate: "2026-10-27T00:00:00Z" } } });
   };
   try {
@@ -56,11 +56,11 @@ it("IronPay exposes a redirect status without following it or repeating the char
   } finally { globalThis.fetch = original; }
 });
 
-it("IronPay returns its own Pix without changing the provided optional document", async () => {
+it("IronPay returns its own Pix with the payer document", async () => {
   const original = globalThis.fetch;
   globalThis.fetch = async (_url, init) => {
     const body = JSON.parse(String(init?.body));
-    assert.equal(body.customer.document, "");
+    assert.equal(body.customer.document, "52998224725");
     assert.equal(body.offer_hash, "local");
     assert.equal(body.amount, 9740);
     return Response.json({ data: { hash: "local-charge", pix: { pix_qr_code: "local-iron-pix" } } });
