@@ -1,3 +1,4 @@
+import { requirePaymentCustomer } from "./payment-customer";
 import { ironpayProductHash } from "./payment-providers";
 export type IronpayMappings = { offers: Record<string, string>; products: Record<string, string> };
 export type IronpayInput = {
@@ -10,9 +11,7 @@ export function ironpayPayload(input: IronpayInput, mappings: IronpayMappings) {
   const c = input.customer;
   const email = c['email'] ?? "";
   const document = (c['documento'] || c['cpf'] || "").replace(/\D/g, "");
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !/^\d{11}$|^\d{14}$/.test(document)) {
-    throw new Error("Para pagar pela IronPay, preencha e-mail e CPF no endereço de entrega.");
-  }
+  requirePaymentCustomer(c);
   return {
     amount: Math.round(input.amount * 100),
     offer_hash: ironpayProductHash(first.id, mappings.offers),

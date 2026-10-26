@@ -9,12 +9,13 @@ export async function notifyPushcut(kind: "gerado" | "pago", info: { amount: num
   const title = kind === "pago" ? "💰 Venda paga" : "🕒 Pix gerado";
   const text = brl(info.amount);
   try {
-    await fetch(url, {
+    const response = await fetch(url, {
       signal: AbortSignal.timeout(3000),
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ title, text }),
     });
+    if (!response.ok) console.warn("[pushcut] notification rejected", { status: response.status });
   } catch {
     console.error("[pushcut] notification unavailable");
   }

@@ -1,3 +1,4 @@
+import { requirePaymentCustomer } from "./payment-customer";
 /**
  * Integração com a API de pagamentos SpeedPag (Pix).
  * Docs: https://app.speedpag.com.br/docs/intro/first-steps
@@ -131,33 +132,13 @@ export type PixChargeResult = {
 const cents = (value: number) => Math.max(0, Math.round(Number(value) * 100));
 const digits = (value?: string) => (value ?? "").replace(/\D/g, "");
 
-/** CPF de contingência com dígitos válidos, usado quando o cliente não informa o documento. */
-function fallbackCpf(seed: string): string {
-  let h = 7;
-  for (const ch of seed || "pedido") h = (h * 31 + ch.charCodeAt(0)) % 1000000007;
-  const base: number[] = [];
-  for (let i = 0; i < 9; i++) {
-    h = (h * 1103515245 + 12345) % 2147483647;
-    base.push(h % 10);
-  }
-  if (base.every((d) => d === base[0])) base[0] = ((base[0] ?? 0) + 1) % 10;
-  const dv = (arr: number[]) => {
-    const sum = arr.reduce((acc, d, i) => acc + d * (arr.length + 1 - i), 0);
-    const r = (sum * 10) % 11;
-    return r === 10 ? 0 : r;
-  };
-  const d1 = dv(base);
-  const d2 = dv([...base, d1]);
-  return [...base, d1, d2].join("");
-}
-
-
 /** Cria uma cobrança Pix real na SpeedPag e devolve o copia e cola. */
 export async function createPixCharge(
   creds: SpeedpagCredentials,
   input: PixChargeInput,
 ): Promise<PixChargeResult> {
-  const doc = digits(input.customer.documento) || fallbackCpf(input.externalRef ?? input.customer.telefone ?? "");
+  requirePaymentCustomer({ email: input.customer.email ?? "", documento: input.customer.documento ?? "" });
+  const doc = digits(input.customer.documento);
   const items = input.items.map((item) => ({
     title: item.title.slice(0, 120),
     quantity: Math.max(1, Math.round(item.quantity)),
@@ -172,10 +153,10 @@ export async function createPixCharge(
     items,
     customer: {
       name: (input.customer.nome || "Cliente").slice(0, 120),
-      email: (input.customer.email || "cliente@example.com").slice(0, 160),
-      phone: digits(input.customer.telefone) || "11999999999",
+      email: (input.customer.email ?? "").trim().slice(0, 160),
+      phone: digits(input.customer.telefone),
       document: {
-        number: doc || "00000000000",
+        number: doc,
         type: doc.length > 11 ? "cnpj" : "cpf",
       },
     },

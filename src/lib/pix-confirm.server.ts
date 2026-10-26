@@ -26,8 +26,10 @@ export async function confirmOrderPaid(supabaseAdmin: AdminClient, orderId: stri
   if (!order) throw new Error("Pedido não encontrado.");
 
   if (!wasPaid) {
-    const { notifyPushcut } = await import("@/lib/pushcut.server");
-    await notifyPushcut("pago", { amount: Number(order.amount) });
+    const [{ notifyPushcut }, { finishNoncriticalTask }] = await Promise.all([
+      import("@/lib/pushcut.server"), import("@/lib/background-task.server"),
+    ]);
+    await finishNoncriticalTask(notifyPushcut("pago", { amount: Number(order.amount) }));
   }
 
   const { data: settings } = await supabaseAdmin

@@ -31,3 +31,8 @@
 - Give admin data short query freshness windows, preserving live polling and mutation invalidation, to reuse recent reads during navigation without weakening authorization.
 - IronPay may use its protected project token when no account-row credential exists; resolve it only inside server handlers and never send it to the browser.
 - Derive product suggestions from the storefront catalog so every suggestion opens a purchasable product with canonical prices and variants.
+
+- Validate real buyer email and document with the shared payment-customer checks in checkout and both Pix adapters; never synthesize payment identities.
+- Checkout navigation must not await tracking, and local shipping options must not simulate network loading.
+- Run noncritical payment notifications with the request lifetime extension when available, awaiting safely otherwise; saved Pix results must not fail because notification delivery failed.
+- Expose cart storage readiness and disable purchase actions until hydration so initial rendering cannot present an empty saved cart or an inert purchase button.

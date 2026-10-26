@@ -17,6 +17,7 @@ import tagLoja from "@/assets/tag-loja.png";
 import { Button } from "@/components/ui/button";
 import { StoreInfoDialog } from "@/components/store/StoreInfoDialog";
 import { StoreLogo } from "@/components/store/StoreLogo";
+import { paymentCustomerErrors } from "@/lib/payment-customer";
 import { useDialogFocus } from "@/lib/dialog-focus";
 
 export const Route = createFileRoute("/checkout")({
@@ -77,8 +78,7 @@ const DEFAULT_SHIPPING = "2";
 
 const CHECKOUT_OFFERS = orderBumps;
 
-/* Só o essencial para a entrega: e-mail e CPF são opcionais aqui
-   para não travar o pedido no primeiro contato. */
+/* Dados reais exigidos pela plataforma são validados antes da cobrança. */
 const REQUIRED_FIELDS: FieldId[] = [
   "nome",
   "telefone",
@@ -163,7 +163,7 @@ const FIELD_LABEL: Partial<Record<FieldId, string>> = {
 function validarCampo(id: FieldId, raw: string): string | null {
   const v = raw.trim();
   if (id === "email") {
-    if (!v) return null; // opcional
+    if (!v) return "Informe seu e-mail para gerar o Pix.";
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) return "E-mail inválido. Ex: nome@dominio.com";
   } else if (id === "telefone") {
     const nums = v.replace(/\D/g, "");
@@ -175,7 +175,7 @@ function validarCampo(id: FieldId, raw: string): string | null {
     if (v.split(/\s+/).filter((p) => p.length >= 2).length < 2) return "Digite nome e sobrenome.";
   } else if (id === "cpf") {
     const nums = v.replace(/\D/g, "");
-    if (!nums) return null; // opcional
+    if (!nums) return "Informe seu CPF ou CNPJ para gerar o Pix.";
     if (nums.length <= 11) {
       if (!validarCPF(nums)) return "CPF inválido. Verifique o número.";
     } else if (!validarCNPJ(nums)) return "CNPJ inválido. Verifique o número.";
@@ -233,7 +233,7 @@ function CheckoutPage() {
   const [addressOpen, setAddressOpen] = useState(false);
   const [cepMsg, setCepMsg] = useState<{ text: string; kind: "info" | "ok" | "error" } | null>(null);
   const [shipping, setShipping] = useState<string | null>(DEFAULT_SHIPPING);
-  const [shippingLoading, setShippingLoading] = useState(false);
+  const shippingLoading = false;
   const [summaryOpen, setSummaryOpen] = useState(true);
   const [cardModal, setCardModal] = useState(false);
   const [infoOpen, setInfoOpen] = useState<string | null>(null);
@@ -252,6 +252,7 @@ function CheckoutPage() {
   const lastCep = useRef("");
   const currentCep = useRef("");
   const paymentAttempt = useRef<string | null>(null);
+  const processingRef = useRef(false);
   useDialogFocus(addressOpen);
   const pedidoTracked = useRef<{ id: string; title: string; price: number; quantity: number }[]>([]);
   const pedidoValor = useRef(0);
@@ -396,7 +397,7 @@ function CheckoutPage() {
     type Cep = { uf: string; localidade: string; bairro: string; logradouro: string };
     const buscar = async (): Promise<Cep> => {
       try {
-        const res = await fetch(`https://viacep.com.br/ws/${digits}/json/`, { signal: AbortSignal.timeout(5000) });
+        const res = await fetch(`https://viacep.com.br/ws/${digits}/json/`, { signal: AbortSignal.timeout(2500) });
         const data = (await res.json()) as Partial<Cep> & { erro?: boolean };
         if (!res.ok || data.erro) throw new Error("CEP não encontrado");
         return {
@@ -407,7 +408,7 @@ function CheckoutPage() {
         };
       } catch {
         // Segunda fonte, para o cliente não travar se a primeira falhar
-        const res = await fetch(`https://brasilapi.com.br/api/cep/v1/${digits}`, { signal: AbortSignal.timeout(5000) });
+        const res = await fetch(`https://brasilapi.com.br/api/cep/v1/${digits}`, { signal: AbortSignal.timeout(2500) });
         if (!res.ok) throw new Error("CEP não encontrado");
         const b = (await res.json()) as {
           state?: string;
@@ -466,17 +467,13 @@ function CheckoutPage() {
       const msg = validarCampo(id, form[id]);
       if (msg) next[id] = msg;
     }
+    Object.assign(next, paymentCustomerErrors({ email: form.email, documento: form.cpf }));
     setErrors(next);
+    if (Object.keys(next).length) requestAnimationFrame(() => document.getElementById(Object.keys(next)[0] ?? "nome")?.focus());
     return Object.keys(next).length === 0;
   };
 
-  const carregarFretes = () => {
-    setShippingLoading(true);
-    setTimeout(() => {
-      setShippingLoading(false);
-      setShipping((cur) => cur ?? DEFAULT_SHIPPING);
-    }, 500);
-  };
+  const carregarFretes = () => setShipping((cur) => cur ?? DEFAULT_SHIPPING);
 
   const salvarEndereco = () => {
     if (!validarTudo()) {
@@ -490,7 +487,7 @@ function CheckoutPage() {
   };
 
   const finalizarCompra = async () => {
-    if (processing) return;
+    if (processingRef.current) return;
     passo("Etapa:pedido_clicado");
     if (items.length === 0) {
       passo("Etapa:carrinho_vazio");
@@ -507,6 +504,7 @@ function CheckoutPage() {
       showToast("Selecione um frete antes de finalizar.");
       return;
     }
+    processingRef.current = true;
     setProcessing(true);
     const tracked = items.map((item) => ({
       id: item.id,
@@ -554,6 +552,11 @@ function CheckoutPage() {
         passo("Etapa:pix_falhou");
         const message = res.aviso || "Não foi possível gerar o Pix agora.";
         setPixAviso(message);
+        if (res.fieldErrors) {
+          setErrors(res.fieldErrors);
+          setAddressOpen(true);
+          requestAnimationFrame(() => document.getElementById(Object.keys(res.fieldErrors ?? {})[0] ?? "email")?.focus());
+        }
         showToast(message);
         return;
       }
@@ -572,6 +575,7 @@ function CheckoutPage() {
       setPixAviso(message);
       showToast(message);
     } finally {
+      processingRef.current = false;
       setProcessing(false);
     }
   };
@@ -1206,6 +1210,7 @@ function CheckoutPage() {
             </p>
             <button
               onClick={() => {
+                setAvisoEndereco(false);
                 passo("Etapa:aviso_endereco_clicado");
                 passo("Etapa:endereco_aberto");
                 setAddressOpen(true);
@@ -1276,7 +1281,7 @@ function CheckoutPage() {
                 <Field
                   id="email"
                   type="email"
-                  label="E-mail (opcional)"
+                  label="E-mail"
                   placeholder="Ex.: maria@gmail.com"
                   value={form.email}
                   error={errors.email}
@@ -1401,7 +1406,7 @@ function CheckoutPage() {
               </div>
               <div className="bg-background">
                 <div className="border-b border-muted px-4 py-3">
-                  <FieldLabel htmlFor="cpf">CPF / CNPJ (opcional)</FieldLabel>
+                  <FieldLabel htmlFor="cpf">CPF / CNPJ</FieldLabel>
                   <input
                     id="cpf"
                     inputMode="numeric"

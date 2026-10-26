@@ -54,6 +54,7 @@ function CartPage() {
   usePresence("carrinho");
   const {
     cartItems: items,
+    loaded,
     cartCount: count,
     removeItem,
     setQuantity,
@@ -99,7 +100,7 @@ function CartPage() {
           <h1 className="text-base font-bold">Carrinho ({count})</h1>
         </header>
 
-        {items.length === 0 ? (
+        {!loaded ? <div role="status" aria-label="Carregando carrinho" className="h-48 animate-pulse bg-muted" /> : items.length === 0 ? (
           <div className="px-6 py-16 text-center">
             <img src={cartEmpty} alt="" className="mx-auto h-24 w-auto object-contain opacity-90" />
             <p className="mt-4 text-sm font-semibold">Seu carrinho está vazio</p>

@@ -20,6 +20,7 @@ export interface CartItem {
 }
 
 interface CartContextValue {
+  loaded: boolean;
   /** Itens do pedido em andamento (compra direta quando existir, senão o carrinho). */
   items: CartItem[];
   count: number;
@@ -149,6 +150,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
     const subtotal = active.reduce((acc, i) => acc + i.price * i.quantity, 0);
     const cartCount = items.reduce((acc, i) => acc + i.quantity, 0);
     return {
+      loaded,
       items: active,
       count,
       subtotal,
@@ -163,6 +165,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       endDirectPurchase,
     };
   }, [
+    loaded,
     direct,
     directMode,
     items,

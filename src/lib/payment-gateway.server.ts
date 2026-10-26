@@ -1,3 +1,4 @@
+import { requirePaymentCustomer } from "./payment-customer";
 import { parseProvider, providerForOrder } from "./payment-providers";
 import { getSpeedpagCredentials, createPixCharge, findPixCharge, SpeedpagRequestError } from "./speedpag.server";
 import { getIronpayCredentials, createIronpayCharge, findIronpayCharge, IronpayRequestError } from "./ironpay.server";
@@ -22,7 +23,7 @@ export async function getPaymentGateway(client: AdminClient, orderProvider?: unk
   }
   const creds = await getSpeedpagCredentials(client, { onlyEnabled: !isOrder });
   if (!creds) return null;
-  return { provider, webhookUrl: creds.webhookUrl, validate: (_input: any) => {},
+  return { provider, webhookUrl: creds.webhookUrl, validate: (input: any) => { requirePaymentCustomer(input.customer); },
     create: (input: any) => createPixCharge(creds, input), find: (id: string) => findPixCharge(creds, id) };
 }
 export function paymentFailureStatus(error: unknown) {
