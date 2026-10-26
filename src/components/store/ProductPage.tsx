@@ -209,21 +209,14 @@ export function ProductPage({ product = defaultProduct, chooseOptions = false }:
     const item = colorItem();
     startDirectPurchase(item, qty);
     // A slow/blocked tracking request must never trap a buyer on the offer.
-    let trackingTimer: ReturnType<typeof setTimeout> | undefined;
+    void trackInitiateCheckout([
+      { id: item.id, title: item.title, price: product.price, quantity: qty },
+    ]).catch(() => {});
     try {
-      await Promise.race([
-        trackInitiateCheckout([
-          { id: item.id, title: item.title, price: product.price, quantity: qty },
-        ]).catch(() => {}),
-        new Promise<void>((resolve) => {
-          trackingTimer = setTimeout(resolve, 800);
-        }),
-      ]);
       await navigate({ to: "/checkout", search: (prev) => prev });
     } catch {
       window.location.assign(`/checkout${window.location.search}`);
     } finally {
-      if (trackingTimer) clearTimeout(trackingTimer);
       setBusy(false);
     }
   };
@@ -271,22 +264,23 @@ export function ProductPage({ product = defaultProduct, chooseOptions = false }:
               className="relative aspect-square w-full shrink-0 snap-center"
               onClick={(e) => {
                 const v = e.currentTarget.querySelector("video");
-                if (v) v.muted = !v.muted;
+                if (!v) return;
+                if (v.paused) { v.muted = false; void v.play().catch(() => { setInfoOpen("Vídeo indisponível"); }); }
+                else v.pause();
               }}
-              aria-label="Vídeo do produto — toque para ativar o som"
+              aria-label="Reproduzir ou pausar vídeo do produto"
             >
               <video
                 src={mainVideo.url}
                 poster={mainVideoCover.url}
-                autoPlay
                 muted
                 loop
                 playsInline
-                preload="metadata"
+                preload="none"
                 className="h-full w-full object-cover"
               />
               <span className="absolute bottom-3 left-3 flex items-center gap-1 rounded-full bg-foreground/60 px-2 py-0.5 text-[10px] font-medium text-background">
-                <Play className="h-3 w-3 fill-current" /> Toque para ouvir
+                <Play className="h-3 w-3 fill-current" /> Toque para reproduzir
               </span>
             </button>}
             {galleryImages.map((src, i) => (
@@ -1259,7 +1253,7 @@ export function ProductPage({ product = defaultProduct, chooseOptions = false }:
             className="absolute inset-0 bg-foreground/50"
             onClick={() => setProtectionOpen(false)}
           />
-          <div role="dialog" aria-modal="true" aria-label="Compartilhar produto" className="absolute bottom-0 left-1/2 w-full max-w-md -translate-x-1/2 rounded-t-2xl bg-background p-5">
+          <div role="dialog" aria-modal="true" aria-label="Proteção do cliente" className="absolute bottom-0 left-1/2 w-full max-w-md -translate-x-1/2 rounded-t-2xl bg-background p-5">
             <div className="flex items-center justify-between">
               <h2 className="flex items-center gap-1 text-base font-bold">
                 <ShoppingBag className="h-4 w-4" /> Loja Oficial

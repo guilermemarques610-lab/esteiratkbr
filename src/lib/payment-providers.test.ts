@@ -18,7 +18,7 @@ describe("payment provider switching", () => {
   });
   it("sends authoritative cent values and physical items", () => {
     const body = ironpayPayload({ amount: 107.3, items: [{ id: "ref-20449-0", title: "Produto", price: 89.8, quantity: 1 }],
-      customer: { nome: "Teste", email: "teste@example.com", documento: "12345678901", telefone: "11987654321" } },
+      customer: { nome: "Teste", email: "teste@example.com", documento: "52998224725", telefone: "11987654321" } },
       { offers: { "ref-20449": "offer-one" }, products: { "ref-20449": "product-one" } });
     assert.equal(body.amount, 10730); assert.equal(body.cart[0]?.price, 8980); assert.equal(body.cart[0]?.tangible, true);
     assert.equal(body.offer_hash, "offer-one"); assert.equal(body.installments, 1);
@@ -33,7 +33,7 @@ describe("payment provider switching", () => {
       for (const quantity of Array.from({ length: 99 }, (_, i) => i + 1)) for (const shipping of shippingOptions) {
         const items = validatePaymentItems([{ id: `${p.id}-${variant}`, quantity }]);
         const amount = p.price * quantity + shipping.preco;
-        const body = ironpayPayload({ amount, items, customer: { nome: "Teste local", email: "local@example.com", cpf: "12345678901", telefone: "11987654321" } },
+        const body = ironpayPayload({ amount, items, customer: { nome: "Teste local", email: "local@example.com", cpf: "52998224725", telefone: "11987654321" } },
           { products: { [p.id]: "local-product" }, offers: { [p.id]: "local-offer" } });
         assert.equal(body.amount, Math.round(amount * 100));
         assert.equal(body.cart[0]?.price, Math.round(p.price * 100));
@@ -51,7 +51,7 @@ describe("payment provider switching", () => {
     const items = validatePaymentItems(ids.map(id => ({ id: `${id}-0`, quantity: 1 })));
     const mappings = { offers: Object.fromEntries(ids.map(id => [id, `offer-${id}`])), products: Object.fromEntries(ids.map(id => [id, `product-${id}`])) };
     for (const shipping of shippingOptions) {
-      const body = ironpayPayload({ amount: 300.56 + shipping.preco, items, customer: { nome: "Teste local", email: "local@example.com", cpf: "12345678901", telefone: "11987654321" } }, mappings);
+      const body = ironpayPayload({ amount: 300.56 + shipping.preco, items, customer: { nome: "Teste local", email: "local@example.com", cpf: "52998224725", telefone: "11987654321" } }, mappings);
       assert.equal(body.cart.length, 4);
       assert.equal(body.offer_hash, "offer-ref-20455");
       assert.equal(body.cart.reduce((total, item) => total + item.price * item.quantity, 0), 30056);
