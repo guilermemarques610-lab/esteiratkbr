@@ -5,6 +5,18 @@ import { ironpayPayload, ironpayStatus } from "./ironpay-payload";
 import { products, shippingOptions } from "@/data/products";
 import { validatePaymentItems } from "./payment-validation";
 describe("payment provider switching", () => {
+  it("keeps all seven products in one IronPay charge with each shipping fee once", () => {
+    const items = validatePaymentItems(products.map(p => ({ id: `${p.id}-0`, quantity: 1 })));
+    const mappings = { offers: Object.fromEntries(products.map(p => [p.id, `local-offer-${p.id}`])), products: Object.fromEntries(products.map(p => [p.id, `local-product-${p.id}`])) };
+    const subtotal = items.reduce((sum, item) => sum + Math.round(item.price * 100), 0);
+    for (const shipping of shippingOptions) {
+      const body = ironpayPayload({ amount: (subtotal + Math.round(shipping.preco * 100)) / 100, items, customer: { nome: "Local", email: "local@example.com", cpf: "52998224725" } }, mappings);
+      assert.equal(body.cart.length, 7);
+      assert.equal(body.cart.reduce((sum, item) => sum + item.price * item.quantity, 0), subtotal);
+      assert.equal(body.amount - subtotal, Math.round(shipping.preco * 100));
+      assert.deepEqual(body.cart.map(item => item.product_hash), products.map(p => `local-product-${p.id}`));
+    }
+  });
   it("accepts Speed Pag and IronPay only", () => {
     assert.equal(parseProvider("speedpag"), "speedpag"); assert.equal(parseProvider("ironpay"), "ironpay");
     assert.throws(() => parseProvider("other"));

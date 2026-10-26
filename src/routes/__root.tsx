@@ -5,25 +5,26 @@ import {
   useRouter,
   HeadContent,
   Scripts,
+  useRouterState,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import { lazy, Suspense, useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
-import { CartProvider } from "../lib/cart";
 import { Tracking } from "../components/Tracking";
 import { ClarityTracker } from "../components/ClarityTracker";
 import { CanonicalHost, CANONICAL_URL, OWN_HOSTS } from "../components/CanonicalHost";
 import { NoZoom } from "../components/NoZoom";
-import { ProductPage } from "../components/store/ProductPage";
+const CartProvider = lazy(() => import("../lib/cart").then((module) => ({ default: module.CartProvider })));
+const ProductPage = lazy(() => import("../components/store/ProductPage").then((module) => ({ default: module.ProductPage })));
 
 /**
  * Nunca mostrar 404: qualquer endereço desconhecido abre a loja, para que links
  * de cloaker, encurtador e redirect sempre funcionem.
  */
 function NotFoundComponent() {
-  return <ProductPage />;
+  return <Suspense fallback={null}><ProductPage /></Suspense>;
 }
 
 function ErrorComponent({ error, reset }: ErrorComponentProps) {
@@ -137,17 +138,16 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const lightweight = useRouterState({ select: (state) => state.location.pathname === "/verificar" || state.location.pathname === "/auth" || state.location.pathname.startsWith("/admin") });
 
   return (
     <QueryClientProvider client={queryClient}>
-      <CartProvider>
         <CanonicalHost />
         <NoZoom />
         <Tracking />
         <ClarityTracker />
         {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-        <Outlet />
-      </CartProvider>
+        {lightweight ? <Outlet /> : <Suspense fallback={<div role="status" aria-label="Carregando loja" className="min-h-screen bg-background" />}><CartProvider><Outlet /></CartProvider></Suspense>}
     </QueryClientProvider>
   );
 }

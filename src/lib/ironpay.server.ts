@@ -4,6 +4,9 @@ type AdminClient = Awaited<typeof import("@/integrations/supabase/client.server"
 export class IronpayRequestError extends Error {
   constructor(public readonly status: number) { super(`IronPay HTTP ${status}`); }
 }
+export class IronpayResponseError extends Error {
+  constructor(public readonly category: "transport" | "invalid_response" | "missing_pix") { super("IronPay não confirmou um código Pix utilizável."); }
+}
 export function ironpayCredentialsFromRow(data: {
   secret_key: string | null; provider_config: unknown; webhook_url: string | null;
 } | null, onlyEnabled = true) {
@@ -26,14 +29,14 @@ async function request(creds: Credentials, path: string, body?: unknown) {
   try {
     response = await fetch(url, { method: body ? "POST" : "GET", redirect: "error", signal: AbortSignal.timeout(20000),
       headers: { "Content-Type": "application/json", Accept: "application/json" }, ...(body ? { body: JSON.stringify(body) } : {}) });
-  } catch { throw new Error("IronPay não respondeu a tempo."); }
+  } catch { throw new IronpayResponseError("transport"); }
   if (!response.ok) throw new IronpayRequestError(response.status);
-  try { return await response.json(); } catch { throw new Error("Resposta IronPay inválida."); }
+  try { return await response.json(); } catch { throw new IronpayResponseError("invalid_response"); }
 }
 export async function createIronpayCharge(creds: Credentials, input: IronpayInput) {
   const payload: any = await request(creds, "/transactions", ironpayPayload(input, creds.mappings));
   const data = payload?.data ?? payload;
-  if (!data?.hash || !data?.pix?.pix_qr_code) throw new Error("IronPay não retornou o código Pix.");
+  if (!data?.hash || !data?.pix?.pix_qr_code) throw new IronpayResponseError("missing_pix");
   return { chargeId: String(data.hash), qrcode: String(data.pix.pix_qr_code), expiresAt: null };
 }
 export async function findIronpayCharge(creds: Credentials, hash: string) {
