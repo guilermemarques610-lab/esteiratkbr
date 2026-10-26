@@ -15,7 +15,8 @@ export const getPaymentSettings = createServerFn({ method: "POST" }).middleware(
       .select("id,public_key,secret_key,provider_config,webhook_url,enabled,notes").eq("provider", data.provider)
       .order("created_at", { ascending: false }).limit(1).maybeSingle();
     if (error) throw new Error("Não foi possível ler a configuração.");
-    const { data: active } = await supabaseAdmin.from("payment_apis").select("provider").eq("enabled", true).limit(1).maybeSingle();
+    const { data: active, error: activeError } = await supabaseAdmin.from("payment_apis").select("provider").eq("enabled", true).maybeSingle();
+    if (activeError) throw new Error("Não foi possível conferir a plataforma ativa.");
     return { configured: Boolean(row), activeProvider: active?.provider ?? null, enabled: Boolean(row?.enabled),
       publicKey: data.provider === "speedpag" ? row?.public_key ?? "" : "",
       hasSecret: Boolean(row?.secret_key || (data.provider === "ironpay" && process.env['IRONPAY_API_TOKEN'])), mappings: (row?.provider_config ?? {}) as { offers?: Record<string,string>; products?: Record<string,string> },
@@ -28,8 +29,9 @@ export const savePaymentSettings = createServerFn({ method: "POST" }).middleware
   .handler(async ({ data, context }) => {
     await admin(context);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data: existing } = await supabaseAdmin.from("payment_apis").select("id,secret_key").eq("provider", data.provider)
+    const { data: existing, error: readError } = await supabaseAdmin.from("payment_apis").select("id,secret_key").eq("provider", data.provider)
       .order("created_at", { ascending: false }).limit(1).maybeSingle();
+    if (readError) throw new Error("Não foi possível conferir as credenciais salvas. Nenhuma alteração foi feita.");
     const secret = data.secret.trim() || existing?.secret_key || (data.provider === "ironpay" ? process.env['IRONPAY_API_TOKEN'] : undefined);
     if (!secret) throw new Error(data.provider === "ironpay" ? "Informe o token da IronPay." : "Informe a chave secreta da Speed Pag.");
     if (data.provider === "speedpag" && !data.publicKey.trim()) throw new Error("Informe a chave pública da Speed Pag.");

@@ -98,7 +98,7 @@ function PaymentSettings() {
               </label>
             </div>)}
           </div>
-          <p className="mt-2 text-sm text-muted-foreground">IronPay exige e-mail e CPF do comprador para emitir Pix.</p>
+          <p className="mt-2 text-sm text-muted-foreground">E-mail obrigatório. CPF/CNPJ opcional; a emissão depende da aceitação da IronPay.</p>
         </div>}
         <div className="sm:col-span-2">
           <p className="flex items-center gap-2 text-sm font-semibold"><Radio className="size-4 text-brand"/>Aviso de pagamento</p>

@@ -28,7 +28,7 @@ async function request(creds: Credentials, path: string, body?: unknown) {
   // Never expose the URL or provider payload: either can contain credentials.
   let response: Response;
   try {
-    response = await fetch(url, { method: body ? "POST" : "GET", redirect: "error", signal: AbortSignal.timeout(20000),
+    response = await fetch(url, { method: body ? "POST" : "GET", redirect: "manual", signal: AbortSignal.timeout(20000),
       headers: { "Content-Type": "application/json", Accept: "application/json" }, ...(body ? { body: JSON.stringify(body) } : {}) });
   } catch { throw new IronpayResponseError("transport"); }
   if (!response.ok) throw new IronpayRequestError(response.status);
@@ -37,7 +37,7 @@ async function request(creds: Credentials, path: string, body?: unknown) {
 export async function createIronpayCharge(creds: Credentials, input: IronpayInput) {
   const payload: any = await request(creds, "/transactions", ironpayPayload(input, creds.mappings));
   const data = payload?.data ?? payload;
-  if (!data?.hash || !data?.pix?.pix_qr_code) throw new IronpayResponseError("missing_pix");
+  if (typeof data?.hash !== "string" || !data.hash.trim() || typeof data?.pix?.pix_qr_code !== "string" || !data.pix.pix_qr_code.trim()) throw new IronpayResponseError("missing_pix");
   return { chargeId: String(data.hash), qrcode: String(data.pix.pix_qr_code), expiresAt: null };
 }
 export async function findIronpayCharge(creds: Credentials, hash: string) {
