@@ -36,6 +36,7 @@
 - CPF/CNPJ is optional in checkout (user decision, 2026-10-26): the shared payment-customer checks still require a real email and validate the document only when the shopper provides one; never synthesize or auto-fill a missing document — if a provider rejects a missing document, surface its error to the shopper.
 - Checkout navigation must not await tracking, and local shipping options must not simulate network loading.
 - Read active payment provider and its credentials in one server-only query; historical orders still resolve their recorded provider independently so switching never breaks reconciliation.
+- Keep the payment gateway input typed and normalize customer document aliases at its boundary; credential lookup errors must abort rather than fall back, so each adapter receives only its own validated configuration.
 - Fail closed on ambiguous active-provider reads and reject cross-provider credential rows or saved Pix reuse; preserve the shared attempt key so switching cannot duplicate an unresolved charge.
 - Never follow payment API redirects with credentials or repeat transaction POSTs; classify response failures without logging raw payloads or token-bearing URLs.
 - Run noncritical payment notifications with the request lifetime extension when available, awaiting safely otherwise; saved Pix results must not fail because notification delivery failed.

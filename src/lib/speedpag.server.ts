@@ -46,7 +46,7 @@ export function speedpagCredentialsFromRow(data: {
   return {
     id: data.id, name: data.name,
     baseUrl: (data.api_url || DEFAULT_BASE).replace(/\/+$/, ""),
-    publicKey: data.public_key, secretKey: data.secret_key,
+    publicKey: data.public_key.trim(), secretKey: data.secret_key.trim(),
     environment: data.environment ?? "producao", webhookUrl: data.webhook_url || null,
   };
 }
@@ -62,11 +62,12 @@ export async function getSpeedpagCredentials(
     .select("id, name, provider, environment, api_url, public_key, secret_key, webhook_url, enabled")
     .eq("provider", "speedpag");
   if (onlyEnabled) query = query.eq("enabled", true);
-  const { data } = await query
+  const { data, error } = await query
     .order("created_at", { ascending: false })
     .limit(1)
     .maybeSingle();
 
+  if (error) throw new Error("Não foi possível ler as credenciais Speed Pag. Nenhuma cobrança foi enviada.");
   return speedpagCredentialsFromRow(data);
 }
 
@@ -195,7 +196,7 @@ export async function createPixCharge(
   const data = payload?.data ?? payload;
   const qrcode = data?.pix?.qrcode;
   const id = data?.id;
-  if (typeof qrcode !== "string" || !qrcode.trim() || (typeof id !== "string" && typeof id !== "number")) throw new SpeedpagResponseError("missing_pix");
+  if (typeof qrcode !== "string" || !qrcode.trim() || (typeof id !== "string" && typeof id !== "number") || !String(id).trim()) throw new SpeedpagResponseError("missing_pix");
 
   return {
     chargeId: String(id),
