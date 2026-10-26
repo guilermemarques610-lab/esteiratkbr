@@ -1,5 +1,7 @@
 # Roadmap
 
+- [ ] Investigar lentidão atual no celular, revisar botões e checkout/Pix, corrigir falhas reproduzidas e validar caminhos de compra sem cobranças com identidade inventada.
+
 - [x] Retestar conexão IronPay e sete ofertas/preços; corrigir classificação digital para fisico com leitura posterior; 48 testes e 3.267 combinações locais aprovados; conferir sete produtos em 390/809/1280 px e carrinho com quatro itens/três fretes; preparar exportação de código com 704 mídias reais e instruções Hostinger
 - [ ] Gerar Pix IronPay visível e confirmar pagamento/evento TikTok — falta identidade legítima de teste; Speed Pag permanece ativa, nenhuma cobrança real criada neste turno
 - [ ] Instalar exportação na Hostinger — plano informado sem confirmação de suporte a Node/VPS; código não é instalável somente descompactando em public_html; configuração de servidor/backend e teste na hospedagem ainda necessários
