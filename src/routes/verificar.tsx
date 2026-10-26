@@ -40,8 +40,8 @@ function Verificar() {
     </header>
     <main className="mx-auto flex w-full max-w-sm flex-1 flex-col items-center justify-center px-6 py-8 text-center">
       <StoreLogo className="size-16" />
-      <h1 className="mt-4 text-xl font-bold">Toque na <span className="text-brand-soft-foreground">estrela</span></h1>
-      <p className="mt-2 text-sm text-muted-foreground">Para entrar na loja Lar Achadinhos.</p>
+      <h1 className="mt-4 text-xl font-bold">Verificação humana</h1>
+      <p className="mt-2 text-sm text-muted-foreground">Toque na <span className="font-semibold text-brand-soft-foreground">estrela</span> para continuar à loja Lar Achadinhos.</p>
       <div key={wrong} className={`mt-6 grid w-full grid-cols-3 gap-3 ${wrong ? "verify-shake" : ""}`}>
         {tiles.map((tile, index) => tile ? <Button key={index} variant="secondary" aria-label={tile.label} onClick={() => setWrong((value) => value + 1)} className="h-auto aspect-square rounded-lg border border-border bg-muted/60 text-muted-foreground active:scale-95 [&_svg]:size-7"><tile.Icon /></Button> :
           <a key={index} href={destination} target="_blank" rel="noopener noreferrer" aria-label="Estrela — confirmar e entrar na loja"
