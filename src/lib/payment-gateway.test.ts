@@ -80,7 +80,7 @@ describe("payment configuration reads", () => {
               assert.equal(new Headers(init?.headers).get("Authorization"), `Basic ${btoa("local-speed-public:local-speed-secret")}`);
               assert.equal(body.items.length, 2);
               assert.equal(body.shipping.fee, Math.round(shippingFee * 100));
-              assert.equal(body.customer.document, undefined);
+              assert.equal(body.customer.document.number, "52998224725");
               return Response.json({ id: 1, pix: { qrcode: "speed-pix" } });
             }
             assert.equal(endpoint.origin, "https://api.ironpayapp.com.br");
