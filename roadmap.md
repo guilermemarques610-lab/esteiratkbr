@@ -1,5 +1,7 @@
 # Roadmap
 
+- [ ] Investigar falha atual IronPay e identificar dados faltantes ou corrigir erro comprovado; não repetir cobranças desconhecidas.
+
 - [x] Preservar endereço salvo ao sair e voltar ao checkout, inclusive após mudar produtos/opções; três testes aprovados e fluxo no celular confirmou adicionar segundo produto, retornar, recarregar e editar número sem apagar os dados e sem emitir Pix.
 
 - [x] Reduzir carga da verificação com cart/fallback lazy; eliminar espera de 800 ms do carrinho; limitar aviso de Pix gerado a 500 ms sem lifetime extension. 56 testes aprovados; sete produtos juntos persistem e chegam ao checkout em 390/1280 px, totais R$470,23/R$487,73/R$495,73 nos três fretes, sem erros JS. Verificação sem baixar cart/ProductPage. Nenhuma cobrança criada pelo assistente.
