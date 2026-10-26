@@ -255,14 +255,14 @@ export function ProductPage({ product = defaultProduct, chooseOptions = false }:
         <div className="relative bg-background">
           <div
             ref={galleryRef}
-            className="no-scrollbar flex snap-x snap-mandatory overflow-x-auto"
+            className="no-scrollbar flex h-[min(100vw,448px,52svh)] snap-x snap-mandatory overflow-x-auto overflow-y-hidden"
             onScroll={(e) => {
               const el = e.currentTarget;
               setSlide(Math.round(el.scrollLeft / el.clientWidth));
             }}
           >
             {hasMainVideo && <button
-              className="relative aspect-square w-full shrink-0 snap-center"
+              className="relative h-full w-full shrink-0 snap-center"
               onClick={(e) => {
                 const v = e.currentTarget.querySelector("video");
                 if (!v) return;
@@ -287,7 +287,7 @@ export function ProductPage({ product = defaultProduct, chooseOptions = false }:
             {galleryImages.map((src, i) => (
               <button
                 key={src}
-                className="aspect-square w-full shrink-0 snap-center"
+                className="h-full w-full shrink-0 snap-center"
                 onClick={() => openPhoto(src, galleryImages)}
                 aria-label={`Ampliar imagem ${i + 1}`}
               >
@@ -298,7 +298,7 @@ export function ProductPage({ product = defaultProduct, chooseOptions = false }:
                   width={1024}
                   height={1024}
                   loading={i === 0 ? "eager" : "lazy"}
-                  decoding={i === 0 ? "sync" : "async"}
+                  decoding="async"
                   {...(i === 0 ? { fetchPriority: "high" as const } : {})}
                 />
 

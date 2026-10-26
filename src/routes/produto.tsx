@@ -16,6 +16,7 @@ export const Route = createFileRoute("/produto")({
     const product = loaderData ?? getProduct();
     if (!product) return {};
     return ({
+    links: product.images[0] ? [{ rel: "preload", as: "image", href: product.images[0], fetchPriority: "high" }] : [],
     meta: [
       { title: `${product.title} — Lar Achadinhos` },
       { name: "description", content: `${product.title}. Frete grátis, devoluções gratuitas em 30 dias e pagamento 100% seguro.` },

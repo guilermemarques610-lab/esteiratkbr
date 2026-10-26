@@ -26,6 +26,7 @@
 - Compare provider paid amounts in cents with recorded totals before confirming payment; notifications must have deadlines and run only after a usable Pix is stored.
 - Use compressed derivatives of uploaded branding and poster images for review videos so initial visits do not download full-resolution logos or offscreen videos.
 - Give custom sheets dialog semantics with shared focus management so keyboard navigation stays inside the active sheet.
+- Count concurrent dialog scroll locks and restore focus without scrolling; gallery slides must be height-capped for short mobile viewports to keep the full product visible.
 - Select payment providers through an admin-authorized atomic RPC; reconcile existing orders with their recorded provider even after switching the active platform.
 - Keep provider adapters server-only, validate IronPay offer/product mappings before charging, and never invent required customer identity or expose token-bearing URLs.
 - Give admin data short query freshness windows, preserving live polling and mutation invalidation, to reuse recent reads during navigation without weakening authorization.
