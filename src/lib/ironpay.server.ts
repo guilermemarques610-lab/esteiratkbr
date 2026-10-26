@@ -8,8 +8,9 @@ export class IronpayResponseError extends Error {
   constructor(public readonly category: "transport" | "invalid_response" | "missing_pix") { super("IronPay não confirmou um código Pix utilizável."); }
 }
 export function ironpayCredentialsFromRow(data: {
-  secret_key: string | null; provider_config: unknown; webhook_url: string | null;
+  secret_key: string | null; provider_config: unknown; webhook_url: string | null; provider?: string;
 } | null, onlyEnabled = true) {
+  if (data?.provider && data.provider !== "ironpay") return null;
   const token = data?.secret_key || process.env['IRONPAY_API_TOKEN'];
   if (!token || (onlyEnabled && !data)) return null;
   return { token, mappings: (data?.provider_config ?? { offers: {}, products: {} }) as IronpayMappings, webhookUrl: data?.webhook_url ?? null };

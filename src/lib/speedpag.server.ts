@@ -34,8 +34,9 @@ type AdminClient = Awaited<
 
 export function speedpagCredentialsFromRow(data: {
   id: string; name: string; api_url: string | null; public_key: string | null;
-  secret_key: string | null; environment: string; webhook_url: string | null;
+  secret_key: string | null; environment: string; webhook_url: string | null; provider?: string;
 } | null): SpeedpagCredentials | null {
+  if (data?.provider && data.provider !== "speedpag") return null;
   if (!data?.public_key || !data.secret_key) return null;
   return {
     id: data.id, name: data.name,

@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { validatePaymentItems, resolveShipping, paymentAmountMatches } from "./payment-validation";
 import { paymentCustomerErrors } from "./payment-customer";
+import { existingPixResult } from "./payment-providers";
 
 /**
  * Cobrança Pix da loja.
@@ -93,8 +94,8 @@ export const criarCobrancaPix = createServerFn({ method: "POST" })
       payment_attempt_key: key, payment_creation_state: "creating",
     }).select("id").single();
     if (error?.code === "23505") {
-      const { data: existing } = await supabaseAdmin.from("pix_orders").select("id, pix_qrcode, pix_expires_at").eq("payment_attempt_key", key).maybeSingle();
-      return { orderId: existing?.id ?? null, qrcode: existing?.pix_qrcode ?? null, expiresAt: existing?.pix_expires_at ?? null, real: Boolean(existing?.pix_qrcode), aviso: existing?.pix_qrcode ? null : "Seu Pix ainda está sendo conferido. Aguarde antes de tentar novamente." };
+      const { data: existing } = await supabaseAdmin.from("pix_orders").select("id, provider, pix_qrcode, pix_expires_at").eq("payment_attempt_key", key).maybeSingle();
+      return existingPixResult(existing, gateway.provider);
     }
     if (error || !created) throw new Error("Não foi possível registrar o pedido.");
     const id = created.id;
@@ -157,7 +158,9 @@ export const criarCobrancaPix = createServerFn({ method: "POST" })
         qrcode: null,
         expiresAt: null,
         real: false,
-        aviso: rejected ? "A plataforma recusou a emissão do Pix. Nenhum código de pagamento foi gerado. Entre em contato com a loja." : "A plataforma não confirmou a emissão do Pix. Aguarde; uma nova cobrança não será criada para esta tentativa.",
+        aviso: gateway.provider === "speedpag" && status === 424
+          ? "A Speed Pag respondeu com erro 424 ao emitir o Pix. A falha ocorreu no serviço de pagamento; a loja não trocará de plataforma automaticamente."
+          : rejected ? "A plataforma recusou a emissão do Pix. Nenhum código de pagamento foi gerado. Entre em contato com a loja." : "A plataforma não confirmou a emissão do Pix. Aguarde; uma nova cobrança não será criada para esta tentativa.",
       };
     }
   });
