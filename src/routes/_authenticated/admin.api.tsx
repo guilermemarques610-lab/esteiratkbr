@@ -20,6 +20,7 @@ export const Route = createFileRoute("/_authenticated/admin/api")({
 const field = "mt-1 w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground";
 function PaymentSettings() {
   const [provider, setProvider] = useState<PaymentProvider>("speedpag");
+  const [loadedProvider, setLoadedProvider] = useState<PaymentProvider | null>(null);
   const [publicKey, setPublicKey] = useState(""); const [secret, setSecret] = useState("");
   const [offers, setOffers] = useState<Record<string,string>>({});
   const [productHashes, setProductHashes] = useState<Record<string,string>>({});
@@ -34,6 +35,7 @@ function PaymentSettings() {
     if (!data) return;
     setPublicKey(data.publicKey); setSecret(""); setOffers(data.mappings.offers ?? {});
     setProductHashes(data.mappings.products ?? {}); setWebhookUrl(data.webhookUrl); setNotes(data.notes);
+    setLoadedProvider(provider);
   }, [config.data, provider]);
   const refresh = () => void qc.invalidateQueries({ queryKey: ["admin", "payment-settings"] });
   const failed = (e: unknown) => setFeedback({ ok: false, mensagem: e instanceof Error ? e.message : "Não foi possível concluir a ação." });
@@ -42,7 +44,7 @@ function PaymentSettings() {
   const activate = useMutation({ mutationFn: (enabled: boolean) => selectFn({ data: { provider, enabled } }),
     onSuccess: () => { setFeedback({ ok: true, mensagem: "Plataforma de pagamento atualizada." }); refresh(); }, onError: failed });
   const test = useMutation({ mutationFn: () => testFn({ data: { provider } }), onSuccess: setFeedback, onError: failed });
-  const busy = config.isPending || save.isPending || activate.isPending || test.isPending;
+  const busy = config.isPending || loadedProvider !== provider || save.isPending || activate.isPending || test.isPending;
   const active = config.data?.activeProvider;
   const webhook = `https://larachadinhos.lovable.app/api/public/webhooks/${provider}`;
   return <div className="space-y-6">
@@ -62,7 +64,7 @@ function PaymentSettings() {
               disabled={save.isPending || activate.isPending || test.isPending}
               onPointerEnter={() => { void qc.prefetchQuery({ queryKey: ["admin", "payment-settings", p], queryFn: () => getFn({ data: { provider: p } }), staleTime: 30_000 }); }}
               onFocus={() => { void qc.prefetchQuery({ queryKey: ["admin", "payment-settings", p], queryFn: () => getFn({ data: { provider: p } }), staleTime: 30_000 }); }}
-              onClick={() => { setProvider(p); setSecret(""); setFeedback(null); }}
+              onClick={() => { if (p !== provider) { setProvider(p); setLoadedProvider(null); setSecret(""); setFeedback(null); } }}
               className={`h-auto min-h-20 justify-between gap-3 px-4 py-4 ${provider === p ? "border-brand bg-brand/10" : ""}`}>
               <span className="flex items-center gap-2"><Zap className="size-4 shrink-0 text-brand"/>{providerNames[p]}</span>
               <span className={`flex items-center gap-1.5 text-xs ${enabled ? "text-success" : "text-muted-foreground"}`}>

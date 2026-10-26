@@ -3,7 +3,17 @@ import { parseProvider, providerForOrder } from "./payment-providers";
 import { getSpeedpagCredentials, speedpagCredentialsFromRow, createPixCharge, findPixCharge, SpeedpagRequestError, SpeedpagResponseError } from "./speedpag.server";
 import { getIronpayCredentials, ironpayCredentialsFromRow, createIronpayCharge, findIronpayCharge, IronpayRequestError, IronpayResponseError } from "./ironpay.server";
 import { ironpayPayload } from "./ironpay-payload";
+import type { PixChargeInput } from "./speedpag.server";
 type AdminClient = Awaited<typeof import("@/integrations/supabase/client.server")>["supabaseAdmin"];
+type GatewayInput = Omit<PixChargeInput, "items" | "customer"> & {
+  items: { id: string; title: string; price: number; quantity: number }[];
+  customer: Record<string, string>;
+};
+function customerInput(input: GatewayInput): GatewayInput {
+  return { ...input, customer: { ...input.customer,
+    documento: input.customer['documento'] || input.customer['cpf'] || "",
+  } };
+}
 export async function getPaymentGateway(client: AdminClient, orderProvider?: unknown) {
   const isOrder = orderProvider !== undefined;
   let provider;
@@ -20,14 +30,14 @@ export async function getPaymentGateway(client: AdminClient, orderProvider?: unk
     const creds = isOrder ? await getIronpayCredentials(client, false) : ironpayCredentialsFromRow(activeRow);
     if (!creds) return null;
     return { provider, webhookUrl: creds.webhookUrl,
-      validate: (input: any) => { ironpayPayload(input, creds.mappings); },
-      create: (input: any) => createIronpayCharge(creds, input),
+      validate: (input: GatewayInput) => { ironpayPayload(customerInput(input), creds.mappings); },
+      create: (input: GatewayInput) => createIronpayCharge(creds, customerInput(input)),
       find: (id: string) => findIronpayCharge(creds, id) };
   }
   const creds = isOrder ? await getSpeedpagCredentials(client, { onlyEnabled: false }) : speedpagCredentialsFromRow(activeRow);
   if (!creds) return null;
-  return { provider, webhookUrl: creds.webhookUrl, validate: (input: any) => { requirePaymentCustomer(input.customer); },
-    create: (input: any) => createPixCharge(creds, input), find: (id: string) => findPixCharge(creds, id) };
+  return { provider, webhookUrl: creds.webhookUrl, validate: (input: GatewayInput) => { requirePaymentCustomer(customerInput(input).customer); },
+    create: (input: GatewayInput) => createPixCharge(creds, customerInput(input)), find: (id: string) => findPixCharge(creds, id) };
 }
 export function paymentFailureStatus(error: unknown) {
   return error instanceof IronpayRequestError || error instanceof SpeedpagRequestError ? error.status : null;
