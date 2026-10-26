@@ -1,5 +1,7 @@
 # Roadmap
 
+- [ ] Revisar documentação e contratos de emissão/resposta da Speed Pag e IronPay, corrigir discrepâncias comprovadas e testar sem cobranças reais.
+
 - [x] Conferir isolamento: configurações e conexões das duas APIs separadas; Speed Pag permanece única ativa. Impedir reutilização de Pix da outra plataforma e falhar com seleção ambígua; 66 testes aprovados e conexões autenticadas conferidas sem emitir cobranças. Emissão real continua pendente: Speed Pag retornou 424; IronPay sem código confirmado.
 
 - [ ] Identificar causa da recusa IronPay: token salvo, sete mapeamentos presentes e conexão autenticada do painel aprovada; três tentativas de 05:07 continham email/documento e um produto, mas ficaram unknown sem Pix. Falta mensagem exata apresentada ao usuário ou registro da tentativa na IronPay; não repetir cobranças desconhecidas.
