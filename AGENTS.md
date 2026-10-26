@@ -33,7 +33,7 @@
 - IronPay may use its protected project token when no account-row credential exists; resolve it only inside server handlers and never send it to the browser.
 - Derive product suggestions from the storefront catalog so every suggestion opens a purchasable product with canonical prices and variants.
 
-- Validate real buyer email and document with the shared payment-customer checks in checkout and both Pix adapters; never synthesize payment identities.
+- CPF/CNPJ is optional in checkout (user decision, 2026-10-26): the shared payment-customer checks still require a real email and validate the document only when the shopper provides one; never synthesize or auto-fill a missing document — if a provider rejects a missing document, surface its error to the shopper.
 - Checkout navigation must not await tracking, and local shipping options must not simulate network loading.
 - Read active payment provider and its credentials in one server-only query; historical orders still resolve their recorded provider independently so switching never breaks reconciliation.
 - Run noncritical payment notifications with the request lifetime extension when available, awaiting safely otherwise; saved Pix results must not fail because notification delivery failed.

@@ -30,8 +30,8 @@ export function paymentCustomerErrors(customer: Record<string, string>) {
   const document = customer['documento'] || customer['cpf'] || "";
   if (!email) errors.email = "Informe seu e-mail para gerar o Pix.";
   else if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) errors.email = "E-mail inválido. Ex: nome@dominio.com";
-  if (!document.trim()) errors.cpf = "Informe seu CPF ou CNPJ para gerar o Pix.";
-  else if (!validPaymentDocument(document)) errors.cpf = "CPF ou CNPJ inválido. Verifique o número.";
+  // CPF/CNPJ is optional by user decision: validate only when the shopper provides one.
+  if (document.trim() && !validPaymentDocument(document)) errors.cpf = "CPF ou CNPJ inválido. Verifique o número ou deixe em branco.";
   return errors;
 }
 

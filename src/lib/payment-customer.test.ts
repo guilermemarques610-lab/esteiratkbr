@@ -7,10 +7,16 @@ describe("real customer details for Pix", () => {
     assert.equal(paymentCustomerErrors({}).email, "Informe seu e-mail para gerar o Pix.");
     assert.throws(() => requirePaymentCustomer({}));
   });
-  it("requires the shopper's document instead of generating a fallback CPF", () => {
-    assert.equal(paymentCustomerErrors({ email: "local@example.com" }).cpf, "Informe seu CPF ou CNPJ para gerar o Pix.");
+  it("leaves the CPF optional, the shopper decides whether to share it", () => {
+    assert.equal(paymentCustomerErrors({ email: "local@example.com" }).cpf, undefined);
+    assert.doesNotThrow(() => requirePaymentCustomer({ email: "local@example.com" }));
+    assert.equal(paymentCustomerErrors({ email: "local@example.com", documento: "529.982.247-25" }).cpf, undefined);
+  });
+  it("still rejects an invalid document when the shopper provides one", () => {
     assert.equal(validPaymentDocument("00000000000"), false);
     assert.equal(validPaymentDocument("12345678901"), false);
+    assert.equal(paymentCustomerErrors({ email: "local@example.com", cpf: "12345678901" }).cpf, "CPF ou CNPJ inválido. Verifique o número ou deixe em branco.");
+    assert.throws(() => requirePaymentCustomer({ email: "local@example.com", cpf: "12345678901" }));
   });
   it("checks local-only document fixtures, including masks and check digits", () => {
     assert.equal(validPaymentDocument("529.982.247-25"), true);
