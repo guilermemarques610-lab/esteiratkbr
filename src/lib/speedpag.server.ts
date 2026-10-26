@@ -159,10 +159,12 @@ export async function createPixCharge(
       name: (input.customer.nome || "Cliente").slice(0, 120),
       email: (input.customer.email ?? "").trim().slice(0, 160),
       phone: digits(input.customer.telefone),
-      document: {
-        number: doc,
-        type: doc.length > 11 ? "cnpj" : "cpf",
-      },
+      ...(doc ? {
+        document: {
+          number: doc,
+          type: doc.length > 11 ? "cnpj" : "cpf",
+        },
+      } : {}),
     },
     shipping: {
       fee: cents(input.shippingFee ?? 0),

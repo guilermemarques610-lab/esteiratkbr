@@ -175,8 +175,9 @@ function validarCampo(id: FieldId, raw: string): string | null {
     if (!v) return "Informe seu nome completo.";
     if (v.split(/\s+/).filter((p) => p.length >= 2).length < 2) return "Digite nome e sobrenome.";
   } else if (id === "cpf") {
+    // CPF/CNPJ é opcional: só valida quando a pessoa informa.
     const nums = v.replace(/\D/g, "");
-    if (!nums) return "Informe seu CPF ou CNPJ para gerar o Pix.";
+    if (!nums) return null;
     if (nums.length <= 11) {
       if (!validarCPF(nums)) return "CPF inválido. Verifique o número.";
     } else if (!validarCNPJ(nums)) return "CNPJ inválido. Verifique o número.";
@@ -470,7 +471,7 @@ function CheckoutPage() {
 
   const validarTudo = () => {
     const next: Partial<Record<FieldId, string>> = {};
-    for (const id of [...REQUIRED_FIELDS, "email", "cpf"] as FieldId[]) {
+    for (const id of [...REQUIRED_FIELDS, "email"] as FieldId[]) {
       const msg = validarCampo(id, form[id]);
       if (msg) next[id] = msg;
     }
@@ -1414,7 +1415,7 @@ function CheckoutPage() {
               </div>
               <div className="bg-background">
                 <div className="border-b border-muted px-4 py-3">
-                  <FieldLabel htmlFor="cpf">CPF / CNPJ</FieldLabel>
+                  <FieldLabel htmlFor="cpf">CPF / CNPJ (opcional)</FieldLabel>
                   <input
                     id="cpf"
                     inputMode="numeric"
@@ -1431,7 +1432,7 @@ function CheckoutPage() {
                 </div>
                 <div className="px-4 py-3">
                   <p className="text-xs text-muted-foreground">
-                    O CPF será usado para emitir faturas.
+                    Opcional. Informe se quiser a nota no seu CPF/CNPJ.
                   </p>
                 </div>
               </div>
