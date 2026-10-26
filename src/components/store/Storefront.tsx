@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { shareStoreLink } from "@/lib/store-share";
+import { useDialogFocus } from "@/lib/dialog-focus";
 import { StoreInfoDialog } from "./StoreInfoDialog";
 import { BadgeCheck, ChevronLeft, House, LayoutList, LayoutGrid, Search, Share2, ShoppingBag, ShoppingCart, Star, X } from "lucide-react";
 import { currency, product as legacyProduct, products, type Product } from "@/data/products";
@@ -58,6 +59,7 @@ export function Storefront() {
   const [sort, setSort] = useState(0);
   const [list, setList] = useState(true);
   const [popup, setPopup] = useState(false);
+  useDialogFocus(popup);
   const countdown = useDayCountdown();
   const categories = [...new Set(products.map((item) => item.category ?? "Outros"))];
   const visible = products.filter((item) => item.title.toLocaleLowerCase("pt-BR").includes(query.toLocaleLowerCase("pt-BR")) && (!category || item.category === category));
@@ -175,11 +177,11 @@ export function Storefront() {
           <section id="produtos" className="px-3 pt-5">
             <div className="flex items-center gap-4 border-b border-border pb-2 text-sm">
               {["Recomendado", "Mais vendidos", "Lançamentos", "Preço"].map((s, i) => (
-                <button key={s} onClick={() => setSort(i)} className={sort === i ? "font-bold text-foreground" : "text-muted-foreground"}>{s}</button>
+                <Button key={s} variant="ghost" size="sm" aria-pressed={sort === i} onClick={() => setSort(i)} className={`h-auto px-0 py-1 ${sort === i ? "font-bold text-foreground" : "text-muted-foreground"}`}>{s}</Button>
               ))}
-              <button onClick={() => setList((v) => !v)} className="ml-auto" aria-label="Mudar visualização">
+              <Button variant="ghost" size="icon" onClick={() => setList((v) => !v)} className="ml-auto h-7 w-7 shrink-0" aria-label={list ? "Visualizar em grade" : "Visualizar em lista"}>
                 {list ? <LayoutGrid className="h-4 w-4" /> : <LayoutList className="h-4 w-4" />}
-              </button>
+              </Button>
             </div>
 
             {visible.length === 0 && <p className="py-8 text-center text-sm text-muted-foreground">Nenhum produto encontrado.</p>}
@@ -210,6 +212,9 @@ export function Storefront() {
           onClick={() => setPopup(false)}
         >
           <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Oferta do Lar"
             className="relative flex flex-col items-center"
             style={{ width: "min(92vw, 400px)", padding: "56px 0 26px 0", borderRadius: 22, overflow: "hidden", background: "transparent" }}
             onClick={(e) => e.stopPropagation()}
