@@ -4,7 +4,7 @@ import { createPixCharge, SpeedpagRequestError, SpeedpagResponseError } from "./
 import { createIronpayCharge, IronpayRequestError } from "./ironpay.server";
 
 const speed = { id: "local", name: "local", baseUrl: "https://local.invalid", publicKey: "local", secretKey: "local", environment: "test", webhookUrl: null };
-const input = { amount: 97.4, shippingFee: 17.5, items: [{ id: "ref-20455", title: "Local", price: 79.9, quantity: 1 }], customer: { email: "local@example.com" } };
+const input = { amount: 97.4, shippingFee: 17.5, items: [{ id: "ref-20455", title: "Local", price: 79.9, quantity: 1 }], customer: { email: "local@example.com", documento: "52998224725" } };
 const iron = { token: "local", webhookUrl: null, mappings: { offers: { "ref-20455": "local" }, products: { "ref-20455": "local" } } };
 
 it("Speed Pag accepts an optional document, all shipping cents and wrapped response dates", async () => {
