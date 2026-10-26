@@ -41,7 +41,7 @@ function Verificar() {
     <main className="mx-auto flex w-full max-w-sm flex-1 flex-col items-center justify-center px-6 py-8 text-center">
       <StoreLogo className="size-16" />
       <h1 className="mt-4 text-xl font-bold">Verificação humana</h1>
-      <p className="mt-2 text-sm text-muted-foreground">Toque no ícone de uma <span className="font-semibold text-brand-soft-foreground">estrela</span> para verificar se você é humano e ir ver seu produto na loja Lar Achadinhos.</p>
+      <p className="mt-2 text-sm text-muted-foreground">Toque no ícone de uma <span className="font-semibold text-brand-soft-foreground">estrela</span> para verificar se você é humano.</p>
 
       <div key={wrong} className={`mt-6 grid w-full grid-cols-3 gap-3 ${wrong ? "verify-shake" : ""}`}>
         {tiles.map((tile, index) => tile ? <Button key={index} variant="secondary" aria-label={tile.label} onClick={() => setWrong((value) => value + 1)} className="h-auto aspect-square rounded-lg border border-border bg-muted/60 text-muted-foreground active:scale-95 [&_svg]:size-7"><tile.Icon /></Button> :
@@ -55,7 +55,7 @@ function Verificar() {
             <Star className="size-9 fill-current" /><Hand className="absolute -bottom-2 -right-2 size-6 rotate-[-20deg] fill-card text-foreground" />
           </a>)}
       </div>
-      <p role="status" aria-live="polite" className={`mt-4 min-h-8 text-xs ${wrong ? "font-semibold text-brand-soft-foreground" : "text-muted-foreground"}`}>{wrong ? "Toque na estrela destacada para verificar que você é humano." : "A loja abre em uma nova aba."}</p>
+      <p role="status" aria-live="polite" className={`mt-4 min-h-8 text-sm font-semibold ${wrong ? "text-brand-soft-foreground" : "text-foreground"}`}>{wrong ? "Toque na estrela destacada para verificar que você é humano." : <>Clique na estrela para ir direto ver o seu produto. <span className="block text-xs font-normal text-muted-foreground">A loja abre em uma nova aba.</span></>}</p>
     </main>
     <footer className="border-t border-border px-5 py-4 text-center text-xs text-muted-foreground">Lar Achadinhos</footer>
   </div>;
