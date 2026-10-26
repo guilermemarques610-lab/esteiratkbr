@@ -1,8 +1,8 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { getPaymentGateway } from "./payment-gateway.server";
-import { speedpagCredentialsFromRow } from "./speedpag.server";
-import { ironpayCredentialsFromRow } from "./ironpay.server";
+import { speedpagCredentialsFromRow, getSpeedpagCredentials } from "./speedpag.server";
+import { ironpayCredentialsFromRow, getIronpayCredentials } from "./ironpay.server";
 import { existingPixResult } from "./payment-providers";
 
 describe("payment configuration reads", () => {
@@ -46,5 +46,59 @@ describe("payment configuration reads", () => {
     const gateway = await getPaymentGateway(client as unknown as Parameters<typeof getPaymentGateway>[0]);
     assert.equal(gateway?.provider, "speedpag");
     assert.equal(reads, 1);
+  });
+  it("does not fall back to another credential source when either account read fails", async () => {
+    const chain = { select: () => chain, eq: () => chain, order: () => chain, limit: () => chain,
+      maybeSingle: async () => ({ data: null, error: { code: "unavailable" } }) };
+    const client = { from: () => chain } as unknown as Parameters<typeof getPaymentGateway>[0];
+    await assert.rejects(getIronpayCredentials(client, false));
+    await assert.rejects(getSpeedpagCredentials(client, { onlyEnabled: false }));
+  });
+  it("dispatches multi-product orders and all three shipping values only to the selected API", async () => {
+    const original = globalThis.fetch;
+    try {
+      for (const provider of ["speedpag", "ironpay"] as const) {
+        const row = { id: "local", name: "Local", provider, api_url: "https://api.speedpag.com.br/v1",
+          public_key: "local-speed-public", secret_key: provider === "speedpag" ? "local-speed-secret" : "local-iron-token",
+          environment: "test", webhook_url: null,
+          provider_config: { offers: { "ref-20449": "offer-a" }, products: { "ref-20449": "product-a", "ref-20455": "product-b" } } };
+        const chain = { select: () => chain, eq: () => chain, maybeSingle: async () => ({ data: row }) };
+        const gateway = await getPaymentGateway({ from: () => chain } as unknown as Parameters<typeof getPaymentGateway>[0]);
+        assert.ok(gateway);
+        for (const shippingFee of [0, 17.5, 25.5]) {
+          let calls = 0;
+          globalThis.fetch = async (url, init) => {
+            calls++;
+            const endpoint = new URL(String(url));
+            const body = JSON.parse(String(init?.body));
+            assert.equal(body.amount, Math.round((180 + shippingFee) * 100));
+            assert.equal(init?.method, "POST");
+            assert.equal(init?.redirect, "manual");
+            if (provider === "speedpag") {
+              assert.equal(endpoint.origin, "https://api.speedpag.com.br");
+              assert.equal(endpoint.search, "");
+              assert.equal(new Headers(init?.headers).get("Authorization"), `Basic ${btoa("local-speed-public:local-speed-secret")}`);
+              assert.equal(body.items.length, 2);
+              assert.equal(body.shipping.fee, Math.round(shippingFee * 100));
+              assert.equal(body.customer.document, undefined);
+              return Response.json({ id: 1, pix: { qrcode: "speed-pix" } });
+            }
+            assert.equal(endpoint.origin, "https://api.ironpayapp.com.br");
+            assert.equal(endpoint.searchParams.get("api_token"), "local-iron-token");
+            assert.equal(new Headers(init?.headers).has("Authorization"), false);
+            assert.equal(body.cart.length, 2);
+            assert.equal(body.cart[1].product_hash, "product-b");
+            return Response.json({ hash: "iron-charge", pix: { pix_qr_code: "iron-pix" } });
+          };
+          const input = { amount: 180 + shippingFee, shippingFee,
+            customer: { nome: "Local", email: "local@example.com", cpf: "" },
+            items: [{ id: "ref-20449", title: "A", price: 50, quantity: 2 }, { id: "ref-20455", title: "B", price: 80, quantity: 1 }] };
+          gateway.validate(input);
+          const result = await gateway.create(input);
+          assert.equal(result.qrcode, provider === "speedpag" ? "speed-pix" : "iron-pix");
+          assert.equal(calls, 1);
+        }
+      }
+    } finally { globalThis.fetch = original; }
   });
 });
