@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Link, useNavigate } from "@tanstack/react-router";
+import { Link, useNavigate, useHydrated } from "@tanstack/react-router";
 import {
   ArrowUp,
   BadgeCheck,
@@ -76,6 +76,7 @@ function useCountdown(seconds: number) {
 }
 
 export function ProductPage({ product = defaultProduct, chooseOptions = false }: { product?: Product; chooseOptions?: boolean }) {
+  const hydrated = useHydrated();
   const { moreFromStore, recommendations } = getStoreSuggestions(product.id);
   const TABS = ["Visão geral", ...(product.creatorVideos.length ? ["Conteúdo de criadores"] : []), ...(product.reviews.length ? ["Opiniões"] : []), "Descrição"];
   const hasMainVideo = product.id === defaultProduct.id;
@@ -881,7 +882,7 @@ export function ProductPage({ product = defaultProduct, chooseOptions = false }:
               setSheetMode("buy");
               setSheetOpen(true);
             }}
-            disabled={busy}
+            disabled={busy || !hydrated}
           >
             {busy ? "Abrindo checkout..." : "Comprar agora"}
             <span className="block text-[10px] font-normal opacity-90">Sem juros</span>
