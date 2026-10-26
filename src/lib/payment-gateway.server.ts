@@ -1,27 +1,29 @@
 import { requirePaymentCustomer } from "./payment-customer";
 import { parseProvider, providerForOrder } from "./payment-providers";
-import { getSpeedpagCredentials, createPixCharge, findPixCharge, SpeedpagRequestError } from "./speedpag.server";
-import { getIronpayCredentials, createIronpayCharge, findIronpayCharge, IronpayRequestError } from "./ironpay.server";
+import { getSpeedpagCredentials, speedpagCredentialsFromRow, createPixCharge, findPixCharge, SpeedpagRequestError } from "./speedpag.server";
+import { getIronpayCredentials, ironpayCredentialsFromRow, createIronpayCharge, findIronpayCharge, IronpayRequestError } from "./ironpay.server";
 import { ironpayPayload } from "./ironpay-payload";
 type AdminClient = Awaited<typeof import("@/integrations/supabase/client.server")>["supabaseAdmin"];
 export async function getPaymentGateway(client: AdminClient, orderProvider?: unknown) {
   const isOrder = orderProvider !== undefined;
   let provider;
+  let activeRow = null;
   if (isOrder) provider = providerForOrder(orderProvider);
   else {
-    const { data } = await client.from("payment_apis").select("provider").eq("enabled", true).order("updated_at", { ascending: false }).limit(1).maybeSingle();
+    const { data } = await client.from("payment_apis").select("id,name,provider,api_url,public_key,secret_key,environment,webhook_url,provider_config").eq("enabled", true).order("updated_at", { ascending: false }).limit(1).maybeSingle();
     if (!data) return null;
+    activeRow = data;
     provider = parseProvider(data.provider);
   }
   if (provider === "ironpay") {
-    const creds = await getIronpayCredentials(client, !isOrder);
+    const creds = isOrder ? await getIronpayCredentials(client, false) : ironpayCredentialsFromRow(activeRow);
     if (!creds) return null;
     return { provider, webhookUrl: creds.webhookUrl,
       validate: (input: any) => { ironpayPayload(input, creds.mappings); },
       create: (input: any) => createIronpayCharge(creds, input),
       find: (id: string) => findIronpayCharge(creds, id) };
   }
-  const creds = await getSpeedpagCredentials(client, { onlyEnabled: !isOrder });
+  const creds = isOrder ? await getSpeedpagCredentials(client, { onlyEnabled: false }) : speedpagCredentialsFromRow(activeRow);
   if (!creds) return null;
   return { provider, webhookUrl: creds.webhookUrl, validate: (input: any) => { requirePaymentCustomer(input.customer); },
     create: (input: any) => createPixCharge(creds, input), find: (id: string) => findPixCharge(creds, id) };

@@ -32,6 +32,19 @@ type AdminClient = Awaited<
   typeof import("@/integrations/supabase/client.server")
 >["supabaseAdmin"];
 
+export function speedpagCredentialsFromRow(data: {
+  id: string; name: string; api_url: string | null; public_key: string | null;
+  secret_key: string | null; environment: string; webhook_url: string | null;
+} | null): SpeedpagCredentials | null {
+  if (!data?.public_key || !data.secret_key) return null;
+  return {
+    id: data.id, name: data.name,
+    baseUrl: (data.api_url || DEFAULT_BASE).replace(/\/+$/, ""),
+    publicKey: data.public_key, secretKey: data.secret_key,
+    environment: data.environment ?? "producao", webhookUrl: data.webhook_url || null,
+  };
+}
+
 /** Busca as chaves da SpeedPag cadastradas no painel (por padrão só se estiver ativa). */
 export async function getSpeedpagCredentials(
   supabaseAdmin: AdminClient,
@@ -48,16 +61,7 @@ export async function getSpeedpagCredentials(
     .limit(1)
     .maybeSingle();
 
-  if (!data?.public_key || !data?.secret_key) return null;
-  return {
-    id: String(data.id),
-    name: String(data.name),
-    baseUrl: (data.api_url ? String(data.api_url) : DEFAULT_BASE).replace(/\/+$/, ""),
-    publicKey: String(data.public_key),
-    secretKey: String(data.secret_key),
-    environment: String(data.environment ?? "producao"),
-    webhookUrl: data.webhook_url ? String(data.webhook_url) : null,
-  };
+  return speedpagCredentialsFromRow(data);
 }
 
 function authHeader(creds: SpeedpagCredentials) {

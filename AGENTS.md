@@ -26,6 +26,7 @@
 - Compare provider paid amounts in cents with recorded totals before confirming payment; notifications must have deadlines and run only after a usable Pix is stored.
 - Use compressed derivatives of uploaded branding and poster images for review videos so initial visits do not download full-resolution logos or offscreen videos.
 - Give custom sheets dialog semantics with shared focus management so keyboard navigation stays inside the active sheet.
+- Count concurrent dialog scroll locks and restore focus without scrolling; gallery slides must be height-capped for short mobile viewports to keep the full product visible.
 - Select payment providers through an admin-authorized atomic RPC; reconcile existing orders with their recorded provider even after switching the active platform.
 - Keep provider adapters server-only, validate IronPay offer/product mappings before charging, and never invent required customer identity or expose token-bearing URLs.
 - Give admin data short query freshness windows, preserving live polling and mutation invalidation, to reuse recent reads during navigation without weakening authorization.
@@ -34,5 +35,6 @@
 
 - Validate real buyer email and document with the shared payment-customer checks in checkout and both Pix adapters; never synthesize payment identities.
 - Checkout navigation must not await tracking, and local shipping options must not simulate network loading.
+- Read active payment provider and its credentials in one server-only query; historical orders still resolve their recorded provider independently so switching never breaks reconciliation.
 - Run noncritical payment notifications with the request lifetime extension when available, awaiting safely otherwise; saved Pix results must not fail because notification delivery failed.
 - Expose cart storage readiness and disable purchase actions until hydration so initial rendering cannot present an empty saved cart or an inert purchase button.
