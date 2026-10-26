@@ -4,13 +4,18 @@ type AdminClient = Awaited<typeof import("@/integrations/supabase/client.server"
 export class IronpayRequestError extends Error {
   constructor(public readonly status: number) { super(`IronPay HTTP ${status}`); }
 }
+export function ironpayCredentialsFromRow(data: {
+  secret_key: string | null; provider_config: unknown; webhook_url: string | null;
+} | null, onlyEnabled = true) {
+  const token = data?.secret_key || process.env['IRONPAY_API_TOKEN'];
+  if (!token || (onlyEnabled && !data)) return null;
+  return { token, mappings: (data?.provider_config ?? { offers: {}, products: {} }) as IronpayMappings, webhookUrl: data?.webhook_url ?? null };
+}
 export async function getIronpayCredentials(client: AdminClient, onlyEnabled = true) {
   let query = client.from("payment_apis").select("secret_key,provider_config,webhook_url").eq("provider", "ironpay");
   if (onlyEnabled) query = query.eq("enabled", true);
   const { data } = await query.order("created_at", { ascending: false }).limit(1).maybeSingle();
-  const token = data?.secret_key || process.env['IRONPAY_API_TOKEN'];
-  if (!token || (onlyEnabled && !data)) return null;
-  return { token, mappings: (data?.provider_config ?? { offers: {}, products: {} }) as unknown as IronpayMappings, webhookUrl: data?.webhook_url ?? null };
+  return ironpayCredentialsFromRow(data, onlyEnabled);
 }
 type Credentials = NonNullable<Awaited<ReturnType<typeof getIronpayCredentials>>>;
 async function request(creds: Credentials, path: string, body?: unknown) {
