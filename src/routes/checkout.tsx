@@ -19,6 +19,7 @@ import { StoreInfoDialog } from "@/components/store/StoreInfoDialog";
 import { StoreLogo } from "@/components/store/StoreLogo";
 import { paymentCustomerErrors } from "@/lib/payment-customer";
 import { useDialogFocus } from "@/lib/dialog-focus";
+import { readCheckoutAddress, saveCheckoutAddress } from "@/lib/checkout-address";
 
 export const Route = createFileRoute("/checkout")({
   head: () => ({
@@ -229,6 +230,12 @@ function CheckoutPage() {
 
   const [form, setForm] = useState<Address>(emptyAddress);
   const [saved, setSaved] = useState<Address | null>(null);
+  useEffect(() => {
+    const address = readCheckoutAddress();
+    if (!address) return;
+    setForm(address);
+    setSaved(address);
+  }, []);
   const [errors, setErrors] = useState<Partial<Record<FieldId, string>>>({});
   const [addressOpen, setAddressOpen] = useState(false);
   const [cepMsg, setCepMsg] = useState<{ text: string; kind: "info" | "ok" | "error" } | null>(null);
@@ -481,6 +488,7 @@ function CheckoutPage() {
       return;
     }
     passo("Etapa:endereco_salvo");
+    saveCheckoutAddress(form);
     setSaved({ ...form });
     setAddressOpen(false);
     carregarFretes();

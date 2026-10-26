@@ -40,3 +40,4 @@
 - Expose cart storage readiness and disable purchase actions until hydration so initial rendering cannot present an empty saved cart or an inert purchase button.
 - Lazy-load catalog-dependent cart and fallback product views outside verification/admin so those pages do not pay storefront startup costs.
 - Bound generated-Pix notification attempts tightly on hosts without lifetime extension so saved codes are not held behind slow notification delivery.
+- Persist confirmed checkout addresses in tab-scoped session storage with an in-memory fallback, restoring only after hydration and independently of cart changes to preserve buyer input without long-lived shared-device storage.
