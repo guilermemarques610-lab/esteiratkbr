@@ -1,7 +1,7 @@
 import { requirePaymentCustomer } from "./payment-customer";
 import { parseProvider, providerForOrder } from "./payment-providers";
 import { getSpeedpagCredentials, speedpagCredentialsFromRow, createPixCharge, findPixCharge, SpeedpagRequestError } from "./speedpag.server";
-import { getIronpayCredentials, ironpayCredentialsFromRow, createIronpayCharge, findIronpayCharge, IronpayRequestError } from "./ironpay.server";
+import { getIronpayCredentials, ironpayCredentialsFromRow, createIronpayCharge, findIronpayCharge, IronpayRequestError, IronpayResponseError } from "./ironpay.server";
 import { ironpayPayload } from "./ironpay-payload";
 type AdminClient = Awaited<typeof import("@/integrations/supabase/client.server")>["supabaseAdmin"];
 export async function getPaymentGateway(client: AdminClient, orderProvider?: unknown) {
@@ -30,4 +30,7 @@ export async function getPaymentGateway(client: AdminClient, orderProvider?: unk
 }
 export function paymentFailureStatus(error: unknown) {
   return error instanceof IronpayRequestError || error instanceof SpeedpagRequestError ? error.status : null;
+}
+export function paymentFailureCategory(error: unknown) {
+  return error instanceof IronpayResponseError ? error.category : "provider_failure";
 }

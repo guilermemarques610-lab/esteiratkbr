@@ -1,6 +1,7 @@
 # Roadmap
 
-- [ ] Conferir novamente lentidão da verificação e emissão com IronPay selecionada pelo usuário; validar carrinho com vários produtos e três fretes, corrigir problemas comprovados sem emitir cobranças de teste com identidade inventada.
+- [x] Reduzir carga da verificação com cart/fallback lazy; eliminar espera de 800 ms do carrinho; limitar aviso de Pix gerado a 500 ms sem lifetime extension. 56 testes aprovados; sete produtos juntos persistem e chegam ao checkout em 390/1280 px, totais R$470,23/R$487,73/R$495,73 nos três fretes, sem erros JS. Verificação sem baixar cart/ProductPage. Nenhuma cobrança criada pelo assistente.
+- [ ] Confirmar Pix IronPay no site publicado: três tentativas reais do usuário às 05:07 ficaram unknown sem QR; logs mostram falha sem HTTP em ~100 ms, não simples demora. Adicionada classificação segura de transporte/resposta/Pix ausente para próxima emissão; causa exata e retorno real dependem da nova versão publicada e tentativa legítima. Não repetir tentativas desconhecidas automaticamente.
 
 - [x] Direcionar verificação à esteira ref-20455 preservando campanha e removendo abertura automática do sheet; corrigir locks concorrentes de rolagem, foco sem salto e galeria limitada à tela; preload da foto e leitura única de configuração Pix. 54 testes aprovados; estrela até checkout e arraste sobre a foto nos dois sentidos conferidos em 390 px; sete compras em 390/1280 px sem erros JS, checkout entre 1,38 e 1,88 s no ambiente local. Nenhuma nova cobrança Pix emitida; latência real do provedor permanece não validada.
 

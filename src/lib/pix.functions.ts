@@ -69,7 +69,7 @@ export const criarCobrancaPix = createServerFn({ method: "POST" })
       aviso: "Confira os dados indicados no endereço para gerar o Pix.", fieldErrors,
     };
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { getPaymentGateway, paymentFailureStatus } = await import("@/lib/payment-gateway.server");
+    const { getPaymentGateway, paymentFailureStatus, paymentFailureCategory } = await import("@/lib/payment-gateway.server");
     const gateway = await getPaymentGateway(supabaseAdmin);
     if (!gateway) {
       return {
@@ -150,7 +150,7 @@ export const criarCobrancaPix = createServerFn({ method: "POST" })
     } catch (error) {
       const status = paymentFailureStatus(error);
       const rejected = status !== null && status >= 400 && status < 500;
-      console.warn("Pix creation failed", { provider: gateway.provider, status, category: "provider_failure" });
+      console.warn("Pix creation failed", { provider: gateway.provider, status, category: paymentFailureCategory(error) });
       await supabaseAdmin.from("pix_orders").update({ payment_creation_state: rejected ? "rejected" : "unknown" }).eq("id", id);
       return {
         orderId: id,
