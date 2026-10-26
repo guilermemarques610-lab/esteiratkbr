@@ -64,7 +64,7 @@ function PaymentSettings() {
               disabled={save.isPending || activate.isPending || test.isPending}
               onPointerEnter={() => { void qc.prefetchQuery({ queryKey: ["admin", "payment-settings", p], queryFn: () => getFn({ data: { provider: p } }), staleTime: 30_000 }); }}
               onFocus={() => { void qc.prefetchQuery({ queryKey: ["admin", "payment-settings", p], queryFn: () => getFn({ data: { provider: p } }), staleTime: 30_000 }); }}
-              onClick={() => { setProvider(p); setLoadedProvider(null); setSecret(""); setFeedback(null); }}
+              onClick={() => { if (p !== provider) { setProvider(p); setLoadedProvider(null); setSecret(""); setFeedback(null); } }}
               className={`h-auto min-h-20 justify-between gap-3 px-4 py-4 ${provider === p ? "border-brand bg-brand/10" : ""}`}>
               <span className="flex items-center gap-2"><Zap className="size-4 shrink-0 text-brand"/>{providerNames[p]}</span>
               <span className={`flex items-center gap-1.5 text-xs ${enabled ? "text-success" : "text-muted-foreground"}`}>
