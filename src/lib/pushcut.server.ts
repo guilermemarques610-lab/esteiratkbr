@@ -1,6 +1,6 @@
 /** Avisos no celular via Pushcut (Pix gerado / venda paga). Nunca quebra o fluxo. */
 
-export async function notifyPushcut(kind: "gerado" | "pago", info: { amount: number }) {
+export async function notifyPushcut(kind: "gerado" | "pago", info: { amount: number }, timeoutMs = 3000) {
   const url =
     kind === "pago" ? process.env["PUSHCUT_PAID_URL"] : process.env["PUSHCUT_GENERATED_URL"];
   if (!url) return;
@@ -10,7 +10,7 @@ export async function notifyPushcut(kind: "gerado" | "pago", info: { amount: num
   const text = brl(info.amount);
   try {
     const response = await fetch(url, {
-      signal: AbortSignal.timeout(3000),
+      signal: AbortSignal.timeout(timeoutMs),
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ title, text }),

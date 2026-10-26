@@ -38,3 +38,5 @@
 - Read active payment provider and its credentials in one server-only query; historical orders still resolve their recorded provider independently so switching never breaks reconciliation.
 - Run noncritical payment notifications with the request lifetime extension when available, awaiting safely otherwise; saved Pix results must not fail because notification delivery failed.
 - Expose cart storage readiness and disable purchase actions until hydration so initial rendering cannot present an empty saved cart or an inert purchase button.
+- Lazy-load catalog-dependent cart and fallback product views outside verification/admin so those pages do not pay storefront startup costs.
+- Bound generated-Pix notification attempts tightly on hosts without lifetime extension so saved codes are not held behind slow notification delivery.

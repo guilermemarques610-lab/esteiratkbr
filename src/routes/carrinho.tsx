@@ -240,8 +240,7 @@ function CartPage() {
                 onClick={async () => {
                   const selectedItems = items.filter((item) => isOn(item.id));
                   retainItems(selected);
-                  let timer: ReturnType<typeof setTimeout> | undefined;
-                  const tracking = trackInitiateCheckout(
+                  void trackInitiateCheckout(
                     selectedItems.map((i) => ({
                       id: i.id,
                       title: i.title,
@@ -250,15 +249,9 @@ function CartPage() {
                     })),
                   ).catch(() => {});
                   try {
-                    await Promise.race([
-                      tracking,
-                      new Promise<void>((resolve) => { timer = setTimeout(resolve, 800); }),
-                    ]);
                     await navigate({ to: "/checkout", search: (prev) => prev });
                   } catch {
                     window.location.assign(`/checkout${window.location.search}`);
-                  } finally {
-                    if (timer) clearTimeout(timer);
                   }
                 }}
               >

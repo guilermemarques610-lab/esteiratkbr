@@ -138,7 +138,7 @@ export const criarCobrancaPix = createServerFn({ method: "POST" })
       const [{ notifyPushcut }, { finishNoncriticalTask }] = await Promise.all([
         import("@/lib/pushcut.server"), import("@/lib/background-task.server"),
       ]);
-      await finishNoncriticalTask(notifyPushcut("gerado", { amount: data.amount }));
+      await finishNoncriticalTask((background) => notifyPushcut("gerado", { amount: data.amount }, background ? 3000 : 500));
 
       return {
         orderId: id,
