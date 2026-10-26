@@ -1,6 +1,6 @@
 # Roadmap
 
-- [ ] Investigar lentidão atual no celular, revisar botões e checkout/Pix, corrigir falhas reproduzidas e validar caminhos de compra sem cobranças com identidade inventada.
+- [x] Investigar lentidão: banco sem saturação; remover espera de tracking na compra e 500 ms no frete, reduzir prazo do CEP, vídeo sob demanda, notificação Pushcut fora do caminho crítico no host compatível, validação real de email/documento, carrinho com estado de leitura e endereço sem sobreposição. 51 testes aprovados; sete produtos até checkout em 390/1280 px sem erros JS; busca/ordenação e mensagens dos campos conferidas. Speed Pag ativa com dois Pix reais recentes salvos; webhook corrigido e destino conferido. Não foi emitida nova cobrança nesta revisão.
 
 - [x] Retestar conexão IronPay e sete ofertas/preços; corrigir classificação digital para fisico com leitura posterior; 48 testes e 3.267 combinações locais aprovados; conferir sete produtos em 390/809/1280 px e carrinho com quatro itens/três fretes; preparar exportação de código com 704 mídias reais e instruções Hostinger
 - [ ] Gerar Pix IronPay visível e confirmar pagamento/evento TikTok — falta identidade legítima de teste; Speed Pag permanece ativa, nenhuma cobrança real criada neste turno
@@ -21,7 +21,7 @@
 - [ ] Disponibilizar atendimento/chat — nenhum contato real fornecido; botões informam indisponibilidade sem inventar canal
 
 - [x] Copiar os sete produtos da referência loja.achadinap.shop, com fotos, preços, opções e 34 avaliações identificadas pela origem; validar produto, carrinho misto e checkout em celular e computador
-- [ ] Confirmar emissão de Pix no catálogo novo — conta Speed Pag testada e Pix liberado, mas emissões de R$79,90 não retornaram código; depende de resolução na plataforma/conexão de emissão; comprador recebe erro persistente e tentativas ambíguas não duplicam cobranças
+- [x] Confirmar retorno de código no catálogo novo — leitura de 26/10 encontrou dois pedidos Speed Pag recentes com criação ready e código Pix salvo; confirmação bancária e emissão manual nesta revisão não foram exercitadas.
 - [ ] Confirmar disponibilidade comercial das sete ofertas — referência informa estoque zero; depende de confirmação do fornecedor
 
 - [x] Investigar diferença entre 140 cliques de 18/10 e visitas: link publicado abriu sem erros; 13 novos visitantes, 16 visitantes com eventos, nenhuma medição anterior da verificação; link nativo, medição da verificação e recorrência diária validados
