@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { validatePaymentItems, resolveShipping, paymentAmountMatches } from "./payment-validation";
+import { paymentCustomerErrors } from "./payment-customer";
 
 /**
  * Cobrança Pix da loja.
@@ -28,6 +29,7 @@ export type CriarPixResult = {
   expiresAt: string | null;
   real: boolean;
   aviso: string | null;
+  fieldErrors?: Partial<Record<"email" | "cpf", string>>;
 };
 
 const text = (value: unknown, max: number) =>
@@ -61,6 +63,11 @@ export const criarCobrancaPix = createServerFn({ method: "POST" })
     };
   })
   .handler(async ({ data }): Promise<CriarPixResult> => {
+    const fieldErrors = paymentCustomerErrors(data.customer);
+    if (Object.keys(fieldErrors).length) return {
+      orderId: null, qrcode: null, expiresAt: null, real: false,
+      aviso: "Confira os dados indicados no endereço para gerar o Pix.", fieldErrors,
+    };
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { getPaymentGateway, paymentFailureStatus } = await import("@/lib/payment-gateway.server");
     const gateway = await getPaymentGateway(supabaseAdmin);
@@ -128,8 +135,10 @@ export const criarCobrancaPix = createServerFn({ method: "POST" })
         })
         .eq("id", id);
       if (saveError) throw new Error("Não foi possível guardar a cobrança.");
-      const { notifyPushcut } = await import("@/lib/pushcut.server");
-      await notifyPushcut("gerado", { amount: data.amount });
+      const [{ notifyPushcut }, { finishNoncriticalTask }] = await Promise.all([
+        import("@/lib/pushcut.server"), import("@/lib/background-task.server"),
+      ]);
+      await finishNoncriticalTask(notifyPushcut("gerado", { amount: data.amount }));
 
       return {
         orderId: id,
