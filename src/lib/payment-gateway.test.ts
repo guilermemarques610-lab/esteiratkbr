@@ -94,7 +94,7 @@ describe("payment configuration reads", () => {
             customer: { nome: "Local", email: "local@example.com", cpf: "" },
             items: [{ id: "ref-20449", title: "A", price: 50, quantity: 2 }, { id: "ref-20455", title: "B", price: 80, quantity: 1 }] };
           gateway.validate(input);
-          const result = await gateway.create(input);
+          const result: { qrcode: string } = await gateway.create(input);
           assert.equal(result.qrcode, provider === "speedpag" ? "speed-pix" : "iron-pix");
           assert.equal(calls, 1);
         }
