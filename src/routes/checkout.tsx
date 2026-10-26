@@ -82,6 +82,7 @@ const CHECKOUT_OFFERS = orderBumps;
 /* Dados reais exigidos pela plataforma são validados antes da cobrança. */
 const REQUIRED_FIELDS: FieldId[] = [
   "nome",
+  "cpf",
   "telefone",
   "cep",
   "endereco",
@@ -175,9 +176,8 @@ function validarCampo(id: FieldId, raw: string): string | null {
     if (!v) return "Informe seu nome completo.";
     if (v.split(/\s+/).filter((p) => p.length >= 2).length < 2) return "Digite nome e sobrenome.";
   } else if (id === "cpf") {
-    // CPF/CNPJ é opcional: só valida quando a pessoa informa.
     const nums = v.replace(/\D/g, "");
-    if (!nums) return null;
+    if (!nums) return "Informe seu CPF.";
     if (nums.length <= 11) {
       if (!validarCPF(nums)) return "CPF inválido. Verifique o número.";
     } else if (!validarCNPJ(nums)) return "CNPJ inválido. Verifique o número.";
@@ -1415,7 +1415,7 @@ function CheckoutPage() {
               </div>
               <div className="bg-background">
                 <div className="border-b border-muted px-4 py-3">
-                  <FieldLabel htmlFor="cpf">CPF / CNPJ (opcional)</FieldLabel>
+                  <FieldLabel htmlFor="cpf">CPF / CNPJ</FieldLabel>
                   <input
                     id="cpf"
                     inputMode="numeric"
@@ -1432,7 +1432,7 @@ function CheckoutPage() {
                 </div>
                 <div className="px-4 py-3">
                   <p className="text-xs text-muted-foreground">
-                    Opcional. Informe se quiser a nota no seu CPF/CNPJ.
+                    Necessário para gerar o Pix.
                   </p>
                 </div>
               </div>

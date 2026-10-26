@@ -80,7 +80,7 @@ describe("payment configuration reads", () => {
               assert.equal(new Headers(init?.headers).get("Authorization"), `Basic ${btoa("local-speed-public:local-speed-secret")}`);
               assert.equal(body.items.length, 2);
               assert.equal(body.shipping.fee, Math.round(shippingFee * 100));
-              assert.equal(body.customer.document, undefined);
+              assert.equal(body.customer.document.number, "52998224725");
               return Response.json({ id: 1, pix: { qrcode: "speed-pix" } });
             }
             assert.equal(endpoint.origin, "https://api.ironpayapp.com.br");
@@ -91,7 +91,7 @@ describe("payment configuration reads", () => {
             return Response.json({ hash: "iron-charge", pix: { pix_qr_code: "iron-pix" } });
           };
           const input = { amount: 180 + shippingFee, shippingFee,
-            customer: { nome: "Local", email: "local@example.com", cpf: "" },
+            customer: { nome: "Local", email: "local@example.com", cpf: "529.982.247-25" },
             items: [{ id: "ref-20449", title: "A", price: 50, quantity: 2 }, { id: "ref-20455", title: "B", price: 80, quantity: 1 }] };
           gateway.validate(input);
           const result: { qrcode: string } = await gateway.create(input);
