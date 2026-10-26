@@ -17,6 +17,11 @@ export class SpeedpagRequestError extends Error {
     super(`Speed Pag HTTP ${status}`);
   }
 }
+export class SpeedpagResponseError extends Error {
+  constructor(public readonly category: "transport" | "invalid_response" | "missing_pix") {
+    super("A Speed Pag não confirmou um código Pix utilizável.");
+  }
+}
 
 export type SpeedpagCredentials = {
   id: string;
@@ -79,8 +84,10 @@ async function request(
   path: string,
   init: { method: string; body?: unknown },
 ) {
-  const response = await fetch(`${creds.baseUrl}${path}`, {
+  let response: Response;
+  try { response = await fetch(`${creds.baseUrl}${path}`, {
     signal: AbortSignal.timeout(20000),
+    redirect: "manual",
     method: init.method,
     headers: {
       Authorization: authHeader(creds),
@@ -88,16 +95,15 @@ async function request(
       Accept: "application/json",
     },
     ...(init.body === undefined ? {} : { body: JSON.stringify(init.body) }),
-  });
-  const text = await response.text();
+  }); } catch { throw new SpeedpagResponseError("transport"); }
+  if (!response.ok) throw new SpeedpagRequestError(response.status);
+  let text: string;
+  try { text = await response.text(); } catch { throw new SpeedpagResponseError("transport"); }
   let payload: any = null;
   try {
     payload = text ? JSON.parse(text) : null;
   } catch {
-    payload = { message: text };
-  }
-  if (!response.ok) {
-    throw new SpeedpagRequestError(response.status);
+    throw new SpeedpagResponseError("invalid_response");
   }
   return payload;
 }
@@ -185,10 +191,11 @@ export async function createPixCharge(
   if (input.externalRef) body['externalRef'] = input.externalRef;
   if (input.ip) body['ip'] = input.ip;
 
-  const data = await request(creds, "/transactions", { method: "POST", body });
-  const qrcode = data?.pix?.qrcode ?? data?.data?.pix?.qrcode;
-  const id = data?.id ?? data?.data?.id;
-  if (!qrcode || !id) throw new Error("A SpeedPag não devolveu o código Pix.");
+  const payload = await request(creds, "/transactions", { method: "POST", body });
+  const data = payload?.data ?? payload;
+  const qrcode = data?.pix?.qrcode;
+  const id = data?.id;
+  if (typeof qrcode !== "string" || !qrcode.trim() || (typeof id !== "string" && typeof id !== "number")) throw new SpeedpagResponseError("missing_pix");
 
   return {
     chargeId: String(id),
