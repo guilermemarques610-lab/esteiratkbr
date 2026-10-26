@@ -33,7 +33,7 @@
 - IronPay may use its protected project token when no account-row credential exists; resolve it only inside server handlers and never send it to the browser.
 - Derive product suggestions from the storefront catalog so every suggestion opens a purchasable product with canonical prices and variants.
 
-- CPF/CNPJ is optional in checkout (user decision, 2026-10-26): the shared payment-customer checks still require a real email and validate the document only when the shopper provides one; never synthesize or auto-fill a missing document — if a provider rejects a missing document, surface its error to the shopper.
+- CPF/CNPJ is required in checkout and payment-customer checks: Speed Pag's acquirer returned 424 "Erro na adquirente" without a document and succeeded with one; never synthesize or auto-fill a document.
 - Checkout navigation must not await tracking, and local shipping options must not simulate network loading.
 - Read active payment provider and its credentials in one server-only query; historical orders still resolve their recorded provider independently so switching never breaks reconciliation.
 - Keep the payment gateway input typed and normalize customer document aliases at its boundary; credential lookup errors must abort rather than fall back, so each adapter receives only its own validated configuration.
