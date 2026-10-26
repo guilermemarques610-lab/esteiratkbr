@@ -10,7 +10,8 @@ export async function getPaymentGateway(client: AdminClient, orderProvider?: unk
   let activeRow = null;
   if (isOrder) provider = providerForOrder(orderProvider);
   else {
-    const { data } = await client.from("payment_apis").select("id,name,provider,api_url,public_key,secret_key,environment,webhook_url,provider_config").eq("enabled", true).order("updated_at", { ascending: false }).limit(1).maybeSingle();
+    const { data, error } = await client.from("payment_apis").select("id,name,provider,api_url,public_key,secret_key,environment,webhook_url,provider_config").eq("enabled", true).maybeSingle();
+    if (error) throw new Error("Não foi possível confirmar uma única plataforma de pagamento ativa.");
     if (!data) return null;
     activeRow = data;
     provider = parseProvider(data.provider);
