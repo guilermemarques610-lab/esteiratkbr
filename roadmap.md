@@ -1,5 +1,7 @@
 # Roadmap
 
+- [ ] Conferir isolamento entre Speed Pag e IronPay, corrigir falhas comprovadas e testar seleção/credenciais sem emitir novas cobranças.
+
 - [ ] Identificar causa da recusa IronPay: token salvo, sete mapeamentos presentes e conexão autenticada do painel aprovada; três tentativas de 05:07 continham email/documento e um produto, mas ficaram unknown sem Pix. Falta mensagem exata apresentada ao usuário ou registro da tentativa na IronPay; não repetir cobranças desconhecidas.
 
 - [x] Preservar endereço salvo ao sair e voltar ao checkout, inclusive após mudar produtos/opções; três testes aprovados e fluxo no celular confirmou adicionar segundo produto, retornar, recarregar e editar número sem apagar os dados e sem emitir Pix.
