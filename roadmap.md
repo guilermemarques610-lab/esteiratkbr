@@ -1,6 +1,6 @@
 # Roadmap
 
-- [ ] Conferir produtos, botões, rolagem, carrinho e checkout; restaurar retorno sequencial entre produtos com menu público disponível; verificar registros e tempos de Pix sem repetir cobranças pendentes.
+- [x] Conferir sete produtos em 390/809/1280 px, fotos, salvar, compartilhar, proteção, opções, quantidades e rolagem; retorno por três produtos chega ao menu com campanha preservada. Corrigir scroll/foco nas janelas de produto e limitar altura de proteção/compartilhamento. Carrinho com sete produtos e três fretes validado (470,23/487,73/495,73), endereço salvo/restaurado e Comprar agora até checkout em 0,33 s local. 79 testes aprovados, sem erros JS; estrela/menu/busca/categorias/ordenação conferidos. IronPay única ativa; três pedidos mais recentes de 26/10 possuem Pix salvo. Nenhuma cobrança nova emitida, latência real de emissão atual não medida.
 
 - [x] Restaurar banner escuro original, sacolinha Oficial, cores e menu público anteriores; confirmação, preços, Pix e desempenho preservados. Quatro testes aprovados; Voltar/Visitar/Loja e estrela conferidos em 390/809 px sem erros.
 
