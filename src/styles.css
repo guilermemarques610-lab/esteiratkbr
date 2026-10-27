@@ -328,45 +328,6 @@ textarea {
   letter-spacing: 0;
 }
 
-/* Verification identity remains isolated from product purchase colors. */
-.verification-offer {
-  --brand: oklch(0.68 0.2 43);
-  --brand-foreground: oklch(1 0 0);
-  --brand-soft: oklch(0.96 0.035 62);
-  --brand-soft-foreground: oklch(0.52 0.16 40);
-  --primary: var(--brand);
-  --ring: var(--brand);
-  --flash: var(--brand);
-  --store-header-gradient: linear-gradient(110deg, oklch(0.68 0.2 43), oklch(0.62 0.19 40));
-  --store-header-foreground: var(--brand-foreground);
-}
-
-/* The reference orange is exclusive to the price band, not purchase controls. */
-.product-price-banner {
-  --price-band: oklch(0.704 0.195 40);
-  --price-band-light: oklch(0.745 0.18 43);
-  --price-band-deep: oklch(0.67 0.21 37);
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  background: var(--price-band);
-}
-.product-price-banner::before,
-.product-price-banner::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-}
-.product-price-banner::before {
-  background: var(--price-band-light);
-  clip-path: polygon(0 0, 58% 0, 87% 56%, 0 100%, 48% 42%);
-}
-.product-price-banner::after {
-  background: var(--price-band-deep);
-  clip-path: polygon(52% 0, 70% 0, 87% 56%, 100% 0, 100% 100%, 38% 100%, 87% 56%);
-}
 .catalog-preview {
   color: var(--foreground);
   color-scheme: light;
