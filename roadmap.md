@@ -1,6 +1,6 @@
 # Roadmap
 
-- [ ] Restaurar confirmação e oferta em laranja; trocar a entrada pública pela esteira e proteger a vitrine completa no painel, mantendo sugestões e compra de vários produtos; validar navegação e acesso privado.
+- [x] Restaurar confirmação e oferta em laranja sem bolsa no Oficial; entrada pública e retornos abrem esteira, vitrine completa em /admin/catalogo exige login e papel admin, sugestões e carrinho preservados; 77 testes aprovados, acesso anônimo bloqueado e acesso com login conferido no celular.
 
 - [x] Revisar histórico e reintegrar o despacho Speed Pag/IronPay preservando credenciais e sete mapeamentos; entrada tipada com documento normalizado, leitura de credenciais falha sem fallback e troca do formulário bloqueia ações até carregar dados próprios. 73 testes aprovados, incluindo dois produtos/três fretes por API sem cruzar autenticação; ambas conexões reais aprovadas no painel e build OK. Speed Pag segue ativa. Emissão real não realizada e erros externos anteriores ainda dependem de tentativa legítima/reconciliação.
 

@@ -342,10 +342,19 @@ textarea {
   --store-header-foreground: var(--brand-foreground);
 }
 .catalog-preview {
+  color: var(--foreground);
   color-scheme: light;
   --background: oklch(1 0 0);
   --foreground: oklch(0.18 0 0);
   --card: var(--background);
+  --card-foreground: var(--foreground);
+  --primary: var(--brand);
+  --primary-foreground: var(--brand-foreground);
+  --secondary: oklch(0.97 0 0);
+  --secondary-foreground: var(--foreground);
+  --accent: var(--secondary);
+  --accent-foreground: var(--foreground);
+  --input: var(--border);
   --muted: oklch(0.97 0 0);
   --muted-foreground: oklch(0.55 0.02 264);
   --border: oklch(0.93 0 0);
