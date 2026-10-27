@@ -1,9 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { product } from "@/data/products";
+import { getProduct, product as legacyProduct } from "@/data/products";
+import { STORE_ENTRY_PRODUCT_ID } from "@/lib/store-entry";
 import { ProductPage } from "@/components/store/ProductPage";
 import { usePresence } from "@/lib/analytics";
 import { useEffect } from "react";
 import { trackViewContent } from "@/lib/tiktok";
+
+const product = getProduct(STORE_ENTRY_PRODUCT_ID) ?? legacyProduct;
 
 /**
  * Rota "pega-tudo": qualquer endereço desconhecido (links de encurtador,
