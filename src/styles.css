@@ -334,10 +334,29 @@ textarea {
   --secondary: oklch(0.975 0.004 340);
   --muted-foreground: oklch(0.49 0.008 340);
   --border: oklch(0.91 0.006 340);
+  --primary: var(--brand);
+  --primary-foreground: var(--brand-foreground);
+  --ring: var(--brand);
   --verification-store-shadow: 0 12px 32px oklch(0.23 0.008 340 / 7%);
   color-scheme: light;
 }
 .verification-store-panel { box-shadow: var(--verification-store-shadow); }
+/* Ação principal da confirmação: área de toque grande, legível e com destaque. */
+.verification-cta {
+  min-height: 5rem;
+  font-size: 1.1875rem;
+  line-height: 1.2;
+  letter-spacing: 0;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  box-shadow: 0 14px 30px -14px color-mix(in oklab, var(--brand) 75%, transparent);
+  animation: verify-pulse 2.4s ease-in-out infinite;
+}
+.verification-cta:active { transform: scale(0.99); }
+.verification-cta:focus-visible { outline: 3px solid var(--ring); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) {
+  .verification-cta { animation: none; }
+}
 
 .catalog-preview {
   color: var(--foreground);
