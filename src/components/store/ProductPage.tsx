@@ -16,7 +16,6 @@ import {
   MoreHorizontal,
   Play,
   Plus,
-  Search,
   Share2,
   Shield,
   ShoppingBag,
@@ -39,7 +38,7 @@ import truckTeal from "@/assets/truck-teal.png";
 import tagEstrela from "@/assets/tag-loja.png";
 import { StoreLogo } from "./StoreLogo";
 import { OfficialTags } from "./OfficialTags";
-import { storeEntrySearch } from "@/lib/store-entry";
+import { STORE_ENTRY_PRODUCT_ID, storeEntrySearch } from "@/lib/store-entry";
 import { Button } from "@/components/ui/button";
 import { shareStoreLink } from "@/lib/store-share";
 import { StoreInfoDialog } from "./StoreInfoDialog";
@@ -75,7 +74,7 @@ function useCountdown(seconds: number) {
   return `00:${mm}:${ss}`;
 }
 
-export function ProductPage({ product = defaultProduct, chooseOptions = false }: { product?: Product; chooseOptions?: boolean }) {
+export function ProductPage({ product = getProduct(STORE_ENTRY_PRODUCT_ID) ?? defaultProduct, chooseOptions = false }: { product?: Product; chooseOptions?: boolean }) {
   const hydrated = useHydrated();
   const { moreFromStore, recommendations } = getStoreSuggestions(product.id);
   const TABS = ["Visão geral", ...(product.creatorVideos.length ? ["Conteúdo de criadores"] : []), ...(product.reviews.length ? ["Opiniões"] : []), "Descrição"];
