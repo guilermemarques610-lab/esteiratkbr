@@ -33,13 +33,13 @@ function Verificar() {
         <span className="text-sm font-semibold">Lar Achadinhos</span>
         <span className="flex items-center gap-1.5 text-xs font-semibold"><ShoppingBag className="size-4" aria-hidden="true" /> Oficial</span>
       </header>
-      <div className="px-6 pb-6 pt-5">
-        <StoreLogo className="mx-auto size-14" />
-        <h1 className="mt-4 text-[22px] font-bold leading-tight">Confirme antes de<br />continuar</h1>
-        <p className="mt-3 text-sm leading-relaxed text-muted-foreground">Só mais um passo para ver sua esteira<br />na Lar Achadinhos.</p>
-        <img src={treadmillImage.url} alt="Esteira Elétrica Ergométrica Dobrável" width={260} height={160} fetchPriority="high" decoding="async" className="mx-auto mt-3 h-32 w-full object-contain" />
-        <p className="mt-1 text-xs font-medium">Esteira Elétrica Ergométrica Dobrável</p>
-        <Button asChild variant="outline" className="mt-5 h-auto min-h-20 w-full justify-between gap-3 whitespace-normal rounded-lg border-border bg-secondary px-4 py-3 text-left hover:bg-brand-soft [&_svg]:shrink-0">
+      <div className="px-5 pb-6 pt-5">
+        <StoreLogo className="mx-auto size-16" />
+        <h1 className="mt-4 text-2xl font-bold leading-tight">Confirme antes de<br />continuar</h1>
+        <p className="mt-3 text-base leading-relaxed text-foreground">Toque no botão abaixo para confirmar e ver sua esteira na Lar Achadinhos.</p>
+        <img src={treadmillImage.url} alt="Esteira Elétrica Ergométrica Dobrável" width={260} height={160} fetchPriority="high" decoding="async" className="mx-auto mt-3 h-28 w-full object-contain" />
+        <p className="mt-1 text-sm font-medium">Esteira Elétrica Ergométrica Dobrável</p>
+        <Button asChild variant="outline" className="mt-5 h-auto min-h-24 w-full touch-manipulation justify-between gap-3 whitespace-normal rounded-xl border-2 border-border bg-secondary px-4 py-4 text-left hover:bg-brand-soft active:scale-[0.99] focus-visible:ring-4 [&_svg]:shrink-0">
           <a href={destination} target="_blank" rel="noopener noreferrer" aria-label="Confirmar e ver a esteira"
             onClick={(event) => {
               if (Date.now() - lastClick.current < 700) { event.preventDefault(); return; }
@@ -47,14 +47,14 @@ function Verificar() {
               event.currentTarget.href = verificationDestination(window.location.search, window.location.hash);
               void logStoreEvent("VerificationContinue");
             }}>
-            <Circle className="size-6 text-brand" aria-hidden="true" />
-            <span className="flex-1"><span className="block text-xs font-semibold">Confirmar e continuar</span><span className="mt-1 block text-[11px] font-normal text-muted-foreground">Ver a esteira em uma nova aba</span></span>
-            <span className="flex flex-col items-center gap-1 text-brand"><ShieldCheck className="size-5" aria-hidden="true" /><span className="text-center text-[8px] leading-tight">PRÓXIMO<br />PASSO</span></span>
+            <Circle className="size-8 text-brand" aria-hidden="true" />
+            <span className="flex-1"><span className="block text-lg font-bold leading-tight">Confirmar e continuar</span><span className="mt-1 block text-sm font-normal text-muted-foreground">Ver a esteira em uma nova aba</span></span>
+            <span className="flex flex-col items-center gap-1 text-brand"><ShieldCheck className="size-7" aria-hidden="true" /><span className="text-center text-[10px] font-semibold leading-tight">PRÓXIMO<br />PASSO</span></span>
           </a>
         </Button>
-        <p className="mt-5 text-xs leading-relaxed text-muted-foreground">Confirme para ir direto à página do produto.</p>
+        <p className="mt-5 text-sm leading-relaxed text-muted-foreground">Toque em qualquer parte do botão para ir direto à página do produto.</p>
       </div>
-      <footer className="border-t border-border bg-secondary px-4 py-3 text-[10px] text-muted-foreground">Confirmação de acesso · Lar Achadinhos</footer>
+      <footer className="border-t border-border bg-secondary px-4 py-3 text-xs text-muted-foreground">Confirmação de acesso · Lar Achadinhos</footer>
     </main>
   </div>;
 }
