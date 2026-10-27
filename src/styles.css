@@ -327,6 +327,29 @@ textarea {
   font-family: inherit;
   letter-spacing: 0;
 }
+
+/* Public orange offer identity; isolated from checkout and administrative theme. */
+.offer-orange,
+.verification-offer {
+  --brand: oklch(0.68 0.2 43);
+  --brand-foreground: oklch(1 0 0);
+  --brand-soft: oklch(0.96 0.035 62);
+  --brand-soft-foreground: oklch(0.52 0.16 40);
+  --primary: var(--brand);
+  --ring: var(--brand);
+  --flash: var(--brand);
+  --store-header-gradient: linear-gradient(110deg, oklch(0.68 0.2 43), oklch(0.62 0.19 40));
+  --store-header-foreground: var(--brand-foreground);
+}
+.catalog-preview {
+  color-scheme: light;
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.18 0 0);
+  --card: var(--background);
+  --muted: oklch(0.97 0 0);
+  --muted-foreground: oklch(0.55 0.02 264);
+  --border: oklch(0.93 0 0);
+}
 @keyframes verify-pulse { 0%,100% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--primary) 45%, transparent); } 50% { box-shadow: 0 0 0 10px color-mix(in oklab, var(--primary) 0%, transparent); } }
 @keyframes verify-shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
 .verify-target { animation: verify-pulse 1.6s ease-in-out infinite; }

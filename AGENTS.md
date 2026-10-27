@@ -44,3 +44,4 @@
 - Lazy-load catalog-dependent cart and fallback product views outside verification/admin so those pages do not pay storefront startup costs.
 - Bound generated-Pix notification attempts tightly on hosts without lifetime extension so saved codes are not held behind slow notification delivery.
 - Persist confirmed checkout addresses in tab-scoped session storage with an in-memory fallback, restoring only after hydration and independently of cart changes to preserve buyer input without long-lived shared-device storage.
+- Public root navigation resolves to the shared store-entry product ID; the complete storefront lives under the authenticated admin catalog with server-side role validation, while individual products and recommendations remain public and purchasable.

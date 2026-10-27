@@ -11,6 +11,7 @@ import {
   LogOut,
   Mail,
   Menu,
+  LayoutGrid,
   X,
   Zap,
 } from "lucide-react";
@@ -52,6 +53,7 @@ function AdminLayout() {
     { to: "/admin/pagamentos", label: "Checkout e Pix", icon: CreditCard },
     { to: "/admin/api", label: "API de pagamentos", icon: Zap },
     { to: "/admin/emails", label: "E-mails e rastreio", icon: Mail },
+    { to: "/admin/catalogo", label: "Catálogo privado", icon: LayoutGrid },
   ] as const;
 
   const currentLabel = tabs.find((tab) => pathname === tab.to)?.label ?? "Painel";
