@@ -1,5 +1,7 @@
 # Roadmap
 
+- [ ] Conferir produtos, botões, rolagem, carrinho e checkout; restaurar retorno sequencial entre produtos com menu público disponível; verificar registros e tempos de Pix sem repetir cobranças pendentes.
+
 - [x] Restaurar banner escuro original, sacolinha Oficial, cores e menu público anteriores; confirmação, preços, Pix e desempenho preservados. Quatro testes aprovados; Voltar/Visitar/Loja e estrela conferidos em 390/809 px sem erros.
 
 - [x] Restaurar confirmação e oferta em laranja sem bolsa no Oficial; entrada pública e retornos abrem esteira, vitrine completa em /admin/catalogo exige login e papel admin, sugestões e carrinho preservados; 77 testes aprovados, acesso anônimo bloqueado e acesso com login conferido no celular.

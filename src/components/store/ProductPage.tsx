@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Link, useNavigate, useHydrated } from "@tanstack/react-router";
+import { Link, useNavigate, useHydrated, useLocation } from "@tanstack/react-router";
 import {
   ArrowUp,
   BadgeCheck,
@@ -40,7 +40,7 @@ import tagEstrela from "@/assets/tag-loja.png";
 import { StoreLogo } from "./StoreLogo";
 import { OfficialTags } from "./OfficialTags";
 import { STORE_ENTRY_PRODUCT_ID } from "@/lib/store-entry";
-import { catalogSearch, nextProductSearch } from "@/lib/product-navigation";
+import { catalogSearch, nextProductSearch, previousProductDestination } from "@/lib/product-navigation";
 import referencePriceBand from "@/assets/reference-price-band-clean.png.asset.json";
 import { Button } from "@/components/ui/button";
 import { shareStoreLink } from "@/lib/store-share";
@@ -117,6 +117,8 @@ export function ProductPage({ product = getProduct(STORE_ENTRY_PRODUCT_ID) ?? de
   } = useCart();
   const subtotal = items.reduce((acc, i) => acc + i.price * i.quantity, 0);
   const navigate = useNavigate();
+  const location = useLocation();
+  const backDestination = previousProductDestination(location.search);
   const sectionRefs = useRef<Record<string, HTMLElement | null>>({});
   const galleryRef = useRef<HTMLDivElement | null>(null);
   const addedTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -230,7 +232,7 @@ export function ProductPage({ product = getProduct(STORE_ENTRY_PRODUCT_ID) ?? de
       <div className="mx-auto max-w-md bg-background pb-24 shadow-sm">
         {/* Header */}
         <header className="sticky top-0 z-30 flex items-center gap-2 border-b border-border bg-background px-3 py-2">
-          <Button asChild variant="ghost" size="icon"><Link aria-label="Voltar" to="/" search={catalogSearch}>
+          <Button asChild variant="ghost" size="icon"><Link aria-label="Voltar" to={backDestination.to} search={backDestination.search} replace>
             <ChevronRight className="h-5 w-5 rotate-180" />
           </Link></Button>
           <Button asChild variant="ghost" className="flex h-9 min-w-0 flex-1 justify-start gap-2 rounded-full bg-muted px-3 text-left"><Link to="/" search={catalogSearch} aria-label="Pesquisar produtos">
