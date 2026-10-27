@@ -223,7 +223,7 @@ export function ProductPage({ product = getProduct(STORE_ENTRY_PRODUCT_ID) ?? de
 
 
   return (
-    <div className="offer-orange min-h-screen bg-muted/60">
+    <div className="min-h-screen bg-muted/60">
       <div className="mx-auto max-w-md bg-background pb-24 shadow-sm">
         {/* Header */}
         <header className="sticky top-0 z-30 flex items-center gap-2 border-b border-border bg-background px-3 py-2">
@@ -311,9 +311,9 @@ export function ProductPage({ product = getProduct(STORE_ENTRY_PRODUCT_ID) ?? de
         </div>
 
         {/* Price banner */}
-        <div className="flash-sale-texture flex min-h-20 items-center justify-between gap-3 px-4 py-3 text-brand-foreground">
-          <div><div className="flex items-center gap-2"><span className="rounded bg-brand-foreground px-1.5 py-1 text-xs font-bold text-brand">-{product.discountPercent}%</span><strong className="text-2xl">{currency(product.price)}</strong></div><span className="mt-1 block text-xs line-through opacity-80">{currency(product.originalPrice)}</span></div>
-          <Button variant="ghost" onClick={() => setProtectionOpen(true)} className="h-auto shrink-0 flex-col items-end gap-1 px-0 text-brand-foreground hover:bg-transparent"><span className="text-lg font-bold">Oficial</span><span className="text-[10px]">Devoluções gratuitas ›</span></Button>
+        <div className="product-price-banner flex min-h-20 flex-wrap items-center justify-between gap-x-3 gap-y-2 px-4 py-3 text-brand-foreground">
+          <div className="relative"><div className="flex items-center gap-2"><span className="rounded bg-brand-foreground px-2 py-1 text-sm font-bold text-brand">-{product.discountPercent}%</span><strong className="text-3xl">{currency(product.price)}</strong></div><span className="mt-1 block text-sm line-through opacity-70">{currency(product.originalPrice)}</span></div>
+          <div className="relative ml-auto text-right"><span className="block text-sm font-bold">Oferta Relâmpago ⚡</span><Button variant="ghost" onClick={() => setProtectionOpen(true)} className="h-auto gap-1 px-0 py-1 text-brand-foreground hover:bg-transparent"><span className="text-xs">Oficial · Devoluções gratuitas ›</span></Button></div>
         </div>
 
         {/* Coupons strip */}
