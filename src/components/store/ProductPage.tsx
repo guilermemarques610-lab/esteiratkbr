@@ -39,6 +39,7 @@ import tagEstrela from "@/assets/tag-loja.png";
 import { StoreLogo } from "./StoreLogo";
 import { OfficialTags } from "./OfficialTags";
 import { STORE_ENTRY_PRODUCT_ID, storeEntrySearch } from "@/lib/store-entry";
+import { nextProductSearch, previousProductSearch } from "@/lib/product-navigation";
 import { Button } from "@/components/ui/button";
 import { shareStoreLink } from "@/lib/store-share";
 import { StoreInfoDialog } from "./StoreInfoDialog";
@@ -227,7 +228,7 @@ export function ProductPage({ product = getProduct(STORE_ENTRY_PRODUCT_ID) ?? de
       <div className="mx-auto max-w-md bg-background pb-24 shadow-sm">
         {/* Header */}
         <header className="sticky top-0 z-30 flex items-center gap-2 border-b border-border bg-background px-3 py-2">
-          <Button asChild variant="ghost" size="icon"><Link aria-label="Voltar" to="/produto" search={storeEntrySearch} replace>
+          <Button asChild variant="ghost" size="icon"><Link aria-label="Voltar" to="/produto" search={previousProductSearch} replace>
             <ChevronRight className="h-5 w-5 rotate-180" />
           </Link></Button>
           <div className="flex h-9 min-w-0 flex-1 items-center gap-2 rounded-full bg-muted px-3 text-left">
@@ -713,7 +714,7 @@ export function ProductPage({ product = getProduct(STORE_ENTRY_PRODUCT_ID) ?? de
           <h2 className="text-base font-bold">Mais desta loja</h2>
           <div className="no-scrollbar mt-3 flex gap-2 overflow-x-auto">
             {moreFromStore.map((item) => (
-              <Link to="/produto" search={({ add: _add, ...prev }) => ({ ...prev, id: item.id })} key={item.id} className="w-[calc((100%-1rem)/3)] shrink-0" aria-label={`Ver ${item.title}`}>
+              <Link to="/produto" search={(prev) => nextProductSearch(prev, product.id, item.id)} key={item.id} className="w-[calc((100%-1rem)/3)] shrink-0" aria-label={`Ver ${item.title}`}>
                 <img
                   src={item.image}
                   alt={item.title}
@@ -833,7 +834,7 @@ export function ProductPage({ product = getProduct(STORE_ENTRY_PRODUCT_ID) ?? de
           </h2>
           <div className="mt-3 grid grid-cols-2 gap-3">
             {recommendations.map((item) => (
-              <RecommendationCard key={item.id} item={item} onChoose={() => { void navigate({ to: "/produto", search: (prev) => ({ ...prev, id: item.id, add: "1" }) }); }} />
+              <RecommendationCard key={item.id} item={item} currentProductId={product.id} onChoose={() => { void navigate({ to: "/produto", search: (prev) => ({ ...nextProductSearch(prev, product.id, item.id), add: "1" }) }); }} />
             ))}
           </div>
         </section>}
@@ -1355,10 +1356,10 @@ export function ProductPage({ product = getProduct(STORE_ENTRY_PRODUCT_ID) ?? de
   );
 }
 
-function RecommendationCard({ item, onChoose }: { item: StoreProduct; onChoose: () => void }) {
+function RecommendationCard({ item, currentProductId, onChoose }: { item: StoreProduct; currentProductId: string; onChoose: () => void }) {
   return (
     <article className="overflow-hidden rounded-lg border border-border">
-      <Link to="/produto" search={({ add: _add, ...prev }) => ({ ...prev, id: item.id })} className="block aspect-square overflow-hidden bg-muted/60 p-2">
+      <Link to="/produto" search={(prev) => nextProductSearch(prev, currentProductId, item.id)} className="block aspect-square overflow-hidden bg-muted/60 p-2">
         <img
           src={item.image}
           alt={item.title}
@@ -1372,7 +1373,7 @@ function RecommendationCard({ item, onChoose }: { item: StoreProduct; onChoose: 
         <div className="flex gap-1">
           <OfficialTags />
         </div>
-        <Link to="/produto" search={({ add: _add, ...prev }) => ({ ...prev, id: item.id })} className="mt-1 line-clamp-2 text-[12px] font-semibold leading-snug">{item.title}</Link>
+        <Link to="/produto" search={(prev) => nextProductSearch(prev, currentProductId, item.id)} className="mt-1 line-clamp-2 text-[12px] font-semibold leading-snug">{item.title}</Link>
         <span className="mt-1 inline-flex items-center gap-1 rounded bg-brand-soft px-1.5 py-0.5 text-[10px] font-bold text-brand">
           <Ticket className="h-2.5 w-2.5" />
           {item.offLabel}
