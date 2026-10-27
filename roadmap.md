@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Restaurar banner escuro original, sacolinha Oficial, cores e menu público anteriores; confirmação, preços, Pix e desempenho preservados. Quatro testes aprovados; Voltar/Visitar/Loja e estrela conferidos em 390/809 px sem erros.
+
 - [x] Restaurar confirmação e oferta em laranja sem bolsa no Oficial; entrada pública e retornos abrem esteira, vitrine completa em /admin/catalogo exige login e papel admin, sugestões e carrinho preservados; 77 testes aprovados, acesso anônimo bloqueado e acesso com login conferido no celular.
 
 - [x] Revisar histórico e reintegrar o despacho Speed Pag/IronPay preservando credenciais e sete mapeamentos; entrada tipada com documento normalizado, leitura de credenciais falha sem fallback e troca do formulário bloqueia ações até carregar dados próprios. 73 testes aprovados, incluindo dois produtos/três fretes por API sem cruzar autenticação; ambas conexões reais aprovadas no painel e build OK. Speed Pag segue ativa. Emissão real não realizada e erros externos anteriores ainda dependem de tentativa legítima/reconciliação.

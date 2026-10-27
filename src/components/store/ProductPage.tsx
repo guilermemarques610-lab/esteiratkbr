@@ -16,6 +16,7 @@ import {
   MoreHorizontal,
   Play,
   Plus,
+  Search,
   Share2,
   Shield,
   ShoppingBag,
@@ -38,8 +39,9 @@ import truckTeal from "@/assets/truck-teal.png";
 import tagEstrela from "@/assets/tag-loja.png";
 import { StoreLogo } from "./StoreLogo";
 import { OfficialTags } from "./OfficialTags";
-import { STORE_ENTRY_PRODUCT_ID, storeEntrySearch } from "@/lib/store-entry";
-import { nextProductSearch, previousProductSearch } from "@/lib/product-navigation";
+import { STORE_ENTRY_PRODUCT_ID } from "@/lib/store-entry";
+import { catalogSearch, nextProductSearch } from "@/lib/product-navigation";
+import referencePriceBand from "@/assets/reference-price-band-clean.png.asset.json";
 import { Button } from "@/components/ui/button";
 import { shareStoreLink } from "@/lib/store-share";
 import { StoreInfoDialog } from "./StoreInfoDialog";
@@ -228,12 +230,13 @@ export function ProductPage({ product = getProduct(STORE_ENTRY_PRODUCT_ID) ?? de
       <div className="mx-auto max-w-md bg-background pb-24 shadow-sm">
         {/* Header */}
         <header className="sticky top-0 z-30 flex items-center gap-2 border-b border-border bg-background px-3 py-2">
-          <Button asChild variant="ghost" size="icon"><Link aria-label="Voltar" to="/produto" search={previousProductSearch} replace>
+          <Button asChild variant="ghost" size="icon"><Link aria-label="Voltar" to="/" search={catalogSearch}>
             <ChevronRight className="h-5 w-5 rotate-180" />
           </Link></Button>
-          <div className="flex h-9 min-w-0 flex-1 items-center gap-2 rounded-full bg-muted px-3 text-left">
+          <Button asChild variant="ghost" className="flex h-9 min-w-0 flex-1 justify-start gap-2 rounded-full bg-muted px-3 text-left"><Link to="/" search={catalogSearch} aria-label="Pesquisar produtos">
+            <Search className="h-4 w-4 shrink-0 text-muted-foreground" />
             <span className="truncate text-xs text-muted-foreground">{product.title}</span>
-          </div>
+          </Link></Button>
           <button aria-label="Compartilhar" className="p-1" onClick={() => setShareOpen(true)}>
             <Share2 className="h-5 w-5" />
           </button>
@@ -312,9 +315,14 @@ export function ProductPage({ product = getProduct(STORE_ENTRY_PRODUCT_ID) ?? de
         </div>
 
         {/* Price banner */}
-        <div className="product-price-banner flex min-h-20 flex-wrap items-center justify-between gap-x-3 gap-y-2 px-4 py-3 text-brand-foreground">
-          <div className="relative"><div className="flex items-center gap-2"><span className="rounded bg-brand-foreground px-2 py-1 text-sm font-bold text-brand">-{product.discountPercent}%</span><strong className="text-3xl">{currency(product.price)}</strong></div><span className="mt-1 block text-sm line-through opacity-70">{currency(product.originalPrice)}</span></div>
-          <div className="relative ml-auto text-right"><span className="block text-sm font-bold">Oferta Relâmpago ⚡</span><Button variant="ghost" onClick={() => setProtectionOpen(true)} className="h-auto gap-1 px-0 py-1 text-brand-foreground hover:bg-transparent"><span className="text-xs">Oficial · Devoluções gratuitas ›</span></Button></div>
+        <div className="reference-price-band relative aspect-[1774/308] w-full overflow-hidden">
+          <img src={referencePriceBand.url} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full" />
+          <Button variant="ghost" aria-label="Oficial · 100% autêntico · Devoluções gratuitas" onClick={() => setProtectionOpen(true)} className="absolute inset-0 h-full w-full rounded-none hover:bg-transparent" />
+          <div className="pointer-events-none absolute inset-0">
+            <span className="absolute left-[2.8%] top-[23%] flex h-[33%] w-[12.8%] items-center justify-center text-[12px] font-extrabold leading-none text-deal-badge-foreground">-{product.discountPercent}%</span>
+            <span className="absolute left-[22%] top-[23%] flex h-[33%] items-center gap-1 whitespace-nowrap text-[18px] font-bold leading-none text-deal-foreground">{currency(product.price)}<Ticket className="h-5 w-5" /></span>
+            <span className="absolute left-[3.6%] top-[69%] text-[11px] leading-none text-deal-muted line-through">{currency(product.originalPrice)}</span>
+          </div>
         </div>
 
         {/* Coupons strip */}
@@ -685,7 +693,7 @@ export function ProductPage({ product = getProduct(STORE_ENTRY_PRODUCT_ID) ?? de
           {/* Store card */}
           <div className="mt-3 overflow-hidden rounded-[20px] bg-card shadow-sm">
             <Button variant="ghost" onClick={() => setProtectionOpen(true)} className="store-header-background flex h-auto w-full justify-between gap-2 rounded-none px-3 py-2 text-store-header-foreground hover:opacity-90">
-              <span className="flex shrink-0 items-center gap-1 text-sm font-bold">Oficial</span>
+              <span className="flex shrink-0 items-center gap-1 text-sm font-bold"><ShoppingBag className="size-4" /> Oficial</span>
               <span className="flex items-center text-right text-[11px] font-medium">Devoluções gratuitas · Frete grátis<ChevronRight className="size-3 shrink-0" /></span>
             </Button>
             <div className="flex items-center gap-3 px-3 py-4">
@@ -697,7 +705,7 @@ export function ProductPage({ product = getProduct(STORE_ENTRY_PRODUCT_ID) ?? de
                   {product.store.soldCount ? `${product.store.soldCount} vendido(s)` : "Loja"}
                 </p>
               </div>
-              <Button onClick={() => { document.querySelector('[aria-label="Mais desta loja"]')?.scrollIntoView({ behavior: "smooth" }); }} className="h-10 shrink-0 whitespace-nowrap rounded-full bg-brand px-5 text-sm font-bold text-brand-foreground">
+              <Button onClick={() => void navigate({ to: "/", search: catalogSearch })} className="h-10 shrink-0 whitespace-nowrap rounded-full bg-brand px-5 text-sm font-bold text-brand-foreground">
                 Visitar
               </Button>
             </div>
@@ -851,7 +859,7 @@ export function ProductPage({ product = getProduct(STORE_ENTRY_PRODUCT_ID) ?? de
 
         {/* Sticky bottom bar */}
         <div className="fixed bottom-0 left-1/2 z-30 flex w-full max-w-md -translate-x-1/2 items-center gap-2 border-t border-border bg-background px-3 py-2">
-          <Button asChild variant="ghost" className="h-auto flex-col gap-0.5 px-1 text-[10px]"><Link to="/produto" search={storeEntrySearch} replace>
+          <Button asChild variant="ghost" className="h-auto flex-col gap-0.5 px-1 text-[10px]"><Link to="/" search={catalogSearch}>
             <Store className="h-5 w-5" />
             Loja
           </Link></Button>
