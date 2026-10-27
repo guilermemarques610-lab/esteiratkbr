@@ -1,6 +1,6 @@
 import { createFileRoute, useRouterState } from "@tanstack/react-router";
 import { useEffect, useRef } from "react";
-import { Circle, ShieldCheck, ShoppingBag } from "lucide-react";
+import { ArrowRight, ShieldCheck, ShoppingBag } from "lucide-react";
 import { logStoreEvent } from "@/lib/analytics";
 import { StoreLogo } from "@/components/store/StoreLogo";
 import { Button } from "@/components/ui/button";
@@ -28,31 +28,42 @@ function Verificar() {
   useEffect(() => { void logStoreEvent("VerificationView"); }, []);
 
   return <div className="verification-offer verification-store flex min-h-svh items-center justify-center bg-background px-4 py-6 text-foreground">
-    <main className="verification-store-panel w-full max-w-[374px] overflow-hidden rounded-lg border border-border bg-card text-center">
+    <main className="verification-store-panel w-full max-w-[400px] overflow-hidden rounded-lg border border-border bg-card text-center">
       <header className="store-header-background flex items-center justify-between gap-3 px-5 py-3 text-store-header-foreground">
         <span className="text-sm font-semibold">Lar Achadinhos</span>
         <span className="flex items-center gap-1.5 text-xs font-semibold"><ShoppingBag className="size-4" aria-hidden="true" /> Oficial</span>
       </header>
       <div className="px-6 pb-6 pt-5">
-        <StoreLogo className="mx-auto size-14" />
-        <h1 className="mt-4 text-[22px] font-bold leading-tight">Confirme antes de<br />continuar</h1>
-        <p className="mt-3 text-sm leading-relaxed text-muted-foreground">Só mais um passo para ver sua esteira<br />na Lar Achadinhos.</p>
-        <img src={treadmillImage.url} alt="Esteira Elétrica Ergométrica Dobrável" width={260} height={160} fetchPriority="high" decoding="async" className="mx-auto mt-3 h-32 w-full object-contain" />
-        <p className="mt-1 text-xs font-medium">Esteira Elétrica Ergométrica Dobrável</p>
-        <Button asChild variant="outline" className="mt-5 h-auto min-h-20 w-full justify-between gap-3 whitespace-normal rounded-lg border-border bg-secondary px-4 py-3 text-left hover:bg-brand-soft [&_svg]:shrink-0">
-          <a href={destination} target="_blank" rel="noopener noreferrer" aria-label="Confirmar e ver a esteira"
+        <StoreLogo className="mx-auto size-16" />
+        <p className="mx-auto mt-4 flex w-fit items-center gap-1.5 rounded-full border border-border bg-secondary px-3 py-1 text-[11px] font-semibold text-muted-foreground">
+          <ShieldCheck className="size-3.5 text-brand" aria-hidden="true" /> Verificação rápida
+        </p>
+        <h1 className="mt-3 text-[26px] font-bold leading-tight">Confirme antes de<br />continuar</h1>
+        <p className="mt-2 text-[15px] leading-relaxed text-muted-foreground">Um toque e sua esteira abre<br />na loja Lar Achadinhos.</p>
+
+        <Button asChild variant="default" className="verification-cta mt-6 w-full rounded-xl px-5 text-lg font-bold">
+          <a href={destination} target="_blank" rel="noopener noreferrer" aria-describedby="verification-cta-note"
+            aria-label="Confirmar e continuar: abrir a esteira em uma nova aba"
             onClick={(event) => {
               if (Date.now() - lastClick.current < 700) { event.preventDefault(); return; }
               lastClick.current = Date.now();
               event.currentTarget.href = verificationDestination(window.location.search, window.location.hash);
               void logStoreEvent("VerificationContinue");
             }}>
-            <Circle className="size-6 text-brand" aria-hidden="true" />
-            <span className="flex-1"><span className="block text-xs font-semibold">Confirmar e continuar</span><span className="mt-1 block text-[11px] font-normal text-muted-foreground">Ver a esteira em uma nova aba</span></span>
-            <span className="flex flex-col items-center gap-1 text-brand"><ShieldCheck className="size-5" aria-hidden="true" /><span className="text-center text-[8px] leading-tight">PRÓXIMO<br />PASSO</span></span>
+            <span>Confirmar e continuar</span>
+            <ArrowRight className="size-6" aria-hidden="true" />
           </a>
         </Button>
-        <p className="mt-5 text-xs leading-relaxed text-muted-foreground">Confirme para ir direto à página do produto.</p>
+
+        <p id="verification-cta-note" className="mt-3 text-[13px] font-medium text-muted-foreground">A loja abre em uma nova aba.</p>
+
+        <div className="mt-6 flex items-center gap-3 rounded-lg border border-border bg-secondary px-3 py-2 text-left">
+          <img src={treadmillImage.url} alt="" width={56} height={56} decoding="async" className="size-14 shrink-0 object-contain" />
+          <span className="text-xs leading-snug text-muted-foreground">
+            <span className="block font-semibold text-foreground">Esteira Elétrica Ergométrica Dobrável</span>
+            Sua oferta continua a mesma depois da confirmação.
+          </span>
+        </div>
       </div>
       <footer className="border-t border-border bg-secondary px-4 py-3 text-[10px] text-muted-foreground">Confirmação de acesso · Lar Achadinhos</footer>
     </main>
