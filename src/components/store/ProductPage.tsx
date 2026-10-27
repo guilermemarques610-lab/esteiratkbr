@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Link, useNavigate, useHydrated } from "@tanstack/react-router";
+import { Link, useNavigate, useHydrated, useLocation } from "@tanstack/react-router";
 import {
   ArrowUp,
   BadgeCheck,
@@ -40,7 +40,7 @@ import tagEstrela from "@/assets/tag-loja.png";
 import { StoreLogo } from "./StoreLogo";
 import { OfficialTags } from "./OfficialTags";
 import { STORE_ENTRY_PRODUCT_ID } from "@/lib/store-entry";
-import { catalogSearch, nextProductSearch } from "@/lib/product-navigation";
+import { catalogSearch, nextProductSearch, previousProductDestination } from "@/lib/product-navigation";
 import referencePriceBand from "@/assets/reference-price-band-clean.png.asset.json";
 import { Button } from "@/components/ui/button";
 import { shareStoreLink } from "@/lib/store-share";
@@ -117,11 +117,13 @@ export function ProductPage({ product = getProduct(STORE_ENTRY_PRODUCT_ID) ?? de
   } = useCart();
   const subtotal = items.reduce((acc, i) => acc + i.price * i.quantity, 0);
   const navigate = useNavigate();
+  const location = useLocation();
+  const backDestination = previousProductDestination(location.search);
   const sectionRefs = useRef<Record<string, HTMLElement | null>>({});
   const galleryRef = useRef<HTMLDivElement | null>(null);
   const addedTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const timer = useCountdown(10 * 60);
-  useDialogFocus(sheetOpen || shareOpen);
+  useDialogFocus(sheetOpen || shareOpen || cartOpen || protectionOpen || videoOpen !== null || photoOpen !== null || reviewVideoOpen !== null);
 
   useEffect(() => {
     const onScroll = () => setShowTop(window.scrollY > 600);
@@ -230,7 +232,7 @@ export function ProductPage({ product = getProduct(STORE_ENTRY_PRODUCT_ID) ?? de
       <div className="mx-auto max-w-md bg-background pb-24 shadow-sm">
         {/* Header */}
         <header className="sticky top-0 z-30 flex items-center gap-2 border-b border-border bg-background px-3 py-2">
-          <Button asChild variant="ghost" size="icon"><Link aria-label="Voltar" to="/" search={catalogSearch}>
+          <Button asChild variant="ghost" size="icon"><Link aria-label="Voltar" to={backDestination.to} search={backDestination.search} replace>
             <ChevronRight className="h-5 w-5 rotate-180" />
           </Link></Button>
           <Button asChild variant="ghost" className="flex h-9 min-w-0 flex-1 justify-start gap-2 rounded-full bg-muted px-3 text-left"><Link to="/" search={catalogSearch} aria-label="Pesquisar produtos">
@@ -1057,7 +1059,7 @@ export function ProductPage({ product = getProduct(STORE_ENTRY_PRODUCT_ID) ?? de
             className="absolute inset-0 bg-foreground/50"
             onClick={() => setCartOpen(false)}
           />
-          <div className="absolute bottom-0 left-1/2 max-h-[80vh] w-full max-w-md -translate-x-1/2 overflow-y-auto rounded-t-2xl bg-background p-4">
+          <div role="dialog" aria-modal="true" aria-label="Carrinho" className="absolute bottom-0 left-1/2 max-h-[80vh] w-full max-w-md -translate-x-1/2 overflow-y-auto rounded-t-2xl bg-background p-4">
             <div className="flex items-center justify-between">
               <h2 className="text-base font-bold">Carrinho ({count})</h2>
               <button aria-label="Fechar" onClick={() => setCartOpen(false)}>
@@ -1133,7 +1135,7 @@ export function ProductPage({ product = getProduct(STORE_ENTRY_PRODUCT_ID) ?? de
 
       {/* Creator video overlay */}
       {videoOpen !== null && (
-        <div className="fixed inset-0 z-50 bg-foreground">
+        <div role="dialog" aria-modal="true" aria-label="Vídeo do produto" className="fixed inset-0 z-50 bg-foreground">
           <button
             aria-label="Fechar"
             className="absolute right-4 top-4 z-10 text-background"
@@ -1189,6 +1191,7 @@ export function ProductPage({ product = getProduct(STORE_ENTRY_PRODUCT_ID) ?? de
       {/* Fullscreen photo */}
       {photoOpen && (
         <div
+          role="dialog" aria-modal="true" aria-label="Imagem ampliada"
           className="fixed inset-0 z-50 bg-foreground"
           onClick={() => setPhotoOpen(null)}
         >
@@ -1222,6 +1225,7 @@ export function ProductPage({ product = getProduct(STORE_ENTRY_PRODUCT_ID) ?? de
       {/* Fullscreen review video */}
       {reviewVideoOpen && (
         <div
+          role="dialog" aria-modal="true" aria-label="Vídeo da avaliação"
           className="fixed inset-0 z-50 bg-foreground"
           onClick={() => setReviewVideoOpen(null)}
         >
@@ -1256,7 +1260,7 @@ export function ProductPage({ product = getProduct(STORE_ENTRY_PRODUCT_ID) ?? de
             className="absolute inset-0 bg-foreground/50"
             onClick={() => setProtectionOpen(false)}
           />
-          <div role="dialog" aria-modal="true" aria-label="Proteção do cliente" className="absolute bottom-0 left-1/2 w-full max-w-md -translate-x-1/2 rounded-t-2xl bg-background p-5">
+          <div role="dialog" aria-modal="true" aria-label="Proteção do cliente" className="absolute bottom-0 left-1/2 max-h-[85svh] w-full max-w-md -translate-x-1/2 overflow-y-auto rounded-t-2xl bg-background p-5">
             <div className="flex items-center justify-between">
               <h2 className="flex items-center gap-1 text-base font-bold">
                 <ShoppingBag className="h-4 w-4" /> Loja Oficial
@@ -1321,7 +1325,7 @@ export function ProductPage({ product = getProduct(STORE_ENTRY_PRODUCT_ID) ?? de
             className="absolute inset-0 bg-foreground/50"
             onClick={() => setShareOpen(false)}
           />
-          <div className="absolute bottom-0 left-1/2 w-full max-w-md -translate-x-1/2 rounded-t-2xl bg-background p-5">
+          <div role="dialog" aria-modal="true" aria-label="Compartilhar" className="absolute bottom-0 left-1/2 max-h-[85svh] w-full max-w-md -translate-x-1/2 overflow-y-auto rounded-t-2xl bg-background p-5">
             <div className="flex items-center justify-between">
               <h2 className="text-base font-bold">Compartilhar</h2>
               <button aria-label="Fechar" onClick={() => setShareOpen(false)}>
