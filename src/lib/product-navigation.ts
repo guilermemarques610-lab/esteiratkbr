@@ -5,8 +5,8 @@ export function catalogSearch(search: Record<string, unknown>) {
 }
 
 function productTrail(search: Record<string, unknown>): string[] {
-  return typeof search.trail === "string"
-    ? search.trail.split(",").filter((id) => /^ref-\d+$/.test(id)).slice(-30)
+  return typeof search['trail'] === "string"
+    ? search['trail'].split(",").filter((id) => /^ref-\d+$/.test(id)).slice(-30)
     : [];
 }
 
