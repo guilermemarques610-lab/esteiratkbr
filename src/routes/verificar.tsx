@@ -34,7 +34,6 @@ function Verificar() {
         <StoreLogo className="mx-auto size-16" />
         <h1 className="mt-4 text-2xl font-bold leading-tight">Confirme antes de<br />continuar</h1>
         <p className="mt-3 text-base leading-relaxed text-foreground">Toque no botão abaixo para confirmar e ver sua esteira na Lar Achadinhos.</p>
-        <p className="mt-4 text-sm font-medium">Esteira Elétrica Ergométrica Dobrável</p>
         <EmojiCheck destination={destination} />
       </div>
       <footer className="border-t border-border bg-secondary px-4 py-3 text-xs text-muted-foreground">Confirmação de acesso · Lar Achadinhos</footer>
