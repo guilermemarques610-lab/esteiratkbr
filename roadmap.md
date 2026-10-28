@@ -1,5 +1,7 @@
 # Roadmap
 
+- [ ] Conferir erro atual do Pix: corrigir frete omitido na validação Kirvus e testar os três fretes; emissão real bloqueada porque esta cópia não possui plataformas cadastradas nem ativas.
+
 - [x] Enxugar a verificação: retirar a linha "Esteira Elétrica Ergométrica Dobrável" e a frase "Toque no botão abaixo…"; trocar o fundo da grade de emojis de rosa para cinza. Logo, nome da loja com sacolinha Oficial, título, verificação por emojis e rodapé preservados. Conferido em 390 px sem erros: sequência certa abre a esteira em nova aba com utm_source/ttclid mantidos.
 
 
