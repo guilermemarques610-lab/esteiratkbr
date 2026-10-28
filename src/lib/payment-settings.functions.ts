@@ -19,7 +19,7 @@ export const getPaymentSettings = createServerFn({ method: "POST" }).middleware(
     if (activeError) throw new Error("Não foi possível conferir a plataforma ativa.");
     return { configured: Boolean(row), activeProvider: active?.provider ?? null, enabled: Boolean(row?.enabled),
       publicKey: providersWithPublicKey.includes(data.provider) ? row?.public_key ?? "" : "",
-      hasSecret: Boolean(row?.secret_key || (data.provider === "ironpay" && process.env['IRONPAY_API_TOKEN'])), mappings: (row?.provider_config ?? {}) as { offers?: Record<string,string>; products?: Record<string,string> },
+      hasSecret: Boolean(row?.secret_key || (data.provider === "ironpay" && process.env['IRONPAY_API_TOKEN']) || (data.provider === "kirvus" && process.env['KIRVUS_SECRET_KEY'])), mappings: (row?.provider_config ?? {}) as { offers?: Record<string,string>; products?: Record<string,string> },
       webhookUrl: row?.webhook_url ?? "", notes: row?.notes ?? "" };
   });
 export const savePaymentSettings = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth])
@@ -32,7 +32,7 @@ export const savePaymentSettings = createServerFn({ method: "POST" }).middleware
     const { data: existing, error: readError } = await supabaseAdmin.from("payment_apis").select("id,secret_key").eq("provider", data.provider)
       .order("created_at", { ascending: false }).limit(1).maybeSingle();
     if (readError) throw new Error("Não foi possível conferir as credenciais salvas. Nenhuma alteração foi feita.");
-    const secret = data.secret.trim() || existing?.secret_key || (data.provider === "ironpay" ? process.env['IRONPAY_API_TOKEN'] : undefined);
+    const secret = data.secret.trim() || existing?.secret_key || (data.provider === "ironpay" ? process.env['IRONPAY_API_TOKEN'] : data.provider === "kirvus" ? process.env['KIRVUS_SECRET_KEY'] : undefined);
     if (!secret) throw new Error(data.provider === "ironpay" ? "Informe o token da IronPay." : `Informe a chave secreta da ${providerNames[data.provider]}.`);
     if (providersWithPublicKey.includes(data.provider) && !data.publicKey.trim()) throw new Error(`Informe a chave pública da ${providerNames[data.provider]}.`);
     const row = { provider: data.provider, name: providerNames[data.provider], api_url: providerBases[data.provider],
