@@ -1,12 +1,15 @@
-export const paymentProviders = ["speedpag", "ironpay"] as const;
+export const paymentProviders = ["speedpag", "ironpay", "kirvus"] as const;
 export type PaymentProvider = typeof paymentProviders[number];
-export const providerNames = { speedpag: "Speed Pag", ironpay: "IronPay" };
+export const providerNames = { speedpag: "Speed Pag", ironpay: "IronPay", kirvus: "Kirvus Pay" };
 export const providerBases = {
   speedpag: "https://api.speedpag.com.br/v1",
   ironpay: "https://api.ironpayapp.com.br/api/public/v1",
+  kirvus: "https://app.kirvuspay.com.br/api/v1",
 };
+/** Plataformas que usam par de chaves (pública + secreta). */
+export const providersWithPublicKey: readonly PaymentProvider[] = ["speedpag", "kirvus"];
 export function parseProvider(value: unknown): PaymentProvider {
-  if (value === "speedpag" || value === "ironpay") return value;
+  if (value === "speedpag" || value === "ironpay" || value === "kirvus") return value;
   throw new Error("Plataforma de pagamento inválida.");
 }
 export function providerForOrder(value: unknown): PaymentProvider {
@@ -29,4 +32,11 @@ export function ironpayProductHash(id: string, mappings: Record<string, string>)
   const hash = mappings[id] ?? mappings[id.replace(/-\d+$/, "")];
   if (!hash) throw new Error("Este produto ainda não foi configurado na IronPay.");
   return hash;
+}
+/** Kirvus bloqueia polling: só consultar após 5 min do pedido e no máximo a cada 2 min. */
+export const KIRVUS_FIRST_CHECK_MS = 5 * 60_000;
+export const KIRVUS_CHECK_INTERVAL_MS = 2 * 60_000;
+export function kirvusMayCheck(createdAt: string, lastCheckedAt: string | null, now = Date.now()) {
+  if (now - new Date(createdAt).getTime() < KIRVUS_FIRST_CHECK_MS) return false;
+  return !lastCheckedAt || now - new Date(lastCheckedAt).getTime() >= KIRVUS_CHECK_INTERVAL_MS;
 }

@@ -1,0 +1,135 @@
+import { requirePaymentCustomer } from "./payment-customer";
+import { providerBases } from "./payment-providers";
+/**
+ * Kirvus Pay (Pix). Docs: https://app.kirvuspay.com.br/docs/v1
+ * - Base: https://app.kirvuspay.com.br/api/v1
+ * - Autenticação: headers x-public-key / x-secret-key
+ * - Valores em reais; amount = soma(produtos) + frete
+ * - Consultas repetidas são bloqueadas: o status chega por aviso (callbackUrl).
+ * Server-only: as chaves nunca chegam ao navegador.
+ */
+type AdminClient = Awaited<typeof import("@/integrations/supabase/client.server")>["supabaseAdmin"];
+
+export class KirvusRequestError extends Error {
+  constructor(public readonly status: number) { super(`Kirvus HTTP ${status}`); }
+}
+export class KirvusResponseError extends Error {
+  constructor(public readonly category: "transport" | "invalid_response" | "missing_pix") {
+    super("A Kirvus não confirmou um código Pix utilizável.");
+  }
+}
+
+export type KirvusCredentials = { publicKey: string; secretKey: string; webhookUrl: string | null };
+
+export function kirvusCredentialsFromRow(data: {
+  provider?: string | null; public_key: string | null; secret_key: string | null; webhook_url: string | null;
+} | null): KirvusCredentials | null {
+  if (!data || data.provider !== "kirvus") return null;
+  const publicKey = data.public_key?.trim(); const secretKey = data.secret_key?.trim();
+  if (!publicKey || !secretKey) return null;
+  return { publicKey, secretKey, webhookUrl: data.webhook_url || null };
+}
+
+export async function getKirvusCredentials(client: AdminClient, onlyEnabled = true) {
+  let query = client.from("payment_apis").select("provider,public_key,secret_key,webhook_url").eq("provider", "kirvus");
+  if (onlyEnabled) query = query.eq("enabled", true);
+  const { data, error } = await query.order("created_at", { ascending: false }).limit(1).maybeSingle();
+  if (error) throw new Error("Não foi possível ler as credenciais Kirvus. Nenhuma cobrança foi enviada.");
+  return kirvusCredentialsFromRow(data);
+}
+
+async function request(creds: KirvusCredentials, path: string, init: { method: "GET" | "POST"; body?: unknown }) {
+  let response: Response;
+  try {
+    response = await fetch(`${providerBases.kirvus}${path}`, {
+      method: init.method, redirect: "manual", signal: AbortSignal.timeout(20000),
+      headers: { "x-public-key": creds.publicKey, "x-secret-key": creds.secretKey, "Content-Type": "application/json", Accept: "application/json" },
+      ...(init.body === undefined ? {} : { body: JSON.stringify(init.body) }),
+    });
+  } catch { throw new KirvusResponseError("transport"); }
+  if (!response.ok) throw new KirvusRequestError(response.status);
+  let text: string;
+  try { text = await response.text(); } catch { throw new KirvusResponseError("transport"); }
+  try { return text ? JSON.parse(text) : null; } catch { throw new KirvusResponseError("invalid_response"); }
+}
+
+export type KirvusInput = {
+  amount: number;
+  items: { id: string; title: string; price: number; quantity: number }[];
+  shippingFee?: number;
+  customer: { nome?: string; email?: string; telefone?: string; documento?: string };
+  externalRef?: string | null;
+  postbackUrl?: string | null;
+};
+
+const cents = (v: number) => Math.round(Number(v) * 100);
+const digits = (v?: string) => (v ?? "").replace(/\D/g, "");
+
+/** Monta o corpo de POST /gateway/pix/receive conferindo que amount = produtos + frete. */
+export function kirvusPayload(input: KirvusInput) {
+  requirePaymentCustomer({ email: input.customer.email ?? "", documento: input.customer.documento ?? "" });
+  if (!input.externalRef) throw new Error("Pedido sem identificador.");
+  const products = input.items.map((item) => ({
+    id: item.id.slice(0, 80), name: item.title.slice(0, 120),
+    quantity: Math.max(1, Math.round(item.quantity)), price: cents(item.price) / 100, physical: true,
+  }));
+  const shipping = cents(input.shippingFee ?? 0);
+  const total = products.reduce((acc, p) => acc + cents(p.price) * p.quantity, 0) + shipping;
+  if (total !== cents(input.amount) || total <= 0) throw new Error("Valor do pedido inválido.");
+  return {
+    identifier: input.externalRef,
+    amount: total / 100,
+    ...(shipping > 0 ? { shippingFee: shipping / 100 } : {}),
+    client: {
+      name: (input.customer.nome || "Cliente").slice(0, 120),
+      email: (input.customer.email ?? "").trim().slice(0, 160),
+      phone: digits(input.customer.telefone),
+      document: digits(input.customer.documento),
+    },
+    products,
+    metadata: { provider: "Lar Achadinhos", orderId: input.externalRef },
+    ...(input.postbackUrl ? { callbackUrl: input.postbackUrl } : {}),
+  };
+}
+
+const FAILED = new Set(["FAILED", "REJECTED", "CANCELED"]);
+
+export async function createKirvusCharge(creds: KirvusCredentials, input: KirvusInput) {
+  const payload: any = await request(creds, "/gateway/pix/receive", { method: "POST", body: kirvusPayload(input) });
+  const id = payload?.transactionId;
+  const code = payload?.pix?.code;
+  if (FAILED.has(String(payload?.status ?? "").toUpperCase())) throw new KirvusResponseError("missing_pix");
+  if (typeof id !== "string" || !id.trim() || typeof code !== "string" || !code.trim()) throw new KirvusResponseError("missing_pix");
+  return {
+    chargeId: id, qrcode: code,
+    expiresAt: typeof payload?.pix?.expiresAt === "string" ? payload.pix.expiresAt : null,
+    webhookToken: typeof payload?.webhookToken === "string" && payload.webhookToken ? payload.webhookToken : null,
+  };
+}
+
+/** Uma consulta pontual (reconciliação). Não use em laço: a Kirvus bloqueia polling. */
+export async function findKirvusCharge(creds: KirvusCredentials, transactionId: string) {
+  const raw: any = await request(creds, `/gateway/transactions?id=${encodeURIComponent(transactionId)}`, { method: "GET" });
+  const list = Array.isArray(raw) ? raw : Array.isArray(raw?.data) ? raw.data : [raw?.data ?? raw];
+  const tx = list.find((t: any) => t?.id === transactionId) ?? null;
+  if (!tx) throw new KirvusResponseError("invalid_response");
+  const status = String(tx.status ?? "").toUpperCase();
+  const currency = String(tx.currency ?? "BRL").toUpperCase();
+  return {
+    status, paid: status === "COMPLETED" && currency === "BRL",
+    amount: Number(tx.chargeAmount ?? tx.amount ?? 0),
+  };
+}
+
+export async function testKirvusConnection(creds: KirvusCredentials) {
+  await request(creds, "/gateway/producer/credentials", { method: "GET" });
+  return { ok: true, mensagem: "Conexão Kirvus aprovada. A emissão do Pix será confirmada no primeiro pedido." };
+}
+
+/** Comparação em tempo constante do token de aviso. */
+export function sameToken(expected: string, received: unknown) {
+  if (typeof received !== "string" || !expected || received.length !== expected.length) return false;
+  let diff = 0;
+  for (let i = 0; i < expected.length; i++) diff |= expected.charCodeAt(i) ^ received.charCodeAt(i);
+  return diff === 0;
+}
