@@ -1,11 +1,11 @@
 {
-  "version": 1,
   "asset_id": "a2de24df-f472-4957-9682-e5e1bb3ac19f",
-  "project_id": "cee79161-1062-461b-8dee-41961b291776",
-  "url": "/__l5e/assets-v1/a2de24df-f472-4957-9682-e5e1bb3ac19f/review-video-3-capa.jpg",
-  "r2_key": "a/v1/cee79161-1062-461b-8dee-41961b291776/a2de24df-f472-4957-9682-e5e1bb3ac19f/review-video-3-capa.jpg",
-  "original_filename": "review-video-3-capa.jpg",
-  "size": 10285,
   "content_type": "image/jpeg",
-  "created_at": "2026-10-16T22:39:57Z"
+  "created_at": "2026-10-16T22:39:57Z",
+  "original_filename": "review-video-3-capa.jpg",
+  "project_id": "9dc58f21-1ca9-496c-be65-f9cd3f90a166",
+  "r2_key": "a/v1/9dc58f21-1ca9-496c-be65-f9cd3f90a166/a2de24df-f472-4957-9682-e5e1bb3ac19f/review-video-3-capa.jpg",
+  "size": 10285,
+  "url": "/__l5e/assets-v1/a2de24df-f472-4957-9682-e5e1bb3ac19f/review-video-3-capa.jpg",
+  "version": 1
 }

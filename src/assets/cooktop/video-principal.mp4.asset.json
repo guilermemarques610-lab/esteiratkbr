@@ -1,11 +1,11 @@
 {
-  "version": 1,
   "asset_id": "47ee6316-446f-43a9-b0b4-cdaf390e3acf",
-  "project_id": "cee79161-1062-461b-8dee-41961b291776",
-  "url": "/__l5e/assets-v1/47ee6316-446f-43a9-b0b4-cdaf390e3acf/cooktop-video-principal.mp4",
-  "r2_key": "a/v1/cee79161-1062-461b-8dee-41961b291776/47ee6316-446f-43a9-b0b4-cdaf390e3acf/cooktop-video-principal.mp4",
-  "original_filename": "cooktop-video-principal.mp4",
-  "size": 3448176,
   "content_type": "video/mp4",
-  "created_at": "2026-10-16T22:14:49Z"
+  "created_at": "2026-10-16T22:14:49Z",
+  "original_filename": "cooktop-video-principal.mp4",
+  "project_id": "9dc58f21-1ca9-496c-be65-f9cd3f90a166",
+  "r2_key": "a/v1/9dc58f21-1ca9-496c-be65-f9cd3f90a166/47ee6316-446f-43a9-b0b4-cdaf390e3acf/cooktop-video-principal.mp4",
+  "size": 3448176,
+  "url": "/__l5e/assets-v1/47ee6316-446f-43a9-b0b4-cdaf390e3acf/cooktop-video-principal.mp4",
+  "version": 1
 }

@@ -1,11 +1,11 @@
 {
-  "version": 1,
   "asset_id": "5a3937b6-44bb-4a7a-b8a7-f228084709d7",
-  "project_id": "cee79161-1062-461b-8dee-41961b291776",
-  "url": "/__l5e/assets-v1/5a3937b6-44bb-4a7a-b8a7-f228084709d7/comentario_foto_6a6060b3a7eaa6.96994040.webp",
-  "r2_key": "a/v1/cee79161-1062-461b-8dee-41961b291776/5a3937b6-44bb-4a7a-b8a7-f228084709d7/comentario_foto_6a6060b3a7eaa6.96994040.webp",
-  "original_filename": "comentario_foto_6a6060b3a7eaa6.96994040.webp",
-  "size": 14256,
   "content_type": "image/webp",
-  "created_at": "2026-09-15T19:03:05Z"
+  "created_at": "2026-09-15T19:03:05Z",
+  "original_filename": "comentario_foto_6a6060b3a7eaa6.96994040.webp",
+  "project_id": "9dc58f21-1ca9-496c-be65-f9cd3f90a166",
+  "r2_key": "a/v1/9dc58f21-1ca9-496c-be65-f9cd3f90a166/5a3937b6-44bb-4a7a-b8a7-f228084709d7/comentario_foto_6a6060b3a7eaa6.96994040.webp",
+  "size": 14256,
+  "url": "/__l5e/assets-v1/5a3937b6-44bb-4a7a-b8a7-f228084709d7/comentario_foto_6a6060b3a7eaa6.96994040.webp",
+  "version": 1
 }

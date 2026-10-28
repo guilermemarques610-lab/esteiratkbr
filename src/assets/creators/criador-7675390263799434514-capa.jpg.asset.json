@@ -1,11 +1,11 @@
 {
-  "version": 1,
   "asset_id": "f79deff6-a7cc-42d3-a51f-362abbb8f4c1",
-  "project_id": "cee79161-1062-461b-8dee-41961b291776",
-  "url": "/__l5e/assets-v1/f79deff6-a7cc-42d3-a51f-362abbb8f4c1/criador-7675390263799434514-capa.jpg",
-  "r2_key": "a/v1/cee79161-1062-461b-8dee-41961b291776/f79deff6-a7cc-42d3-a51f-362abbb8f4c1/criador-7675390263799434514-capa.jpg",
-  "original_filename": "criador-7675390263799434514-capa.jpg",
-  "size": 33647,
   "content_type": "image/jpeg",
-  "created_at": "2026-09-18T04:41:34Z"
+  "created_at": "2026-09-18T04:41:34Z",
+  "original_filename": "criador-7675390263799434514-capa.jpg",
+  "project_id": "9dc58f21-1ca9-496c-be65-f9cd3f90a166",
+  "r2_key": "a/v1/9dc58f21-1ca9-496c-be65-f9cd3f90a166/f79deff6-a7cc-42d3-a51f-362abbb8f4c1/criador-7675390263799434514-capa.jpg",
+  "size": 33647,
+  "url": "/__l5e/assets-v1/f79deff6-a7cc-42d3-a51f-362abbb8f4c1/criador-7675390263799434514-capa.jpg",
+  "version": 1
 }

@@ -1,1 +1,0 @@
-ALTER TABLE public.payment_apis ADD COLUMN IF NOT EXISTS provider_config jsonb NOT NULL DEFAULT '{}'::jsonb; COMMENT ON COLUMN public.payment_apis.provider_config IS 'Non-secret provider-specific offer and product mappings. Access remains restricted to service_role.';

@@ -1,11 +1,11 @@
 {
-  "version": 1,
   "asset_id": "e737a8c2-14fe-42e2-a5a0-607c0d2ddf7e",
-  "project_id": "cee79161-1062-461b-8dee-41961b291776",
-  "url": "/__l5e/assets-v1/e737a8c2-14fe-42e2-a5a0-607c0d2ddf7e/comentario_perfil_6a6060b3ad25b1.30268321.jpg",
-  "r2_key": "a/v1/cee79161-1062-461b-8dee-41961b291776/e737a8c2-14fe-42e2-a5a0-607c0d2ddf7e/comentario_perfil_6a6060b3ad25b1.30268321.jpg",
-  "original_filename": "comentario_perfil_6a6060b3ad25b1.30268321.jpg",
-  "size": 3921,
   "content_type": "image/jpeg",
-  "created_at": "2026-09-15T18:56:59Z"
+  "created_at": "2026-09-15T18:56:59Z",
+  "original_filename": "comentario_perfil_6a6060b3ad25b1.30268321.jpg",
+  "project_id": "9dc58f21-1ca9-496c-be65-f9cd3f90a166",
+  "r2_key": "a/v1/9dc58f21-1ca9-496c-be65-f9cd3f90a166/e737a8c2-14fe-42e2-a5a0-607c0d2ddf7e/comentario_perfil_6a6060b3ad25b1.30268321.jpg",
+  "size": 3921,
+  "url": "/__l5e/assets-v1/e737a8c2-14fe-42e2-a5a0-607c0d2ddf7e/comentario_perfil_6a6060b3ad25b1.30268321.jpg",
+  "version": 1
 }

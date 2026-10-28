@@ -1,11 +1,11 @@
 {
-  "version": 1,
   "asset_id": "d9063233-add1-4ced-a3e3-d102e33d341d",
-  "project_id": "cee79161-1062-461b-8dee-41961b291776",
-  "url": "/__l5e/assets-v1/d9063233-add1-4ced-a3e3-d102e33d341d/vcv_avatar_6a6058c2e0ff56.62594463.jpeg",
-  "r2_key": "a/v1/cee79161-1062-461b-8dee-41961b291776/d9063233-add1-4ced-a3e3-d102e33d341d/vcv_avatar_6a6058c2e0ff56.62594463.jpeg",
-  "original_filename": "vcv_avatar_6a6058c2e0ff56.62594463.jpeg",
-  "size": 98036,
   "content_type": "image/jpeg",
-  "created_at": "2026-09-15T18:57:45Z"
+  "created_at": "2026-09-15T18:57:45Z",
+  "original_filename": "vcv_avatar_6a6058c2e0ff56.62594463.jpeg",
+  "project_id": "9dc58f21-1ca9-496c-be65-f9cd3f90a166",
+  "r2_key": "a/v1/9dc58f21-1ca9-496c-be65-f9cd3f90a166/d9063233-add1-4ced-a3e3-d102e33d341d/vcv_avatar_6a6058c2e0ff56.62594463.jpeg",
+  "size": 98036,
+  "url": "/__l5e/assets-v1/d9063233-add1-4ced-a3e3-d102e33d341d/vcv_avatar_6a6058c2e0ff56.62594463.jpeg",
+  "version": 1
 }

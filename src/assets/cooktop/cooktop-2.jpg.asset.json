@@ -1,11 +1,11 @@
 {
-  "version": 1,
   "asset_id": "1f97b31c-663e-4682-a260-743158acaef1",
-  "project_id": "cee79161-1062-461b-8dee-41961b291776",
-  "url": "/__l5e/assets-v1/1f97b31c-663e-4682-a260-743158acaef1/cooktop-itatiaia-2.jpg",
-  "r2_key": "a/v1/cee79161-1062-461b-8dee-41961b291776/1f97b31c-663e-4682-a260-743158acaef1/cooktop-itatiaia-2.jpg",
-  "original_filename": "cooktop-itatiaia-2.jpg",
-  "size": 100693,
   "content_type": "image/jpeg",
-  "created_at": "2026-10-16T20:26:23Z"
+  "created_at": "2026-10-16T20:26:23Z",
+  "original_filename": "cooktop-itatiaia-2.jpg",
+  "project_id": "9dc58f21-1ca9-496c-be65-f9cd3f90a166",
+  "r2_key": "a/v1/9dc58f21-1ca9-496c-be65-f9cd3f90a166/1f97b31c-663e-4682-a260-743158acaef1/cooktop-itatiaia-2.jpg",
+  "size": 100693,
+  "url": "/__l5e/assets-v1/1f97b31c-663e-4682-a260-743158acaef1/cooktop-itatiaia-2.jpg",
+  "version": 1
 }

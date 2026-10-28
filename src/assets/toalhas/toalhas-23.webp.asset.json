@@ -1,11 +1,11 @@
 {
-  "version": 1,
   "asset_id": "a5137306-480d-442b-b41f-3904bbd5c7b9",
-  "project_id": "cee79161-1062-461b-8dee-41961b291776",
-  "url": "/__l5e/assets-v1/a5137306-480d-442b-b41f-3904bbd5c7b9/toalhas-23.webp",
-  "r2_key": "a/v1/cee79161-1062-461b-8dee-41961b291776/a5137306-480d-442b-b41f-3904bbd5c7b9/toalhas-23.webp",
-  "original_filename": "toalhas-23.webp",
-  "size": 78736,
   "content_type": "image/webp",
-  "created_at": "2026-09-18T00:39:23Z"
+  "created_at": "2026-09-18T00:39:23Z",
+  "original_filename": "toalhas-23.webp",
+  "project_id": "9dc58f21-1ca9-496c-be65-f9cd3f90a166",
+  "r2_key": "a/v1/9dc58f21-1ca9-496c-be65-f9cd3f90a166/a5137306-480d-442b-b41f-3904bbd5c7b9/toalhas-23.webp",
+  "size": 78736,
+  "url": "/__l5e/assets-v1/a5137306-480d-442b-b41f-3904bbd5c7b9/toalhas-23.webp",
+  "version": 1
 }

@@ -1,11 +1,11 @@
 {
-  "version": 1,
   "asset_id": "3762193f-50a2-484e-9eb9-e977a54b6024",
-  "project_id": "cee79161-1062-461b-8dee-41961b291776",
-  "url": "/__l5e/assets-v1/3762193f-50a2-484e-9eb9-e977a54b6024/reference-official-badges.png",
-  "r2_key": "a/v1/cee79161-1062-461b-8dee-41961b291776/3762193f-50a2-484e-9eb9-e977a54b6024/reference-official-badges.png",
-  "original_filename": "reference-official-badges.png",
-  "size": 2804,
   "content_type": "image/png",
-  "created_at": "2026-10-23T22:38:28Z"
+  "created_at": "2026-10-23T22:38:28Z",
+  "original_filename": "reference-official-badges.png",
+  "project_id": "9dc58f21-1ca9-496c-be65-f9cd3f90a166",
+  "r2_key": "a/v1/9dc58f21-1ca9-496c-be65-f9cd3f90a166/3762193f-50a2-484e-9eb9-e977a54b6024/reference-official-badges.png",
+  "size": 2804,
+  "url": "/__l5e/assets-v1/3762193f-50a2-484e-9eb9-e977a54b6024/reference-official-badges.png",
+  "version": 1
 }
