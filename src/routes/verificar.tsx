@@ -37,8 +37,7 @@ function Verificar() {
         <StoreLogo className="mx-auto size-16" />
         <h1 className="mt-4 text-2xl font-bold leading-tight">Confirme antes de<br />continuar</h1>
         <p className="mt-3 text-base leading-relaxed text-foreground">Toque no botão abaixo para confirmar e ver sua esteira na Lar Achadinhos.</p>
-        <img src={treadmillImage.url} alt="Esteira Elétrica Ergométrica Dobrável" width={260} height={160} fetchPriority="high" decoding="async" className="mx-auto mt-3 h-28 w-full object-contain" />
-        <p className="mt-1 text-sm font-medium">Esteira Elétrica Ergométrica Dobrável</p>
+        <p className="mt-4 text-sm font-medium">Esteira Elétrica Ergométrica Dobrável</p>
         <Button asChild variant="outline" className="mt-5 h-auto min-h-24 w-full touch-manipulation justify-between gap-3 whitespace-normal rounded-xl border-2 border-border bg-secondary px-4 py-4 text-left hover:bg-brand-soft active:scale-[0.99] focus-visible:ring-4 [&_svg]:shrink-0">
           <a href={destination} target="_blank" rel="noopener noreferrer" aria-label="Confirmar e ver a esteira"
             onClick={(event) => {
