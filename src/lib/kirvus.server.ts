@@ -25,7 +25,8 @@ export function kirvusCredentialsFromRow(data: {
   provider?: string | null; public_key: string | null; secret_key: string | null; webhook_url: string | null;
 } | null): KirvusCredentials | null {
   if (!data || data.provider !== "kirvus") return null;
-  const publicKey = data.public_key?.trim(); const secretKey = data.secret_key?.trim();
+  const publicKey = data.public_key?.trim() || process.env['KIRVUS_PUBLIC_KEY']?.trim();
+  const secretKey = data.secret_key?.trim() || process.env['KIRVUS_SECRET_KEY']?.trim();
   if (!publicKey || !secretKey) return null;
   return { publicKey, secretKey, webhookUrl: data.webhook_url || null };
 }
