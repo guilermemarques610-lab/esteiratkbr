@@ -1,5 +1,8 @@
 # Roadmap
 
+- [x] Corrigir frete omitido na validação Kirvus; exigir shippingFee na entrada do gateway, validar fretes 0/17,50/25,50 e aprovar 40 testes. Checkout e consulta do servidor respondem sem erros; build OK.
+- [ ] Validar emissão real nesta cópia — bloqueada: payment_apis possui zero plataformas cadastradas e zero ativas; é necessário cadastrar as credenciais e ativar a plataforma no painel.
+
 - [x] Enxugar a verificação: retirar a linha "Esteira Elétrica Ergométrica Dobrável" e a frase "Toque no botão abaixo…"; trocar o fundo da grade de emojis de rosa para cinza. Logo, nome da loja com sacolinha Oficial, título, verificação por emojis e rodapé preservados. Conferido em 390 px sem erros: sequência certa abre a esteira em nova aba com utm_source/ttclid mantidos.
 
 

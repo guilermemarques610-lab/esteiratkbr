@@ -32,6 +32,7 @@
 - Give admin data short query freshness windows, preserving live polling and mutation invalidation, to reuse recent reads during navigation without weakening authorization.
 - IronPay may use its protected project token when no account-row credential exists; resolve it only inside server handlers and never send it to the browser.
 - Kirvus Pay blocks polling: confirm payment from its per-charge notification token plus one provider lookup, and throttle checkout reconciliation through the order's last-checked timestamp.
+- Require canonical shippingFee at the gateway boundary and pass it to both preflight validation and creation so paid shipping cannot be rejected before the API request.
 - Derive product suggestions from the storefront catalog so every suggestion opens a purchasable product with canonical prices and variants.
 
 - CPF/CNPJ is required in checkout and payment-customer checks: Speed Pag's acquirer returned 424 "Erro na adquirente" without a document and succeeded with one; never synthesize or auto-fill a document.

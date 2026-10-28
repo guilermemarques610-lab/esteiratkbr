@@ -7,6 +7,7 @@ import { ironpayPayload } from "./ironpay-payload";
 import type { PixChargeInput } from "./speedpag.server";
 type AdminClient = Awaited<typeof import("@/integrations/supabase/client.server")>["supabaseAdmin"];
 type GatewayInput = Omit<PixChargeInput, "items" | "customer"> & {
+  shippingFee: number;
   items: { id: string; title: string; price: number; quantity: number }[];
   customer: Record<string, string>;
 };

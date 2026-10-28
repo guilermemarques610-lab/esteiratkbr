@@ -82,7 +82,7 @@ export const criarCobrancaPix = createServerFn({ method: "POST" })
       };
     }
 
-    try { gateway.validate({ amount: data.amount, items: data.items, customer: data.customer }); }
+    try { gateway.validate({ amount: data.amount, shippingFee: data.shippingFee, items: data.items, customer: data.customer }); }
     catch (error) { return { orderId: null, qrcode: null, expiresAt: null, real: false, aviso: error instanceof Error ? error.message : "Confira os dados de pagamento." }; }
     // A database unique key is the concurrency boundary, not the button state.
     const attempt = data.paymentAttempt || crypto.randomUUID();
