@@ -260,6 +260,8 @@ export type Database = {
           pix_expires_at: string | null
           pix_qrcode: string | null
           provider: string | null
+          provider_checked_at: string | null
+          provider_webhook_token: string | null
           session_id: string | null
           status: string
           tracking_code: string | null
@@ -279,6 +281,8 @@ export type Database = {
           pix_expires_at?: string | null
           pix_qrcode?: string | null
           provider?: string | null
+          provider_checked_at?: string | null
+          provider_webhook_token?: string | null
           session_id?: string | null
           status?: string
           tracking_code?: string | null
@@ -298,6 +302,8 @@ export type Database = {
           pix_expires_at?: string | null
           pix_qrcode?: string | null
           provider?: string | null
+          provider_checked_at?: string | null
+          provider_webhook_token?: string | null
           session_id?: string | null
           status?: string
           tracking_code?: string | null
