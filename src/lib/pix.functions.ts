@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { validatePaymentItems, resolveShipping, paymentAmountMatches } from "./payment-validation";
 import { paymentCustomerErrors } from "./payment-customer";
-import { existingPixResult } from "./payment-providers";
+import { existingPixResult, kirvusMayCheck, KIRVUS_CHECK_INTERVAL_MS } from "./payment-providers";
 
 /**
  * Cobrança Pix da loja.
@@ -132,6 +132,7 @@ export const criarCobrancaPix = createServerFn({ method: "POST" })
           charge_id: charge.chargeId,
           pix_qrcode: charge.qrcode,
           pix_expires_at: charge.expiresAt,
+          provider_webhook_token: charge.webhookToken ?? null,
           payment_creation_state: "ready",
         })
         .eq("id", id);
@@ -178,12 +179,23 @@ export const consultarPagamentoPix = createServerFn({ method: "POST" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: order } = await supabaseAdmin
       .from("pix_orders")
-      .select("id, status, charge_id, amount, provider")
+      .select("id, status, charge_id, amount, provider, created_at, provider_checked_at")
       .eq("id", data.orderId)
       .maybeSingle();
     if (!order) return { status: "desconhecido", paid: false };
     if (order.status === "pago") return { status: "pago", paid: true };
     if (!order.charge_id) return { status: order.status, paid: false };
+
+    if (order.provider === "kirvus") {
+      // Kirvus blocks polling; payment arrives by notification. Reconcile rarely and claim the slot atomically.
+      if (!kirvusMayCheck(order.created_at, order.provider_checked_at)) return { status: order.status, paid: false };
+      const stale = new Date(Date.now() - KIRVUS_CHECK_INTERVAL_MS).toISOString();
+      const { data: claimed } = await supabaseAdmin.from("pix_orders")
+        .update({ provider_checked_at: new Date().toISOString() })
+        .eq("id", order.id).or(`provider_checked_at.is.null,provider_checked_at.lt.${stale}`)
+        .select("id").maybeSingle();
+      if (!claimed) return { status: order.status, paid: false };
+    }
 
     const { getPaymentGateway } = await import("@/lib/payment-gateway.server");
     const gateway = await getPaymentGateway(supabaseAdmin, order.provider);

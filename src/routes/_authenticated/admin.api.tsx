@@ -3,17 +3,17 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { getPaymentSettings, savePaymentSettings, selectPaymentProvider, testPaymentProvider } from "@/lib/payment-settings.functions";
-import { paymentProviders, providerNames, providerBases, parseProvider, type PaymentProvider } from "@/lib/payment-providers";
+import { paymentProviders, providerNames, providerBases, parseProvider, providersWithPublicKey, type PaymentProvider } from "@/lib/payment-providers";
 import { products } from "@/data/products";
 import { Button } from "@/components/ui/button";
 import { CheckCircle2, Circle, Radio, Save, ShieldCheck, Zap } from "lucide-react";
 export const Route = createFileRoute("/_authenticated/admin/api")({
   head: () => ({ meta: [
     { title: "API de pagamentos — Lar Achadinhos" },
-    { name: "description", content: "Configure Speed Pag ou IronPay e escolha a plataforma de Pix da Lar Achadinhos." },
+    { name: "description", content: "Configure Speed Pag, IronPay ou Kirvus Pay e escolha a plataforma de Pix da Lar Achadinhos." },
     { name: "robots", content: "noindex" },
     { property: "og:title", content: "API de pagamentos — Lar Achadinhos" },
-    { property: "og:description", content: "Gerencie Speed Pag e IronPay no painel da loja." },
+    { property: "og:description", content: "Gerencie Speed Pag, IronPay e Kirvus Pay no painel da loja." },
     { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
   ] }), component: PaymentSettings,
 });
@@ -46,7 +46,9 @@ function PaymentSettings() {
   const test = useMutation({ mutationFn: () => testFn({ data: { provider } }), onSuccess: setFeedback, onError: failed });
   const busy = config.isPending || loadedProvider !== provider || save.isPending || activate.isPending || test.isPending;
   const active = config.data?.activeProvider;
-  const webhook = `https://larachadinhos.lovable.app/api/public/webhooks/${provider}`;
+  const [origin, setOrigin] = useState("https://larachadinhos.lovable.app");
+  useEffect(() => { setOrigin(window.location.origin); }, []);
+  const webhook = `${origin}/api/public/webhooks/${provider}`;
   return <div className="space-y-6">
     <section>
       <p className="text-xs font-bold uppercase text-brand">Integração financeira</p>
@@ -56,7 +58,7 @@ function PaymentSettings() {
     <section className="space-y-5 border-t border-border pt-5">
       <div>
         <h2 className="text-sm font-semibold">Gateways</h2>
-        <div role="group" aria-label="Plataforma" className="mt-3 grid gap-3 sm:grid-cols-2">
+        <div role="group" aria-label="Plataforma" className="mt-3 grid gap-3 sm:grid-cols-3">
           {paymentProviders.map(p => {
             const enabled = active === p;
             const StatusIcon = enabled ? CheckCircle2 : Circle;
@@ -79,7 +81,7 @@ function PaymentSettings() {
       </div>
       {config.error && <p role="alert" className="text-destructive">Não foi possível carregar as configurações.</p>}
       {config.isPending ? <p role="status" className="text-sm text-muted-foreground">Carregando configuração...</p> : config.data && <form className="grid gap-4 sm:grid-cols-2" onSubmit={e => { e.preventDefault(); save.mutate(); }}>
-        {provider === "speedpag" && <label className="text-sm font-medium sm:col-span-2">Chave pública (public key)
+        {providersWithPublicKey.includes(provider) && <label className="text-sm font-medium sm:col-span-2">Chave pública (public key)
           <input className={field} value={publicKey} onChange={e => setPublicKey(e.target.value)} maxLength={500} autoComplete="off" />
         </label>}
         <label className="text-sm font-medium sm:col-span-2">{provider === "ironpay" ? "Token da API IronPay" : "Chave secreta (secret key)"}
@@ -102,6 +104,7 @@ function PaymentSettings() {
           </div>
           <p className="mt-2 text-sm text-muted-foreground">E-mail obrigatório. CPF/CNPJ opcional; a emissão depende da aceitação da IronPay.</p>
         </div>}
+        {provider === "kirvus" && <p className="text-sm text-muted-foreground sm:col-span-2">Copie a chave pública e a chave secreta em Kirvus Pay → Painel → Gateway. A confirmação do pagamento chega pelo aviso abaixo; use o endereço do site publicado.</p>}
         <div className="sm:col-span-2">
           <p className="flex items-center gap-2 text-sm font-semibold"><Radio className="size-4 text-brand"/>Aviso de pagamento</p>
           <code className="mt-2 block break-all text-xs text-muted-foreground">{webhook}</code>

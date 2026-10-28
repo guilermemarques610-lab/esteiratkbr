@@ -1,12 +1,12 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { parseProvider, providerNames, providerBases } from "./payment-providers";
+import { parseProvider, providerNames, providerBases, paymentProviders, providersWithPublicKey } from "./payment-providers";
 import { z } from "zod";
 async function admin(context: { supabase: any; userId: string }) {
   const { data, error } = await context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" });
   if (error || data !== true) throw new Error("Acesso restrito ao administrador.");
 }
-const providerInput = z.object({ provider: z.enum(["speedpag", "ironpay"]) });
+const providerInput = z.object({ provider: z.enum(paymentProviders) });
 export const getPaymentSettings = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth])
   .inputValidator(providerInput).handler(async ({ data, context }) => {
     await admin(context);
@@ -18,7 +18,7 @@ export const getPaymentSettings = createServerFn({ method: "POST" }).middleware(
     const { data: active, error: activeError } = await supabaseAdmin.from("payment_apis").select("provider").eq("enabled", true).maybeSingle();
     if (activeError) throw new Error("Não foi possível conferir a plataforma ativa.");
     return { configured: Boolean(row), activeProvider: active?.provider ?? null, enabled: Boolean(row?.enabled),
-      publicKey: data.provider === "speedpag" ? row?.public_key ?? "" : "",
+      publicKey: providersWithPublicKey.includes(data.provider) ? row?.public_key ?? "" : "",
       hasSecret: Boolean(row?.secret_key || (data.provider === "ironpay" && process.env['IRONPAY_API_TOKEN'])), mappings: (row?.provider_config ?? {}) as { offers?: Record<string,string>; products?: Record<string,string> },
       webhookUrl: row?.webhook_url ?? "", notes: row?.notes ?? "" };
   });
@@ -33,10 +33,10 @@ export const savePaymentSettings = createServerFn({ method: "POST" }).middleware
       .order("created_at", { ascending: false }).limit(1).maybeSingle();
     if (readError) throw new Error("Não foi possível conferir as credenciais salvas. Nenhuma alteração foi feita.");
     const secret = data.secret.trim() || existing?.secret_key || (data.provider === "ironpay" ? process.env['IRONPAY_API_TOKEN'] : undefined);
-    if (!secret) throw new Error(data.provider === "ironpay" ? "Informe o token da IronPay." : "Informe a chave secreta da Speed Pag.");
-    if (data.provider === "speedpag" && !data.publicKey.trim()) throw new Error("Informe a chave pública da Speed Pag.");
+    if (!secret) throw new Error(data.provider === "ironpay" ? "Informe o token da IronPay." : `Informe a chave secreta da ${providerNames[data.provider]}.`);
+    if (providersWithPublicKey.includes(data.provider) && !data.publicKey.trim()) throw new Error(`Informe a chave pública da ${providerNames[data.provider]}.`);
     const row = { provider: data.provider, name: providerNames[data.provider], api_url: providerBases[data.provider],
-      public_key: data.provider === "speedpag" ? data.publicKey.trim() : null, secret_key: secret,
+      public_key: providersWithPublicKey.includes(data.provider) ? data.publicKey.trim() : null, secret_key: secret,
       provider_config: { offers: data.offers, products: data.products }, webhook_url: data.webhookUrl || null,
       notes: data.notes, updated_at: new Date().toISOString() };
     const result = existing ? await supabaseAdmin.from("payment_apis").update(row).eq("id", existing.id)
@@ -64,6 +64,12 @@ export const testPaymentProvider = createServerFn({ method: "POST" }).middleware
     await admin(context);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     try {
+      if (data.provider === "kirvus") {
+        const { getKirvusCredentials, testKirvusConnection } = await import("./kirvus.server");
+        const creds = await getKirvusCredentials(supabaseAdmin, false);
+        if (!creds) return { ok: false, mensagem: "Salve as chaves Kirvus antes de testar." };
+        return await testKirvusConnection(creds);
+      }
       if (data.provider === "ironpay") {
         const { getIronpayCredentials, testIronpayConnection } = await import("./ironpay.server");
         const creds = await getIronpayCredentials(supabaseAdmin, false);

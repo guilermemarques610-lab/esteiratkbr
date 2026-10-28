@@ -2,6 +2,7 @@ import { requirePaymentCustomer } from "./payment-customer";
 import { parseProvider, providerForOrder } from "./payment-providers";
 import { getSpeedpagCredentials, speedpagCredentialsFromRow, createPixCharge, findPixCharge, SpeedpagRequestError, SpeedpagResponseError } from "./speedpag.server";
 import { getIronpayCredentials, ironpayCredentialsFromRow, createIronpayCharge, findIronpayCharge, IronpayRequestError, IronpayResponseError } from "./ironpay.server";
+import { getKirvusCredentials, kirvusCredentialsFromRow, createKirvusCharge, findKirvusCharge, kirvusPayload, KirvusRequestError, KirvusResponseError } from "./kirvus.server";
 import { ironpayPayload } from "./ironpay-payload";
 import type { PixChargeInput } from "./speedpag.server";
 type AdminClient = Awaited<typeof import("@/integrations/supabase/client.server")>["supabaseAdmin"];
@@ -9,6 +10,7 @@ type GatewayInput = Omit<PixChargeInput, "items" | "customer"> & {
   items: { id: string; title: string; price: number; quantity: number }[];
   customer: Record<string, string>;
 };
+export type GatewayCharge = { chargeId: string; qrcode: string; expiresAt: string | null; webhookToken?: string | null };
 function customerInput(input: GatewayInput): GatewayInput {
   return { ...input, customer: { ...input.customer,
     documento: input.customer['documento'] || input.customer['cpf'] || "",
@@ -26,22 +28,30 @@ export async function getPaymentGateway(client: AdminClient, orderProvider?: unk
     activeRow = data;
     provider = parseProvider(data.provider);
   }
+  if (provider === "kirvus") {
+    const creds = isOrder ? await getKirvusCredentials(client, false) : kirvusCredentialsFromRow(activeRow);
+    if (!creds) return null;
+    return { provider, webhookUrl: creds.webhookUrl,
+      validate: (input: GatewayInput) => { kirvusPayload({ ...customerInput(input), externalRef: "validation" }); },
+      create: (input: GatewayInput): Promise<GatewayCharge> => createKirvusCharge(creds, customerInput(input)),
+      find: (id: string) => findKirvusCharge(creds, id) };
+  }
   if (provider === "ironpay") {
     const creds = isOrder ? await getIronpayCredentials(client, false) : ironpayCredentialsFromRow(activeRow);
     if (!creds) return null;
     return { provider, webhookUrl: creds.webhookUrl,
       validate: (input: GatewayInput) => { ironpayPayload(customerInput(input), creds.mappings); },
-      create: (input: GatewayInput) => createIronpayCharge(creds, customerInput(input)),
+      create: (input: GatewayInput): Promise<GatewayCharge> => createIronpayCharge(creds, customerInput(input)),
       find: (id: string) => findIronpayCharge(creds, id) };
   }
   const creds = isOrder ? await getSpeedpagCredentials(client, { onlyEnabled: false }) : speedpagCredentialsFromRow(activeRow);
   if (!creds) return null;
   return { provider, webhookUrl: creds.webhookUrl, validate: (input: GatewayInput) => { requirePaymentCustomer(customerInput(input).customer); },
-    create: (input: GatewayInput) => createPixCharge(creds, customerInput(input)), find: (id: string) => findPixCharge(creds, id) };
+    create: (input: GatewayInput): Promise<GatewayCharge> => createPixCharge(creds, customerInput(input)), find: (id: string) => findPixCharge(creds, id) };
 }
 export function paymentFailureStatus(error: unknown) {
-  return error instanceof IronpayRequestError || error instanceof SpeedpagRequestError ? error.status : null;
+  return error instanceof IronpayRequestError || error instanceof SpeedpagRequestError || error instanceof KirvusRequestError ? error.status : null;
 }
 export function paymentFailureCategory(error: unknown) {
-  return error instanceof IronpayResponseError || error instanceof SpeedpagResponseError ? error.category : "provider_failure";
+  return error instanceof IronpayResponseError || error instanceof SpeedpagResponseError || error instanceof KirvusResponseError ? error.category : "provider_failure";
 }

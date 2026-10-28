@@ -25,6 +25,7 @@ import { Route as AuthenticatedAdminEmailsRouteImport } from './routes/_authenti
 import { Route as AuthenticatedAdminPagamentosRouteImport } from './routes/_authenticated/admin.pagamentos'
 import { Route as ApiPublicCronEmailsRouteImport } from './routes/api/public/cron/emails'
 import { Route as ApiPublicWebhooksIronpayRouteImport } from './routes/api/public/webhooks/ironpay'
+import { Route as ApiPublicWebhooksKirvusRouteImport } from './routes/api/public/webhooks/kirvus'
 import { Route as ApiPublicWebhooksSpeedpagRouteImport } from './routes/api/public/webhooks/speedpag'
 
 const IndexRoute = IndexRouteImport.update({
@@ -110,6 +111,11 @@ const ApiPublicWebhooksIronpayRoute =
     path: '/api/public/webhooks/ironpay',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicWebhooksKirvusRoute = ApiPublicWebhooksKirvusRouteImport.update({
+  id: '/api/public/webhooks/kirvus',
+  path: '/api/public/webhooks/kirvus',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicWebhooksSpeedpagRoute =
   ApiPublicWebhooksSpeedpagRouteImport.update({
     id: '/api/public/webhooks/speedpag',
@@ -133,6 +139,7 @@ export interface FileRoutesByFullPath {
   '/admin/': typeof AuthenticatedAdminIndexRoute
   '/api/public/cron/emails': typeof ApiPublicCronEmailsRoute
   '/api/public/webhooks/ironpay': typeof ApiPublicWebhooksIronpayRoute
+  '/api/public/webhooks/kirvus': typeof ApiPublicWebhooksKirvusRoute
   '/api/public/webhooks/speedpag': typeof ApiPublicWebhooksSpeedpagRoute
 }
 export interface FileRoutesByTo {
@@ -150,6 +157,7 @@ export interface FileRoutesByTo {
   '/admin': typeof AuthenticatedAdminIndexRoute
   '/api/public/cron/emails': typeof ApiPublicCronEmailsRoute
   '/api/public/webhooks/ironpay': typeof ApiPublicWebhooksIronpayRoute
+  '/api/public/webhooks/kirvus': typeof ApiPublicWebhooksKirvusRoute
   '/api/public/webhooks/speedpag': typeof ApiPublicWebhooksSpeedpagRoute
 }
 export interface FileRoutesById {
@@ -170,6 +178,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
   '/api/public/cron/emails': typeof ApiPublicCronEmailsRoute
   '/api/public/webhooks/ironpay': typeof ApiPublicWebhooksIronpayRoute
+  '/api/public/webhooks/kirvus': typeof ApiPublicWebhooksKirvusRoute
   '/api/public/webhooks/speedpag': typeof ApiPublicWebhooksSpeedpagRoute
 }
 export interface FileRouteTypes {
@@ -190,6 +199,7 @@ export interface FileRouteTypes {
     | '/admin/'
     | '/api/public/cron/emails'
     | '/api/public/webhooks/ironpay'
+    | '/api/public/webhooks/kirvus'
     | '/api/public/webhooks/speedpag'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -207,6 +217,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/api/public/cron/emails'
     | '/api/public/webhooks/ironpay'
+    | '/api/public/webhooks/kirvus'
     | '/api/public/webhooks/speedpag'
   id:
     | '__root__'
@@ -226,6 +237,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/'
     | '/api/public/cron/emails'
     | '/api/public/webhooks/ironpay'
+    | '/api/public/webhooks/kirvus'
     | '/api/public/webhooks/speedpag'
   fileRoutesById: FileRoutesById
 }
@@ -240,6 +252,7 @@ export interface RootRouteChildren {
   VerificarRoute: typeof VerificarRoute
   ApiPublicCronEmailsRoute: typeof ApiPublicCronEmailsRoute
   ApiPublicWebhooksIronpayRoute: typeof ApiPublicWebhooksIronpayRoute
+  ApiPublicWebhooksKirvusRoute: typeof ApiPublicWebhooksKirvusRoute
   ApiPublicWebhooksSpeedpagRoute: typeof ApiPublicWebhooksSpeedpagRoute
 }
 
@@ -357,6 +370,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicWebhooksIronpayRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/webhooks/kirvus': {
+      id: '/api/public/webhooks/kirvus'
+      path: '/api/public/webhooks/kirvus'
+      fullPath: '/api/public/webhooks/kirvus'
+      preLoaderRoute: typeof ApiPublicWebhooksKirvusRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/webhooks/speedpag': {
       id: '/api/public/webhooks/speedpag'
       path: '/api/public/webhooks/speedpag'
@@ -408,6 +428,7 @@ const rootRouteChildren: RootRouteChildren = {
   VerificarRoute: VerificarRoute,
   ApiPublicCronEmailsRoute: ApiPublicCronEmailsRoute,
   ApiPublicWebhooksIronpayRoute: ApiPublicWebhooksIronpayRoute,
+  ApiPublicWebhooksKirvusRoute: ApiPublicWebhooksKirvusRoute,
   ApiPublicWebhooksSpeedpagRoute: ApiPublicWebhooksSpeedpagRoute,
 }
 export const routeTree = rootRouteImport
