@@ -5,7 +5,6 @@ import { logStoreEvent } from "@/lib/analytics";
 import { StoreLogo } from "@/components/store/StoreLogo";
 import { Button } from "@/components/ui/button";
 import { verificationDestination } from "@/lib/verification-destination";
-import treadmillImage from "@/assets/reference/01795f57556dcb55.webp.asset.json";
 
 export const Route = createFileRoute("/verificar")({
   head: () => ({
