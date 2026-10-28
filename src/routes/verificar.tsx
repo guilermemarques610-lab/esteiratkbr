@@ -76,7 +76,7 @@ function EmojiCheck({ destination }: { destination: string }) {
     <div className="mt-3 flex justify-center gap-4 text-2xl" aria-label={`Ordem: ${target.join(", ")}`}>
       {target.map((e, i) => <span key={i} className={`transition-opacity ${i < step || done ? "opacity-100" : "opacity-50"}`}>{e}</span>)}
     </div>
-    <div className="relative mt-3 rounded-2xl border border-border bg-brand-soft/60 p-3">
+    <div className="relative mt-3 rounded-2xl border border-border bg-muted p-3">
       <div className="grid grid-cols-3 gap-3">
         {EMOJIS.map((e) => <button key={e} type="button" onClick={() => tap(e)} disabled={done} aria-label={`Emoji ${e}`}
           className={`mx-auto flex aspect-square w-full max-w-20 touch-manipulation items-center justify-center rounded-full bg-card text-3xl shadow-md transition-transform duration-150 active:scale-90 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring ${wrong === e ? "animate-pulse ring-2 ring-destructive" : ""}`}>{e}</button>)}
