@@ -31,7 +31,19 @@ export type CriarPixResult = {
   real: boolean;
   aviso: string | null;
   fieldErrors?: Partial<Record<"email" | "cpf", string>>;
+  /** A plataforma recusou com certeza (nenhuma cobrança criada): o navegador pode tentar de novo com nova tentativa. */
+  retryable?: boolean;
 };
+
+const PUBLISHED_SITE = "https://larachadoshop.lovable.app";
+/** Endereço público https para avisos de pagamento; ignora valores inválidos (ex.: placeholder após remix). */
+export function publicSiteUrl(raw: string | undefined): string {
+  try {
+    const url = new URL((raw ?? "").trim());
+    if (url.protocol === "https:" && !/^(localhost|127\.|0\.0\.0\.0)/.test(url.hostname)) return url.origin;
+  } catch { /* fallback */ }
+  return PUBLISHED_SITE;
+}
 
 const text = (value: unknown, max: number) =>
   typeof value === "string" ? value.trim().slice(0, max) : "";
@@ -94,13 +106,17 @@ export const criarCobrancaPix = createServerFn({ method: "POST" })
       payment_attempt_key: key, payment_creation_state: "creating",
     }).select("id").single();
     if (error?.code === "23505") {
-      const { data: existing } = await supabaseAdmin.from("pix_orders").select("id, provider, pix_qrcode, pix_expires_at").eq("payment_attempt_key", key).maybeSingle();
+      const { data: existing } = await supabaseAdmin.from("pix_orders").select("id, provider, pix_qrcode, pix_expires_at, payment_creation_state").eq("payment_attempt_key", key).maybeSingle();
+      if (existing && !existing.pix_qrcode && existing.payment_creation_state === "rejected") {
+        return { orderId: existing.id, qrcode: null, expiresAt: null, real: false, retryable: true,
+          aviso: "A plataforma recusou a tentativa anterior. Toque em Fazer pedido para gerar um novo Pix." };
+      }
       return existingPixResult(existing, gateway.provider);
     }
     if (error || !created) throw new Error("Não foi possível registrar o pedido.");
     const id = created.id;
 
-    const site = process.env['PUBLIC_SITE_URL'] || "https://larachadinhos.lovable.app";
+    const site = publicSiteUrl(process.env['PUBLIC_SITE_URL']);
     try {
       const charge = await gateway.create({
         amount: data.amount,
@@ -123,7 +139,7 @@ export const criarCobrancaPix = createServerFn({ method: "POST" })
         externalRef: id,
         postbackUrl:
           gateway.webhookUrl ??
-          (site ? `${site.replace(/\/+$/, "")}/api/public/webhooks/${gateway.provider}` : null),
+          `${site}/api/public/webhooks/${gateway.provider}`,
       });
 
       const { error: saveError } = await supabaseAdmin
@@ -159,6 +175,7 @@ export const criarCobrancaPix = createServerFn({ method: "POST" })
         qrcode: null,
         expiresAt: null,
         real: false,
+        retryable: rejected,
         aviso: gateway.provider === "speedpag" && status === 424
           ? "A Speed Pag respondeu com erro 424 ao emitir o Pix. A falha ocorreu no serviço de pagamento; a loja não trocará de plataforma automaticamente."
           : rejected ? "A plataforma recusou a emissão do Pix. Nenhum código de pagamento foi gerado. Entre em contato com a loja." : "A plataforma não confirmou a emissão do Pix. Aguarde; uma nova cobrança não será criada para esta tentativa.",

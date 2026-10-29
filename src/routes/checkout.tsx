@@ -559,6 +559,7 @@ function CheckoutPage() {
       const res = await gerarPix({ data: pedido });
       if (!res.orderId || !res.qrcode) {
         passo("Etapa:pix_falhou");
+        if (res.retryable) paymentAttempt.current = null;
         const message = res.aviso || "Não foi possível gerar o Pix agora.";
         setPixAviso(message);
         if (res.fieldErrors) {
