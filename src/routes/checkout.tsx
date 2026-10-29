@@ -20,6 +20,7 @@ import { StoreLogo } from "@/components/store/StoreLogo";
 import { paymentCustomerErrors } from "@/lib/payment-customer";
 import { useDialogFocus } from "@/lib/dialog-focus";
 import { readCheckoutAddress, saveCheckoutAddress } from "@/lib/checkout-address";
+import { copyTextToClipboard } from "@/lib/clipboard";
 
 export const Route = createFileRoute("/checkout")({
   head: () => ({
@@ -353,9 +354,7 @@ function CheckoutPage() {
 
   const copiarPix = async () => {
     if (!pixCode) return;
-    try {
-      await navigator.clipboard.writeText(pixCode);
-    } catch {
+    if (!(await copyTextToClipboard(pixCode))) {
       showToast("Não foi possível copiar. Selecione o código Pix e copie manualmente.");
       return;
     }
