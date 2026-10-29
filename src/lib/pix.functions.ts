@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { validatePaymentItems, resolveShipping, paymentAmountMatches } from "./payment-validation";
 import { paymentCustomerErrors } from "./payment-customer";
-import { existingPixResult, kirvusMayCheck, KIRVUS_CHECK_INTERVAL_MS } from "./payment-providers";
+import { existingPixResult, kirvusMayCheck, KIRVUS_CHECK_INTERVAL_MS, publicSiteUrl } from "./payment-providers";
 
 /**
  * Cobrança Pix da loja.
@@ -35,15 +35,6 @@ export type CriarPixResult = {
   retryable?: boolean;
 };
 
-const PUBLISHED_SITE = "https://larachadoshop.lovable.app";
-/** Endereço público https para avisos de pagamento; ignora valores inválidos (ex.: placeholder após remix). */
-export function publicSiteUrl(raw: string | undefined): string {
-  try {
-    const url = new URL((raw ?? "").trim());
-    if (url.protocol === "https:" && !/^(localhost|127\.|0\.0\.0\.0)/.test(url.hostname)) return url.origin;
-  } catch { /* fallback */ }
-  return PUBLISHED_SITE;
-}
 
 const text = (value: unknown, max: number) =>
   typeof value === "string" ? value.trim().slice(0, max) : "";
