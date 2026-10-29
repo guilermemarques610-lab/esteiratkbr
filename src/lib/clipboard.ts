@@ -20,10 +20,10 @@ function legacyCopy(text: string, doc: CopyDocument): boolean {
     area = doc.createElement("textarea");
     area.value = text;
     area.setAttribute("readonly", "");
-    area.style.position = "fixed";
-    area.style.top = "-1000px";
-    area.style.left = "0";
-    area.style.opacity = "0";
+    area.style["position"] = "fixed";
+    area.style["top"] = "-1000px";
+    area.style["left"] = "0";
+    area.style["opacity"] = "0";
     doc.body.appendChild(area);
     area.select();
     return doc.execCommand ? doc.execCommand("copy") : false;
