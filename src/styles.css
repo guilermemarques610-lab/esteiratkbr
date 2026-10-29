@@ -168,7 +168,7 @@
   --info: oklch(0.617 0.181 256);
   --info-foreground: oklch(1 0 0);
   --countdown: oklch(0.573 0.185 45);
-  --pix: oklch(0.72 0.084 180);
+  --pix: oklch(0.52 0.16 160);
   --pix-foreground: oklch(0.99 0 0);
   --page: var(--muted);
   --toast: oklch(0.35 0 0);
