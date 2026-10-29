@@ -80,3 +80,4 @@
 - [x] Trocar nome da loja para Loja Itatiaia com a logo do fabricante; "Avaliações do produto. Loja Itatiaia" junto ao 5.0 e "23 mil avaliações na loja" junto às estrelas
 - [x] Nova leva de mudanças e vídeos para "Conteúdo de criadores" — quatro vídeos do cooktop incorporados
 
+- [x] Corrigir recusa da Kirvus (endereço de aviso inválido) e permitir nova tentativa após recusa — QR Code testado

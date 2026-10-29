@@ -26,9 +26,16 @@ describe("Kirvus Pay", () => {
     assert.throws(() => kirvusPayload({ ...input, customer: { ...customer, documento: "" } }));
   });
   it("uses only Kirvus rows with both keys", () => {
-    assert.equal(kirvusCredentialsFromRow({ provider: "speedpag", public_key: "a", secret_key: "b", webhook_url: null }), null);
-    assert.equal(kirvusCredentialsFromRow({ provider: "kirvus", public_key: "", secret_key: "b", webhook_url: null }), null);
-    assert.ok(kirvusCredentialsFromRow({ provider: "kirvus", public_key: "a", secret_key: "b", webhook_url: null }));
+    const saved = [process.env['KIRVUS_PUBLIC_KEY'], process.env['KIRVUS_SECRET_KEY']];
+    delete process.env['KIRVUS_PUBLIC_KEY']; delete process.env['KIRVUS_SECRET_KEY'];
+    try {
+      assert.equal(kirvusCredentialsFromRow({ provider: "speedpag", public_key: "a", secret_key: "b", webhook_url: null }), null);
+      assert.equal(kirvusCredentialsFromRow({ provider: "kirvus", public_key: "", secret_key: "b", webhook_url: null }), null);
+      assert.ok(kirvusCredentialsFromRow({ provider: "kirvus", public_key: "a", secret_key: "b", webhook_url: null }));
+    } finally {
+      if (saved[0] !== undefined) process.env['KIRVUS_PUBLIC_KEY'] = saved[0];
+      if (saved[1] !== undefined) process.env['KIRVUS_SECRET_KEY'] = saved[1];
+    }
   });
   it("authenticates with key headers, posts once without following redirects and returns the Pix code", async () => {
     const original = globalThis.fetch; let calls = 0;
