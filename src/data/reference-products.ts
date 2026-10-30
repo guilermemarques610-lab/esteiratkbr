@@ -208,7 +208,7 @@ import type { Product } from "./products";
 export const referenceProducts: Product[] = [
   {
     "id": "ref-20449",
-    "title": "Bicicleta elétrica dobrável para adultos, pedal tripulado, compras ao ar livre, viagem",
+    "title": "Patinete elétrico dobrável para adultos, pedal tripulado, compras ao ar livre, viagem",
     "images": [
       media184.url,
       media170.url,
@@ -375,7 +375,7 @@ export const referenceProducts: Product[] = [
     },
     "moreFromStore": [],
     "description": [
-      "Bicicleta elétrica dobrável para adultos, pedal tripulado, compras ao ar livre, viagem."
+      "Patinete elétrico dobrável para adultos, pedal tripulado, compras ao ar livre, viagem."
     ],
     "specs": [],
     "differentials": [],
