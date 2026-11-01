@@ -1,6 +1,6 @@
 import { createFileRoute, useRouterState } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { Check, ShieldCheck, ShoppingBag } from "lucide-react";
+import { Check, ShieldCheck } from "lucide-react";
 import { logStoreEvent } from "@/lib/analytics";
 import { verificationDestination } from "@/lib/verification-destination";
 
@@ -27,7 +27,6 @@ function Verificar() {
     <main className="verification-store-panel w-full max-w-[374px] overflow-hidden rounded-lg border border-border bg-card text-center">
       <header className="store-header-background flex items-center justify-between gap-3 px-5 py-3 text-store-header-foreground">
         <span className="text-sm font-semibold">Lar Achadinhos</span>
-        <span className="flex items-center gap-1.5 text-xs font-semibold"><ShoppingBag className="size-4" aria-hidden="true" /> Oficial</span>
       </header>
       <div className="px-5 pb-6 pt-5">
         <h1 className="text-2xl font-bold leading-tight">Confirme antes de<br />continuar</h1>
