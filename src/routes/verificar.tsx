@@ -2,7 +2,6 @@ import { createFileRoute, useRouterState } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { Check, ShieldCheck, ShoppingBag } from "lucide-react";
 import { logStoreEvent } from "@/lib/analytics";
-import { StoreLogo } from "@/components/store/StoreLogo";
 import { verificationDestination } from "@/lib/verification-destination";
 
 export const Route = createFileRoute("/verificar")({
@@ -31,8 +30,7 @@ function Verificar() {
         <span className="flex items-center gap-1.5 text-xs font-semibold"><ShoppingBag className="size-4" aria-hidden="true" /> Oficial</span>
       </header>
       <div className="px-5 pb-6 pt-5">
-        <StoreLogo className="mx-auto size-16" />
-        <h1 className="mt-4 text-2xl font-bold leading-tight">Confirme antes de<br />continuar</h1>
+        <h1 className="text-2xl font-bold leading-tight">Confirme antes de<br />continuar</h1>
         <EmojiCheck destination={destination} />
       </div>
       <footer className="border-t border-border bg-secondary px-4 py-3 text-xs text-muted-foreground">Confirmação de acesso · Lar Achadinhos</footer>
