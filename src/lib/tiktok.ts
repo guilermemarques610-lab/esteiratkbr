@@ -131,35 +131,19 @@ export function currentSearch(): string {
 function bootstrapTtq() {
   if (typeof window === "undefined") return;
   if (window.ttq) return;
+  // Snippet oficial do TikTok: ttq é um ARRAY (fila). Os métodos empilham
+  // [método, ...args] nele e o events.js processa a fila ao carregar.
   window.TiktokAnalyticsObject = "ttq";
-  const ttq = function (...args: unknown[]) {
-    (ttq as unknown as { queue: unknown[][] }).queue?.push(args);
-  } as unknown as TtqFn;
+  const ttq = [] as unknown as TtqFn & unknown[];
   const methods = [
-    "page",
-    "track",
-    "identify",
-    "instances",
-    "debug",
-    "on",
-    "off",
-    "once",
-    "ready",
-    "alias",
-    "group",
-    "enableCookie",
-    "disableCookie",
-    "holdConsent",
-    "revokeConsent",
-    "grantConsent",
+    "page", "track", "identify", "instances", "debug", "on", "off", "once",
+    "ready", "alias", "group", "enableCookie", "disableCookie", "holdConsent",
+    "revokeConsent", "grantConsent",
   ];
   ttq.methods = methods;
-  ttq._i = {};
-  ttq._t = {};
-  ttq._o = {};
   ttq.setAndDefer = function (target: unknown, method: string) {
     (target as Record<string, unknown>)[method] = function (...args: unknown[]) {
-      (target as { push?: (v: unknown[]) => void }).push?.([method, ...args]);
+      (target as unknown[]).push([method, ...args]);
     };
   };
   for (const method of methods) ttq.setAndDefer(ttq, method);
@@ -170,7 +154,6 @@ function bootstrapTtq() {
   };
   ttq.load = function (id: string, options?: Record<string, unknown>) {
     const url = "https://analytics.tiktok.com/i18n/pixel/events.js";
-    const scriptId = "ttq-script";
     ttq._i = ttq._i ?? {};
     ttq._i[id] = [];
     (ttq._i[id] as unknown as { _u: string })._u = url;
@@ -178,15 +161,14 @@ function bootstrapTtq() {
     ttq._t[id] = Date.now();
     ttq._o = ttq._o ?? {};
     ttq._o[id] = options ?? {};
-    if (document.getElementById(scriptId)) return;
     const script = document.createElement("script");
-    script.id = scriptId;
+    script.type = "text/javascript";
     script.async = true;
     script.src = `${url}?sdkid=${id}&lib=ttq`;
     const first = document.getElementsByTagName("script")[0];
-    first?.parentNode?.insertBefore(script, first);
+    if (first?.parentNode) first.parentNode.insertBefore(script, first);
+    else document.head.appendChild(script);
   };
-  (ttq as unknown as { queue: unknown[][] }).queue = [];
   window.ttq = ttq;
 }
 
