@@ -659,7 +659,9 @@ function CheckoutPage() {
                 type="button"
                 onClick={copiarPix}
                 className={`mt-3 w-full rounded-full py-3 text-sm font-bold ${
-                  pixCopiado ? "bg-pix text-pix-foreground" : "bg-pix-copy text-pix-copy-foreground"
+                  pixCopiado
+                    ? "bg-pix-copied text-pix-copied-foreground"
+                    : "bg-pix-copy text-pix-copy-foreground"
                 }`}
               >
                 {pixCopiado ? "Código copiado!" : "Copiar código Pix"}
