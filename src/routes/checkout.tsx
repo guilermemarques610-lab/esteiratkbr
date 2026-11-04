@@ -1468,7 +1468,7 @@ function CheckoutPage() {
               <p className="text-[13px] leading-relaxed text-muted-foreground">
                 Esta promoção é válida
                 <br />
-                apenas para pagamento via <strong className="text-pix">Pix</strong>.
+                apenas para pagamento via <strong className="text-pix-text">Pix</strong>.
               </p>
               <button
                 onClick={() => setCardModal(false)}
