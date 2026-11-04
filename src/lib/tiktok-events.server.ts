@@ -70,7 +70,7 @@ export async function sendPurchaseEvent(
           contents,
         },
         page: {
-          url: String(customer["landing_url"] ?? "https://shop-layout-forge.lovable.app/"),
+          url: String(customer["landing_url"] ?? "https://larachado.lovable.app/"),
         },
       },
     ],

@@ -17,7 +17,7 @@ import { useEffect, useState } from "react";
 
 export const CANONICAL_URL =
   (import.meta.env['VITE_CANONICAL_URL'] as string | undefined) ??
-  "https://larachadinhos.lovable.app";
+  "https://larachado.lovable.app";
 
 /** Domínios próprios da loja (nunca redirecionar a partir deles). */
 export const OWN_HOSTS = ["creamys.online"];
