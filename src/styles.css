@@ -94,6 +94,8 @@
   --color-pix-foreground: var(--pix-foreground);
   --color-pix-copy: var(--pix-copy);
   --color-pix-copy-foreground: var(--pix-copy-foreground);
+  --color-pix-copied: var(--pix-copied);
+  --color-pix-copied-foreground: var(--pix-copied-foreground);
   --color-pix-text: var(--pix-text);
   --color-pix-logo: var(--pix-logo);
   --color-page: var(--page);
@@ -176,6 +178,8 @@
   --pix-foreground: #00302c;
   --pix-copy: #c81e1e;
   --pix-copy-foreground: #ffffff;
+  --pix-copied: #10860e;
+  --pix-copied-foreground: #ffffff;
   --pix-text: #00796e;
   --pix-logo: #00b7a9;
   --page: var(--muted);
