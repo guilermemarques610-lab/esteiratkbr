@@ -92,6 +92,8 @@
   --color-countdown: var(--countdown);
   --color-pix: var(--pix);
   --color-pix-foreground: var(--pix-foreground);
+  --color-pix-copy: var(--pix-copy);
+  --color-pix-copy-foreground: var(--pix-copy-foreground);
   --color-pix-text: var(--pix-text);
   --color-pix-logo: var(--pix-logo);
   --color-page: var(--page);
@@ -172,6 +174,8 @@
   --countdown: oklch(0.573 0.185 45);
   --pix: #00b7a9;
   --pix-foreground: #00302c;
+  --pix-copy: #c81e1e;
+  --pix-copy-foreground: #ffffff;
   --pix-text: #00796e;
   --pix-logo: #00b7a9;
   --page: var(--muted);
