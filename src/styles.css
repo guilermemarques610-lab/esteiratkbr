@@ -173,7 +173,7 @@
   --pix: #00b7a9;
   --pix-foreground: #00302c;
   --pix-text: #00796e;
-  --pix-logo: oklch(0.62 0.15 225);
+  --pix-logo: #00b7a9;
   --page: var(--muted);
   --toast: oklch(0.35 0 0);
   --toast-foreground: oklch(1 0 0);
