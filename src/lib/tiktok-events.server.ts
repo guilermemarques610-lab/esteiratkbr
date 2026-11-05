@@ -28,6 +28,10 @@ export async function sendPurchaseEvent(
   order: OrderForEvent,
   settings: Settings,
 ): Promise<{ sent: boolean; detail: string }> {
+  const envToken = process.env['TIKTOK_ACCESS_TOKEN']?.trim();
+  if (!settings.tiktok_access_token && envToken) {
+    settings = { ...settings, tiktok_access_token: envToken, tiktok_events_api_enabled: true };
+  }
   if (!settings.tiktok_events_api_enabled) {
     return { sent: false, detail: "Envio pelo servidor desativado nas configurações." };
   }
