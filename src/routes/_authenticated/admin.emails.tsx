@@ -5,7 +5,7 @@ import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { currency } from "@/data/products";
 import { markOrderPaid, runEmailQueue, saveTracking } from "@/lib/orders.functions";
-import { Mail, PackageCheck, Send } from "lucide-react";
+import { Mail, PackageCheck, Plus, Send } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/admin/emails")({
   head: () => ({ meta: [
@@ -27,7 +27,52 @@ type Template = {
   body: string;
   delay_hours: number;
   enabled: boolean;
+  product_id: string | null;
+  sender_name: string;
+  sender_email: string | null;
+  reply_to: string | null;
+  title: string;
+  highlight: string;
+  button_text: string;
+  accent_color: string;
+  button_url: string;
+  alt_link_text: string;
+  signature: string;
+  is_default: boolean;
 };
+
+const TEMPLATE_COLS =
+  "id, position, name, subject, body, delay_hours, enabled, product_id, sender_name, sender_email, reply_to, title, highlight, button_text, accent_color, button_url, alt_link_text, signature, is_default";
+
+const NOVO: Omit<Template, "id" | "position"> = {
+  name: "Novo modelo",
+  subject: "Seu pedido {{pedido}} foi confirmado",
+  body: "Obrigado pela sua compra!\n\nRecebemos o pagamento do seu pedido ({{itens}}) no valor de {{valor}}.\n\nAssim que for enviado, você recebe o código de rastreio: {{rastreio}}.",
+  delay_hours: 0,
+  enabled: false,
+  product_id: null,
+  sender_name: "Lar Achadinhos",
+  sender_email: null,
+  reply_to: null,
+  title: "Pagamento confirmado!",
+  highlight: "Oi {{nome}}, seu pedido já está sendo preparado.",
+  button_text: "Acompanhar meu pedido",
+  accent_color: "#f26522",
+  button_url: "",
+  alt_link_text: "",
+  signature: "Atendimento Lar Achadinhos",
+  is_default: false,
+};
+
+const EXEMPLO: Record<string, string> = {
+  "{{nome}}": "Maria",
+  "{{pedido}}": "a1b2c3d4",
+  "{{valor}}": "R$ 105,40",
+  "{{itens}}": "Esteira elétrica x1",
+  "{{rastreio}}": "BR123456789BR",
+  "{{link_rastreio}}": "https://rastreio.exemplo.com",
+};
+const fill = (s: string) => Object.entries(EXEMPLO).reduce((acc, [k, v]) => acc.split(k).join(v), s ?? "");
 
 type OrderRow = {
   id: string;
@@ -67,7 +112,7 @@ function AdminEmails() {
     queryFn: async (): Promise<Template[]> => {
       const { data, error } = await supabase
         .from("email_templates")
-        .select("id, position, name, subject, body, delay_hours, enabled")
+        .select(TEMPLATE_COLS)
         .order("position", { ascending: true });
       if (error) throw error;
       return (data ?? []) as Template[];
