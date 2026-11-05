@@ -46,7 +46,7 @@ function PaymentSettings() {
   const test = useMutation({ mutationFn: () => testFn({ data: { provider } }), onSuccess: setFeedback, onError: failed });
   const busy = config.isPending || loadedProvider !== provider || save.isPending || activate.isPending || test.isPending;
   const active = config.data?.activeProvider;
-  const [origin, setOrigin] = useState("https://larachado.lovable.app");
+  const [origin, setOrigin] = useState("https://esteiratkbr.lovable.app");
   useEffect(() => { setOrigin(window.location.origin); }, []);
   const webhook = `${origin}/api/public/webhooks/${provider}`;
   return <div className="space-y-6">
