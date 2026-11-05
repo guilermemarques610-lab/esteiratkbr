@@ -5,7 +5,7 @@ import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { currency } from "@/data/products";
 import { markOrderPaid, runEmailQueue, saveTracking } from "@/lib/orders.functions";
-import { Mail, PackageCheck, Send } from "lucide-react";
+import { Mail, PackageCheck, Plus, Send } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/admin/emails")({
   head: () => ({ meta: [
@@ -27,7 +27,52 @@ type Template = {
   body: string;
   delay_hours: number;
   enabled: boolean;
+  product_id: string | null;
+  sender_name: string;
+  sender_email: string | null;
+  reply_to: string | null;
+  title: string;
+  highlight: string;
+  button_text: string;
+  accent_color: string;
+  button_url: string;
+  alt_link_text: string;
+  signature: string;
+  is_default: boolean;
 };
+
+const TEMPLATE_COLS =
+  "id, position, name, subject, body, delay_hours, enabled, product_id, sender_name, sender_email, reply_to, title, highlight, button_text, accent_color, button_url, alt_link_text, signature, is_default";
+
+const NOVO: Omit<Template, "id" | "position"> = {
+  name: "Novo modelo",
+  subject: "Seu pedido {{pedido}} foi confirmado",
+  body: "Obrigado pela sua compra!\n\nRecebemos o pagamento do seu pedido ({{itens}}) no valor de {{valor}}.\n\nAssim que for enviado, você recebe o código de rastreio: {{rastreio}}.",
+  delay_hours: 0,
+  enabled: false,
+  product_id: null,
+  sender_name: "Lar Achadinhos",
+  sender_email: null,
+  reply_to: null,
+  title: "Pagamento confirmado!",
+  highlight: "Oi {{nome}}, seu pedido já está sendo preparado.",
+  button_text: "Acompanhar meu pedido",
+  accent_color: "#f26522",
+  button_url: "",
+  alt_link_text: "",
+  signature: "Atendimento Lar Achadinhos",
+  is_default: false,
+};
+
+const EXEMPLO: Record<string, string> = {
+  "{{nome}}": "Maria",
+  "{{pedido}}": "a1b2c3d4",
+  "{{valor}}": "R$ 105,40",
+  "{{itens}}": "Esteira elétrica x1",
+  "{{rastreio}}": "BR123456789BR",
+  "{{link_rastreio}}": "https://rastreio.exemplo.com",
+};
+const fill = (s: string) => Object.entries(EXEMPLO).reduce((acc, [k, v]) => acc.split(k).join(v), s ?? "");
 
 type OrderRow = {
   id: string;
@@ -67,7 +112,7 @@ function AdminEmails() {
     queryFn: async (): Promise<Template[]> => {
       const { data, error } = await supabase
         .from("email_templates")
-        .select("id, position, name, subject, body, delay_hours, enabled")
+        .select(TEMPLATE_COLS)
         .order("position", { ascending: true });
       if (error) throw error;
       return (data ?? []) as Template[];
@@ -102,22 +147,54 @@ function AdminEmails() {
     },
   });
 
+  const [aba, setAba] = useState<"modelos" | "historico" | "rastreio">("modelos");
+  const [selId, setSelId] = useState<string | null>(null);
+  const lista = templates.data ?? [];
+  const selecionado = lista.find((t) => t.id === selId) ?? lista[0] ?? null;
+
   const salvarTemplate = useMutation({
     mutationFn: async (t: Template) => {
-      const { error } = await supabase
-        .from("email_templates")
-        .update({
-          name: t.name,
-          subject: t.subject,
-          body: t.body,
-          delay_hours: t.delay_hours,
-          enabled: t.enabled,
-        })
-        .eq("id", t.id);
+      const { id, position: _p, ...rest } = t;
+      void _p;
+      if (rest.is_default) {
+        await supabase.from("email_templates").update({ is_default: false }).neq("id", id);
+      }
+      const { error } = await supabase.from("email_templates").update(rest).eq("id", id);
       if (error) throw error;
     },
     onSuccess: () => {
-      setAviso("Mensagem salva.");
+      setAviso("Modelo salvo.");
+      void qc.invalidateQueries({ queryKey: ["admin", "templates"] });
+    },
+    onError: (e: Error) => setAviso(e.message),
+  });
+
+  const criarTemplate = useMutation({
+    mutationFn: async () => {
+      const position = lista.reduce((m, t) => Math.max(m, t.position), 0) + 1;
+      const { data, error } = await supabase
+        .from("email_templates")
+        .insert({ ...NOVO, position })
+        .select("id")
+        .single();
+      if (error) throw error;
+      return data.id as string;
+    },
+    onSuccess: (id) => {
+      setSelId(id);
+      void qc.invalidateQueries({ queryKey: ["admin", "templates"] });
+    },
+    onError: (e: Error) => setAviso(e.message),
+  });
+
+  const excluirTemplate = useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await supabase.from("email_templates").delete().eq("id", id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      setSelId(null);
+      setAviso("Modelo excluído.");
       void qc.invalidateQueries({ queryKey: ["admin", "templates"] });
     },
     onError: (e: Error) => setAviso(e.message),
@@ -174,26 +251,70 @@ function AdminEmails() {
         <p className="rounded-xl border border-brand bg-brand/5 p-3 text-[13px]">{aviso}</p>
       )}
 
-      <section>
-        <h2 className="flex items-center gap-2 font-display text-lg font-bold"><Mail className="size-4 text-brand" />Mensagens automáticas</h2>
-        <p className="mt-1 text-[12px] text-muted-foreground">
-          Cada mensagem sai depois do tempo que você definir, contando do momento em que o
-          pagamento é confirmado. Use os campos:{" "}
-          {CAMPOS.map(([tag, desc]) => `${tag} = ${desc}`).join(" · ")}
-        </p>
+      <div className="inline-flex flex-wrap gap-1 rounded-xl bg-muted p-1">
+        {([
+          ["modelos", "Modelos & preview"],
+          ["historico", `Histórico (${(queue.data ?? []).length})`],
+          ["rastreio", "Pedidos e rastreio"],
+        ] as const).map(([k, l]) => (
+          <button
+            key={k}
+            type="button"
+            onClick={() => setAba(k)}
+            className={`rounded-lg px-3 py-1.5 text-[12px] font-bold ${aba === k ? "bg-background shadow-sm" : "text-muted-foreground"}`}
+          >
+            {l}
+          </button>
+        ))}
+      </div>
 
-        <div className="mt-3 space-y-3">
-          {(templates.data ?? []).map((t) => (
-            <TemplateCard
+      {aba === "modelos" && (
+      <section className="space-y-3">
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => criarTemplate.mutate()}
+            disabled={criarTemplate.isPending}
+            className="inline-flex items-center gap-1 rounded-lg border border-border px-3 py-1.5 text-[12px] font-bold disabled:opacity-60"
+          >
+            <Plus className="size-3.5" /> Novo modelo
+          </button>
+          {lista.map((t) => (
+            <button
               key={t.id}
-              template={t}
-              onSave={(next) => salvarTemplate.mutate(next)}
-              saving={salvarTemplate.isPending}
-            />
+              type="button"
+              onClick={() => setSelId(t.id)}
+              className={`rounded-lg px-3 py-1.5 text-[12px] font-semibold ${selecionado?.id === t.id ? "bg-brand text-brand-foreground" : "border border-border"}`}
+            >
+              <Mail className="mr-1 inline size-3" />
+              {t.name}
+              {!t.enabled && " (inativo)"}
+            </button>
           ))}
         </div>
+        <p className="text-[12px] text-muted-foreground">
+          Cada modelo sai depois do tempo definido, contando da confirmação do pagamento. Campos:{" "}
+          {CAMPOS.map(([tag, desc]) => `${tag} = ${desc}`).join(" · ")}
+        </p>
+        {selecionado ? (
+          <TemplateEditor
+            key={selecionado.id}
+            template={selecionado}
+            onSave={(next) => salvarTemplate.mutate(next)}
+            onDelete={() => {
+              if (confirm("Excluir este modelo?")) excluirTemplate.mutate(selecionado.id);
+            }}
+            saving={salvarTemplate.isPending}
+          />
+        ) : (
+          <p className="rounded-xl border border-dashed border-border p-6 text-center text-[13px] text-muted-foreground">
+            Nenhum modelo ainda. Clique em “Novo modelo”.
+          </p>
+        )}
       </section>
+      )}
 
+      {aba === "historico" && (
       <section>
         <div className="flex items-center justify-between gap-3">
           <h2 className="flex items-center gap-2 font-display text-lg font-bold"><Send className="size-4 text-brand" />Fila de envios</h2>
@@ -243,6 +364,9 @@ function AdminEmails() {
         )}
       </section>
 
+      )}
+
+      {aba === "rastreio" && (
       <section>
         <h2 className="flex items-center gap-2 font-display text-lg font-bold"><PackageCheck className="size-4 text-brand" />Pedidos e rastreio</h2>
         <div className="mt-3 space-y-3">
@@ -262,69 +386,170 @@ function AdminEmails() {
           )}
         </div>
       </section>
+      )}
     </div>
   );
 }
 
-function TemplateCard({
+function Campo({ label, children, full }: { label: string; children: React.ReactNode; full?: boolean }) {
+  return (
+    <label className={`block ${full ? "sm:col-span-2" : ""}`}>
+      <span className="mb-1 block text-[11px] font-semibold text-muted-foreground">{label}</span>
+      {children}
+    </label>
+  );
+}
+
+const inputCls = "w-full rounded-lg border border-input bg-background px-3 py-2 text-[13px]";
+
+function TemplateEditor({
   template,
   onSave,
+  onDelete,
   saving,
 }: {
   template: Template;
   onSave: (t: Template) => void;
+  onDelete: () => void;
   saving: boolean;
 }) {
-  const [draft, setDraft] = useState(template);
+  const [d, setD] = useState(template);
+  const [device, setDevice] = useState<"pc" | "cel">("pc");
+  const set = <K extends keyof Template>(k: K, v: Template[K]) => setD((p) => ({ ...p, [k]: v }));
+  const txt = (k: keyof Template) => ({
+    className: inputCls,
+    value: (d[k] as string | null) ?? "",
+    onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => set(k, e.target.value as never),
+  });
+
   return (
-    <article className="admin-card p-5">
-      <div className="flex flex-wrap items-center gap-3">
-        <input
-          className="flex-1 rounded-lg border border-input px-3 py-2 text-[13px] font-semibold"
-          value={draft.name}
-          onChange={(e) => setDraft({ ...draft, name: e.target.value })}
-        />
-        <label className="flex items-center gap-2 text-[12px]">
-          Enviar após
-          <input
-            type="number"
-            min={0}
-            step={0.5}
-            className="w-20 rounded-lg border border-input px-2 py-1.5 text-[13px] tabular-nums"
-            value={draft.delay_hours}
-            onChange={(e) => setDraft({ ...draft, delay_hours: Number(e.target.value) })}
-          />
-          horas
-        </label>
-        <label className="flex items-center gap-2 text-[12px]">
-          <input
-            type="checkbox"
-            checked={draft.enabled}
-            onChange={(e) => setDraft({ ...draft, enabled: e.target.checked })}
-          />
-          Ativa
-        </label>
+    <div className="grid gap-4 lg:grid-cols-2">
+      <article className="admin-card space-y-4 p-5">
+        <div className="grid gap-3 sm:grid-cols-2">
+          <Campo label="Nome do modelo"><input {...txt("name")} /></Campo>
+          <Campo label="ID do produto (opcional)">
+            <input {...txt("product_id")} placeholder="vazio = modelo padrão" />
+          </Campo>
+          <Campo label="Assunto" full><input {...txt("subject")} /></Campo>
+          <Campo label="Nome do remetente"><input {...txt("sender_name")} /></Campo>
+          <Campo label="E-mail do remetente"><input {...txt("sender_email")} placeholder="contato@seudominio.com" /></Campo>
+          <Campo label="Responder para (reply-to)" full><input {...txt("reply_to")} placeholder="seu-email@exemplo.com" /></Campo>
+          <Campo label="Título" full><input {...txt("title")} /></Campo>
+          <Campo label="Frase de destaque" full><input {...txt("highlight")} /></Campo>
+          <Campo label="Texto do e-mail (use {{nome}}, {{pedido}}, {{itens}}, {{rastreio}})" full>
+            <textarea {...txt("body")} rows={6} />
+          </Campo>
+          <Campo label="Texto do botão"><input {...txt("button_text")} /></Campo>
+          <Campo label="Cor de destaque">
+            <input
+              type="color"
+              className="h-[38px] w-full cursor-pointer rounded-lg border border-input bg-background p-1"
+              value={d.accent_color}
+              onChange={(e) => set("accent_color", e.target.value)}
+            />
+          </Campo>
+          <Campo label="Link do botão (use {{link_rastreio}} para o rastreio)" full>
+            <input {...txt("button_url")} placeholder="https://..." />
+          </Campo>
+          <Campo label="Texto do link alternativo" full><input {...txt("alt_link_text")} /></Campo>
+          <Campo label="Assinatura" full><textarea {...txt("signature")} rows={2} /></Campo>
+          <Campo label="Enviar após (horas da confirmação do pagamento)">
+            <input
+              type="number"
+              min={0}
+              step={0.5}
+              className={inputCls}
+              value={d.delay_hours}
+              onChange={(e) => set("delay_hours", Number(e.target.value))}
+            />
+          </Campo>
+        </div>
+        <div className="flex flex-wrap gap-5 text-[12px]">
+          <label className="flex items-center gap-2">
+            <input type="checkbox" checked={d.enabled} onChange={(e) => set("enabled", e.target.checked)} /> Ativo
+          </label>
+          <label className="flex items-center gap-2">
+            <input type="checkbox" checked={d.is_default} onChange={(e) => set("is_default", e.target.checked)} /> Modelo padrão
+          </label>
+        </div>
+        <div className="flex flex-wrap gap-2 border-t border-border pt-4">
+          <button
+            type="button"
+            onClick={() => onSave(d)}
+            disabled={saving}
+            className="rounded-lg bg-brand px-4 py-2 text-[12px] font-bold text-brand-foreground disabled:opacity-60"
+          >
+            {saving ? "Salvando..." : "Salvar modelo"}
+          </button>
+          <button
+            type="button"
+            onClick={onDelete}
+            className="rounded-lg border border-border px-4 py-2 text-[12px] font-bold text-destructive"
+          >
+            Excluir
+          </button>
+        </div>
+      </article>
+
+      <article className="admin-card h-fit p-4 lg:sticky lg:top-4">
+        <div className="mb-3 flex items-start justify-between gap-2">
+          <div className="min-w-0">
+            <p className="truncate text-[13px] font-semibold">{fill(d.subject)}</p>
+            <p className="truncate text-[11px] text-muted-foreground">
+              {d.sender_name} &lt;{d.sender_email || "seu domínio de e-mail"}&gt;
+            </p>
+          </div>
+          <div className="flex shrink-0 gap-1">
+            {([["pc", "Computador"], ["cel", "Celular"]] as const).map(([k, l]) => (
+              <button
+                key={k}
+                type="button"
+                onClick={() => setDevice(k)}
+                className={`rounded-lg px-2.5 py-1 text-[11px] font-bold ${device === k ? "bg-foreground text-background" : "border border-border"}`}
+              >
+                {l}
+              </button>
+            ))}
+          </div>
+        </div>
+        <EmailPreview d={d} narrow={device === "cel"} />
+      </article>
+    </div>
+  );
+}
+
+/* Prévia do e-mail: cores fixas de propósito, porque o e-mail real sempre tem fundo branco. */
+function EmailPreview({ d, narrow }: { d: Template; narrow: boolean }) {
+  return (
+    <div className="rounded-lg p-4" style={{ background: "#f4f4f5" }}>
+      <div className="mx-auto" style={{ maxWidth: narrow ? 340 : 560, background: "#ffffff", color: "#18181b", fontFamily: "Arial, sans-serif" }}>
+        <div style={{ padding: 24 }}>
+          {d.title && <h2 style={{ fontSize: 20, fontWeight: 700, margin: "0 0 10px" }}>{fill(d.title)}</h2>}
+          {d.highlight && <p style={{ fontSize: 14, fontWeight: 700, margin: "0 0 16px" }}>{fill(d.highlight)}</p>}
+          {fill(d.body).split(/\n{2,}/).map((p, i) => (
+            <p key={i} style={{ fontSize: 14, lineHeight: 1.6, margin: "0 0 12px", whiteSpace: "pre-line" }}>{p}</p>
+          ))}
+          {d.button_text && (
+            <div style={{ marginTop: 20, background: d.accent_color, color: "#ffffff", textAlign: "center", padding: "12px 16px", borderRadius: 4, fontWeight: 700, fontSize: 14 }}>
+              {fill(d.button_text)}
+            </div>
+          )}
+          {d.alt_link_text && (
+            <p style={{ fontSize: 12, color: "#71717a", marginTop: 12 }}>
+              {fill(d.alt_link_text)} <span style={{ color: d.accent_color }}>{fill(d.button_url) || "link"}</span>
+            </p>
+          )}
+        </div>
+        {d.signature && (
+          <div style={{ borderTop: "1px solid #e4e4e7", padding: "16px 24px", fontSize: 12, color: "#52525b", whiteSpace: "pre-line" }}>
+            {fill(d.signature)}
+          </div>
+        )}
       </div>
-      <input
-        className="mt-3 w-full rounded-lg border border-input px-3 py-2 text-[13px]"
-        placeholder="Assunto do e-mail"
-        value={draft.subject}
-        onChange={(e) => setDraft({ ...draft, subject: e.target.value })}
-      />
-      <textarea
-        className="mt-2 h-40 w-full rounded-lg border border-input px-3 py-2 text-[13px] leading-relaxed"
-        value={draft.body}
-        onChange={(e) => setDraft({ ...draft, body: e.target.value })}
-      />
-      <button
-        type="button"
-        onClick={() => onSave(draft)}
-        disabled={saving}
-        className="mt-2 rounded-lg bg-brand px-4 py-2 text-[12px] font-bold text-brand-foreground disabled:opacity-60"
-      >
-        Salvar mensagem
-      </button>
-    </article>
+      <p className="mx-auto mt-3 text-center" style={{ maxWidth: 420, fontSize: 11, color: "#a1a1aa" }}>
+        Você recebeu este e-mail porque fez uma compra na Lar Achadinhos.
+      </p>
+    </div>
   );
 }
 

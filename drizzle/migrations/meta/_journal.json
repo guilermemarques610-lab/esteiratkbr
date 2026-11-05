@@ -8,6 +8,13 @@
       "when": 1793191773296,
       "tag": "0000_add_kirvus_provider",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1793916916882,
+      "tag": "0001_email_templates_design_fields",
+      "breakpoints": true
     }
   ]
 }

@@ -163,36 +163,72 @@ export type Database = {
       }
       email_templates: {
         Row: {
+          accent_color: string
+          alt_link_text: string
           body: string
+          button_text: string
+          button_url: string
           created_at: string
           delay_hours: number
           enabled: boolean
+          highlight: string
           id: string
+          is_default: boolean
           name: string
           position: number
+          product_id: string | null
+          reply_to: string | null
+          sender_email: string | null
+          sender_name: string
+          signature: string
           subject: string
+          title: string
           updated_at: string
         }
         Insert: {
+          accent_color?: string
+          alt_link_text?: string
           body: string
+          button_text?: string
+          button_url?: string
           created_at?: string
           delay_hours?: number
           enabled?: boolean
+          highlight?: string
           id?: string
+          is_default?: boolean
           name: string
           position?: number
+          product_id?: string | null
+          reply_to?: string | null
+          sender_email?: string | null
+          sender_name?: string
+          signature?: string
           subject: string
+          title?: string
           updated_at?: string
         }
         Update: {
+          accent_color?: string
+          alt_link_text?: string
           body?: string
+          button_text?: string
+          button_url?: string
           created_at?: string
           delay_hours?: number
           enabled?: boolean
+          highlight?: string
           id?: string
+          is_default?: boolean
           name?: string
           position?: number
+          product_id?: string | null
+          reply_to?: string | null
+          sender_email?: string | null
+          sender_name?: string
+          signature?: string
           subject?: string
+          title?: string
           updated_at?: string
         }
         Relationships: []
