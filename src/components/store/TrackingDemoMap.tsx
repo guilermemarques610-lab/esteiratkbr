@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { TransformWrapper, TransformComponent, type ReactZoomPanPinchRef } from "react-zoom-pan-pinch";
 import { LocateFixed, Minus, Plus, MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -28,6 +28,12 @@ function DestinationMap({ createdAt, now, destination }: { createdAt: string; no
   const [following, setFollowing] = useState(false);
   const [minimumScale, setMinimumScale] = useState(256 / 700);
   const completed = [...roadPoints.slice(0, progress.roadIndex + 1), position];
+  const gradientId = useId().replace(/:/g, "");
+  // The animated overlay stops halfway to the next checkpoint; it never changes the clock.
+  const nextStage = Math.min(7, progress.stage + 1);
+  const halfwayStage = (progress.routeProgress + nextStage) / 2;
+  const halfway = demoMapProgress(createdAt, Date.parse(createdAt) + halfwayStage * 86400000, destination);
+  const animatedPoints = [position, ...roadPoints.slice(progress.roadIndex + 1, halfway.roadIndex + 1), project(halfway.latitude, halfway.longitude)];
   const center = () => {
     const width = frame.current?.clientWidth ?? 393;
     const height = frame.current?.clientHeight ?? 256;
@@ -58,6 +64,13 @@ function DestinationMap({ createdAt, now, destination }: { createdAt: string; no
       {({ zoomIn, zoomOut }) => <>
         <TransformComponent wrapperStyle={{ width: "100%", height: "100%" }} contentStyle={{ width: 1200, height: 700 }}>
           <svg width="1200" height="700" viewBox="0 0 1200 700" className="bg-muted" aria-label={`Percurso ilustrativo de ${stops[0]?.city} - ${stops[0]?.region} até ${destination.city} - ${destination.region}`}>
+            <defs>
+              <linearGradient id={gradientId} gradientUnits="userSpaceOnUse" x1={position.x} y1={position.y} x2={animatedPoints.at(-1)?.x} y2={animatedPoints.at(-1)?.y}>
+                <stop offset="0" className="map-motion-stop" stopOpacity="0.2" />
+                <stop offset="0.5" className="map-motion-stop" />
+                <stop offset="1" className="map-motion-stop" stopOpacity="0.2" />
+              </linearGradient>
+            </defs>
             <g className="map-streets" fill="none" strokeLinejoin="round" strokeLinecap="round">
               {Array.from({ length: 10 }, (_, i) => <path key={`street-v-${i}`} className="map-street" d={`M${55 + i * 121} -30 L${55 + i * 121} ${190 + i % 3 * 60} L${95 + i * 121} ${230 + i % 3 * 60} L${95 + i * 121} 730`} />)}
               {Array.from({ length: 7 }, (_, i) => <path key={`street-h-${i}`} className="map-street" d={`M-30 ${50 + i * 102} H${310 + i % 3 * 145} L${370 + i % 3 * 145} ${85 + i * 102} H1230`} />)}
@@ -69,6 +82,7 @@ function DestinationMap({ createdAt, now, destination }: { createdAt: string; no
             </g>
             <polyline points={roadPoints.map(p => `${p.x},${p.y}`).join(" ")} fill="none" className="stroke-border" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round" />
             <polyline points={completed.map(p => `${p.x},${p.y}`).join(" ")} fill="none" className="stroke-pix" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round" />
+            {!progress.completed && <polyline points={animatedPoints.map(p => `${p.x},${p.y}`).join(" ")} fill="none" stroke={`url(#${gradientId})`} className="map-motion-route" pathLength="100" strokeWidth="10" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" />}
             {points.map((p, i) => <g key={i}><circle cx={p.x} cy={p.y} r="11" className={i <= progress.stopIndex ? "fill-pix" : "fill-muted-foreground"} />{i <= progress.stopIndex && <path d={`M${p.x - 5} ${p.y}l3 3 7-7`} fill="none" className="stroke-background" strokeWidth="3" />}{(i === 0 || i === 7) && <text x={p.x} y={p.y + 46} textAnchor={p.x < 600 ? "start" : "end"} className="fill-foreground text-[26px] font-semibold">{p.city} - {p.region}</text>}</g>)}
           </svg>
           <div className="demo-map-marker absolute flex -translate-x-1/2 -translate-y-full flex-col items-center" style={{ left: position.x, top: position.y }}>
