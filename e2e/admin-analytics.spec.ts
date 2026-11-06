@@ -36,6 +36,9 @@ test("jornada isolada registra formulário, pagamento e Pix sem chamadas reais e
   await expect.poll(() => events.some(e => e.name === "OfferView")).toBe(true);
   await page.goto("/produto?id=ref-20449");
   await expect.poll(() => events.some(e => e.name === "ViewContent")).toBe(true);
+  await page.getByTestId("bar-add-to-cart").click();
+  await page.getByRole("button",{name:"Adicionar ao carrinho",exact:true}).last().click();
+  await expect.poll(() => events.some(e => e.name === "AddToCart")).toBe(true);
   await page.getByRole("button",{name:"Comprar agora",exact:false}).last().click();
   await expect.poll(() => events.some(e => e.name === "ClickButton")).toBe(true);
   // Synthetic identity stays inside this intercepted browser; never sent to the backend.
@@ -46,6 +49,11 @@ test("jornada isolada registra formulário, pagamento e Pix sem chamadas reais e
   });
   await page.goto("/checkout");
   await expect(page.getByRole("button",{name:/Teste •/})).toBeVisible();
+  await page.getByRole("button",{name:/Teste •/}).click();
+  await page.locator("#nome").fill("Teste Isolado");
+  await expect.poll(() => events.some(e => e.name === "FormStarted")).toBe(true);
+  await page.getByRole("button",{name:"Salvar",exact:true}).click();
+  await expect.poll(() => events.some(e => e.name === "CheckoutContinue")).toBe(true);
   await page.getByRole("button",{name:"Fazer pedido",exact:true}).click();
   await expect(page.getByRole("heading",{name:"Pedido gerado!",exact:true})).toBeVisible();
   await expect.poll(() => events.some(e => e.name === "AddPaymentInfo")).toBe(true);
