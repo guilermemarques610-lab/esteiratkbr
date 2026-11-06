@@ -1,7 +1,9 @@
 # Roadmap
 
-- [ ] Apresentar plano de confirmação pós-pagamento e rastreamento independente com base no vídeo, preservando checkout e conversões.
-- [ ] Implementar confirmação, acesso seguro por pedido, linha do tempo e gestão no painel — aguarda aprovação do plano.
+- [x] Apresentar e aprovar plano de confirmação pós-pagamento e rastreamento independente com base no vídeo.
+- [x] Implementar confirmação, acesso privado revogável, linha do tempo real e gestão na seção existente do painel; 30 testes aprovados, painel autenticado e celular sem overflow/erros, build OK.
+- [ ] Validar compra paga até confirmação e rastreamento — depende de uma compra legítima autorizada; não simular aprovação nem reutilizar dados de compradores.
+- [ ] Configurar domínio da GoDaddy e conectar envio gerenciado de confirmação/atualizações com link privado, aproveitando modelos e substituindo envio antigo — depende da configuração do domínio; envio ainda não alterado nem habilitado.
 - [ ] Integrar movimentações reais da transportadora — aguarda identificação do serviço e acesso à API.
 
 - [x] Corrigir frete omitido na validação Kirvus; exigir shippingFee na entrada do gateway, validar fretes 0/17,50/25,50 e aprovar 40 testes. Checkout e consulta do servidor respondem sem erros; build OK.
