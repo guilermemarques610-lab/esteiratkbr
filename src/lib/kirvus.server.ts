@@ -11,7 +11,28 @@ import { providerBases } from "./payment-providers";
 type AdminClient = Awaited<typeof import("@/integrations/supabase/client.server")>["supabaseAdmin"];
 
 export class KirvusRequestError extends Error {
-  constructor(public readonly status: number) { super(`Kirvus HTTP ${status}`); }
+  constructor(public readonly status: number, public readonly category: KirvusRejection = "provider_failure") { super(`Kirvus HTTP ${status}`); }
+}
+type KirvusRejection = "provider_failure" | "invalid_document" | "invalid_email" | "invalid_phone" | "invalid_callback" | "account_unavailable";
+/** Inspect in memory only: never retain provider text, which may echo private input. */
+export function kirvusRejection(body: unknown): KirvusRejection {
+  if (!body || typeof body !== "object") return "provider_failure";
+  const value = body as Record<string, unknown>;
+  const fields = value['errors'];
+  if (fields && typeof fields === "object" && !Array.isArray(fields)) {
+    const keys = Object.keys(fields);
+    if (keys.some(key => /^(client\.)?(document|cpf|cnpj)$/.test(key))) return "invalid_document";
+    if (keys.some(key => /^(client\.)?email$/.test(key))) return "invalid_email";
+    if (keys.some(key => /^(client\.)?phone$/.test(key))) return "invalid_phone";
+    if (keys.includes("callbackUrl")) return "invalid_callback";
+  }
+  const message = typeof value['message'] === "string" ? value['message'].toLowerCase() : "";
+  if (/(cpf|cnpj|document).*(inv[aá]lid|invalid)/.test(message)) return "invalid_document";
+  if (/email.*(inv[aá]lid|invalid)/.test(message)) return "invalid_email";
+  if (/(phone|telefone).*(inv[aá]lid|invalid)/.test(message)) return "invalid_phone";
+  if (/callback.*(inv[aá]lid|invalid)/.test(message)) return "invalid_callback";
+  if (/(conta|account).*(bloquead|blocked|suspend|inativ|inactive)/.test(message)) return "account_unavailable";
+  return "provider_failure";
 }
 export class KirvusResponseError extends Error {
   constructor(public readonly category: "transport" | "invalid_response" | "missing_pix") {
@@ -48,7 +69,11 @@ async function request(creds: KirvusCredentials, path: string, init: { method: "
       ...(init.body === undefined ? {} : { body: JSON.stringify(init.body) }),
     });
   } catch { throw new KirvusResponseError("transport"); }
-  if (!response.ok) throw new KirvusRequestError(response.status);
+  if (!response.ok) {
+    let category: KirvusRejection = "provider_failure";
+    try { category = kirvusRejection(await response.json()); } catch { /* preserve HTTP status even without JSON */ }
+    throw new KirvusRequestError(response.status, category);
+  }
   let text: string;
   try { text = await response.text(); } catch { throw new KirvusResponseError("transport"); }
   try { return text ? JSON.parse(text) : null; } catch { throw new KirvusResponseError("invalid_response"); }

@@ -54,5 +54,5 @@ export function paymentFailureStatus(error: unknown) {
   return error instanceof IronpayRequestError || error instanceof SpeedpagRequestError || error instanceof KirvusRequestError ? error.status : null;
 }
 export function paymentFailureCategory(error: unknown) {
-  return error instanceof IronpayResponseError || error instanceof SpeedpagResponseError || error instanceof KirvusResponseError ? error.category : "provider_failure";
+  return error instanceof IronpayResponseError || error instanceof SpeedpagResponseError || error instanceof KirvusResponseError || error instanceof KirvusRequestError ? error.category : "provider_failure";
 }

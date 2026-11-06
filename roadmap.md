@@ -1,5 +1,8 @@
 # Roadmap
 
+- [x] Diagnosticar três recusas HTTP 400 Kirvus às 14:45; conexão autenticada HTTP 200, totais/formatos conferidos, nenhuma nova cobrança. Adicionar classificação segura do motivo e indicação de email/CPF recusados; 38 testes e fluxo isolado checkout→rastreio aprovados, build OK.
+- [ ] Confirmar o motivo específico da recusa e emissão real Kirvus — respostas antigas não retiveram motivo; depende de publicar o diagnóstico e de tentativa legítima do usuário, sem repetir cobranças pelo assistente.
+
 - [x] Conectar Vantra independente do gateway: campanhas preservadas entre ofertas, checkout único, ID exato no navegador, papéis por catálogo e vínculo protegido ao principal; fila transacional com retries crescentes e processamento de cinco minutos ativo só com pendências. Compras TikTok legadas bloqueadas; 24 testes de regras e 16 fluxos isolados aprovados, permissões e endpoint privado conferidos, build OK. Recebimento real na Vantra não verificado; publicar antes do teste legítimo.
 - [ ] Pagar Pix legítimo com campanha de teste após publicação para validar Vantra — depende de autorização e pagamento do usuário; nunca emitir cobrança nem inventar dados para o teste.
 

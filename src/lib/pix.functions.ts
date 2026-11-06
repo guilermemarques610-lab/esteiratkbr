@@ -181,17 +181,29 @@ export const criarCobrancaPix = createServerFn({ method: "POST" })
     } catch (error) {
       const status = paymentFailureStatus(error);
       const rejected = status !== null && status >= 400 && status < 500;
-      console.warn("Pix creation failed", { provider: gateway.provider, status, category: paymentFailureCategory(error) });
+      const category = paymentFailureCategory(error);
+      console.warn("Pix creation failed", { provider: gateway.provider, status, category });
       await supabaseAdmin.from("pix_orders").update({ payment_creation_state: rejected ? "rejected" : "unknown" }).eq("id", id);
+      const fieldErrors = gateway.provider === "kirvus" && rejected
+        ? category === "invalid_document" ? { cpf: "A Kirvus recusou o CPF/CNPJ. Confira o documento informado." }
+        : category === "invalid_email" ? { email: "A Kirvus recusou o e-mail. Confira o endereço informado." }
+        : undefined : undefined;
+      const kirvusNotice = gateway.provider === "kirvus" && rejected
+        ? fieldErrors ? "Confira os dados indicados no endereço para gerar o Pix."
+        : category === "invalid_phone" ? "A Kirvus recusou o telefone. Confira o número com DDD no endereço."
+        : category === "invalid_callback" ? "O endereço de confirmação da Kirvus precisa ser corrigido pela loja."
+        : category === "account_unavailable" ? "A conta da loja está indisponível na Kirvus. Entre em contato com a loja."
+        : null : null;
       return {
         orderId: id,
         qrcode: null,
         expiresAt: null,
         real: false,
         retryable: rejected,
-        aviso: gateway.provider === "speedpag" && status === 424
+        ...(fieldErrors ? { fieldErrors } : {}),
+        aviso: kirvusNotice ?? (gateway.provider === "speedpag" && status === 424
           ? "A Speed Pag respondeu com erro 424 ao emitir o Pix. A falha ocorreu no serviço de pagamento; a loja não trocará de plataforma automaticamente."
-          : rejected ? "A plataforma recusou a emissão do Pix. Nenhum código de pagamento foi gerado. Entre em contato com a loja." : "A plataforma não confirmou a emissão do Pix. Aguarde; uma nova cobrança não será criada para esta tentativa.",
+          : rejected ? "A plataforma recusou a emissão do Pix. Nenhum código de pagamento foi gerado. Entre em contato com a loja." : "A plataforma não confirmou a emissão do Pix. Aguarde; uma nova cobrança não será criada para esta tentativa."),
       };
     }
   });
