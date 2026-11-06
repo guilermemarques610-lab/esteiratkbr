@@ -33,17 +33,25 @@ export const Route = createFileRoute("/api/public/webhooks/speedpag")({
         if (!order) return new Response("ok");
         if (order.status === "pago") return new Response("ok");
 
+        const stale = new Date(Date.now() - 15_000).toISOString();
+        const { data: slot } = await supabaseAdmin.from("pix_orders").update({ provider_checked_at: new Date().toISOString() })
+          .eq("id",order.id).or(`provider_checked_at.is.null,provider_checked_at.lt.${stale}`).select("id").maybeSingle();
+        if (!slot) return new Response("aguarde", { status: 429 });
         const { getSpeedpagCredentials, findPixCharge } = await import("@/lib/speedpag.server");
         const creds = await getSpeedpagCredentials(supabaseAdmin, { onlyEnabled: false });
         if (!creds) return new Response("ok");
 
         try {
           const charge = await findPixCharge(creds, String(chargeId));
-          if (!charge.paid) return new Response("ok");
-          if (!paymentAmountMatches(Number(order.amount), charge.amount)) return new Response("valor divergente", { status: 409 });
+          const { observePayment } = await import("@/lib/payment-observation.server");
+        await observePayment(supabaseAdmin, order.id, "speedpag", "webhook_lookup", charge.paid ? "paid_lookup" : charge.status);
+        if (!charge.paid) return new Response("ok");
+          if (!paymentAmountMatches(Number(order.amount), charge.amount)) { await observePayment(supabaseAdmin, order.id, "speedpag", "webhook_lookup", "amount_mismatch"); return new Response("valor divergente", { status: 409 }); }
           const { confirmOrderPaid } = await import("@/lib/pix-confirm.server");
           await confirmOrderPaid(supabaseAdmin, String(order.id));
         } catch {
+          const { observePayment } = await import("@/lib/payment-observation.server");
+          await observePayment(supabaseAdmin, order.id, "speedpag", "webhook", "lookup_error").catch(() => {});
           return new Response("erro ao conferir", { status: 502 });
         }
         return new Response("ok");

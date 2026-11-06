@@ -111,7 +111,7 @@ function ObrigadoPage() {
           </p>
 
           {trackingHash ? <Button asChild className="mt-5 h-auto w-full rounded-full bg-brand py-3.5 text-sm font-bold text-brand-foreground">
-            <Link to="/rastreio" hash={trackingHash}><PackageSearch className="size-4" />Acompanhar meu pedido</Link>
+            <a href={`/rastreio#${trackingHash}`}><PackageSearch className="size-4" />Acompanhar meu pedido</a>
           </Button> : <Button disabled className="mt-5 h-auto w-full rounded-full py-3.5">
             {hydrated && !loaded ? "Carregando…" : "Acompanhar meu pedido"}
           </Button>}
@@ -119,7 +119,7 @@ function ObrigadoPage() {
             const hash = paidOrderTrackingHash(previous);
             if (!hash) return null;
             return <Button key={previous.id} asChild variant="outline" className="mt-2 h-auto w-full whitespace-normal py-3 text-xs">
-              <Link to="/rastreio" hash={hash}><PackageSearch className="size-4 shrink-0" />Acompanhar {previous.items?.[0]?.title || `pedido ${previous.id.slice(0, 8).toUpperCase()}`}</Link>
+              <a href={`/rastreio#${hash}`}><PackageSearch className="size-4 shrink-0" />Acompanhar {previous.items?.[0]?.title || `pedido ${previous.id.slice(0, 8).toUpperCase()}`}</a>
             </Button>;
           })}
         </section>

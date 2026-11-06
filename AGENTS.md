@@ -23,6 +23,7 @@
 - Keep reference-store review totals separate from product review counts so imported marketplace metrics never imply reviews collected by this storefront.
 - Record verification entry and continuation separately from product presence; keep the native storefront link and campaign parameters so opening does not depend on React click code.
 - Scope visitor identities to the São Paulo reporting day, with an in-memory fallback for blocked storage; count active sessions by last_seen rather than first-ever creation.
+- Keep existing first-party admin analytics as the authoritative journey/payment ledger; collect browser actions through bounded server handlers, dedupe by visit/event/path, classify bots/previews before counting, and record payment transitions atomically with database triggers. Separate daily visitor identity from inactivity-bounded tab sessions, use São Paulo server date windows, and paginate admin reads without silent caps; SDK events are complementary, never payment authority.
 - Reuse StoreLogo for visual store branding across storefront, products, checkout, verification and admin; derive the favicon from the same uploaded asset so the shop has one consistent identity.
 - Reuse OfficialTags for product badges in storefront and product details so both display the same reference artwork.
 - Share storefront and product links through one browser-only helper with clipboard fallback so unsupported native sharing never becomes a dead control.

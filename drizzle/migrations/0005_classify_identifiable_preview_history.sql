@@ -1,0 +1,2 @@
+UPDATE public.analytics_sessions SET is_test=true WHERE referrer ~ '^https?://(lovable\.dev|localhost(:[0-9]+)?|127\.0\.0\.1(:[0-9]+)?|id-preview--[^/]+\.lovable\.app)(/|$)';
+COMMENT ON COLUMN public.analytics_sessions.is_test IS 'Exclude preview/local tests from operational metrics. Backfilled only for records with explicit known editor/local referrers; ambiguous history is preserved.';

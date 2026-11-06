@@ -351,6 +351,7 @@ function CheckoutPage() {
           // Compra também pelo navegador (mesmo event_id do servidor: sem duplicar).
           if (compraEnviada.current !== orderId) {
             compraEnviada.current = orderId;
+            window.__lovableEvents?.track?.("project.pix_payment_confirmed", {});
             trackCompletePayment(pedidoTracked.current, pedidoValor.current, orderId);
           }
           const postPurchaseDestination = getPostPurchaseDestination(items);
@@ -401,7 +402,7 @@ function CheckoutPage() {
   const itemsLabel = `${count} ${count === 1 ? "item" : "itens"}`;
 
   const setField = (id: FieldId, value: string) => {
-    if (value.trim()) passo(`Campo:${id}`);
+    if (value.trim()) { passo("FormStarted"); passo(`Campo:${id}`); }
     setForm((f) => ({ ...f, [id]: value }));
     setErrors((e) => ({ ...e, [id]: undefined }));
   };
@@ -504,6 +505,7 @@ function CheckoutPage() {
   const carregarFretes = () => setShipping((cur) => cur ?? DEFAULT_SHIPPING);
 
   const salvarEndereco = () => {
+    passo("CheckoutContinue");
     if (!validarTudo()) {
       passo("Etapa:endereco_recusado");
       return;
@@ -533,6 +535,7 @@ function CheckoutPage() {
       showToast("Selecione um frete antes de finalizar.");
       return;
     }
+    passo("AddPaymentInfo");
     processingRef.current = true;
     setProcessing(true);
     const tracked = items.map((item) => ({
@@ -592,6 +595,7 @@ function CheckoutPage() {
         return;
       }
       passo("Etapa:pix_gerado");
+      window.__lovableEvents?.track?.("project.pix_generated", {});
       setOrderId(res.orderId);
       setPixCode(res.qrcode);
       setPixAviso(res.aviso);

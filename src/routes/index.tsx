@@ -1,6 +1,7 @@
+import { useEffect } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { Storefront } from "@/components/store/Storefront";
-import { usePresence } from "@/lib/analytics";
+import { usePresence, logStoreEvent } from "@/lib/analytics";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -18,5 +19,6 @@ export const Route = createFileRoute("/")({
 
 function Index() {
   usePresence("produto");
+  useEffect(() => { void logStoreEvent("OfferView"); }, []);
   return <Storefront />;
 }

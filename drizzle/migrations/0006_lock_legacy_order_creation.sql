@@ -1,0 +1,3 @@
+REVOKE EXECUTE ON FUNCTION public.create_pix_order(text,numeric,jsonb,jsonb,text) FROM PUBLIC,anon,authenticated;
+GRANT EXECUTE ON FUNCTION public.create_pix_order(text,numeric,jsonb,jsonb,text) TO service_role;
+COMMENT ON FUNCTION public.create_pix_order(text,numeric,jsonb,jsonb,text) IS 'Legacy creation helper; public execution disabled. Checkout uses server-validated catalog, customer and unique attempts.';

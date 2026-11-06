@@ -1,3 +1,4 @@
+import { visitDay } from "./visit-session";
 /**
  * Pixel do TikTok Ads.
  *
@@ -46,6 +47,8 @@ const CLICK_ID_KEY = "tt_click_ids";
 const EVENT_QUEUE_KEY = "tt_pending_events";
 const CURRENCY = "BRL";
 
+let memoryClickIds: ClickIds = {};
+let memoryClickSeen = 0;
 let loadedPixelId: string | null = null;
 let testEventCode: string | null = null;
 
@@ -86,12 +89,19 @@ const TRACKED_PARAMS = [
   "sub3",
   "xcod",
   "src",
+  "campaign_id",
+  "adset_id",
+  "ad_id",
 ];
 
 /** Guarda os parâmetros da URL (cloaker/encurtador/redirect) para todo o funil. */
 export function captureClickIds(): ClickIds {
   if (typeof window === "undefined") return {};
   const stored = readClickIds();
+  const incoming = new URLSearchParams(window.location.search);
+  if (TRACKED_PARAMS.some(key => incoming.has(key)) && TRACKED_PARAMS.some(key => incoming.has(key) && incoming.get(key) !== stored[key])) {
+    for (const key of Object.keys(stored)) delete stored[key];
+  }
   try {
     const params = new URLSearchParams(window.location.search);
     let changed = false;
@@ -102,7 +112,12 @@ export function captureClickIds(): ClickIds {
         changed = true;
       }
     }
-    if (changed) window.localStorage.setItem(CLICK_ID_KEY, JSON.stringify(stored));
+    memoryClickIds = stored; memoryClickSeen = Date.now();
+    if (changed) {
+      window.sessionStorage.setItem(CLICK_ID_KEY, JSON.stringify(stored));
+      window.sessionStorage.setItem(`${CLICK_ID_KEY}:seen`, String(Date.now()));
+      window.sessionStorage.setItem(`${CLICK_ID_KEY}:day`, visitDay(new Date()));
+    }
   } catch {
     /* ignore */
   }
@@ -112,11 +127,14 @@ export function captureClickIds(): ClickIds {
 export function readClickIds(): ClickIds {
   if (typeof window === "undefined") return {};
   try {
-    const raw = window.localStorage.getItem(CLICK_ID_KEY);
+    const seen = Number(window.sessionStorage.getItem(`${CLICK_ID_KEY}:seen`) ?? 0);
+    if (Date.now() - seen >= 30 * 60_000 || window.sessionStorage.getItem(`${CLICK_ID_KEY}:day`) !== visitDay(new Date())) return {};
+    const raw = window.sessionStorage.getItem(CLICK_ID_KEY);
+    if (raw) window.sessionStorage.setItem(`${CLICK_ID_KEY}:seen`, String(Date.now()));
     const parsed = raw ? JSON.parse(raw) : {};
     return parsed && typeof parsed === "object" ? (parsed as ClickIds) : {};
   } catch {
-    return {};
+    return Date.now() - memoryClickSeen < 30 * 60_000 ? { ...memoryClickIds } : {};
   }
 }
 
@@ -268,7 +286,7 @@ export async function trackTikTok(
   const analyticsWrite = import("@/lib/analytics")
     .then(async (m) => {
       const value = typeof params["value"] === "number" ? (params["value"] as number) : undefined;
-      await m.logStoreEvent(event, value);
+      if (event !== "PlaceAnOrder" && event !== "CompletePayment") await m.logStoreEvent(event, value);
     })
     .catch(() => {});
   if (!allowed(event)) {
