@@ -17,38 +17,50 @@ export type Database = {
       analytics_events: {
         Row: {
           created_at: string
+          event_key: string | null
           id: number
           name: string
+          order_id: string | null
           path: string | null
           session_id: string
+          source: string
           value: number | null
         }
         Insert: {
           created_at?: string
+          event_key?: string | null
           id?: number
           name: string
+          order_id?: string | null
           path?: string | null
           session_id: string
+          source?: string
           value?: number | null
         }
         Update: {
           created_at?: string
+          event_key?: string | null
           id?: number
           name?: string
+          order_id?: string | null
           path?: string | null
           session_id?: string
+          source?: string
           value?: number | null
         }
         Relationships: []
       }
       analytics_sessions: {
         Row: {
+          attribution: Json
+          browser: string | null
           city: string | null
           country: string | null
           created_at: string
           device: string | null
           entry_path: string | null
           is_bot: boolean
+          is_test: boolean
           last_seen: string
           max_scroll: number
           max_stage: string
@@ -61,14 +73,18 @@ export type Database = {
           utm_campaign: string | null
           utm_content: string | null
           utm_source: string | null
+          visitor_id: string | null
         }
         Insert: {
+          attribution?: Json
+          browser?: string | null
           city?: string | null
           country?: string | null
           created_at?: string
           device?: string | null
           entry_path?: string | null
           is_bot?: boolean
+          is_test?: boolean
           last_seen?: string
           max_scroll?: number
           max_stage?: string
@@ -81,14 +97,18 @@ export type Database = {
           utm_campaign?: string | null
           utm_content?: string | null
           utm_source?: string | null
+          visitor_id?: string | null
         }
         Update: {
+          attribution?: Json
+          browser?: string | null
           city?: string | null
           country?: string | null
           created_at?: string
           device?: string | null
           entry_path?: string | null
           is_bot?: boolean
+          is_test?: boolean
           last_seen?: string
           max_scroll?: number
           max_stage?: string
@@ -101,6 +121,7 @@ export type Database = {
           utm_campaign?: string | null
           utm_content?: string | null
           utm_source?: string | null
+          visitor_id?: string | null
         }
         Relationships: []
       }
@@ -324,6 +345,44 @@ export type Database = {
           webhook_url?: string | null
         }
         Relationships: []
+      }
+      payment_observations: {
+        Row: {
+          event_key: string
+          id: number
+          observed_at: string
+          order_id: string
+          outcome: string
+          provider: string
+          source: string
+        }
+        Insert: {
+          event_key: string
+          id?: never
+          observed_at?: string
+          order_id: string
+          outcome: string
+          provider: string
+          source: string
+        }
+        Update: {
+          event_key?: string
+          id?: never
+          observed_at?: string
+          order_id?: string
+          outcome?: string
+          provider?: string
+          source?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payment_observations_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "pix_orders"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       pix_orders: {
         Row: {
