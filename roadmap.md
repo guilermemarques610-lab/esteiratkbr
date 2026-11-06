@@ -1,6 +1,6 @@
 # Roadmap
 
-- [ ] Retirar marca do remetente/cabeçalho do modelo do painel, incluir botão /rastreio no teste sem acesso de comprador e reenviar um único teste autorizado; não garantir classificação fora do spam.
+- [x] Retirar marca do remetente/cabeçalho do modelo do painel e incluir botão /rastreio no teste sem acesso de comprador; 14 testes aprovados, botão renderizado conferido, build OK e novo envio autorizado confirmado como sent às 13:33:54 UTC. Caixa de entrada/spam depende do Gmail; publicar para aplicar às compras do site.
 
 - [x] Conectar modelo imediato ativo do painel ao envio gerenciado por pagamento verificado, com link privado HMAC revogável por pedido, chave estável contra duplicidade e teste administrativo sem compra fictícia. Um teste autorizado enviado a guilermemarques610@gmail.com e evento `sent` confirmado em 06/11 às 13:21:28 UTC; 23 testes de regras e 14 fluxos isolados aprovados, build OK. Publicar para aplicar ao site em produção; nenhuma cobrança ou envio para compradores realizado, recebimento na caixa de entrada não verificável.
 
