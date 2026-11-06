@@ -1,5 +1,7 @@
 # Roadmap
 
+- [ ] Manter sequência do funil e trocar ação final por acompanhamento privado em `/rastreio` da compra correta; conferir ativação e conexão de envio do novo modelo de e-mail sem disparos reais.
+
 - [x] Restaurar somente o mapa superior de `/rastreio` da versão pré-reformulação `e4fcc299`: componente visual e apenas estilos do mapa; destino individual, sete dias e linha do tempo preservados. 33 testes de regras e 14 fluxos isolados aprovados, celular/computador sem erros ou rolagem horizontal, build OK; nenhuma cobrança, mudança de página ou redirecionamento.
 
 - [x] Reformular somente o mapa do rastreio com Leaflet/OpenStreetMap, trajeto OSRM com alternativa local, rota Guarulhos→destino individual, marcadores/controles e progresso de sete dias preservados; 9 testes de regras e 8 fluxos isolados aprovados, Campinas/São Paulo/Belo Horizonte conferidos com ruas reais no celular e computador, sem erros e build OK.
