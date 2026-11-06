@@ -53,10 +53,23 @@ export function getVisitorId(): string {
 }
 
 let visitSession: { id: string; visitor: string; seen: number } | null = null;
+/** Short-lived same-origin handoff; no analytics identity in campaign URLs. */
+export function prepareVerificationHandoff() {
+  const session = { id: getSessionId(), visitor: getVisitorId(), seen: Date.now() };
+  try { window.localStorage.setItem("store-verification-handoff", JSON.stringify(session)); } catch { /* no cross-tab storage: remain same-tab */ }
+  return session;
+}
 export function getSessionId(): string {
   if (typeof window === "undefined") return "ssr";
   const visitor = getVisitorId();
   try { visitSession = JSON.parse(window.sessionStorage.getItem("store-visit-v2") ?? "null"); } catch { /* memory fallback */ }
+  if (window.location.pathname === "/produto") {
+    try {
+      const handoff = JSON.parse(window.localStorage.getItem("store-verification-handoff") ?? "null");
+      if (handoff && typeof handoff.id === "string" && handoff.visitor === visitor && Date.now() - handoff.seen < 60_000 && (!visitSession || visitSession.id === handoff.id)) visitSession = handoff;
+      window.localStorage.removeItem("store-verification-handoff");
+    } catch { /* memory fallback */ }
+  }
   if (!visitSession || visitSession.visitor !== visitor || Date.now() - visitSession.seen >= SESSION_IDLE_MS) {
     visitSession = { id: crypto.randomUUID(), visitor, seen: Date.now() };
     maxScroll = 0; activeSeconds = 0; lastTick = Date.now();
@@ -162,6 +175,17 @@ export function usePresence(stage: Stage) {
       void ping(stage);
     };
   }, [stage]);
+}
+
+/** Verification activity refreshes last_seen without pretending to view a product. */
+export function useVerificationPresence() {
+  useEffect(() => {
+    const refresh = () => { if (document.visibilityState === "visible") void logStoreEvent("VerificationHeartbeat"); };
+    refresh();
+    const timer = window.setInterval(refresh, 15_000);
+    document.addEventListener("visibilitychange", refresh);
+    return () => { window.clearInterval(timer); document.removeEventListener("visibilitychange", refresh); };
+  }, []);
 }
 
 export type PixItem = { title: string; quantity: number; price: number };

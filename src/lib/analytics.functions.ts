@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { journeyEventKey } from "./analytics-rules";
 
-const ALLOWED_EVENTS = new Set(["ViewContent", "ClickButton", "AddToCart", "InitiateCheckout", "AddPaymentInfo", "SelectColor", "VerificationView", "VerificationContinue", "OfferView", "FormStarted", "CheckoutContinue"]);
+const ALLOWED_EVENTS = new Set(["ViewContent", "ClickButton", "AddToCart", "InitiateCheckout", "AddPaymentInfo", "SelectColor", "VerificationView", "VerificationContinue", "VerificationStarted", "VerificationCompleted", "VerificationHeartbeat", "OfferView", "FormStarted", "CheckoutContinue"]);
 const BOT_RE = /bot|crawler|spider|crawling|facebookexternalhit|whatsapp|telegrambot|discordbot|headlesschrome|phantom|pingdom|uptimerobot|site24x7|curl\/|python-requests|axios\//i;
 function cleanPath(value: string) { return (value.split(/[?#]/)[0] ?? "").slice(0, 300); }
 function safeAttribution(input: Record<string, string> = {}) {
@@ -41,6 +41,9 @@ export const recordStoreEvent = createServerFn({ method: "POST" })
       utm_content: data.attribution["utm_content"] ?? "", ttclid: data.attribution["ttclid"] ?? "", attribution: data.attribution,
     }, { onConflict: "session_id", ignoreDuplicates: true });
     if (sessionError) throw sessionError;
+    const { error: activityError } = await supabaseAdmin.from("analytics_sessions").update({ last_seen: new Date().toISOString() }).eq("session_id", data.sessionId);
+    if (activityError) throw activityError;
+    if (data.name === "VerificationHeartbeat") return { ok: true };
     const { error } = await supabaseAdmin.from("analytics_events").upsert({
       session_id: data.sessionId, name: data.name, path: data.path, value: data.value,
       event_key: journeyEventKey(data.sessionId,data.name,data.path), source: "browser",

@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { getProduct, product } from "@/data/products";
 import { ProductPage } from "@/components/store/ProductPage";
-import { usePresence } from "@/lib/analytics";
+import { usePresence, logStoreEvent } from "@/lib/analytics";
 import { useEffect } from "react";
 import { trackViewContent } from "@/lib/tiktok";
 
@@ -35,6 +35,7 @@ function Produto() {
   const { add } = Route.useSearch();
   usePresence("produto");
   useEffect(() => {
+    void logStoreEvent("OfferView");
     trackViewContent({ id: product.id, title: product.title, price: product.price });
   }, [product]);
   return <ProductPage key={`${product.id}-${add ?? ""}`} product={product} chooseOptions={add === "1"} />;

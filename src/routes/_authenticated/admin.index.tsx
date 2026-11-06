@@ -10,6 +10,7 @@ import { Activity, Banknote, Bot, CheckCircle2, Clock3, Eye, Globe, ReceiptText,
 import { supabase } from "@/integrations/supabase/client";
 import { currency } from "@/data/products";
 import { GatewaySwitcher } from "@/components/admin/GatewaySwitcher";
+import { presellJourney } from "@/lib/presell-journey";
 
 export const Route = createFileRoute("/_authenticated/admin/")({
   head: () => ({ meta: [
@@ -167,13 +168,19 @@ function AdminOverview() {
   const chegouPix = reached(["AddPaymentInfo"]).size;
   const generatedVisitors = new Set(pedidosPeriodo.filter(o => o.session_id && visitas.some(v => v.session_id === o.session_id)).map(o => visitorKey(o.session_id ?? "")));
   const paidVisitors = new Set(pagosCoorte.filter(o => o.session_id && visitas.some(v => v.session_id === o.session_id)).map(o => visitorKey(o.session_id ?? "")));
+  const presell = presellJourney(visitas, acoes, Date.parse(report.data?.until ?? new Date().toISOString()));
+  const cohortCount = (values: Set<string>) => [...values].filter(id => presell.arrived.has(id)).length;
+  const base = presell.entered.size;
   const funil = [
-    { label: "Visitantes da loja", value: total, base: total },
-    { label: "Foram ao carrinho", value: chegouCarrinho, base: total },
-    { label: "Chegaram no checkout", value: chegouCheckout, base: total },
-    { label: "Acessaram o pagamento", value: chegouPix, base: total },
-    { label: "Geraram Pix", value: generatedVisitors.size, base: total },
-    { label: "Pagaram", value: paidVisitors.size, base: total },
+    { label: "Entraram na pré-sell", value: base, base, branch: false },
+    { label: "Interagiram com a verificação", value: presell.started.size, base, branch: false },
+    { label: "Concluíram a pré-sell", value: presell.completed.size, base, branch: false },
+    { label: "Não concluíram a pré-sell", value: presell.abandoned.size, base, branch: true },
+    { label: "Chegaram à oferta", value: presell.arrived.size, base, branch: false },
+    { label: "Foram ao carrinho", value: cohortCount(reached(["AddToCart"])), base, branch: false },
+    { label: "Chegaram ao checkout", value: cohortCount(reached(["Etapa:checkout_aberto"])), base, branch: false },
+    { label: "Geraram Pix", value: cohortCount(generatedVisitors), base, branch: false },
+    { label: "Realizaram o pagamento", value: cohortCount(paidVisitors), base, branch: false },
   ];
 
   // Onde cada visitante parou (última etapa vista)
@@ -315,6 +322,8 @@ function AdminOverview() {
   const ACAO_LABEL: Record<string, string> = {
     VerificationView: "Abriram a verificação",
     VerificationContinue: "Avançaram na verificação",
+    VerificationStarted: "Começaram a verificação",
+    VerificationCompleted: "Concluíram a verificação",
     ViewContent: "Viram o produto",
     ClickButton: "Clicaram para comprar",
     FormStarted: "Começaram a preencher",
@@ -593,9 +602,10 @@ function AdminOverview() {
           <div className="mt-4 space-y-5">
             <div>
               <h3 className="font-display text-sm font-bold">Caminho até a compra</h3>
+              <p className="mt-1 text-[12px] text-muted-foreground">Conclusão entre quem iniciou: {pct(presell.completed.size, presell.started.size)} · {Math.max(base - presell.completed.size - presell.abandoned.size, 0)} em acompanhamento</p>
               <div className="mt-2 space-y-2">
                 {funil.map((step, i) => {
-                  const anterior = funil[i - 1]?.value ?? step.value;
+                  const anterior = funil.slice(0, i).filter(s => !s.branch).at(-1)?.value ?? step.value;
                   const perdeu = Math.max(anterior - step.value, 0);
                   return (
                     <div key={step.label} className="rounded-lg border border-border bg-muted/20 p-3">
@@ -616,7 +626,7 @@ function AdminOverview() {
                       </div>
                       {i > 0 && (
                         <p className="mt-1 text-[11px] text-muted-foreground">
-                          {perdeu > 0
+                          {step.branch ? "Abandono após 30 minutos de inatividade" : perdeu > 0
                             ? `${perdeu} não chegaram a esta etapa`
                             : "Etapas independentes por visitante"}
                         </p>
