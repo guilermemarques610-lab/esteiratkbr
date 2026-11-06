@@ -16,7 +16,7 @@ export function GatewaySwitcher() {
       const rows = await Promise.all(paymentProviders.map((p) => read({ data: { provider: p } })));
       return {
         active: rows[0]?.activeProvider as PaymentProvider | null,
-        ready: Object.fromEntries(paymentProviders.map((p, i) => [p, rows[i].configured && rows[i].hasSecret])) as Record<PaymentProvider, boolean>,
+        ready: Object.fromEntries(paymentProviders.map((p, i) => [p, Boolean(rows[i]?.configured && rows[i]?.hasSecret)])) as Record<PaymentProvider, boolean>,
       };
     },
   });
