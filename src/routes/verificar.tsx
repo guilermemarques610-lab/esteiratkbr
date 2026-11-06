@@ -1,7 +1,7 @@
 import { createFileRoute, useRouterState } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { Check, ShieldCheck } from "lucide-react";
-import { logStoreEvent } from "@/lib/analytics";
+import { logStoreEvent, prepareVerificationHandoff, useVerificationPresence } from "@/lib/analytics";
 import { verificationDestination } from "@/lib/verification-destination";
 
 export const Route = createFileRoute("/verificar")({
@@ -20,6 +20,7 @@ export const Route = createFileRoute("/verificar")({
 });
 
 function Verificar() {
+  useVerificationPresence();
   const destination = useRouterState({ select: (state) => verificationDestination(state.location.searchStr, state.location.hash) });
   useEffect(() => { void logStoreEvent("VerificationView"); }, []);
 
@@ -48,11 +49,13 @@ function EmojiCheck({ destination }: { destination: string }) {
   const [wrong, setWrong] = useState<string | null>(null);
   const [done, setDone] = useState(false);
   const lastTap = useRef(0);
+  const started = useRef(false);
   useEffect(() => { setTarget(pickSequence()); }, []);
 
   const tap = (emoji: string) => {
     if (done || Date.now() - lastTap.current < 250) return;
     lastTap.current = Date.now();
+    if (!started.current) { started.current = true; void logStoreEvent("VerificationStarted"); }
     if (emoji !== target[step]) {
       setWrong(emoji); setStep(0);
       window.setTimeout(() => setWrong(null), 450);
@@ -60,7 +63,8 @@ function EmojiCheck({ destination }: { destination: string }) {
     }
     if (step < 2) { setStep(step + 1); return; }
     setDone(true);
-    void logStoreEvent("VerificationContinue");
+    void logStoreEvent("VerificationCompleted");
+    prepareVerificationHandoff();
     const url = verificationDestination(window.location.search, window.location.hash) || destination;
     const tab = window.open(url, "_blank", "noopener,noreferrer");
     if (!tab) window.setTimeout(() => window.location.assign(url), 500);
