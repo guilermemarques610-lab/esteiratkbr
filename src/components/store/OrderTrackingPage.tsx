@@ -24,7 +24,7 @@ function exampleData(): { order: TrackOrder; events: TrackEvent[] } {
   const h = (hours: number) => new Date(Date.parse(demoStart) + (70 - hours) * 3_600_000).toISOString();
   const ev = (id: string, status: string, description: string, hours: number, city: string | null): TrackEvent => ({ id, status, description, occurred_at: h(hours), city, region: null, proof_url: null });
   return {
-    order: { id: "exemplo-0000", createdAt: demoStart, paidAt: h(69), city: demoDestination.city, region: demoDestination.region, destination: demoDestination, code: "BR000000000000", carrier: "Transportadora · Envio padrão", estimatedAt: null, url: null, items: [], amount: 0 },
+    order: { id: "exemplo-0000", createdAt: demoStart, paidAt: h(69), city: demoDestination.city, region: demoDestination.region, destination: demoDestination, code: "LA739104826BR", carrier: "Transportadora · Envio padrão", estimatedAt: null, url: null, items: [], amount: 0 },
     events: [
       ev("e1", "saiu_entrega", "Saiu para entrega", 2, demoDestination.city),
       ev("e2", "transito", `Chegou à instalação de destino em ${demoDestination.city}.`, 9, demoDestination.city),
@@ -153,7 +153,6 @@ export function OrderTrackingPage({ confirmation = false }: { confirmation?: boo
               ? <img src={item.image} alt={item.title} loading="lazy" referrerPolicy="no-referrer" className="size-16 shrink-0 rounded-md border border-border bg-muted object-cover" />
               : <span className="grid size-16 shrink-0 place-items-center rounded-md border border-border bg-muted text-center text-[10px] text-muted-foreground">Sem foto</span>}
             <p className="min-w-0 flex-1 text-sm leading-5">{item.quantity}x {item.title}</p>
-            <p className="shrink-0 text-sm whitespace-nowrap">{brl(item.price * item.quantity)}</p>
           </li>)}
         </ul>
         <p className="mt-4 border-t border-border pt-3 text-right text-sm font-bold">Total pago: {brl(orderTotal)}</p>
