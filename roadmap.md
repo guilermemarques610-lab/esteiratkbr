@@ -1,6 +1,6 @@
 # Roadmap
 
-- [ ] Implementar mapa demonstrativo interativo no rastreio existente, sincronizado ao progresso diário e validado em celular/tablet/computador.
+- [x] Implementar mapa demonstrativo interativo no rastreio existente, sincronizado ao progresso diário; cidades, zoom, centralização e reabertura conferidos em 393/768/1280px sem rolagem horizontal ou erros.
 
 - [x] Ajustar simulação identificada para sete etapas, horário original em Brasília, progresso vermelho contínuo e checks verdes; sete testes de regras e fluxo Pix isolado aprovados, preenchimento de 50% e reabertura conferidos em celular/computador.
 
