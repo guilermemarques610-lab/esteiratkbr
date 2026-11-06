@@ -262,7 +262,7 @@ for (const destination of [
     await page.clock.install({ time: new Date("2026-11-06T18:20:00Z") });
     await page.goto(`/rastreio#pedido=${orderId}&acesso=${token}`);
     await expect(page.getByRole("status")).toHaveText(`Em percurso até ${destination.city} - ${destination.region}`);
-    await expect(page.getByText(`${destination.city} - ${destination.region}`, { exact: true })).toBeVisible();
+    await expect(page.getByRole("region", { name: "Mapa demonstrativo interativo" }).getByText(`${destination.city} - ${destination.region}`, { exact: true })).toBeVisible();
     await expect(page.getByLabel(`Percurso ilustrativo de Guarulhos - SP até ${destination.city} - ${destination.region}`)).toBeVisible();
     await page.clock.setFixedTime(new Date("2026-11-06T18:20:10Z"));
     await page.clock.runFor(1000);
