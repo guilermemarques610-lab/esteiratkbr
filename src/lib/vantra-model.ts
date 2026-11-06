@@ -16,6 +16,8 @@ export function consolidatedVantraItems(items: readonly { id: string; price: num
   return parts;
 }
 export function vantraRetryMs(attempt: number) { return Math.min(60 * 60_000, 30_000 * 2 ** Math.min(Math.max(attempt - 1, 0), 7)); }
+/** Vantra's sales endpoint answers in ~2.1s; a tighter cap aborted every request and silently blocked the queue. */
+export const vantraDeliveryTimeoutMs = 15_000;
 export function campaignDestination(path: string, search: string) {
   return `${path}${search && !search.startsWith("?") ? "?" : ""}${search}`;
 }
