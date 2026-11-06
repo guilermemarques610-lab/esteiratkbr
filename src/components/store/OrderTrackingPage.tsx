@@ -39,7 +39,6 @@ export function OrderTrackingPage({ confirmation = false }: { confirmation?: boo
   const [error, setError] = useState("");
   const [example, setExample] = useState(false);
   const [copied, setCopied] = useState(false);
-  const [expanded, setExpanded] = useState(false);
   useEffect(() => {
     const access = new URLSearchParams(window.location.hash.slice(1));
     if (!confirmation && !access.get("pedido")) { setExample(true); setResult(exampleData()); return; }
@@ -62,10 +61,10 @@ export function OrderTrackingPage({ confirmation = false }: { confirmation?: boo
   const simulated = order && now ? trackingSimulation(order.createdAt, null, now).map((e, i) => {
     const occurred_at = i === 6 ? new Date(Date.parse(order.createdAt) + 7 * 86400000).toISOString() : e.occurred_at;
     return { ...e, occurred_at, reached: now >= Date.parse(occurred_at), id: `demo-${i}`, status: i === 0 ? "realizado" : "simulation",
+      simulationDay: i + 1,
       city: order.destination ? demoMapProgress(order.createdAt, Date.parse(occurred_at), order.destination).city : order.city, proof_url: null };
-  }).filter(e => e.reached).reverse() : [];
-  const events: TrackEvent[] = simulated;
-  const visible = expanded || events.length <= 6 ? events : events.slice(0, 5);
+  }) : [];
+  const visible = simulated;
 
   const header = (overlay: boolean) => <header className={overlay ? "absolute inset-x-0 top-0 z-10 flex items-center justify-between p-4" : "sticky top-0 z-10 flex h-14 items-center justify-between border-b border-border bg-background px-3"}>
     <Button asChild variant="ghost" size="icon" className={overlay ? "rounded-full bg-background shadow" : ""}><Link to="/" aria-label="Voltar à loja"><ChevronLeft className="size-6" /></Link></Button>
@@ -105,17 +104,16 @@ export function OrderTrackingPage({ confirmation = false }: { confirmation?: boo
       <section className="px-4 pt-5 pb-8">
         <ol>
           {visible.map((e, i) => {
-            const major = MAJOR.has(e.status);
             const showDay = i === 0 || day(e.occurred_at) !== day(visible[i - 1]?.occurred_at ?? e.occurred_at);
             return <li key={e.id} className="grid grid-cols-[60px_22px_1fr] gap-2">
               <time dateTime={e.occurred_at} className="text-xs leading-5 text-muted-foreground">{showDay && <span className="block">{day(e.occurred_at)}</span>}{time(e.occurred_at)}</time>
               <div className="flex flex-col items-center">
-                {major ? <span className="mt-0.5 grid size-4 place-items-center rounded-full bg-muted-foreground/40"><Check className="size-3 text-background" strokeWidth={3} /></span> : <span className="mt-1.5 size-2 rounded-full bg-border" />}
+                {e.reached ? <span className="mt-0.5 grid size-4 place-items-center rounded-full bg-pix"><Check className="size-3 text-background" strokeWidth={3} /></span> : <span className="mt-1.5 size-2 rounded-full bg-border" />}
                 {i < visible.length - 1 && <span className="w-px flex-1 bg-border" />}
               </div>
               <div className="min-w-0 pb-6">
-                {major && <h3 className="text-[15px] font-semibold">{shipmentLabels[e.status] ?? e.status}</h3>}
-                <p className="text-[15px] leading-6 text-muted-foreground">{e.description}</p>
+                <p className={`text-[15px] leading-6 ${e.reached ? "font-semibold text-foreground" : "text-muted-foreground"}`}>Dia {e.simulationDay}: {e.description}.</p>
+                {!e.reached && <p className="text-xs text-muted-foreground">Etapa prevista na demonstração</p>}
                 {e.city && <p className="mt-1 text-sm font-semibold italic text-muted-foreground">{e.city}</p>}
                 {e.proof_url && <figure className="mt-2"><a href={e.proof_url} target="_blank" rel="noopener noreferrer"><img src={e.proof_url} alt="Imagem da transportadora" loading="lazy" referrerPolicy="no-referrer" className="max-h-48 rounded-md object-cover" /></a><figcaption className="mt-1 text-xs text-muted-foreground">Imagens da transportadora</figcaption></figure>}
               </div>
@@ -123,7 +121,6 @@ export function OrderTrackingPage({ confirmation = false }: { confirmation?: boo
           })}
         </ol>
         <p className="text-xs text-muted-foreground">Horários mostrados no fuso horário de Brasília</p>
-        {events.length > 6 && <button type="button" onClick={() => setExpanded(v => !v)} className="mx-auto mt-4 flex items-center gap-1 text-sm font-semibold">{expanded ? <>Exibir menos <ChevronUp className="size-4" /></> : <>Exibir mais <ChevronDown className="size-4" /></>}</button>}
       </section>
     </div>
   </main>;
