@@ -170,10 +170,10 @@ test("mapa demonstrativo avança a cada 24h e mantém a etapa após reabrir", as
   await expect(page.getByRole("status")).toHaveText("Em percurso até Taubaté - SP");
   await page.clock.setFixedTime(new Date("2026-11-04T06:20:10Z"));
   await page.clock.runFor(1000);
-  const position = await page.locator(".demo-map-marker").getAttribute("style");
+  const position = await page.locator(".demo-map-marker").getAttribute("data-position");
   await page.reload();
   await expect(page.getByRole("status")).toHaveText("Em percurso até Taubaté - SP");
-  await expect(page.locator(".demo-map-marker")).toHaveAttribute("style", position ?? "");
+  await expect(page.locator(".demo-map-marker")).toHaveAttribute("data-position", position ?? "");
   await page.clock.setSystemTime(new Date("2026-11-10T06:20:00Z"));
   await page.clock.runFor(1000);
   await expect(page.getByRole("status")).toHaveText("Taubaté - SP · Percurso concluído");
@@ -189,9 +189,9 @@ test("prévia sem pedido permanece no Dia 1 em Guarulhos", async ({ page }) => {
   await page.goto("/rastreio");
   await expect(page.getByRole("status")).toHaveText("Guarulhos - SP");
   await expect(page.locator("ol .bg-pix")).toHaveCount(1);
-  const position = await page.locator(".demo-map-marker").getAttribute("style");
+  const position = await page.locator(".demo-map-marker").getAttribute("data-position");
   await page.reload();
-  await expect(page.locator(".demo-map-marker")).toHaveAttribute("style", position ?? "");
+  await expect(page.locator(".demo-map-marker")).toHaveAttribute("data-position", position ?? "");
   await expect(page.locator("ol .bg-pix")).toHaveCount(1);
 });
 
@@ -200,16 +200,15 @@ test("zoom suave e arrasto mantêm o mapa dentro das bordas", async ({ page }) =
   await page.route(/^https:\/\//, route => route.abort());
   await page.goto("/rastreio");
   const map = page.getByRole("region", { name: "Mapa demonstrativo interativo" });
-  const content = map.locator(".react-transform-component");
-  const scale = () => content.evaluate(el => new DOMMatrix(getComputedStyle(el).transform).a);
+  const content = map.locator(".leaflet-container");
+  const zoom = async () => Number(await content.getAttribute("data-zoom"));
   await expect(content).toBeVisible();
-  const initial = await scale();
+  await expect.poll(zoom).toBeGreaterThan(0);
+  const initial = await zoom();
   await page.getByRole("button", { name: "Aumentar mapa", exact: true }).click();
-  await expect.poll(scale).toBeGreaterThan(initial);
-  await page.waitForTimeout(350);
-  expect((await scale()) / initial).toBeLessThan(1.15);
+  await expect.poll(zoom).toBeGreaterThan(initial);
+  expect((await zoom()) - initial).toBeLessThanOrEqual(0.26);
   for (let i = 0; i < 4; i++) await page.getByRole("button", { name: "Aumentar mapa", exact: true }).click();
-  await page.waitForTimeout(350);
   const box = await map.boundingBox();
   if (!box) throw new Error("Mapa ausente");
   for (const [dx, dy] of [[-1000, -1000], [1000, 1000]]) {
@@ -217,24 +216,19 @@ test("zoom suave e arrasto mantêm o mapa dentro das bordas", async ({ page }) =
     await page.mouse.down();
     await page.mouse.move(box.x + box.width / 2 + dx, box.y + box.height / 2 + dy, { steps: 15 });
     await page.mouse.up();
-    await page.waitForTimeout(350);
+    await expect(content).toHaveAttribute("data-within-max-bounds", "true");
     const bounds = await content.boundingBox();
-    if (!bounds) throw new Error("Conteúdo do mapa ausente");
-    expect(bounds.x).toBeLessThanOrEqual(box.x + 1);
-    expect(bounds.y).toBeLessThanOrEqual(box.y + 1);
-    expect(bounds.x + bounds.width).toBeGreaterThanOrEqual(box.x + box.width - 1);
-    expect(bounds.y + bounds.height).toBeGreaterThanOrEqual(box.y + box.height - 1);
+    expect(bounds?.x).toBe(box.x);
+    expect(bounds?.y).toBe(box.y);
+    expect(bounds?.width).toBe(box.width);
+    expect(bounds?.height).toBe(box.height);
   }
-  for (let i = 0; i < 15; i++) {
-    await page.getByRole("button", { name: "Diminuir mapa", exact: true }).click();
-    await page.waitForTimeout(280);
-  }
-  expect(await scale()).toBeGreaterThanOrEqual(initial);
-  expect(await scale()).toBeLessThan(initial * 1.02);
+  for (let i = 0; i < 15; i++) await page.getByRole("button", { name: "Diminuir mapa", exact: true }).click();
+  await expect.poll(zoom).toBe(initial);
 });
 
 for (const destination of [
-  { city: "Taubaté", region: "SP", latitude: -23.0104, longitude: -45.5593 },
+  { city: "Campinas", region: "SP", latitude: -22.9053, longitude: -47.0659 },
   { city: "São Paulo", region: "SP", latitude: -23.5329, longitude: -46.6395 },
   { city: "Belo Horizonte", region: "MG", latitude: -19.9102, longitude: -43.9266 },
 ]) {
@@ -251,15 +245,17 @@ for (const destination of [
     await page.clock.install({ time: new Date("2026-11-06T18:20:00Z") });
     await page.goto(`/rastreio#pedido=${orderId}&acesso=${token}`);
     await expect(page.getByRole("status")).toHaveText(`Em percurso até ${destination.city} - ${destination.region}`);
+    await expect(page.getByText("Entrega em", { exact: true })).toBeVisible();
+    await expect(page.getByText(`${destination.city}, ${destination.region}`, { exact: true })).toBeVisible();
     await expect(page.getByLabel(`Percurso ilustrativo de Guarulhos - SP até ${destination.city} - ${destination.region}`)).toBeVisible();
     await page.clock.setFixedTime(new Date("2026-11-06T18:20:10Z"));
     await page.clock.runFor(1000);
-    const position = await page.locator(".demo-map-marker").getAttribute("style");
+    const position = await page.locator(".demo-map-marker").getAttribute("data-position");
     await page.getByRole("button", { name: "Aumentar mapa", exact: true }).click();
     await page.getByRole("button", { name: "Diminuir mapa", exact: true }).click();
     await page.getByRole("button", { name: "Centralizar encomenda simulada", exact: true }).click();
     await page.reload();
-    await expect(page.locator(".demo-map-marker")).toHaveAttribute("style", position ?? "");
+    await expect(page.locator(".demo-map-marker")).toHaveAttribute("data-position", position ?? "");
     await page.screenshot({ path: testInfo.outputPath("mapa-personalizado.png") });
     await page.clock.setSystemTime(new Date("2026-11-10T06:20:00Z"));
     await page.clock.runFor(1000);

@@ -179,12 +179,15 @@ function DestinationMap({ createdAt, now, destination }: { createdAt: string; no
         const bounds = L.latLngBounds(current.road.map(coordinates));
         map.invalidateSize();
         map.fitBounds(bounds, { paddingTopLeft: [56, 96], paddingBottomRight: [64, 68], animate: false });
-        map.setMinZoom(Math.max(3, map.getZoom() - 2));
+        map.setMinZoom(Math.max(3, map.getZoom()));
         map.setMaxBounds(bounds.pad(0.8));
-        element.dataset.zoom = map.getZoom().toFixed(2);
+        element.dataset["zoom"] = map.getZoom().toFixed(2);
       };
 
-      map.on("zoomend", () => { element.dataset.zoom = map.getZoom().toFixed(2); });
+      map.on("zoomend", () => { element.dataset["zoom"] = map.getZoom().toFixed(2); });
+      map.on("moveend", () => {
+        element.dataset["withinMaxBounds"] = String(map.getMaxBounds().contains(map.getCenter()));
+      });
       map.on("move zoom resize", () => {
         const current = latest.current;
         const progress = demoMapProgress(current.createdAt, current.now, current.destination, current.road);
