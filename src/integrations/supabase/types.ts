@@ -233,6 +233,50 @@ export type Database = {
         }
         Relationships: []
       }
+      order_tracking_events: {
+        Row: {
+          city: string | null
+          created_at: string
+          description: string
+          id: string
+          occurred_at: string
+          order_id: string
+          proof_url: string | null
+          region: string | null
+          status: string
+        }
+        Insert: {
+          city?: string | null
+          created_at?: string
+          description: string
+          id?: string
+          occurred_at: string
+          order_id: string
+          proof_url?: string | null
+          region?: string | null
+          status: string
+        }
+        Update: {
+          city?: string | null
+          created_at?: string
+          description?: string
+          id?: string
+          occurred_at?: string
+          order_id?: string
+          proof_url?: string | null
+          region?: string | null
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "order_tracking_events_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "pix_orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       payment_apis: {
         Row: {
           api_url: string | null
@@ -293,6 +337,7 @@ export type Database = {
           paid_at: string | null
           payment_attempt_key: string | null
           payment_creation_state: string
+          payment_verified_at: string | null
           pix_expires_at: string | null
           pix_qrcode: string | null
           provider: string | null
@@ -300,7 +345,10 @@ export type Database = {
           provider_webhook_token: string | null
           session_id: string | null
           status: string
+          tracking_access_hash: string | null
+          tracking_carrier: string | null
           tracking_code: string | null
+          tracking_estimated_at: string | null
           tracking_url: string | null
         }
         Insert: {
@@ -314,6 +362,7 @@ export type Database = {
           paid_at?: string | null
           payment_attempt_key?: string | null
           payment_creation_state?: string
+          payment_verified_at?: string | null
           pix_expires_at?: string | null
           pix_qrcode?: string | null
           provider?: string | null
@@ -321,7 +370,10 @@ export type Database = {
           provider_webhook_token?: string | null
           session_id?: string | null
           status?: string
+          tracking_access_hash?: string | null
+          tracking_carrier?: string | null
           tracking_code?: string | null
+          tracking_estimated_at?: string | null
           tracking_url?: string | null
         }
         Update: {
@@ -335,6 +387,7 @@ export type Database = {
           paid_at?: string | null
           payment_attempt_key?: string | null
           payment_creation_state?: string
+          payment_verified_at?: string | null
           pix_expires_at?: string | null
           pix_qrcode?: string | null
           provider?: string | null
@@ -342,7 +395,10 @@ export type Database = {
           provider_webhook_token?: string | null
           session_id?: string | null
           status?: string
+          tracking_access_hash?: string | null
+          tracking_carrier?: string | null
           tracking_code?: string | null
+          tracking_estimated_at?: string | null
           tracking_url?: string | null
         }
         Relationships: []
