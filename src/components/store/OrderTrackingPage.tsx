@@ -6,12 +6,12 @@ import { Button } from "@/components/ui/button";
 import { getCustomerTracking } from "@/lib/order-tracking.functions";
 import { shipmentLabels } from "@/lib/order-tracking";
 import { trackingSimulation } from "@/lib/tracking-simulation";
-import { demoMapProgress, demoStart, demoStops } from "@/lib/tracking-demo-map";
+import { demoMapProgress, demoStart, demoDestination, type DemoStop } from "@/lib/tracking-demo-map";
 const TrackingDemoMap = lazy(() => import("./TrackingDemoMap"));
 import { copyTextToClipboard } from "@/lib/clipboard";
 
 type TrackEvent = { id: string; status: string; description: string; occurred_at: string; city: string | null; region: string | null; proof_url: string | null };
-type TrackOrder = { id: string; createdAt: string; paidAt: string | null; code: string | null; carrier: string | null; estimatedAt: string | null; url: string | null };
+type TrackOrder = { id: string; createdAt: string; paidAt: string | null; city: string | null; region: string | null; destination: DemoStop | null; code: string | null; carrier: string | null; estimatedAt: string | null; url: string | null };
 
 const MAJOR = new Set(["realizado", "pago", "enviado", "transito", "saiu_entrega", "entregue"]);
 
@@ -19,7 +19,7 @@ function exampleData(): { order: TrackOrder; events: TrackEvent[] } {
   const h = (hours: number) => new Date(Date.parse(demoStart) + (70 - hours) * 3_600_000).toISOString();
   const ev = (id: string, status: string, description: string, hours: number, city: string | null): TrackEvent => ({ id, status, description, occurred_at: h(hours), city, region: null, proof_url: null });
   return {
-    order: { id: "exemplo-0000", createdAt: demoStart, paidAt: h(69), code: "BR000000000000", carrier: "Transportadora · Envio padrão", estimatedAt: null, url: null },
+    order: { id: "exemplo-0000", createdAt: demoStart, paidAt: h(69), city: "Taubaté", region: "SP", destination: demoDestination, code: "BR000000000000", carrier: "Transportadora · Envio padrão", estimatedAt: null, url: null },
     events: [
       ev("e1", "saiu_entrega", "Saiu para entrega", 2, "Taubaté"),
       ev("e2", "transito", "Chegou à instalação de destino em Taubaté.", 9, "Taubaté"),
@@ -58,7 +58,12 @@ export function OrderTrackingPage({ confirmation = false }: { confirmation?: boo
   const order = result?.order;
   const day = (v: string) => new Date(v).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "short" });
   const time = (v: string) => new Date(v).toLocaleTimeString("pt-BR", { timeZone: "America/Sao_Paulo", hour: "2-digit", minute: "2-digit" });
-  const simulated = order && now ? trackingSimulation(order.createdAt, null, now).filter(e => e.reached).map((e, i) => ({ ...e, id: `demo-${i}`, status: i === 0 ? "realizado" : "simulation", city: demoStops[demoMapProgress(order.createdAt, Date.parse(e.occurred_at)).stopIndex]?.city ?? null, proof_url: null })).reverse() : [];
+  // This map's seven-day schedule ends at 168h; rastreio02 keeps its existing schedule.
+  const simulated = order && now ? trackingSimulation(order.createdAt, null, now).map((e, i) => {
+    const occurred_at = i === 6 ? new Date(Date.parse(order.createdAt) + 7 * 86400000).toISOString() : e.occurred_at;
+    return { ...e, occurred_at, reached: now >= Date.parse(occurred_at), id: `demo-${i}`, status: i === 0 ? "realizado" : "simulation",
+      city: order.destination ? demoMapProgress(order.createdAt, Date.parse(occurred_at), order.destination).city : order.city, proof_url: null };
+  }).filter(e => e.reached).reverse() : [];
   const events: TrackEvent[] = simulated;
   const visible = expanded || events.length <= 6 ? events : events.slice(0, 5);
 
@@ -84,7 +89,7 @@ export function OrderTrackingPage({ confirmation = false }: { confirmation?: boo
   return <main className="min-h-screen bg-background text-foreground">
     <div className="relative mx-auto max-w-xl">
       {header(true)}
-      <Suspense fallback={<div className="h-64 bg-muted" />}><TrackingDemoMap createdAt={order.createdAt} now={now} /></Suspense>
+      <Suspense fallback={<div className="h-64 bg-muted" />}><TrackingDemoMap createdAt={order.createdAt} now={now} destination={order.destination} /></Suspense>
       <p className="bg-muted px-4 py-2 text-center text-xs text-muted-foreground">Acompanhamento demonstrativo — cidades e movimentações simuladas, sem localização real da encomenda.</p>
       <section className="px-4 py-4">
         <div className="flex items-center justify-between gap-3">

@@ -20,8 +20,11 @@ export const getCustomerTracking = createServerFn({ method: "POST" })
     let url: string | null = null;
     const customer = order.customer && typeof order.customer === "object" && !Array.isArray(order.customer) ? order.customer : {};
     const city = typeof customer['cidade'] === "string" ? customer['cidade'].trim().slice(0, 120) || null : null;
+    const region = typeof customer['estado'] === "string" ? customer['estado'].trim().slice(0, 2).toUpperCase() || null : null;
+    const { findTrackingDestination } = await import("./tracking-geography");
+    const destination = findTrackingDestination(city, region);
     try { url = safeTrackingUrl(order.tracking_url ?? ""); } catch { /* legacy unsafe URL is not exposed */ }
-    return { verified: true as const, order: { id: order.id, createdAt: order.created_at, paidAt: order.payment_verified_at, city,
+    return { verified: true as const, order: { id: order.id, createdAt: order.created_at, paidAt: order.payment_verified_at, city, region, destination,
       items: (Array.isArray(order.items) ? order.items : []).map((i: any) => ({ title: String(i?.title ?? "Produto"), quantity: Number(i?.quantity ?? 1), price: Number(i?.price ?? 0) })),
       amount: Number(order.amount), code: order.tracking_code, carrier: order.tracking_carrier, estimatedAt: order.tracking_estimated_at, url }, events: events ?? [] };
   });

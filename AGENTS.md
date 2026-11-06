@@ -10,7 +10,7 @@
 <!-- LOVABLE:END -->
 
 - Scope confirmation-page theme overrides to its wrapper so matching a reference never changes storefront or admin styling.
-- Render the independent schematic tracking map with lazy-loaded react-zoom-pan-pinch; derive map interpolation and demo timeline from the same original order timestamp without writing simulated shipment events.
+- Render the independent schematic tracking map with lazy-loaded react-zoom-pan-pinch; resolve city/UF through licensed offline municipality coordinates only after capability and payment verification, never substitute unknown destinations, and derive route and map timeline from the original timestamp over seven full days without persisting simulated events.
 - Scope tracking-reference tokens to its wrapper; labeled daily simulations use the original order creation timestamp and capability-protected city only after payment verification, never persist as shipment events; manual lookups display real records and demo timestamps stay fixed across reloads.
 - Customer order tracking uses hash-only revocable capabilities in URL fragments, independent provider-confirmation provenance, and admin-authored real shipment events; private pages never mount analytics or cart to prevent token leakage and preserve storefront performance.
 - Guard server-bundle import.meta.url before minification because Worker execution may omit it and createRequire otherwise prevents startup.
