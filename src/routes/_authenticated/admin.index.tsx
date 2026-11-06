@@ -1,6 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
+import { getAdminAnalytics } from "@/lib/admin-analytics.functions";
+import { analyticsStart, trafficSource, JOURNEY_LABELS, type AnalyticsPeriod } from "@/lib/analytics-rules";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Activity, Banknote, Bot, CheckCircle2, Clock3, Eye, Globe, ReceiptText, ShoppingBag, Users } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { currency } from "@/data/products";
@@ -21,6 +26,10 @@ export const Route = createFileRoute("/_authenticated/admin/")({
 type PresenceRow = { session_id: string; stage: string; path: string | null; last_seen: string };
 type OrderRow = {
   id: string;
+  session_id: string | null;
+  has_pix: boolean;
+  payment_creation_state: string;
+  payment_verified_at: string | null;
   status: string;
   amount: number;
   created_at: string;
@@ -30,6 +39,9 @@ type OrderRow = {
 };
 type SessionRow = {
   session_id: string;
+  visitor_id: string | null;
+  browser: string | null;
+  attribution: Record<string,string>;
   created_at: string;
   last_seen: string;
   entry_path: string | null;
@@ -50,25 +62,7 @@ type SessionRow = {
 };
 
 /** Nome amigável da fonte de tráfego da visita. */
-function fonteDaVisita(v: SessionRow): string {
-  const s = (v.utm_source || "").toLowerCase();
-  const ref = (v.referrer || "").toLowerCase();
-  if (v.ttclid || s.includes("tiktok")) return "TikTok Ads";
-  if (/(^|\b)(fb|ig|facebook|instagram|meta)(\b|_)/.test(s) || ref.includes("facebook.") || ref.includes("instagram.") || ref.includes("l.facebook") || ref.includes("lm.facebook"))
-    return "Facebook / Instagram";
-  if (s.includes("google") || ref.includes("google.")) return "Google";
-  if (s.includes("whats") || ref.includes("whatsapp") || ref.includes("wa.me")) return "WhatsApp";
-  if (s.includes("youtube") || ref.includes("youtube.") || ref.includes("youtu.be")) return "YouTube";
-  if (!s && !ref) return "Link direto";
-  if (ref) {
-    try {
-      return new URL(v.referrer as string).hostname.replace(/^www\./, "");
-    } catch {
-      return v.referrer as string;
-    }
-  }
-  return v.utm_source || "Outros";
-}
+function fonteDaVisita(v: SessionRow): string { return trafficSource(v); }
 
 /** "Cidade - UF (País)" da visita, quando já identificado. */
 function localDaVisita(v: SessionRow): string {
@@ -76,7 +70,7 @@ function localDaVisita(v: SessionRow): string {
   if (base && v.country) return `${base} (${v.country})`;
   return base || v.country || "Identificando…";
 }
-type EventRow = { name: string; session_id: string; created_at: string };
+type EventRow = { name: string; session_id: string; created_at: string; path: string | null; order_id: string | null; source: string };
 
 const STAGES: { id: string; label: string; hint: string }[] = [
   { id: "produto", label: "Na página do produto", hint: "Olhando o kit" },
@@ -87,25 +81,16 @@ const STAGES: { id: string; label: string; hint: string }[] = [
 
 const PERIODS = [
   { id: "hoje", label: "Hoje" },
-  { id: "2d", label: "Últimos 2 dias" },
+  { id: "2h", label: "Últimas 2 horas" },
   { id: "7d", label: "Últimos 7 dias" },
   { id: "30d", label: "Últimos 30 dias" },
 ] as const;
 type PeriodId = (typeof PERIODS)[number]["id"];
 
-function periodStart(period: PeriodId): Date {
-  const d = new Date();
-  if (period === "hoje") {
-    d.setHours(0, 0, 0, 0);
-    return d;
-  }
-  const days = period === "2d" ? 2 : period === "7d" ? 7 : 30;
-  return new Date(Date.now() - days * 24 * 60 * 60 * 1000);
-}
 
 
 function hora(value: string) {
-  return new Date(value).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+  return new Date(value).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", second: "2-digit", timeZone: "America/Sao_Paulo" });
 }
 
 function tempo(segundos: number) {
@@ -123,83 +108,18 @@ function pct(part: number, total: number) {
 
 function AdminOverview() {
   const [period, setPeriod] = useState<PeriodId>("hoje");
-  const since = periodStart(period).toISOString();
-
-  const admin = useQuery({
-    queryKey: ["admin", "claim"],
-    queryFn: async () => {
-      const { data, error } = await supabase.rpc("claim_admin");
-      if (error) throw error;
-      return data === true;
-    },
+  const [selected, setSelected] = useState<SessionRow | null>(null);
+  const fetchAnalytics = useServerFn(getAdminAnalytics);
+  const report = useQuery({
+    queryKey: ["admin", "analytics", period], staleTime: 5_000, refetchInterval: 8_000,
+    queryFn: () => fetchAnalytics({ data: { period: period as AnalyticsPeriod } }),
   });
-
-  const presence = useQuery({
-    enabled: admin.data === true,
-    queryKey: ["admin", "presence"],
-    staleTime: 8000,
-    refetchInterval: 8000,
-    queryFn: async (): Promise<PresenceRow[]> => {
-      const sinceOnline = new Date(Date.now() - 70_000).toISOString();
-      const { data, error } = await supabase
-        .from("presence")
-        .select("session_id, stage, path, last_seen")
-        .gte("last_seen", sinceOnline)
-        .order("last_seen", { ascending: false });
-      if (error) throw error;
-      return (data ?? []) as PresenceRow[];
-    },
-  });
-
-  const orders = useQuery({
-    enabled: admin.data === true,
-    queryKey: ["admin", "orders"],
-    staleTime: 10_000,
-    refetchInterval: 10_000,
-    queryFn: async (): Promise<OrderRow[]> => {
-      const { data, error } = await supabase
-        .from("pix_orders")
-        .select("id, status, amount, created_at, paid_at, items, customer")
-        .order("created_at", { ascending: false })
-        .limit(500);
-      if (error) throw error;
-      return (data ?? []) as OrderRow[];
-    },
-  });
-
-  const sessions = useQuery({
-    enabled: admin.data === true,
-    queryKey: ["admin", "sessions", period],
-    staleTime: 15_000,
-    refetchInterval: 15_000,
-    queryFn: async (): Promise<SessionRow[]> => {
-      const { data, error } = await supabase
-        .from("analytics_sessions")
-        .select("*")
-        .gte("last_seen", since)
-        .order("created_at", { ascending: false })
-        .limit(5000);
-      if (error) throw error;
-      return (data ?? []) as unknown as SessionRow[];
-    },
-  });
-
-  const events = useQuery({
-    enabled: admin.data === true,
-    queryKey: ["admin", "events", period],
-    staleTime: 15_000,
-    refetchInterval: 15_000,
-    queryFn: async (): Promise<EventRow[]> => {
-      const { data, error } = await supabase
-        .from("analytics_events")
-        .select("name, session_id, created_at")
-        .gte("created_at", since)
-        .order("created_at", { ascending: false })
-        .limit(10000);
-      if (error) throw error;
-      return (data ?? []) as EventRow[];
-    },
-  });
+  const since = report.data?.since ?? analyticsStart(period as AnalyticsPeriod).toISOString();
+  const admin = { isLoading: report.isLoading, data: !report.error };
+  const sessions = { isLoading: report.isLoading, data: report.data?.sessions as unknown as SessionRow[] | undefined };
+  const presence = { data: report.data?.presence as PresenceRow[] | undefined };
+  const orders = { data: report.data?.orders as unknown as OrderRow[] | undefined };
+  const events = { data: report.data?.events as EventRow[] | undefined };
 
   if (admin.isLoading) {
     return <p className="text-[13px] text-muted-foreground">Carregando o painel...</p>;
@@ -207,7 +127,7 @@ function AdminOverview() {
   if (admin.data !== true) {
     return (
       <p className="rounded-xl border border-dashed border-border p-6 text-center text-[13px] text-muted-foreground">
-        Sua conta ainda não tem permissão de administrador. Peça para quem criou o painel liberar seu acesso.
+        Não foi possível atualizar os dados. Nenhum número foi estimado; tente novamente.
       </p>
     );
   }
@@ -216,43 +136,45 @@ function AdminOverview() {
   const list = orders.data ?? [];
   const visitas = sessions.data ?? [];
   const acoes = events.data ?? [];
+  const visitorKey = (id: string) => visitas.find(v => v.session_id === id)?.visitor_id ?? id;
+  const distinct = (rows: SessionRow[]) => new Set(rows.map(v => v.visitor_id ?? v.session_id)).size;
+  const reached = (names: string[]) => new Set(acoes.filter(e => names.includes(e.name)).map(e => visitorKey(e.session_id)));
 
   const inicio = new Date(since);
   const periodLabel = PERIODS.find((p) => p.id === period)?.label ?? "Hoje";
 
   // Tudo abaixo respeita o período escolhido (Hoje / 2 / 7 / 30 dias)
-  const pedidosPeriodo = list.filter((o) => new Date(o.created_at) >= inicio);
-  const pagosPeriodo = list.filter((o) => o.paid_at && new Date(o.paid_at) >= inicio);
+  const pedidosPeriodo = list.filter((o) => o.has_pix && ["ready", "legacy"].includes(o.payment_creation_state) && new Date(o.created_at) >= inicio);
+  const pagosPeriodo = list.filter((o) => o.status === "pago" && o.payment_verified_at && o.paid_at && new Date(o.paid_at) >= inicio);
+  const pagosCoorte = pedidosPeriodo.filter(o => o.status === "pago" && o.payment_verified_at);
   const faturamentoPeriodo = pagosPeriodo.reduce((acc, o) => acc + Number(o.amount || 0), 0);
   const conversaoPeriodo = pedidosPeriodo.length
-    ? Math.round((pagosPeriodo.length / pedidosPeriodo.length) * 100)
+    ? Math.round((pagosCoorte.length / pedidosPeriodo.length) * 100)
     : 0;
   const ticketMedio = pagosPeriodo.length ? faturamentoPeriodo / pagosPeriodo.length : 0;
 
 
   // ── Funil de etapas alcançadas por visitante ──────────────────────
-  const total = visitas.length;
-  const sessionsComCarrinho = new Set(
-    acoes.filter((a) => a.name === "AddToCart").map((a) => a.session_id),
-  );
-  const chegouCarrinho = visitas.filter(
-    (v) => v.stage_rank >= 2 || sessionsComCarrinho.has(v.session_id),
-  ).length;
-  const chegouCheckout = visitas.filter((v) => v.stage_rank >= 3).length;
-  const chegouPix = visitas.filter((v) => v.stage_rank >= 4).length;
+  const total = distinct(visitas);
+  const sessionsComCarrinho = new Set(acoes.filter(a => a.name === "AddToCart").map(a => a.session_id));
+  const chegouCarrinho = reached(["AddToCart"]).size;
+  const chegouCheckout = reached(["Etapa:checkout_aberto"]).size;
+  const chegouPix = reached(["AddPaymentInfo"]).size;
+  const generatedVisitors = new Set(pedidosPeriodo.filter(o => o.session_id && visitas.some(v => v.session_id === o.session_id)).map(o => visitorKey(o.session_id ?? "")));
+  const paidVisitors = new Set(pagosCoorte.filter(o => o.session_id && visitas.some(v => v.session_id === o.session_id)).map(o => visitorKey(o.session_id ?? "")));
   const funil = [
-    { label: "Abriram a oferta", value: total, base: total },
+    { label: "Visitantes da loja", value: total, base: total },
     { label: "Foram ao carrinho", value: chegouCarrinho, base: total },
     { label: "Chegaram no checkout", value: chegouCheckout, base: total },
-    { label: "Viram a tela do Pix", value: chegouPix, base: total },
-    { label: "Pix gerado", value: pedidosPeriodo.length, base: total },
-    { label: "Pix pago", value: pagosPeriodo.length, base: total },
+    { label: "Acessaram o pagamento", value: chegouPix, base: total },
+    { label: "Geraram Pix", value: generatedVisitors.size, base: total },
+    { label: "Pagaram", value: paidVisitors.size, base: total },
   ];
 
   // Onde cada visitante parou (última etapa vista)
   const abandono = STAGES.map((s) => ({
     label: s.label,
-    value: visitas.filter((v) => v.max_stage === s.id).length,
+    value: distinct(visitas.filter((v) => v.max_stage === s.id && !paidVisitors.has(v.visitor_id ?? v.session_id))),
   }));
 
   // Rolagem e tempo
@@ -359,7 +281,7 @@ function AdminOverview() {
   }
   const fontes = [...fonteMap.values()].sort((a, b) => b.visitas - a.visitas);
   const maxFonte = fontes[0]?.visitas ?? 1;
-  const totalBots = visitas.filter((v) => v.is_bot).length;
+  const totalBots = report.data?.excluded ?? 0;
 
   // Locais (cidade - UF / país), agregados
   const localMap = new Map<string, number>();
@@ -382,14 +304,20 @@ function AdminOverview() {
   const acaoMap = new Map<string, Set<string>>();
   for (const e of acoes) {
     const set = acaoMap.get(e.name) ?? new Set<string>();
-    set.add(e.session_id);
+    set.add(visitorKey(e.session_id));
     acaoMap.set(e.name, set);
   }
   const ACAO_LABEL: Record<string, string> = {
     VerificationView: "Abriram a verificação",
     VerificationContinue: "Avançaram na verificação",
     ViewContent: "Viram o produto",
-    ClickButton: "Clicaram em um botão",
+    ClickButton: "Clicaram para comprar",
+    FormStarted: "Começaram a preencher",
+    CheckoutContinue: "Clicaram em continuar",
+    PixRequested: "Solicitaram Pix",
+    PaymentRejected: "Pagamento recusado",
+    PaymentExpired: "Pagamento expirado",
+    PaymentCancelled: "Pagamento cancelado",
     AddToCart: "Adicionaram ao carrinho",
     InitiateCheckout: "Iniciaram o checkout",
     AddPaymentInfo: "Escolheram o pagamento",
@@ -412,8 +340,8 @@ function AdminOverview() {
     ["Etapa:cep_encontrado", "CEP preencheu o endereço"],
     ["Etapa:cep_nao_encontrado", "CEP não encontrado"],
     ["Campo:numero", "Escreveram o número da casa"],
-    ["Campo:email", "Escreveram o e-mail (opcional)"],
-    ["Campo:cpf", "Escreveram o CPF (opcional)"],
+    ["Campo:email", "Escreveram o e-mail"],
+    ["Campo:cpf", "Escreveram o CPF/CNPJ"],
     ["Etapa:endereco_salvo", "Salvaram o endereço"],
     ["Etapa:endereco_recusado", "Salvar recusado (faltou campo)"],
     ["Etapa:pedido_clicado", "Tocaram em Fazer pedido"],
@@ -449,7 +377,7 @@ function AdminOverview() {
     const atual =
       origensMap.get(chave) ?? { chave, fonte, campanha, anuncio, gerados: 0, pagos: 0, valorPago: 0 };
     atual.gerados += 1;
-    if (order.status === "pago") {
+    if (order.status === "pago" && order.payment_verified_at) {
       atual.pagos += 1;
       atual.valorPago += Number(order.amount || 0);
     }
@@ -486,7 +414,7 @@ function AdminOverview() {
         <MetricCard icon={ReceiptText} title="Pix gerados" value={String(pedidosPeriodo.length)} hint={periodLabel} />
         <MetricCard icon={CheckCircle2} title="Pix pagos" value={String(pagosPeriodo.length)} hint={`${conversaoPeriodo}% dos gerados`} success />
         <MetricCard icon={Banknote} title="Faturamento" value={currency(faturamentoPeriodo)} hint={`Recebido ${periodLabel.toLowerCase()}`} success />
-        <MetricCard icon={Activity} title="Conversão da loja" value={pct(pagosPeriodo.length, total)} hint="Pagos ÷ visitantes" />
+        <MetricCard icon={Activity} title="Conversão da loja" value={pct(paidVisitors.size, total)} hint="Visitantes que pagaram ÷ visitantes" />
       </section>
 
       <section className="grid gap-3 sm:grid-cols-3">
@@ -529,7 +457,7 @@ function AdminOverview() {
                     : "inline-flex items-center gap-1.5 rounded-full border border-border bg-muted/30 px-3 py-1 text-[11px] font-semibold"
                 }
               >
-                <Bot className="size-3" /> {totalBots > 0 ? `${totalBots} ${totalBots === 1 ? "robô" : "robôs"}` : "Nenhum robô"}
+                <Bot className="size-3" /> {totalBots > 0 ? `${totalBots} acessos de robôs/testes excluídos` : "Nenhum robô"}
               </span>
             </div>
 
@@ -648,6 +576,8 @@ function AdminOverview() {
           </div>
         </div>
 
+        <p className="mt-2 text-[12px] text-muted-foreground">{total} visitantes · {visitas.length} sessões · horários de Brasília</p>
+        {visitas.length > 0 && <div className="mt-3 flex flex-wrap gap-2">{visitas.slice(0,100).map(v => <Button key={v.session_id} variant="outline" size="sm" onClick={() => setSelected(v)}>Visitante #{(v.visitor_id ?? v.session_id).slice(0,8)} · {v.max_stage}</Button>)}</div>}
         {sessions.isLoading ? (
           <p className="mt-4 text-[13px] text-muted-foreground">Carregando os dados...</p>
         ) : total === 0 ? (
@@ -660,7 +590,7 @@ function AdminOverview() {
               <h3 className="font-display text-sm font-bold">Caminho até a compra</h3>
               <div className="mt-2 space-y-2">
                 {funil.map((step, i) => {
-                  const anterior = i > 0 ? funil[i - 1]!.value : step.value;
+                  const anterior = funil[i - 1]?.value ?? step.value;
                   const perdeu = Math.max(anterior - step.value, 0);
                   return (
                     <div key={step.label} className="rounded-lg border border-border bg-muted/20 p-3">
@@ -682,8 +612,8 @@ function AdminOverview() {
                       {i > 0 && (
                         <p className="mt-1 text-[11px] text-muted-foreground">
                           {perdeu > 0
-                            ? `${perdeu} desistiram nesta passagem`
-                            : "Ninguém desistiu nesta passagem"}
+                            ? `${perdeu} não chegaram a esta etapa`
+                            : "Etapas independentes por visitante"}
                         </p>
                       )}
                     </div>
@@ -693,7 +623,7 @@ function AdminOverview() {
             </div>
 
             <div className="min-w-0 grid gap-4 lg:grid-cols-2">
-              <Panel title="Onde eles pararam" hint="Última etapa que cada visitante viu">
+              <Panel title="Onde eles pararam" hint="Última etapa alcançada; exclui compradores pagos">
                 {abandono.map((a) => (
                   <Row key={a.label} label={a.label} value={`${a.value} (${pct(a.value, total)})`} />
                 ))}
@@ -848,7 +778,7 @@ function AdminOverview() {
                             : "bg-muted text-muted-foreground"
                         }`}
                       >
-                        {order.status === "pago" ? "Pago" : "Pix gerado"}
+                        {order.status === "pago" && order.payment_verified_at ? "Pago confirmado" : order.status === "pago" ? "Pago histórico sem verificação" : order.status === "gerado" ? "Pix gerado" : order.status}
                       </span>
                     </td>
                   </tr>
@@ -858,6 +788,17 @@ function AdminOverview() {
           </div>
         )}
       </section>
+      <Dialog open={Boolean(selected)} onOpenChange={open => { if (!open) setSelected(null); }}>
+        <DialogContent className="max-h-[80dvh] overflow-y-auto">
+          <DialogHeader><DialogTitle>Visitante #{(selected?.visitor_id ?? selected?.session_id ?? "").slice(0,8)}</DialogTitle></DialogHeader>
+          {selected && <>
+            <p className="text-sm text-muted-foreground">{fonteDaVisita(selected)} · {selected.device || "Aparelho não identificado"} · {selected.browser || "Navegador não identificado"}</p>
+            <p className="text-xs text-muted-foreground">Campanha: {selected.utm_campaign || "Sem campanha"} · País: {selected.country || "Não identificado"}</p>
+            <ol className="space-y-3">{acoes.filter(e => visitorKey(e.session_id) === (selected.visitor_id ?? selected.session_id)).sort((a,b) => a.created_at.localeCompare(b.created_at)).map((e,i) => <li key={`${e.created_at}-${i}`} className="border-l-2 border-border pl-3 text-sm"><strong>{hora(e.created_at)}</strong> — {JOURNEY_LABELS[e.name] ?? e.name}<span className="block text-xs text-muted-foreground">{e.path ?? "Confirmação do provedor"}{e.order_id ? ` · Pedido #${e.order_id.slice(0,8)}` : ""}</span></li>)}</ol>
+          </>}
+        </DialogContent>
+      </Dialog>
+
     </div>
   );
 }

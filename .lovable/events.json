@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "events": {
+    "project.pix_generated": {
+      "event_schema_version": 1,
+      "description": "O checkout recebeu um código Pix utilizável; eventos locais de teste não chegam ao coletor.",
+      "privacy": {
+        "contains_pii": false,
+        "purpose": "product_analytics"
+      },
+      "properties_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {}
+      }
+    },
+    "project.pix_payment_confirmed": {
+      "event_schema_version": 1,
+      "description": "O comprador recebeu confirmação do pagamento Pix no checkout; pagamentos com a aba fechada são contabilizados no registro autoritativo do painel.",
+      "privacy": {
+        "contains_pii": false,
+        "purpose": "product_analytics"
+      },
+      "properties_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {}
+      }
+    }
+  }
+}
