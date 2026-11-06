@@ -24,15 +24,15 @@ function DestinationMap({ createdAt, now, destination }: { createdAt: string; no
   const transform = useRef<ReactZoomPanPinchRef | null>(null);
   const frame = useRef<HTMLDivElement | null>(null);
   const [following, setFollowing] = useState(false);
+  const [minimumScale, setMinimumScale] = useState(256 / 700);
   const completed = [...roadPoints.slice(0, progress.roadIndex + 1), position];
-  useEffect(() => {
-    const width = frame.current?.clientWidth ?? 393;
-    const scale = Math.min(width / 1200, 256 / 700);
-    transform.current?.setTransform((width - 1200 * scale) / 2, (256 - 700 * scale) / 2, scale, 0);
-  }, [destination.city, destination.region]);
   const center = () => {
     const width = frame.current?.clientWidth ?? 393;
-    transform.current?.setTransform(width / 2 - position.x, 128 - position.y, 1, 800);
+    const height = frame.current?.clientHeight ?? 256;
+    const scale = Math.max(minimumScale, transform.current?.instance.transformState.scale ?? minimumScale);
+    const x = Math.max(width - 1200 * scale, Math.min(0, width / 2 - position.x * scale));
+    const y = Math.max(height - 700 * scale, Math.min(0, height / 2 - position.y * scale));
+    transform.current?.setTransform(x, y, scale, 300);
   };
   useEffect(() => {
     if (following) center();
@@ -40,12 +40,19 @@ function DestinationMap({ createdAt, now, destination }: { createdAt: string; no
   useEffect(() => {
     const element = frame.current;
     if (!element) return;
-    const observer = new ResizeObserver(() => { if (following) center(); });
+    const fit = () => {
+      const width = element.clientWidth, height = element.clientHeight;
+      const scale = Math.max(width / 1200, height / 700);
+      setMinimumScale(scale);
+      transform.current?.setTransform((width - 1200 * scale) / 2, (height - 700 * scale) / 2, scale, 0);
+    };
+    fit();
+    const observer = new ResizeObserver(fit);
     observer.observe(element);
     return () => observer.disconnect();
-  }, [position.x, position.y, following]);
+  }, [destination.city, destination.region]);
   return <div ref={frame} className="tracking-demo-map relative h-64 w-full overflow-hidden bg-muted" role="region" aria-label="Mapa demonstrativo interativo">
-    <TransformWrapper ref={transform} minScale={0.25} maxScale={3} limitToBounds={false} onPanningStart={() => setFollowing(false)} onZoomStart={() => setFollowing(false)}>
+    <TransformWrapper ref={transform} minScale={minimumScale} maxScale={minimumScale * 3} limitToBounds centerZoomedOut disablePadding panning={{ velocityDisabled: true }} wheel={{ step: 0.002 }} doubleClick={{ disabled: true }} onPanningStart={() => setFollowing(false)} onZoomStart={() => setFollowing(false)}>
       {({ zoomIn, zoomOut }) => <>
         <TransformComponent wrapperStyle={{ width: "100%", height: "100%" }} contentStyle={{ width: 1200, height: 700 }}>
           <svg width="1200" height="700" viewBox="0 0 1200 700" className="bg-muted" aria-label={`Percurso ilustrativo de ${stops[0]?.city} - ${stops[0]?.region} até ${destination.city} - ${destination.region}`}>
@@ -67,8 +74,8 @@ function DestinationMap({ createdAt, now, destination }: { createdAt: string; no
           </div>
         </TransformComponent>
         <div className="absolute bottom-4 right-4 flex flex-col gap-2">
-          <Button variant="ghost" size="icon" className="rounded-full bg-background shadow" aria-label="Aumentar mapa" onClick={() => zoomIn()}><Plus /></Button>
-          <Button variant="ghost" size="icon" className="rounded-full bg-background shadow" aria-label="Diminuir mapa" onClick={() => zoomOut()}><Minus /></Button>
+          <Button variant="ghost" size="icon" className="rounded-full bg-background shadow" aria-label="Aumentar mapa" onClick={() => zoomIn(0.1, 250)}><Plus /></Button>
+          <Button variant="ghost" size="icon" className="rounded-full bg-background shadow" aria-label="Diminuir mapa" onClick={() => zoomOut(0.1, 250)}><Minus /></Button>
           <Button variant="ghost" size="icon" className="rounded-full bg-background shadow" aria-label="Centralizar encomenda simulada" onClick={() => { setFollowing(true); center(); }}><LocateFixed /></Button>
         </div>
       </>}

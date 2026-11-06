@@ -189,6 +189,43 @@ test("prévia sem pedido permanece no Dia 1 em Guarulhos", async ({ page }) => {
   await expect(page.locator("ol .bg-pix")).toHaveCount(1);
 });
 
+test("zoom suave e arrasto mantêm o mapa dentro das bordas", async ({ page }) => {
+  await page.route("**/_serverFn/*", route => respond(route, null));
+  await page.route(/^https:\/\//, route => route.abort());
+  await page.goto("/rastreio");
+  const map = page.getByRole("region", { name: "Mapa demonstrativo interativo" });
+  const content = map.locator(".react-transform-component");
+  const scale = () => content.evaluate(el => new DOMMatrix(getComputedStyle(el).transform).a);
+  await expect(content).toBeVisible();
+  const initial = await scale();
+  await page.getByRole("button", { name: "Aumentar mapa", exact: true }).click();
+  await expect.poll(scale).toBeGreaterThan(initial);
+  await page.waitForTimeout(350);
+  expect((await scale()) / initial).toBeLessThan(1.15);
+  for (let i = 0; i < 4; i++) await page.getByRole("button", { name: "Aumentar mapa", exact: true }).click();
+  await page.waitForTimeout(350);
+  const box = await map.boundingBox();
+  if (!box) throw new Error("Mapa ausente");
+  for (const [dx, dy] of [[-1000, -1000], [1000, 1000]]) {
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width / 2 + dx, box.y + box.height / 2 + dy, { steps: 15 });
+    await page.mouse.up();
+    await page.waitForTimeout(350);
+    const bounds = await content.boundingBox();
+    if (!bounds) throw new Error("Conteúdo do mapa ausente");
+    expect(bounds.x).toBeLessThanOrEqual(box.x + 1);
+    expect(bounds.y).toBeLessThanOrEqual(box.y + 1);
+    expect(bounds.x + bounds.width).toBeGreaterThanOrEqual(box.x + box.width - 1);
+    expect(bounds.y + bounds.height).toBeGreaterThanOrEqual(box.y + box.height - 1);
+  }
+  for (let i = 0; i < 15; i++) {
+    await page.getByRole("button", { name: "Diminuir mapa", exact: true }).click();
+    await page.waitForTimeout(280);
+  }
+  expect(await scale()).toBeCloseTo(initial, 3);
+});
+
 for (const destination of [
   { city: "Taubaté", region: "SP", latitude: -23.0104, longitude: -45.5593 },
   { city: "São Paulo", region: "SP", latitude: -23.5329, longitude: -46.6395 },
