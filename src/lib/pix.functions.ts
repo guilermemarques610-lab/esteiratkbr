@@ -196,7 +196,14 @@ export const consultarPagamentoPix = createServerFn({ method: "POST" })
       .maybeSingle();
     if (!order) return { status: "desconhecido", paid: false };
     const accessAllowed = await trackingAccessMatches(data.trackingToken, order.tracking_access_hash);
-    if (order.status === "pago") return { status: "pago", paid: true, trackingReady: Boolean(order.payment_verified_at) && accessAllowed };
+    if (order.status === "pago") {
+      if (order.payment_verified_at && accessAllowed) {
+        const { sendPaidOrderEmail } = await import("./order-email.server");
+        const { finishNoncriticalTask } = await import("./background-task.server");
+        await finishNoncriticalTask(sendPaidOrderEmail(supabaseAdmin, order.id));
+      }
+      return { status: "pago", paid: true, trackingReady: Boolean(order.payment_verified_at) && accessAllowed };
+    }
     if (!order.charge_id) return { status: order.status, paid: false };
 
     if (order.provider === "kirvus") {

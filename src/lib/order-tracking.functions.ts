@@ -12,7 +12,11 @@ export const getCustomerTracking = createServerFn({ method: "POST" })
       .select("id,status,tracking_access_hash,payment_verified_at,created_at,customer,items,amount,tracking_code,tracking_url,tracking_carrier,tracking_estimated_at")
       .eq("id", data.orderId).maybeSingle();
     if (error) throw new Error("Não foi possível consultar o pedido.");
-    if (!order || !await trackingAccessMatches(data.token, order.tracking_access_hash)) throw new Error("Link de acompanhamento inválido ou indisponível.");
+    if (!order) throw new Error("Link de acompanhamento inválido ou indisponível.");
+    const { emailTrackingAccessMatches } = await import("./email-tracking-access.server");
+    const accessAllowed = await trackingAccessMatches(data.token, order.tracking_access_hash) ||
+      await emailTrackingAccessMatches(data.token, order.id, order.tracking_access_hash, process.env["LOVABLE_API_KEY"]);
+    if (!accessAllowed) throw new Error("Link de acompanhamento inválido ou indisponível.");
     if (!hasVerifiedPayment(order)) return { verified: false as const, order: null, events: [] };
     const { data: events, error: eventError } = await supabaseAdmin.from("order_tracking_events")
       .select("id,status,description,occurred_at,city,region,proof_url").eq("order_id", order.id).order("occurred_at", { ascending: false });

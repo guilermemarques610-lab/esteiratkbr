@@ -1,0 +1,68 @@
+import { it } from "node:test";
+import assert from "node:assert/strict";
+import { selectOrderEmailModel, orderEmailProps, type OrderEmailModel } from "./order-email-model";
+import { emailTrackingAccessMatches, emailTrackingToken } from "./email-tracking-access.server";
+import { sendPaidOrderEmail } from "./order-email.server";
+
+const model: OrderEmailModel = { id: "model", name: "Novo modelo", enabled: true, is_default: false, product_id: null, delay_hours: 0,
+  subject: "Pedido {{pedido}}", body: "{{nome}} comprou {{itens}} por {{valor}}, código {{rastreio}}", title: "Confirmado", highlight: "Olá {{nome}}",
+  button_text: "Acompanhar meu pedido", button_url: "https://example.invalid/wrong", accent_color: "#f26522", signature: "Atendimento", alt_link_text: "", sender_name: "Lar Achadinhos", reply_to: null };
+
+it("sends only an enabled immediate model matching this purchase", () => {
+  assert.equal(selectOrderEmailModel([{ ...model, enabled: false }], []), null);
+  assert.equal(selectOrderEmailModel([{ ...model, delay_hours: 24 }], []), null);
+  assert.equal(selectOrderEmailModel([{ ...model, product_id: "another" }], ["front"]), null);
+  assert.equal(selectOrderEmailModel([model], ["front"]), model);
+});
+it("keeps the customer's private /rastreio link instead of the saved generic link", () => {
+  const link = "https://example.invalid/rastreio#pedido=test&acesso=" + "a".repeat(64);
+  assert.equal(orderEmailProps(model, { link_rastreio: link }).trackingUrl, link);
+  assert.equal(orderEmailProps(model, {}, true).trackingUrl, "");
+});
+it("email access belongs to one order and revoking its hash revokes email access", async () => {
+  const hash = "a".repeat(64), secret = "synthetic-test-secret";
+  const token = await emailTrackingToken("order-one", hash, secret);
+  assert.equal(await emailTrackingAccessMatches(token, "order-one", hash, secret), true);
+  assert.equal(await emailTrackingAccessMatches(token, "order-two", hash, secret), false);
+  assert.equal(await emailTrackingAccessMatches(token, "order-one", null, secret), false);
+  assert.equal(await emailTrackingAccessMatches(token, "order-one", "b".repeat(64), secret), false);
+});
+function fakeAdmin(status: string, verified: string | null) {
+  const order = { id: "11111111-1111-4111-8111-111111111111", status, payment_verified_at: verified,
+    tracking_access_hash: "a".repeat(64), customer: { nome: "Teste", email: "test@example.invalid" }, email: "test@example.invalid", amount: 79.9,
+    items: [{ id: "front", title: "Esteira", quantity: 1 }], tracking_code: "LA123456789BR" };
+  const admin = { from: (table: string) => {
+    const chain = { select: () => chain, eq: () => chain, maybeSingle: async () => ({ data: order, error: null }), order: async () => ({ data: [model], error: null }) };
+    assert.ok(["pix_orders", "email_templates"].includes(table));
+    return chain;
+  } };
+  return admin as unknown as Parameters<typeof sendPaidOrderEmail>[0];
+}
+it("pending or manually marked unverified payments never send email", async () => {
+  let sends = 0;
+  const sender = async () => { sends++; return { sent: true as const }; };
+  await sendPaidOrderEmail(fakeAdmin("gerado", null), "order", sender);
+  await sendPaidOrderEmail(fakeAdmin("pago", null), "order", sender);
+  assert.equal(sends, 0);
+});
+it("verified payment sends to that buyer with the same idempotency key on retry", async () => {
+  const previous = process.env["LOVABLE_API_KEY"];
+  process.env["LOVABLE_API_KEY"] = "synthetic-test-secret";
+  try {
+    const calls: { to: string; key: string | undefined; props: Record<string, any> | undefined }[] = [];
+    const sender: Parameters<typeof sendPaidOrderEmail>[2] = async (_template, to, options) => {
+      calls.push({ to, key: options?.idempotencyKey, props: options?.templateData });
+      return { sent: true };
+    };
+    const admin = fakeAdmin("pago", "2026-11-06T13:17:00Z");
+    await sendPaidOrderEmail(admin, "order", sender);
+    await sendPaidOrderEmail(admin, "order", sender);
+    assert.equal(calls.length, 2);
+    assert.equal(calls[0]?.to, "test@example.invalid");
+    assert.equal(calls[0]?.key, "paid-order-confirmation-11111111-1111-4111-8111-111111111111");
+    assert.equal(calls[0]?.key, calls[1]?.key);
+    assert.match(String(calls[0]?.props?.["trackingUrl"]), /\/rastreio#pedido=11111111-1111-4111-8111-111111111111&acesso=[a-f0-9]{64}$/);
+  } finally {
+    if (previous === undefined) delete process.env["LOVABLE_API_KEY"]; else process.env["LOVABLE_API_KEY"] = previous;
+  }
+});
