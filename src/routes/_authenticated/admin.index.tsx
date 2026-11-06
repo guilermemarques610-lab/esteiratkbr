@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Activity, Banknote, Bot, CheckCircle2, Clock3, Eye, Globe, ReceiptText, ShoppingBag, Users } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { currency } from "@/data/products";
+import { GatewaySwitcher } from "@/components/admin/GatewaySwitcher";
 
 export const Route = createFileRoute("/_authenticated/admin/")({
   head: () => ({ meta: [
@@ -461,6 +462,7 @@ function AdminOverview() {
       <section className="flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between">
         <div>
           <p className="text-[11px] font-bold uppercase text-brand">Desempenho da loja</p>
+          <GatewaySwitcher />
           <h1 className="mt-1 font-display text-2xl font-bold sm:text-3xl">Sua operação em um só lugar</h1>
           <p className="mt-1 text-[13px] text-muted-foreground">Vendas, visitantes e pontos de abandono atualizados automaticamente.</p>
         </div>
