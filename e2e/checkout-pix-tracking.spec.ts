@@ -280,8 +280,8 @@ test("resumo do pedido mostra os produtos comprados e o total pago", async ({ pa
   await expect(page.getByText(/Código de rastreio:\s*LA987654321BR/)).toBeVisible();
   await expect(page.getByText("2x Esteira Elétrica Ergométrica Ginástica Corrida Dobrável")).toBeVisible();
   await expect(page.getByText("1x Patinete elétrico dobrável para adultos, pedal tripulado, compras ao ar livre, viagem")).toBeVisible();
-  await expect(page.getByText(/R\$\s*159,80/)).toBeVisible();
-  await expect(page.getByText(/R\$\s*89,80/)).toBeVisible();
+  await expect(page.getByText(/R\$\s*159,80/)).toHaveCount(0);
+  await expect(page.getByText(/R\$\s*89,80/)).toHaveCount(0);
   await expect(page.getByText(/Total pago:\s*R\$\s*249,60/)).toBeVisible();
   await expect(page.locator("section img[alt^='Esteira'], section img[alt^='Patinete']")).toHaveCount(2);
   await page.screenshot({ path: testInfo.outputPath("resumo-pedido.png") });
