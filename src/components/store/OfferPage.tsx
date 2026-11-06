@@ -21,7 +21,7 @@ export interface OfferPageProps {
   tip?: string;
   acceptLabel: string;
   declineLabel: string;
-  declineTo: "/" | "/upsell2" | "/downsell" | "/obrigado";
+  declineTo: "/loja" | "/upsell2" | "/downsell" | "/obrigado";
   /** Quando existe, o botão de recusar abre um pop-up de última chance antes de sair. */
   downsell?: OfferModalSpec;
 }
@@ -49,7 +49,7 @@ export function OfferPage(props: OfferPageProps) {
   if (!item) {
     return (
       <main className="grid min-h-screen place-items-center p-6 text-center">
-        <Link to="/" className="font-bold text-brand">Voltar à loja</Link>
+        <Link to="/loja" className="font-bold text-brand">Voltar à loja</Link>
       </main>
     );
   }

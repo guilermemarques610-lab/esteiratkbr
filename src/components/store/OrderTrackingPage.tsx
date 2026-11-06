@@ -85,7 +85,7 @@ export function OrderTrackingPage({ confirmation = false }: { confirmation?: boo
   const visible = simulated;
 
   const header = (overlay: boolean) => <header className={overlay ? "absolute inset-x-0 top-0 z-10 flex items-center justify-between p-4" : "sticky top-0 z-10 flex h-14 items-center justify-between border-b border-border bg-background px-3"}>
-    <Button asChild variant="ghost" size="icon" className={overlay ? "rounded-full bg-background shadow" : ""}><Link to="/" aria-label="Voltar à loja"><ChevronLeft className="size-6" /></Link></Button>
+    <Button asChild variant="ghost" size="icon" className={overlay ? "rounded-full bg-background shadow" : ""}><Link to="/loja" aria-label="Voltar à loja"><ChevronLeft className="size-6" /></Link></Button>
     {!overlay && <h1 className="text-base font-bold">{confirmation ? "Confirmação do pedido" : "Rastrear pacote"}</h1>}
     {overlay && <h1 className="sr-only">Rastrear pacote</h1>}
     <span className={`grid size-10 place-items-center ${overlay ? "rounded-full bg-background shadow" : ""}`}><CircleHelp className="size-6" /></span>

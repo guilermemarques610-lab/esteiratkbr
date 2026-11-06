@@ -21,5 +21,5 @@ export function previousProductDestination(search: Record<string, unknown>) {
   const id = trail.pop();
   return id
     ? { to: "/produto" as const, search: { ...catalogSearch(search), id, ...(trail.length ? { trail: trail.join(",") } : {}) } }
-    : { to: "/" as const, search: catalogSearch(search) };
+    : { to: "/loja" as const, search: catalogSearch(search) };
 }

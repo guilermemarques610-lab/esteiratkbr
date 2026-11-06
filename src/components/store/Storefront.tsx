@@ -253,7 +253,7 @@ export function Storefront() {
                 Termina em {countdown}
               </div>
               <Link
-                to="/"
+                to="/loja"
                 onClick={() => { setPopup(false); setTab(1); }}
                 style={{
                   marginTop: 18,

@@ -738,7 +738,7 @@ function CheckoutPage() {
 
 
           <Link
-            to="/"
+            to="/loja"
             className="mt-2.5 block rounded-full border border-border py-3.5 text-sm font-bold"
           >
             Voltar à loja
