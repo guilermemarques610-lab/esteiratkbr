@@ -1,5 +1,7 @@
 # Roadmap
 
+- [ ] Integrar entrada, interação, conclusão validada, abandono após 30 minutos de inatividade e chegada real à oferta à jornada existente; preservar visual, filtros e testar sem gravar acessos fictícios.
+
 - [x] Instalar VantraTrack nas páginas públicas do funil, sem carregar em admin, login ou acompanhamento privado de pedidos; acompanhamento abre documento novo para não carregar observadores do funil no acesso privado.
 
 - [x] Auditar e corrigir visitantes, jornada individual, fontes, períodos São Paulo e funil sem mudar o design; 34 bots e quatro acessos de prévia identificáveis excluídos, sem apagar histórico.
