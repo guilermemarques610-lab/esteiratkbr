@@ -464,6 +464,15 @@ textarea {
 .tracking-demo-map .map-street { stroke: var(--map-street); stroke-width: 5; }
 .tracking-demo-map .map-avenue { stroke: var(--map-avenue); stroke-width: 11; }
 .tracking-demo-map .react-transform-component { touch-action: none; }
+.tracking-demo-map .map-motion-stop { stop-color: var(--pix); }
+.tracking-demo-map .map-motion-route {
+  stroke-dasharray: 45 155;
+  animation: map-route-travel 2.8s ease-in-out infinite alternate;
+}
+@keyframes map-route-travel {
+  from { stroke-dashoffset: 40; }
+  to { stroke-dashoffset: -95; }
+}
 .tracking-animated-timeline {
   --timeline-motion-gradient: linear-gradient(to bottom, var(--border) 0%, var(--border) 20%, var(--pix) 42%, var(--pix) 50%, var(--border) 72%, var(--border) 100%);
 }
@@ -498,6 +507,7 @@ textarea {
   100% { transform: scale(1.35); opacity: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
+  .tracking-demo-map .map-motion-route { animation: none; stroke-dasharray: none; }
   .tracking-animated-timeline .timeline-next-stage,
   .tracking-animated-timeline .timeline-active-check,
   .tracking-animated-timeline .timeline-active-check::before { animation: none; }
