@@ -97,7 +97,7 @@ function DestinationMap({ createdAt, now, destination }: { createdAt: string; no
         </div>
       </>}
     </TransformWrapper>
-    <span className="pointer-events-none absolute left-1/2 top-14 max-w-[70%] -translate-x-1/2 rounded bg-background px-2 py-0.5 text-center text-xs font-medium text-pix-text shadow-sm" role="status">{progress.city}{progress.completed && " · Percurso concluído"}</span>
+    <span className="sr-only" role="status">{progress.city}{progress.completed && " · Percurso concluído"}</span>
     <span className="pointer-events-none absolute bottom-2 left-3 text-[10px] text-muted-foreground">Mapa demonstrativo · percurso ilustrativo</span>
   </div>;
 }
