@@ -24,7 +24,7 @@ function exampleData(): { order: TrackOrder; events: TrackEvent[] } {
   const h = (hours: number) => new Date(Date.parse(demoStart) + (70 - hours) * 3_600_000).toISOString();
   const ev = (id: string, status: string, description: string, hours: number, city: string | null): TrackEvent => ({ id, status, description, occurred_at: h(hours), city, region: null, proof_url: null });
   return {
-    order: { id: "exemplo-0000", createdAt: demoStart, paidAt: h(69), city: demoDestination.city, region: demoDestination.region, destination: demoDestination, code: "BR000000000000", carrier: "Transportadora · Envio padrão", estimatedAt: null, url: null },
+    order: { id: "exemplo-0000", createdAt: demoStart, paidAt: h(69), city: demoDestination.city, region: demoDestination.region, destination: demoDestination, code: "BR000000000000", carrier: "Transportadora · Envio padrão", estimatedAt: null, url: null, items: [], amount: 0 },
     events: [
       ev("e1", "saiu_entrega", "Saiu para entrega", 2, demoDestination.city),
       ev("e2", "transito", `Chegou à instalação de destino em ${demoDestination.city}.`, 9, demoDestination.city),
@@ -43,10 +43,19 @@ export function OrderTrackingPage({ confirmation = false }: { confirmation?: boo
   const [result, setResult] = useState<{ order: TrackOrder | null; events: TrackEvent[] } | null>(null);
   const [error, setError] = useState("");
   const [example, setExample] = useState(false);
+  const [demoItems, setDemoItems] = useState<TrackItem[]>([]);
   const [copied, setCopied] = useState(false);
   useEffect(() => {
     const access = new URLSearchParams(window.location.hash.slice(1));
-    if (!confirmation && !access.get("pedido")) { setExample(true); setResult(exampleData()); return; }
+    if (!confirmation && !access.get("pedido")) {
+      setExample(true); setResult(exampleData());
+      // O catálogo entra só na prévia, sem pesar na abertura do rastreio real.
+      void import("@/data/products").then(({ products }) => {
+        const offer = products.find(p => p.id === DEMO_PRODUCT_ID) ?? products[0];
+        if (offer) setDemoItems([{ id: offer.id, title: offer.title, quantity: 1, price: offer.price, image: offer.images[0] ?? null }]);
+      }).catch(() => { /* a prévia continua útil sem a foto */ });
+      return;
+    }
     let active = true;
     const load = async () => {
       try {
