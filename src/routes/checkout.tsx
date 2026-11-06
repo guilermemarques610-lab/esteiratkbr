@@ -21,6 +21,7 @@ import { paymentCustomerErrors } from "@/lib/payment-customer";
 import { useDialogFocus } from "@/lib/dialog-focus";
 import { readCheckoutAddress, saveCheckoutAddress } from "@/lib/checkout-address";
 import { saveLastOrder } from "@/lib/last-order";
+import { getPostPurchaseDestination } from "@/lib/post-purchase-flow";
 import { copyTextToClipboard } from "@/lib/clipboard";
 
 export const Route = createFileRoute("/checkout")({
@@ -349,7 +350,10 @@ function CheckoutPage() {
             compraEnviada.current = orderId;
             trackCompletePayment(pedidoTracked.current, pedidoValor.current, orderId);
           }
-          if (res.trackingReady && trackingToken.current) {
+          const postPurchaseDestination = getPostPurchaseDestination(items);
+          if (postPurchaseDestination) {
+            window.location.replace(postPurchaseDestination);
+          } else if (res.trackingReady && trackingToken.current) {
             window.location.replace(`/rastreio02#pedido=${encodeURIComponent(orderId)}&acesso=${trackingToken.current}`);
           }
         }
