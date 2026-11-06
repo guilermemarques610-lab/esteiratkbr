@@ -19,10 +19,10 @@ function exampleData(): { order: TrackOrder; events: TrackEvent[] } {
   const h = (hours: number) => new Date(Date.parse(demoStart) + (70 - hours) * 3_600_000).toISOString();
   const ev = (id: string, status: string, description: string, hours: number, city: string | null): TrackEvent => ({ id, status, description, occurred_at: h(hours), city, region: null, proof_url: null });
   return {
-    order: { id: "exemplo-0000", createdAt: demoStart, paidAt: h(69), city: "Taubaté", region: "SP", destination: demoDestination, code: "BR000000000000", carrier: "Transportadora · Envio padrão", estimatedAt: null, url: null },
+    order: { id: "exemplo-0000", createdAt: demoStart, paidAt: h(69), city: demoDestination.city, region: demoDestination.region, destination: demoDestination, code: "BR000000000000", carrier: "Transportadora · Envio padrão", estimatedAt: null, url: null },
     events: [
-      ev("e1", "saiu_entrega", "Saiu para entrega", 2, "Taubaté"),
-      ev("e2", "transito", "Chegou à instalação de destino em Taubaté.", 9, "Taubaté"),
+      ev("e1", "saiu_entrega", "Saiu para entrega", 2, demoDestination.city),
+      ev("e2", "transito", `Chegou à instalação de destino em ${demoDestination.city}.`, 9, demoDestination.city),
       ev("e3", "distribuicao", "Partiu das instalações do parceiro de transporte em Guarulhos.", 20, "Guarulhos"),
       ev("e4", "recebido_transportadora", "Chegou às instalações da transportadora em Barueri.", 40, "Barueri"),
       ev("e5", "enviado", "Pacote retirado e atualmente está em Vinhedo.", 60, "Vinhedo"),

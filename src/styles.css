@@ -457,6 +457,12 @@ textarea {
 }
 .tracking-reference .simulation-line { transition: transform 1s linear; }
 .tracking-demo-map .demo-map-marker { transition: left 1s linear, top 1s linear; }
+.tracking-demo-map {
+  --map-street: oklch(0.79 0.009 100);
+  --map-avenue: oklch(0.75 0.03 90);
+}
+.tracking-demo-map .map-street { stroke: var(--map-street); stroke-width: 5; }
+.tracking-demo-map .map-avenue { stroke: var(--map-avenue); stroke-width: 11; }
 .tracking-demo-map .react-transform-component { touch-action: none; }
 @media (prefers-reduced-motion: reduce) {
   .tracking-demo-map .demo-map-marker { transition: none; }
