@@ -1,6 +1,6 @@
 # Roadmap
 
-- [ ] Ampliar ruas e percurso sinuoso do mapa, manter origem sempre Guarulhos e prévia fixa no Dia 1; verificar zoom, sete dias e pedidos individuais.
+- [x] Ampliar ruas e percurso sinuoso seguindo a via ilustrativa, manter origem sempre Guarulhos e prévia fixa no Dia 1; 15 testes de regras e seis fluxos isolados aprovados, zoom/centralização e celular/computador conferidos sem rolagem horizontal, nomes das cidades inteiros e build OK.
 
 - [x] Corrigir mapa demonstrativo com destino individual cidade/UF e coordenadas locais licenciadas, origem Guarulhos e chegada em 168h; 14 testes de regras e cinco fluxos isolados aprovados, Taubaté/São Paulo/Belo Horizonte, reabertura e controles conferidos; celular/computador sem rolagem horizontal ou erros. Sem cobrança nem envio real.
 
