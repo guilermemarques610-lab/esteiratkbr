@@ -52,6 +52,6 @@ export function demoMapProgress(createdAt: string, now: number, destination: Dem
   return {
     ...position,
     stage, stopIndex: stage, routeProgress: elapsed, completed,
-    city: completed ? `${destination.city} - ${destination.region}` : stage === 0 ? `${origin.city} - ${origin.region}` : `Em percurso até ${destination.city} - ${destination.region}`,
+    city: completed ? `${destination.city} - ${destination.region}` : stage === 0 ? `${origin.city} - ${origin.region}` : "Em percurso",
   };
 }
