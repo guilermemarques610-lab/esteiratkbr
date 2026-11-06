@@ -141,6 +141,8 @@ test("Pix pendente e aprovado leva ao rastreio com os dados do pedido", async ({
   await expect(page.locator("strong").filter({ hasText: new RegExp(`^${trackingCode}$`) })).toBeVisible();
   await expect(page.getByText("LA123456789BR", { exact: true })).toHaveCount(0);
   await expect(page.getByText("Recife", { exact: true }).first()).toBeVisible();
+  await expect(page.locator("time").first()).toHaveAttribute("datetime", "2026-11-06T03:40:00.000Z");
+  await expect(page.locator("time").first()).toContainText("00:40");
   await expect(page.getByText("Demonstração visual — movimentações e horários de exemplo.", { exact: true })).toHaveCount(0);
   await expect(page.getByText("Chegou às instalações do parceiro de transporte em Jundiaí.", { exact: true })).toHaveCount(0);
   expect(trackingRequests).toBe(1);

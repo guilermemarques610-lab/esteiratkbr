@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { trackingSimulation, SIMULATION_DAY_MS } from "./tracking-simulation";
+import { trackingSimulation, SIMULATION_DAY_MS, simulationDate } from "./tracking-simulation";
 
 const paidAt = "2026-11-06T04:00:00Z";
 const start = Date.parse(paidAt);
@@ -20,6 +20,25 @@ describe("identified daily tracking simulation", () => {
     assert.ok(trackingSimulation(paidAt, null, start).every(e => e.city === null));
   });
   it("stops after the final demonstration stage", () => {
-    assert.equal(trackingSimulation(paidAt, "Recife", start + 30 * 86400000).filter(e => e.reached).length, 5);
+    assert.equal(trackingSimulation(paidAt, "Recife", start + 6 * 86400000 - 1).filter(e => e.reached).length, 6);
+    assert.equal(trackingSimulation(paidAt, "Recife", start + 6 * 86400000).filter(e => e.reached).length, 7);
+    assert.equal(trackingSimulation(paidAt, "Recife", start + 30 * 86400000).filter(e => e.reached).length, 7);
+  });
+  it("fills half a segment after twelve hours and reaches its next check at 24h", () => {
+    assert.equal(trackingSimulation(paidAt, null, start + 12 * 3600000)[0]?.segmentProgress, 0.5);
+    assert.equal(trackingSimulation(paidAt, null, start + 86400000)[0]?.segmentProgress, 1);
+    assert.equal(trackingSimulation(paidAt, null, start + 86400000)[1]?.reached, true);
+  });
+  it("uses original purchase timestamp in Brasília and preserves exact daily timestamps", () => {
+    const purchase = "2026-11-03T06:20:00Z";
+    const events = trackingSimulation(purchase, null, Date.parse(purchase) + 86400000);
+    assert.match(simulationDate(purchase), /03 de nov/);
+    assert.equal(new Date(events[0]?.occurred_at ?? "").toLocaleTimeString("pt-BR", { timeZone: "America/Sao_Paulo", hour: "2-digit", minute: "2-digit" }), "03:20");
+    assert.equal(events[1]?.occurred_at, "2026-11-04T06:20:00.000Z");
+  });
+  it("reopening at the same time does not reset progress", () => {
+    const now = start + 3.5 * 86400000;
+    assert.deepEqual(trackingSimulation(paidAt, "Recife", now), trackingSimulation(paidAt, "Recife", now));
+    assert.equal(trackingSimulation(paidAt, "Recife", now)[3]?.segmentProgress, 0.5);
   });
 });
