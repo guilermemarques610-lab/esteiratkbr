@@ -1,5 +1,9 @@
 # Roadmap
 
+- [ ] Apresentar plano de confirmação pós-pagamento e rastreamento independente com base no vídeo, preservando checkout e conversões.
+- [ ] Implementar confirmação, acesso seguro por pedido, linha do tempo e gestão no painel — aguarda aprovação do plano.
+- [ ] Integrar movimentações reais da transportadora — aguarda identificação do serviço e acesso à API.
+
 - [x] Corrigir frete omitido na validação Kirvus; exigir shippingFee na entrada do gateway, validar fretes 0/17,50/25,50 e aprovar 40 testes. Checkout e consulta do servidor respondem sem erros; build OK.
 - [x] Conferir ativação Kirvus nesta loja em 29/10: única plataforma cadastrada e ativa; KIRVUS_PUBLIC_KEY e KIRVUS_SECRET_KEY disponíveis e conexão autenticada aprovada (HTTP 200).
 - [ ] Emitir novo Pix de teste e conferir QR Code no checkout — depende de dados reais de um comprador autorizado para teste; não reutilizar identidade fictícia da tentativa anterior.
