@@ -5,21 +5,18 @@ type AdminClient = Awaited<
 >["supabaseAdmin"];
 
 export async function confirmOrderPaid(supabaseAdmin: AdminClient, orderId: string) {
-  const { data: before } = await supabaseAdmin
-    .from("pix_orders")
-    .select("status")
-    .eq("id", orderId)
-    .maybeSingle();
-  const wasPaid = before?.status === "pago";
-
-  // Do not call the legacy RPC: it enqueues into the old, unconfigured sender.
-  const { error: paidError } = await supabaseAdmin.from("pix_orders")
-    .update({ status: "pago", paid_at: new Date().toISOString() }).eq("id", orderId).eq("status", "gerado");
+  const verifiedAt = new Date().toISOString();
+  // The affected row is the atomic claim, never a preceding read.
+  const { data: claimed, error: paidError } = await supabaseAdmin.from("pix_orders")
+    .update({ status: "pago", paid_at: verifiedAt, payment_verified_at: verifiedAt })
+    .eq("id", orderId).neq("status", "pago").select("id").maybeSingle();
   if (paidError) throw paidError;
-  const { error: verifiedError } = await supabaseAdmin.from("pix_orders")
-    .update({ payment_verified_at: new Date().toISOString() })
-    .eq("id", orderId).eq("status", "pago").is("payment_verified_at", null);
-  if (verifiedError) throw verifiedError;
+  // A provider-verified retry may repair an older paid row without inventing its receipt date.
+  if (!claimed) {
+    const { error } = await supabaseAdmin.from("pix_orders").update({ payment_verified_at: verifiedAt })
+      .eq("id",orderId).eq("status","pago").is("payment_verified_at",null);
+    if (error) throw error;
+  }
   const digits = Array.from(crypto.getRandomValues(new Uint8Array(9)), n => n % 10).join("");
   await supabaseAdmin.from("pix_orders").update({ tracking_code: `LA${digits}BR` })
     .eq("id", orderId).eq("status", "pago").is("tracking_code", null);
@@ -38,7 +35,7 @@ export async function confirmOrderPaid(supabaseAdmin: AdminClient, orderId: stri
   // A failed call can retry on reconciliation without resetting payment state.
   await finishEmail(sendPaidOrderEmail(supabaseAdmin, orderId));
 
-  if (!wasPaid) {
+  if (claimed) {
     const [{ notifyPushcut }, { finishNoncriticalTask }] = await Promise.all([
       import("@/lib/pushcut.server"), import("@/lib/background-task.server"),
     ]);
@@ -62,7 +59,7 @@ export async function confirmOrderPaid(supabaseAdmin: AdminClient, orderId: stri
     .maybeSingle();
 
   let tiktok = { sent: false, detail: "Configurações do pixel não encontradas." };
-  if (settings) {
+  if (settings && claimed) {
     const { sendPurchaseEvent } = await import("@/lib/tiktok-events.server");
     tiktok = await sendPurchaseEvent(
       {

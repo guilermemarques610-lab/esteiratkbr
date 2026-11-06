@@ -196,6 +196,7 @@ export const consultarPagamentoPix = createServerFn({ method: "POST" })
       .maybeSingle();
     if (!order) return { status: "desconhecido", paid: false };
     const accessAllowed = await trackingAccessMatches(data.trackingToken, order.tracking_access_hash);
+    if (!accessAllowed) return { status: "desconhecido", paid: false };
     if (order.status === "pago") {
       if (order.payment_verified_at && accessAllowed) {
         const { sendPaidOrderEmail } = await import("./order-email.server");
@@ -223,6 +224,8 @@ export const consultarPagamentoPix = createServerFn({ method: "POST" })
 
     try {
       const charge = await gateway.find(String(order.charge_id));
+      const { observePayment } = await import("./payment-observation.server");
+      await observePayment(supabaseAdmin, order.id, order.provider ?? "unknown", "poll", charge.paid ? "paid_lookup" : charge.status);
       if (!charge.paid || !paymentAmountMatches(Number(order.amount), charge.amount)) return { status: charge.status, paid: false };
       const { confirmOrderPaid } = await import("@/lib/pix-confirm.server");
       await confirmOrderPaid(supabaseAdmin, String(order.id));

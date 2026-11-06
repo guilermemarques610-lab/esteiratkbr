@@ -144,8 +144,8 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
         <CanonicalHost />
         <NoZoom />
-        {!privateOrderPage && <Tracking />}
-        {!privateOrderPage && <ClarityTracker />}
+        {!privateOrderPage && !lightweight && <Tracking />}
+        {!privateOrderPage && !lightweight && <ClarityTracker />}
         {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
         {lightweight || privateOrderPage ? <Outlet /> : <Suspense fallback={<div role="status" aria-label="Carregando loja" className="min-h-screen bg-background" />}><CartProvider><Outlet /></CartProvider></Suspense>}
     </QueryClientProvider>
