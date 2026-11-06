@@ -103,14 +103,15 @@ export function OrderTrackingPage({ confirmation = false }: { confirmation?: boo
       </section>
       <div className="h-2 bg-muted" />
       <section className="px-4 pt-5 pb-8">
-        <ol>
+        <ol className="tracking-animated-timeline">
           {visible.map((e, i) => {
             const showDay = i === 0 || day(e.occurred_at) !== day(visible[i - 1]?.occurred_at ?? e.occurred_at);
+            const active = e.reached && visible[i + 1]?.reached === false;
             return <li key={e.id} className="grid grid-cols-[60px_22px_1fr] gap-2">
               <time dateTime={e.occurred_at} className="text-xs leading-5 text-muted-foreground">{showDay && <span className="block">{day(e.occurred_at)}</span>}{time(e.occurred_at)}</time>
               <div className="flex flex-col items-center">
-                {e.reached ? <span className="mt-0.5 grid size-4 place-items-center rounded-full bg-pix"><Check className="size-3 text-background" strokeWidth={3} /></span> : <span className="mt-1.5 size-2 rounded-full bg-border" />}
-                {i < visible.length - 1 && <span className="w-px flex-1 bg-border" />}
+                {e.reached ? <span className={`mt-0.5 grid size-4 place-items-center rounded-full bg-pix ${active ? "timeline-active-check" : ""}`}><Check className="size-3 text-background" strokeWidth={3} /></span> : <span className="mt-1.5 size-2 rounded-full bg-border" />}
+                {i < visible.length - 1 && <span className={`w-px flex-1 bg-border ${active ? "timeline-next-stage" : ""}`} aria-hidden="true" />}
               </div>
               <div className="min-w-0 pb-6">
                 <p className={`text-[15px] leading-6 ${e.reached ? "font-semibold text-foreground" : "text-muted-foreground"}`}>Dia {e.simulationDay}: {e.description}.</p>
