@@ -1,2 +1,4 @@
 - Keep presell metrics in a pure cohort reducer over persisted events and session activity; verification success is emitted only by the correct-sequence handler, and abandonment requires inactivity expiry so active attempts are never counted as failures.
 - Preserve verification-to-offer identity through a short-lived same-origin storage handoff, never URL identifiers; this keeps native new-tab navigation and campaign parameters intact.
+- Vantra uses exact provider charge IDs and a service-only transactional outbox, independent of adapters; validate parent-order capabilities before linking offers and disable legacy TikTok purchases to avoid duplicate conversions.
+- Wake managed Vantra retry processing on enqueue and pause its schedule after drain; claim deliveries atomically and preserve pending-before-paid ordering so checkout never depends on successful external delivery.

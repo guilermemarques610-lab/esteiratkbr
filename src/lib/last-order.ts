@@ -7,6 +7,7 @@ export interface LastOrder {
   email: string;
   /** Acesso privado guardado apenas nesta aba, nunca em eventos de analytics. */
   trackingToken?: string;
+  transactionId?: string;
   items?: { id: string; title: string; quantity: number; price: number }[];
 }
 
@@ -22,7 +23,7 @@ export function parseLastOrder(raw: string | null): LastOrder | null {
   try {
     const value = JSON.parse(raw);
     if (!value || typeof value !== "object") return null;
-    const { id, total, email, trackingToken, items } = value as Record<string, unknown>;
+    const { id, total, email, trackingToken, items, transactionId } = value as Record<string, unknown>;
     if (typeof id !== "string" || !id.trim()) return null;
     if (typeof total !== "number" || !Number.isFinite(total)) return null;
     if (typeof email !== "string") return null;
@@ -31,6 +32,7 @@ export function parseLastOrder(raw: string | null): LastOrder | null {
       Number.isInteger(item.quantity) && item.quantity > 0 && typeof item.price === "number" && Number.isFinite(item.price) && item.price >= 0,
     ).map(({ id, title, quantity, price }) => ({ id, title, quantity, price })) : undefined;
     return { id, total, email,
+      ...(typeof transactionId === "string" ? { transactionId } : {}),
       ...(typeof trackingToken === "string" && /^[a-f0-9]{64}$/.test(trackingToken) ? { trackingToken } : {}),
       ...(validItems ? { items: validItems } : {}),
     };

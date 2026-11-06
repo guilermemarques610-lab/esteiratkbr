@@ -19,7 +19,7 @@ export const Route = createFileRoute("/api/public/webhooks/kirvus")({
       const { data: order } = await supabaseAdmin.from("pix_orders")
         .select("id,status,amount,created_at,provider_webhook_token,provider_checked_at")
         .eq("provider", "kirvus").eq("charge_id", parsed.data.transaction.id).maybeSingle();
-      if (!order || order.status === "pago") return new Response("ok");
+      if (!order) return new Response("ok");
       const { getKirvusCredentials, findKirvusCharge, sameToken } = await import("@/lib/kirvus.server");
       if (order.provider_webhook_token) {
         if (!sameToken(order.provider_webhook_token, parsed.data.token)) return new Response("token inválido", { status: 401 });

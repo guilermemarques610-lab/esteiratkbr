@@ -266,6 +266,7 @@ function eventId(event: string) {
 }
 
 function send(event: TikTokEvent, params: Record<string, unknown>, customId?: string) {
+  if (PURCHASE_EVENTS.has(event)) return;
   try {
     const options: Record<string, unknown> = { event_id: customId || eventId(event) };
     if (testEventCode) options["test_event_code"] = testEventCode;
@@ -282,6 +283,7 @@ export async function trackTikTok(
   customId?: string,
 ) {
   if (typeof window === "undefined") return;
+  if (PURCHASE_EVENTS.has(event)) return;
   // Registra a ação no analytics da loja mesmo quando o pixel está desligado.
   const analyticsWrite = import("@/lib/analytics")
     .then(async (m) => {

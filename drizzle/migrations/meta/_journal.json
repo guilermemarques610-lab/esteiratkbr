@@ -50,6 +50,34 @@
       "when": 1793974591369,
       "tag": "0006_lock_legacy_order_creation",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1793975462114,
+      "tag": "0007_vantra_payment_outbox",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1793975704707,
+      "tag": "0008_vantra_retry_lifecycle",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1793975891957,
+      "tag": "0009_vantra_service_only_grants",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1793975920465,
+      "tag": "0010_vantra_consolidated_items",
+      "breakpoints": true
     }
   ]
 }

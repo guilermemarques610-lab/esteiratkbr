@@ -387,13 +387,16 @@ export type Database = {
       pix_orders: {
         Row: {
           amount: number
+          campaign_params: Json
           charge_id: string | null
           created_at: string
           customer: Json
           email: string | null
           id: string
           items: Json
+          offer_index: number | null
           paid_at: string | null
+          parent_transaction_id: string | null
           payment_attempt_key: string | null
           payment_creation_state: string
           payment_verified_at: string | null
@@ -402,6 +405,7 @@ export type Database = {
           provider: string | null
           provider_checked_at: string | null
           provider_webhook_token: string | null
+          purchase_role: string | null
           session_id: string | null
           status: string
           tracking_access_hash: string | null
@@ -409,16 +413,21 @@ export type Database = {
           tracking_code: string | null
           tracking_estimated_at: string | null
           tracking_url: string | null
+          vantra_enabled: boolean
+          vantra_items: Json | null
         }
         Insert: {
           amount?: number
+          campaign_params?: Json
           charge_id?: string | null
           created_at?: string
           customer?: Json
           email?: string | null
           id?: string
           items?: Json
+          offer_index?: number | null
           paid_at?: string | null
+          parent_transaction_id?: string | null
           payment_attempt_key?: string | null
           payment_creation_state?: string
           payment_verified_at?: string | null
@@ -427,6 +436,7 @@ export type Database = {
           provider?: string | null
           provider_checked_at?: string | null
           provider_webhook_token?: string | null
+          purchase_role?: string | null
           session_id?: string | null
           status?: string
           tracking_access_hash?: string | null
@@ -434,16 +444,21 @@ export type Database = {
           tracking_code?: string | null
           tracking_estimated_at?: string | null
           tracking_url?: string | null
+          vantra_enabled?: boolean
+          vantra_items?: Json | null
         }
         Update: {
           amount?: number
+          campaign_params?: Json
           charge_id?: string | null
           created_at?: string
           customer?: Json
           email?: string | null
           id?: string
           items?: Json
+          offer_index?: number | null
           paid_at?: string | null
+          parent_transaction_id?: string | null
           payment_attempt_key?: string | null
           payment_creation_state?: string
           payment_verified_at?: string | null
@@ -452,6 +467,7 @@ export type Database = {
           provider?: string | null
           provider_checked_at?: string | null
           provider_webhook_token?: string | null
+          purchase_role?: string | null
           session_id?: string | null
           status?: string
           tracking_access_hash?: string | null
@@ -459,6 +475,8 @@ export type Database = {
           tracking_code?: string | null
           tracking_estimated_at?: string | null
           tracking_url?: string | null
+          vantra_enabled?: boolean
+          vantra_items?: Json | null
         }
         Relationships: []
       }
@@ -582,12 +600,80 @@ export type Database = {
         }
         Relationships: []
       }
+      vantra_deliveries: {
+        Row: {
+          attempts: number
+          created_at: string
+          delivered_at: string | null
+          id: string
+          locked_until: string | null
+          next_attempt_at: string
+          order_id: string
+          payload: Json
+          status: string
+          transaction_id: string
+        }
+        Insert: {
+          attempts?: number
+          created_at?: string
+          delivered_at?: string | null
+          id?: string
+          locked_until?: string | null
+          next_attempt_at?: string
+          order_id: string
+          payload: Json
+          status: string
+          transaction_id: string
+        }
+        Update: {
+          attempts?: number
+          created_at?: string
+          delivered_at?: string | null
+          id?: string
+          locked_until?: string | null
+          next_attempt_at?: string
+          order_id?: string
+          payload?: Json
+          status?: string
+          transaction_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "vantra_deliveries_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "pix_orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
       claim_admin: { Args: never; Returns: boolean }
+      claim_vantra_deliveries: {
+        Args: { _order_id?: string }
+        Returns: {
+          attempts: number
+          created_at: string
+          delivered_at: string | null
+          id: string
+          locked_until: string | null
+          next_attempt_at: string
+          order_id: string
+          payload: Json
+          status: string
+          transaction_id: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "vantra_deliveries"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
       create_pix_order: {
         Args: {
           _amount: number

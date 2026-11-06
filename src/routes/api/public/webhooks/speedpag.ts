@@ -31,7 +31,6 @@ export const Route = createFileRoute("/api/public/webhooks/speedpag")({
           .eq("charge_id", String(chargeId))
           .maybeSingle();
         if (!order) return new Response("ok");
-        if (order.status === "pago") return new Response("ok");
 
         const stale = new Date(Date.now() - 15_000).toISOString();
         const { data: slot } = await supabaseAdmin.from("pix_orders").update({ provider_checked_at: new Date().toISOString() })

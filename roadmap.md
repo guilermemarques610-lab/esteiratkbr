@@ -1,5 +1,8 @@
 # Roadmap
 
+- [x] Conectar Vantra independente do gateway: campanhas preservadas entre ofertas, checkout único, ID exato no navegador, papéis por catálogo e vínculo protegido ao principal; fila transacional com retries crescentes e processamento de cinco minutos ativo só com pendências. Compras TikTok legadas bloqueadas; 24 testes de regras e 16 fluxos isolados aprovados, permissões e endpoint privado conferidos, build OK. Recebimento real na Vantra não verificado; publicar antes do teste legítimo.
+- [ ] Pagar Pix legítimo com campanha de teste após publicação para validar Vantra — depende de autorização e pagamento do usuário; nunca emitir cobrança nem inventar dados para o teste.
+
 - [x] Integrar entrada, interação, conclusão validada, abandono após 30 minutos de inatividade e chegada real à oferta à jornada existente; 12 testes de regras e dois fluxos isolados aprovados, painel autenticado e quatro filtros conferidos em computador/celular sem erros. Dados fictícios não foram gravados; publicar para iniciar os novos eventos no site.
 
 - [x] Instalar VantraTrack nas páginas públicas do funil, sem carregar em admin, login ou acompanhamento privado de pedidos; acompanhamento abre documento novo para não carregar observadores do funil no acesso privado.

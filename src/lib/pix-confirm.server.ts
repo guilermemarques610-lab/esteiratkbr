@@ -32,6 +32,8 @@ export async function confirmOrderPaid(supabaseAdmin: AdminClient, orderId: stri
   // Stable event key lets the managed service dedupe polling/webhook races.
   // A failed call can retry on reconciliation without resetting payment state.
   await finishEmail(sendPaidOrderEmail(supabaseAdmin, orderId));
+  const { deliverVantra } = await import("./vantra-delivery.server");
+  await finishEmail(deliverVantra(supabaseAdmin, process.env['VANTRA_WEBHOOK_URL'], orderId));
 
   if (claimed) {
     const [{ notifyPushcut }, { finishNoncriticalTask }] = await Promise.all([
@@ -57,7 +59,7 @@ export async function confirmOrderPaid(supabaseAdmin: AdminClient, orderId: stri
     .maybeSingle();
 
   let tiktok = { sent: false, detail: "Configurações do pixel não encontradas." };
-  if (settings && claimed) {
+  if (settings && claimed && !process.env['VANTRA_WEBHOOK_URL']) {
     const { sendPurchaseEvent } = await import("@/lib/tiktok-events.server");
     tiktok = await sendPurchaseEvent(
       {
