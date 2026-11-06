@@ -13,8 +13,13 @@ const productPhoto = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/sv
 function functionName(route: Route): string {
   const id = new URL(route.request().url()).pathname.split("/").pop() ?? "";
   try {
-    const metadata = JSON.parse(Buffer.from(id, "base64url").toString("utf8")) as { export?: string };
-    return metadata.export ?? id;
+    // O identificador é base64url de "arquivo.ts#nomeDaFuncao" (formato atual)
+    // ou de um JSON com "export" (formato antigo). Ambos são aceitos.
+    const decoded = Buffer.from(id, "base64url").toString("utf8");
+    const separator = decoded.lastIndexOf("#");
+    if (separator >= 0) return decoded.slice(separator + 1);
+    const metadata = JSON.parse(decoded) as { export?: string };
+    return metadata.export ?? decoded;
   } catch {
     return id;
   }
