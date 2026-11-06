@@ -331,7 +331,7 @@ function CheckoutPage() {
     let ativo = true;
     const checar = async () => {
       try {
-        const res = await conferirPix({ data: { orderId, trackingToken: trackingToken.current ?? undefined } });
+        const res = await conferirPix({ data: { orderId, ...(trackingToken.current ? { trackingToken: trackingToken.current } : {}) } });
         if (ativo && res.paid) {
           setPago(true);
           // Compra também pelo navegador (mesmo event_id do servidor: sem duplicar).

@@ -557,7 +557,6 @@ function EmailPreview({ d, narrow }: { d: Template; narrow: boolean }) {
 function OrderCard({
   order,
   onPay,
-  onTrack,
   busy,
 }: {
   order: OrderRow;
@@ -565,8 +564,6 @@ function OrderCard({
   onTrack: (code: string, url: string) => void;
   busy: boolean;
 }) {
-  const [code, setCode] = useState(order.tracking_code ?? "");
-  const [url, setUrl] = useState(order.tracking_url ?? "");
   const nome = (order.customer?.["nome"] as string | undefined) ?? "Visitante";
   const email = order.email ?? (order.customer?.["email"] as string | undefined) ?? "sem e-mail";
 
