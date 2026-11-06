@@ -1,5 +1,6 @@
 # Roadmap
 
+- [x] Implementar teste isolado do fluxo Pix pendente/aprovado → `/rastreio02`: dois produtos, quantidades 2/1, valores R$159,80/R$89,80, total R$249,60 e código LA987654321BR aprovados no navegador; todas as chamadas de servidor e eventos externos interceptados, sem cobrança ou pedido real. Comando: `bun run test:e2e:tracking`.
 - [x] Apresentar e aprovar plano de confirmação pós-pagamento e rastreamento independente com base no vídeo.
 - [x] Implementar confirmação, acesso privado revogável, linha do tempo real e gestão na seção existente do painel; 30 testes aprovados, painel autenticado e celular sem overflow/erros, build OK.
 - [ ] Validar compra paga até confirmação e rastreamento — depende de uma compra legítima autorizada; não simular aprovação nem reutilizar dados de compradores.
