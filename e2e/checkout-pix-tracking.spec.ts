@@ -1,0 +1,144 @@
+import { expect, test, type Route } from "@playwright/test";
+import { fromJSON } from "seroval";
+
+const orderId = "11111111-1111-4111-8111-111111111111";
+const trackingCode = "LA987654321BR";
+const expectedItems = [
+  { id: "ref-20455", title: "Esteira Elétrica Ergométrica Ginástica Corrida Dobrável", quantity: 2, price: 79.9 },
+  { id: "ref-20449", title: "Patinete elétrico dobrável para adultos, pedal tripulado, compras ao ar livre, viagem", quantity: 1, price: 89.8 },
+];
+const expectedTotal = 249.6;
+
+function functionName(route: Route): string {
+  const id = new URL(route.request().url()).pathname.split("/").pop() ?? "";
+  try {
+    const metadata = JSON.parse(Buffer.from(id, "base64url").toString("utf8")) as { export?: string };
+    return metadata.export ?? id;
+  } catch {
+    return id;
+  }
+}
+
+function functionInput(route: Route): any {
+  const payload = route.request().postDataJSON() as unknown;
+  return (fromJSON(payload as never) as { data: unknown }).data;
+}
+
+async function respond(route: Route, result: unknown) {
+  await route.fulfill({
+    status: 200,
+    contentType: "application/json",
+    body: JSON.stringify({ result, context: {} }),
+  });
+}
+
+test("Pix pendente e aprovado leva ao rastreio com os dados do pedido", async ({ page }, testInfo) => {
+  let createdTrackingToken = "";
+  let paymentChecks = 0;
+  let trackingRequests = 0;
+  const pageErrors: string[] = [];
+  page.on("pageerror", error => pageErrors.push(error.message));
+
+  // Toda chamada de servidor é interceptada: nenhuma cobrança, pedido,
+  // confirmação, métrica ou integração externa pode ser executada pelo teste.
+  await page.route("**/_serverFn/*", async route => {
+    const name = functionName(route);
+
+    if (name.startsWith("criarCobrancaPix")) {
+      const input = functionInput(route);
+      expect(input.items).toEqual(expectedItems);
+      expect(input.amount).toBe(expectedTotal);
+      expect(input.shippingFee).toBe(0);
+      expect(input.trackingToken).toMatch(/^[a-f0-9]{64}$/);
+      createdTrackingToken = input.trackingToken;
+      return respond(route, {
+        orderId,
+        qrcode: "PIX-FICTICIO-E2E-NAO-PAGAR",
+        expiresAt: "2026-11-06T04:00:00.000Z",
+        real: false,
+        aviso: null,
+      });
+    }
+
+    if (name.startsWith("consultarPagamentoPix")) {
+      const input = functionInput(route);
+      expect(input.orderId).toBe(orderId);
+      expect(input.trackingToken).toBe(createdTrackingToken);
+      paymentChecks += 1;
+      if (paymentChecks === 1) return respond(route, { status: "gerado", paid: false, trackingReady: false });
+      return respond(route, { status: "pago", paid: true, trackingReady: true });
+    }
+
+    if (name.startsWith("getCustomerTracking")) {
+      const input = functionInput(route);
+      expect(input).toEqual({ orderId, token: createdTrackingToken });
+      trackingRequests += 1;
+      return respond(route, {
+        verified: true,
+        order: {
+          id: orderId,
+          createdAt: "2026-11-06T03:40:00.000Z",
+          paidAt: "2026-11-06T03:45:00.000Z",
+          items: expectedItems.map(({ title, quantity, price }) => ({ title, quantity, price })),
+          amount: expectedTotal,
+          code: trackingCode,
+          carrier: null,
+          estimatedAt: null,
+          url: null,
+        },
+        events: [],
+      });
+    }
+
+    // Analytics e demais chamadas não essenciais também ficam isoladas.
+    return respond(route, null);
+  });
+
+  // Não envia eventos para TikTok, Clarity, CEP ou qualquer serviço externo.
+  await page.route(/^https:\/\/\//, route => route.abort());
+
+  await page.goto("/rastreio02");
+  await page.evaluate(items => {
+    window.localStorage.setItem("store-cart-catalog-v2", JSON.stringify(items.map(({ id, quantity }) => ({ id, quantity }))));
+    window.sessionStorage.removeItem("store-direct-catalog-v2");
+    window.sessionStorage.setItem("lar-checkout-address-v1", JSON.stringify({
+      nome: "Teste Automatizado",
+      telefone: "(11) 99999-9999",
+      email: "teste-e2e@example.invalid",
+      cep: "01001-000",
+      estado: "SP",
+      cidade: "São Paulo",
+      bairro: "Sé",
+      endereco: "Praça da Sé",
+      numero: "100",
+      complemento: "",
+      cpf: "123.456.789-09",
+    }));
+  }, expectedItems);
+
+  await page.goto("/checkout");
+  await page.getByRole("button", { name: "Fazer pedido", exact: true }).click();
+
+  // A primeira resposta é pendente: o cliente deve permanecer no checkout.
+  await expect(page.getByRole("heading", { name: "Pedido gerado!", exact: true })).toBeVisible();
+  expect(paymentChecks).toBe(1);
+  expect(page.url()).toContain("/checkout");
+
+  // A segunda resposta simula a aprovação e o polling deve abrir o rastreio.
+  await expect(page).toHaveURL(url => url.pathname === "/rastreio02" && url.hash.includes(`pedido=${orderId}`), { timeout: 15_000 });
+  expect(paymentChecks).toBe(2);
+  expect(new URL(page.url()).hash).toContain(`acesso=${createdTrackingToken}`);
+
+  await expect(page.getByText("Seu pedido", { exact: true })).toBeVisible();
+  await expect(page.getByText(`2x ${expectedItems[0].title}`, { exact: true })).toBeVisible();
+  await expect(page.getByText(`1x ${expectedItems[1].title}`, { exact: true })).toBeVisible();
+  await expect(page.getByText("R$ 159,80", { exact: true })).toBeVisible();
+  await expect(page.getByText("R$ 89,80", { exact: true })).toBeVisible();
+  await expect(page.getByText("Total pago: R$ 249,60", { exact: true })).toBeVisible();
+  await expect(page.getByText(trackingCode, { exact: true })).toBeVisible();
+  await expect(page.getByText("LA123456789BR", { exact: true })).toHaveCount(0);
+  expect(trackingRequests).toBe(1);
+  expect(pageErrors).toEqual([]);
+
+  await page.screenshot({ path: testInfo.outputPath("rastreio02-pedido-aprovado.png") });
+});
