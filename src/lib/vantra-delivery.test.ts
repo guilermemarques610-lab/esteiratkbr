@@ -1,6 +1,18 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { deliverVantra } from "./vantra-delivery.server";
+import { vantraDeliveryTimeoutMs } from "./vantra-model";
+test("slow provider endpoint still confirms delivery instead of blocking the queue",async()=>{
+  const original=globalThis.fetch; const saved:Record<string,unknown>[]=[];
+  const row={id:"slow-delivery",attempts:0,payload:{transaction_id:"EXACT_gateway-slow",status:"paid",amount:79.9,currency:"BRL"}};
+  const client={rpc:async()=>({data:[row],error:null}),from:()=>({update:(value:Record<string,unknown>)=>{saved.push(value);return{eq:()=>({eq:async()=>({error:null})})};}})};
+  try {
+    globalThis.fetch=async()=>{await new Promise(resolve=>setTimeout(resolve,3000));return new Response('{"ok":true}',{status:200});};
+    await deliverVantra(client as unknown as Parameters<typeof deliverVantra>[0],"https://vantratrack.com/test");
+    assert.equal(typeof saved[0]?.["delivered_at"],"string");assert.equal(saved[0]?.["next_attempt_at"],undefined);
+    assert.ok(vantraDeliveryTimeoutMs>3000);
+  } finally {globalThis.fetch=original;}
+});
 test("failed webhook is saved for retry and success is acknowledged without changing transaction ID",async()=>{
   const original=globalThis.fetch; const saved:Record<string,unknown>[]=[]; let sent:Record<string,unknown>={};
   const row={id:"delivery",attempts:2,payload:{transaction_id:"EXACT_gateway-123",status:"pending",amount:47.9,currency:"BRL"}};

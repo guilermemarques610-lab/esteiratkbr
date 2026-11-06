@@ -1,4 +1,4 @@
-import { vantraRetryMs } from "./vantra-model";
+import { vantraDeliveryTimeoutMs, vantraRetryMs } from "./vantra-model";
 type Client = Awaited<typeof import("@/integrations/supabase/client.server")>["supabaseAdmin"];
 /** URL stays inside server handler call sites. No payloads or token-bearing URLs logged. */
 export async function deliverVantra(client: Client, url: string | undefined, orderId?: string) {
@@ -10,7 +10,7 @@ export async function deliverVantra(client: Client, url: string | undefined, ord
   for (const row of rows ?? []) {
     let delivered = false;
     try {
-      const response = await fetch(url, { method: "POST", redirect: "error", headers: { "Content-Type": "application/json" }, body: JSON.stringify(row.payload), signal: AbortSignal.timeout(15_000) });
+      const response = await fetch(url, { method: "POST", redirect: "error", headers: { "Content-Type": "application/json" }, body: JSON.stringify(row.payload), signal: AbortSignal.timeout(vantraDeliveryTimeoutMs) });
       delivered = response.ok;
       await response.body?.cancel();
     } catch { /* durable retry; never log response or URL */ }
