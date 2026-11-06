@@ -9,7 +9,7 @@ export const getCustomerTracking = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: order, error } = await supabaseAdmin.from("pix_orders")
-      .select("id,status,tracking_access_hash,payment_verified_at,created_at,items,amount,tracking_code,tracking_url,tracking_carrier,tracking_estimated_at")
+      .select("id,status,tracking_access_hash,payment_verified_at,created_at,customer,items,amount,tracking_code,tracking_url,tracking_carrier,tracking_estimated_at")
       .eq("id", data.orderId).maybeSingle();
     if (error) throw new Error("Não foi possível consultar o pedido.");
     if (!order || !await trackingAccessMatches(data.token, order.tracking_access_hash)) throw new Error("Link de acompanhamento inválido ou indisponível.");
@@ -18,8 +18,10 @@ export const getCustomerTracking = createServerFn({ method: "POST" })
       .select("id,status,description,occurred_at,city,region,proof_url").eq("order_id", order.id).order("occurred_at", { ascending: false });
     if (eventError) throw new Error("Não foi possível consultar as movimentações.");
     let url: string | null = null;
+    const customer = order.customer && typeof order.customer === "object" && !Array.isArray(order.customer) ? order.customer : {};
+    const city = typeof customer.cidade === "string" ? customer.cidade.trim().slice(0, 120) || null : null;
     try { url = safeTrackingUrl(order.tracking_url ?? ""); } catch { /* legacy unsafe URL is not exposed */ }
-    return { verified: true as const, order: { id: order.id, createdAt: order.created_at, paidAt: order.payment_verified_at,
+    return { verified: true as const, order: { id: order.id, createdAt: order.created_at, paidAt: order.payment_verified_at, city,
       items: (Array.isArray(order.items) ? order.items : []).map((i: any) => ({ title: String(i?.title ?? "Produto"), quantity: Number(i?.quantity ?? 1), price: Number(i?.price ?? 0) })),
       amount: Number(order.amount), code: order.tracking_code, carrier: order.tracking_carrier, estimatedAt: order.tracking_estimated_at, url }, events: events ?? [] };
   });
