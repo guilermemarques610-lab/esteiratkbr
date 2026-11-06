@@ -141,7 +141,7 @@ test("sem endereço salvo não gera Pix nem inventa dados", async ({ page }) => 
   expect(created).toHaveLength(0);
 });
 
-test("Front, Up1 e Up2 aceitos seguem a sequência até Obrigado", async ({ page }) => {
+test("Front, Up1 e Up2 aceitos seguem a sequência até Obrigado", async ({ page }, testInfo) => {
   const created: any[] = [];
   await isolate(page, created, true);
   await page.goto("/");
@@ -169,6 +169,7 @@ test("Front, Up1 e Up2 aceitos seguem a sequência até Obrigado", async ({ page
     "upsell-bicicleta-spinning",
     "upsell-partybox-stage-320",
   ]);
+  await page.screenshot({ path: testInfo.outputPath("funil-obrigado.png") });
 });
 
 test("recusas seguem Up1, Up2, Downsell e Obrigado sem gerar Pix", async ({ page }) => {
