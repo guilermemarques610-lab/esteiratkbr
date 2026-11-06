@@ -108,3 +108,9 @@ describe("Kirvus Pay", () => {
     assert.equal(sameToken("abc123", undefined), false);
   });
 });
+
+describe("kirvus webhook limit", () => {
+  it("classifies the account webhook-limit rejection", () => {
+    expect(kirvusRejection({ statusCode: 400, errorCode: "X", message: "Você pode criar no máximo 10 webhooks." })).toBe("webhook_limit");
+  });
+});
