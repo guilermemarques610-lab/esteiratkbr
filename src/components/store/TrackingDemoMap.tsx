@@ -203,6 +203,7 @@ function DestinationMap({ createdAt, now, destination }: { createdAt: string; no
       api.current = { map, render, fit, center: () => map.panTo(currentMarker.getLatLng(), { animate: true }) };
       render();
       fit();
+      render();
       observer = new ResizeObserver(fit);
       observer.observe(element);
     }).catch(() => {
