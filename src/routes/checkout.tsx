@@ -343,7 +343,10 @@ function CheckoutPage() {
       try {
         const res = await conferirPix({ data: { orderId, ...(trackingToken.current ? { trackingToken: trackingToken.current } : {}) } });
         if (ativo && res.paid) {
-          saveLastOrder({ id: orderId, total: pedidoValor.current, email: form.email || saved?.email || "" });
+          saveLastOrder({ id: orderId, total: pedidoValor.current, email: form.email || saved?.email || "",
+            ...(trackingToken.current ? { trackingToken: trackingToken.current } : {}),
+            items: items.map(({ id, title, quantity, price }) => ({ id, title, quantity, price })),
+          });
           setPago(true);
           // Compra também pelo navegador (mesmo event_id do servidor: sem duplicar).
           if (compraEnviada.current !== orderId) {

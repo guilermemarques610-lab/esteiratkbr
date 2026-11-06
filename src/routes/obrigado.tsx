@@ -3,9 +3,11 @@ import { useEffect, useState } from "react";
 import { currency } from "@/data/products";
 import { useCart } from "@/lib/cart";
 import { readCheckoutAddress } from "@/lib/checkout-address";
-import { readLastOrder, type LastOrder } from "@/lib/last-order";
+import { paidOrderTrackingHash, readLastOrder, readPaidOrders, type LastOrder } from "@/lib/last-order";
 import { logStoreEvent } from "@/lib/analytics";
 import { StoreLogo } from "@/components/store/StoreLogo";
+import { Button } from "@/components/ui/button";
+import { PackageSearch } from "lucide-react";
 
 export const Route = createFileRoute("/obrigado")({
   head: () => ({
@@ -33,15 +35,19 @@ function ObrigadoPage() {
   const { items, subtotal, loaded } = useCart();
   const [order, setOrder] = useState<LastOrder | null>(null);
   const [email, setEmail] = useState("");
+  const [paidOrders, setPaidOrders] = useState<LastOrder[]>([]);
 
   useEffect(() => {
     if (!hydrated) return;
     setOrder(readLastOrder());
+    setPaidOrders(readPaidOrders());
     setEmail(readLastOrder()?.email || readCheckoutAddress()?.email || "");
     void logStoreEvent("Obrigado:aberto");
   }, [hydrated]);
 
   const total = order?.total ?? subtotal;
+  const boughtItems = order?.items ?? items;
+  const trackingHash = paidOrderTrackingHash(order);
 
   return (
     <div className="min-h-screen bg-page px-4 py-8">
@@ -76,11 +82,11 @@ function ObrigadoPage() {
             </p>
           ) : null}
 
-          {items.length > 0 ? (
+          {boughtItems.length > 0 ? (
             <div className="mt-5 rounded-xl border border-dashed border-border p-4 text-left">
               <p className="text-[13px] font-bold">Itens do pedido</p>
               <ul className="mt-2 space-y-1">
-                {items.map((item) => (
+                {boughtItems.map((item) => (
                   <li key={item.id} className="flex justify-between gap-3 text-[12px]">
                     <span className="min-w-0 flex-1 truncate text-muted-foreground">
                       {item.title} × {item.quantity}
@@ -104,12 +110,18 @@ function ObrigadoPage() {
             Não viu no e-mail principal? Confira a caixa de spam ou de promoções.
           </p>
 
-          <Link
-            to="/"
-            className="mt-5 block rounded-full bg-brand py-3.5 text-sm font-bold text-brand-foreground"
-          >
-            {hydrated && !loaded ? "Carregando…" : "Voltar à loja"}
-          </Link>
+          {trackingHash ? <Button asChild className="mt-5 h-auto w-full rounded-full bg-brand py-3.5 text-sm font-bold text-brand-foreground">
+            <Link to="/rastreio" hash={trackingHash}><PackageSearch className="size-4" />Acompanhar meu pedido</Link>
+          </Button> : <Button disabled className="mt-5 h-auto w-full rounded-full py-3.5">
+            {hydrated && !loaded ? "Carregando…" : "Acompanhar meu pedido"}
+          </Button>}
+          {paidOrders.filter(previous => previous.id !== order?.id && paidOrderTrackingHash(previous)).map(previous => {
+            const hash = paidOrderTrackingHash(previous);
+            if (!hash) return null;
+            return <Button key={previous.id} asChild variant="outline" className="mt-2 h-auto w-full whitespace-normal py-3 text-xs">
+              <Link to="/rastreio" hash={hash}><PackageSearch className="size-4 shrink-0" />Acompanhar {previous.items?.[0]?.title || `pedido ${previous.id.slice(0, 8).toUpperCase()}`}</Link>
+            </Button>;
+          })}
         </section>
       </div>
     </div>

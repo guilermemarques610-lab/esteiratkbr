@@ -47,7 +47,7 @@ async function isolate(page: Page, created: any[], paid = false) {
     if (name.startsWith("criarCobrancaPix")) {
       created.push(functionInput(route));
       return respond(route, {
-        orderId: "11111111-1111-4111-8111-111111111111",
+        orderId: `11111111-1111-4111-8111-${String(created.length).padStart(12, "0")}`,
         qrcode: "PIX-FICTICIO-E2E-NAO-PAGAR",
         expiresAt: "2026-11-06T04:00:00.000Z",
         real: false,
@@ -172,6 +172,39 @@ test("Front, Up1 e Up2 aceitos seguem a sequência até Obrigado", async ({ page
     "upsell-partybox-stage-320",
   ]);
   await page.screenshot({ path: testInfo.outputPath("funil-obrigado.png") });
+
+  let trackingReads = 0;
+  await page.route("**/_serverFn/*", async route => {
+    if (!functionName(route).startsWith("getCustomerTracking")) return respond(route, null);
+    const { orderId, token } = functionInput(route);
+    const index = Number(orderId.slice(-12)) - 1;
+    const purchase = created[index];
+    expect(purchase).toBeTruthy();
+    expect(token).toBe(purchase.trackingToken);
+    trackingReads += 1;
+    return respond(route, { verified: true, order: {
+      id: orderId, createdAt: "2026-11-06T03:40:00Z", paidAt: "2026-11-06T03:45:00Z",
+      city: address.cidade, region: address.estado,
+      destination: { city: address.cidade, region: address.estado, latitude: -23.5329, longitude: -46.6395 },
+      code: `LA98765432${index}BR`, amount: purchase.amount, items: purchase.items,
+      carrier: null, estimatedAt: null, url: null,
+    }, events: [] });
+  });
+  const finalUrl = page.url();
+  const earlierLinks = await page.getByRole("link", { name: /^Acompanhar / }).evaluateAll(links => links.map(link => (link as HTMLAnchorElement).href));
+  expect(earlierLinks).toHaveLength(3);
+  await page.getByRole("link", { name: "Acompanhar meu pedido", exact: true }).click();
+  await expect(page).toHaveURL(url => url.pathname === "/rastreio" && url.hash.includes("pedido=11111111-1111-4111-8111-000000000003"));
+  await expect(page.getByText(`1x ${created[2].items[0].title}`, { exact: true })).toBeVisible();
+  await expect(page.getByText(/Total pago:\s*R\$\s*69,90/)).toBeVisible();
+  await page.screenshot({ path: testInfo.outputPath("obrigado-rastreio-compra.png") });
+  for (const [index, link] of earlierLinks.entries()) {
+    if (index === 0) continue;
+    await page.goto(finalUrl);
+    await page.goto(link);
+    await expect(page.getByText(`1x ${created[index - 1].items[0].title}`, { exact: true })).toBeVisible();
+  }
+  expect(trackingReads).toBeGreaterThanOrEqual(3);
 });
 
 test("recusas seguem Up1, Up2, Downsell e Obrigado sem gerar Pix", async ({ page }) => {
