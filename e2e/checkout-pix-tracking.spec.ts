@@ -154,15 +154,48 @@ test("Pix pendente e aprovado leva ao rastreio com os dados do pedido", async ({
 test("mapa demonstrativo avança a cada 24h e mantém a etapa após reabrir", async ({ page }) => {
   await page.route("**/_serverFn/*", route => respond(route, null));
   await page.route(/^https:\/\//, route => route.abort());
-  await page.clock.install({ time: new Date("2026-11-05T06:20:00Z") });
+  await page.clock.install({ time: new Date("2026-11-03T06:20:00Z") });
   await page.goto("/rastreio");
-  await expect(page.getByRole("status")).toHaveText("Vinhedo");
-  await page.clock.setSystemTime(new Date("2026-11-06T06:20:00Z"));
-  await expect(page.getByRole("status")).toHaveText("Barueri");
+  await expect(page.getByRole("status")).toHaveText("Guarulhos - SP");
+  await page.clock.setSystemTime(new Date("2026-11-04T06:20:00Z"));
+  await expect(page.getByRole("status")).toHaveText("Em percurso até Taubaté - SP");
+  const position = await page.locator(".demo-map-marker").getAttribute("style");
   await page.reload();
-  await expect(page.getByRole("status")).toHaveText("Barueri");
-  await page.clock.setSystemTime(new Date("2026-11-07T06:20:00Z"));
-  await expect(page.getByRole("status")).toHaveText("Guarulhos");
-  await page.clock.setSystemTime(new Date("2026-11-08T06:20:00Z"));
-  await expect(page.getByRole("status")).toHaveText("Taubaté");
+  await expect(page.getByRole("status")).toHaveText("Em percurso até Taubaté - SP");
+  await expect(page.locator(".demo-map-marker")).toHaveAttribute("style", position ?? "");
+  await page.clock.setSystemTime(new Date("2026-11-10T06:20:00Z"));
+  await expect(page.getByRole("status")).toHaveText("Taubaté - SP · Percurso concluído");
+  await expect(page.getByText("Pedido entregue", { exact: true })).toBeVisible();
 });
+
+for (const destination of [
+  { city: "Taubaté", region: "SP", latitude: -23.0104, longitude: -45.5593 },
+  { city: "São Paulo", region: "SP", latitude: -23.5329, longitude: -46.6395 },
+  { city: "Belo Horizonte", region: "MG", latitude: -19.9102, longitude: -43.9266 },
+]) {
+  test(`pedido privado mostra percurso individual até ${destination.city}`, async ({ page }, testInfo) => {
+    const errors: string[] = [];
+    page.on("pageerror", error => errors.push(error.message));
+    const token = "a".repeat(64);
+    await page.route(/^https:\/\//, route => route.abort());
+    await page.route("**/_serverFn/*", route => {
+      if (!functionName(route).startsWith("getCustomerTracking")) return respond(route, null);
+      expect(functionInput(route)).toEqual({ orderId, token });
+      return respond(route, { verified: true, order: { id: orderId, createdAt: "2026-11-03T06:20:00Z", paidAt: "2026-11-03T06:25:00Z", city: destination.city, region: destination.region, destination, code: trackingCode, carrier: null, estimatedAt: null, url: null }, events: [] });
+    });
+    await page.clock.install({ time: new Date("2026-11-06T18:20:00Z") });
+    await page.goto(`/rastreio#pedido=${orderId}&acesso=${token}`);
+    await expect(page.getByRole("status")).toHaveText(`Em percurso até ${destination.city} - ${destination.region}`);
+    await expect(page.getByLabel(`Percurso ilustrativo de Guarulhos - SP até ${destination.city} - ${destination.region}`)).toBeVisible();
+    const position = await page.locator(".demo-map-marker").getAttribute("style");
+    await page.getByRole("button", { name: "Aumentar mapa", exact: true }).click();
+    await page.getByRole("button", { name: "Diminuir mapa", exact: true }).click();
+    await page.getByRole("button", { name: "Centralizar encomenda simulada", exact: true }).click();
+    await page.reload();
+    await expect(page.locator(".demo-map-marker")).toHaveAttribute("style", position ?? "");
+    await page.screenshot({ path: testInfo.outputPath("mapa-personalizado.png") });
+    await page.clock.setSystemTime(new Date("2026-11-10T06:20:00Z"));
+    await expect(page.getByRole("status")).toHaveText(`${destination.city} - ${destination.region} · Percurso concluído`);
+    expect(errors).toEqual([]);
+  });
+}

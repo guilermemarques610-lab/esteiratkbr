@@ -1,26 +1,58 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { demoMapProgress, demoStart } from "./tracking-demo-map";
+import { demoDestination, demoMapProgress, demoRoute, demoStart } from "./tracking-demo-map";
+import { findTrackingDestination } from "./tracking-geography";
 const start = Date.parse(demoStart);
 const day = 86400000;
 describe("schematic daily map", () => {
-  it("follows the chosen cities in order at 24h stage boundaries", () => {
-    assert.equal(demoMapProgress(demoStart, start + 2 * day).city, "Vinhedo");
-    assert.equal(demoMapProgress(demoStart, start + 3 * day).city, "Barueri");
-    assert.equal(demoMapProgress(demoStart, start + 4 * day).city, "Guarulhos");
-    assert.equal(demoMapProgress(demoStart, start + 5 * day).city, "Taubaté");
+  it("starts at Guarulhos and advances to a new position every 24h for seven days", () => {
+    assert.equal(demoMapProgress(demoStart, start).city, "Guarulhos - SP");
+    const stops = demoRoute(demoDestination);
+    for (let dayIndex = 0; dayIndex <= 7; dayIndex++) {
+      const current = demoMapProgress(demoStart, start + dayIndex * day);
+      assert.equal(current.stage, dayIndex);
+      assert.equal(current.latitude, stops[dayIndex]?.latitude);
+      assert.equal(current.longitude, stops[dayIndex]?.longitude);
+      if (dayIndex > 0) assert.notEqual(current.longitude, stops[dayIndex - 1]?.longitude);
+    }
+  });
+  it("arrives at Taubaté only after seven full days (168h)", () => {
+    assert.equal(demoMapProgress(demoStart, start + 7 * day - 1).completed, false);
+    const final = demoMapProgress(demoStart, start + 7 * day);
+    assert.equal(final.city, "Taubaté - SP");
+    assert.equal(final.completed, true);
+    assert.equal(final.latitude, demoDestination.latitude);
+    assert.equal(final.longitude, demoDestination.longitude);
   });
   it("interpolates halfway without random movement", () => {
     const halfway = demoMapProgress(demoStart, start + 2.5 * day);
-    assert.equal(halfway.routeProgress, 0.5);
-    assert.equal(halfway.latitude, -23.245);
-    assert.equal(halfway.city, "Vinhedo");
+    assert.equal(halfway.routeProgress, 2.5);
+    const stops = demoRoute(demoDestination);
+    assert.equal(halfway.latitude, ((stops[2]?.latitude ?? 0) + (stops[3]?.latitude ?? 0)) / 2);
+    assert.equal(halfway.city, "Em percurso até Taubaté - SP");
   });
   it("clamps before purchase and after completion", () => {
     assert.equal(demoMapProgress(demoStart, start - day).routeProgress, 0);
-    assert.equal(demoMapProgress(demoStart, start + 99 * day).routeProgress, 3);
+    assert.equal(demoMapProgress(demoStart, start + 99 * day).routeProgress, 7);
   });
   it("reopening uses original timestamp instead of resetting", () => {
-    assert.equal(demoMapProgress(demoStart, start + 3.5 * day).routeProgress, 1.5);
+    assert.equal(demoMapProgress(demoStart, start + 3.5 * day).routeProgress, 3.5);
+    assert.deepEqual(demoMapProgress(demoStart, start + 3.5 * day), demoMapProgress(demoStart, start + 3.5 * day));
+  });
+  it("personalizes the geographic endpoint to São Paulo and Belo Horizonte", () => {
+    for (const [city, region, latitude, longitude] of [["São Paulo", "SP", -23.5329, -46.6395], ["Belo Horizonte", "MG", -19.9102, -43.9266]] as const) {
+      const destination = findTrackingDestination(city, region);
+      assert.ok(destination);
+      const final = demoMapProgress(demoStart, start + 7 * day, destination);
+      assert.equal(final.city, `${city} - ${region}`);
+      assert.equal(final.latitude, latitude);
+      assert.equal(final.longitude, longitude);
+    }
+  });
+  it("matches accents/case and distinguishes cities by state without inventing destinations", () => {
+    assert.equal(findTrackingDestination("  taubate  ", "sp")?.city, "Taubaté");
+    assert.notEqual(findTrackingDestination("Bom Jesus", "PI")?.latitude, findTrackingDestination("Bom Jesus", "RS")?.latitude);
+    assert.equal(findTrackingDestination("Cidade inexistente", "SP"), null);
+    assert.equal(findTrackingDestination("São Paulo", null), null);
   });
 });
