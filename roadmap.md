@@ -1,5 +1,8 @@
 # Roadmap
 
+- [ ] Conectar Vantra independente do gateway: campanhas intactas, checkout único, ID exato no navegador, metadados por oferta, fila durável de estados verificados e retries; remover compras TikTok duplicadas e testar isoladamente.
+- [ ] Pagar Pix legítimo com campanha de teste após publicação para validar Vantra — depende de autorização e pagamento do usuário; nunca emitir cobrança nem inventar dados para o teste.
+
 - [x] Integrar entrada, interação, conclusão validada, abandono após 30 minutos de inatividade e chegada real à oferta à jornada existente; 12 testes de regras e dois fluxos isolados aprovados, painel autenticado e quatro filtros conferidos em computador/celular sem erros. Dados fictícios não foram gravados; publicar para iniciar os novos eventos no site.
 
 - [x] Instalar VantraTrack nas páginas públicas do funil, sem carregar em admin, login ou acompanhamento privado de pedidos; acompanhamento abre documento novo para não carregar observadores do funil no acesso privado.
