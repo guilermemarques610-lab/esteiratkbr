@@ -6,7 +6,7 @@ export const demoStops = [
   { city: "Barueri", latitude: -23.48, longitude: -46.91 },
   { city: "Guarulhos", latitude: -23.35, longitude: -46.48 },
   { city: "Taubaté", latitude: -23.04, longitude: -45.57 },
-];
+] as const;
 export const demoStart = "2026-11-03T06:20:00Z";
 const stageStops = [0, 0, 0, 1, 2, 3, 3];
 
