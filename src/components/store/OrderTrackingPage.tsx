@@ -1,10 +1,13 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { ArrowRight, Check, CheckCircle2, ChevronLeft, ChevronDown, ChevronUp, CircleHelp, Copy, LocateFixed, MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { getCustomerTracking } from "@/lib/order-tracking.functions";
 import { shipmentLabels } from "@/lib/order-tracking";
+import { trackingSimulation } from "@/lib/tracking-simulation";
+import { demoMapProgress, demoStart, demoStops } from "@/lib/tracking-demo-map";
+const TrackingDemoMap = lazy(() => import("./TrackingDemoMap"));
 import { copyTextToClipboard } from "@/lib/clipboard";
 
 type TrackEvent = { id: string; status: string; description: string; occurred_at: string; city: string | null; region: string | null; proof_url: string | null };
@@ -13,10 +16,10 @@ type TrackOrder = { id: string; createdAt: string; paidAt: string | null; code: 
 const MAJOR = new Set(["realizado", "pago", "enviado", "transito", "saiu_entrega", "entregue"]);
 
 function exampleData(): { order: TrackOrder; events: TrackEvent[] } {
-  const h = (hours: number) => new Date(Date.now() - hours * 3_600_000).toISOString();
+  const h = (hours: number) => new Date(Date.parse(demoStart) + (70 - hours) * 3_600_000).toISOString();
   const ev = (id: string, status: string, description: string, hours: number, city: string | null): TrackEvent => ({ id, status, description, occurred_at: h(hours), city, region: null, proof_url: null });
   return {
-    order: { id: "exemplo-0000", createdAt: h(70), paidAt: h(69), code: "BR000000000000", carrier: "Transportadora · Envio padrão", estimatedAt: null, url: null },
+    order: { id: "exemplo-0000", createdAt: demoStart, paidAt: h(69), code: "BR000000000000", carrier: "Transportadora · Envio padrão", estimatedAt: null, url: null },
     events: [
       ev("e1", "saiu_entrega", "Saiu para entrega", 2, "Taubaté"),
       ev("e2", "transito", "Chegou à instalação de destino em Taubaté.", 9, "Taubaté"),
@@ -28,27 +31,9 @@ function exampleData(): { order: TrackOrder; events: TrackEvent[] } {
   };
 }
 
-function MapHeader({ city }: { city: string | null }) {
-  return <div className="relative h-64 overflow-hidden bg-muted" aria-hidden="true">
-    <svg className="absolute inset-0 size-full text-background" preserveAspectRatio="none" viewBox="0 0 400 260">
-      <g stroke="currentColor" fill="none">
-        <path d="M-10 230 L180 160 L260 140 L420 60" strokeWidth="6" />
-        <path d="M40 -10 L120 270" strokeWidth="3" /><path d="M300 -10 L250 270" strokeWidth="3" />
-        <path d="M-10 90 L420 120" strokeWidth="2" /><path d="M-10 190 L420 210" strokeWidth="2" />
-        <path d="M200 -10 L215 270" strokeWidth="2" />
-      </g>
-      <path d="M0 225 L170 162 L200 150 L230 70 L255 52" stroke="hsl(0 0% 60%)" strokeWidth="3" fill="none" className="opacity-70" />
-    </svg>
-    <div className="absolute left-[60%] top-[14%] flex -translate-x-1/2 flex-col items-center">
-      {city && <span className="mb-1 rounded bg-background px-2 py-0.5 text-xs font-medium text-pix-text shadow-sm">{city}</span>}
-      <MapPin className="size-8 fill-pix text-pix" />
-      {city && <span className="mt-1 text-lg font-semibold text-foreground/80">{city}</span>}
-    </div>
-    <span className="absolute bottom-4 right-4 grid size-11 place-items-center rounded-full bg-background shadow"><LocateFixed className="size-5" /></span>
-  </div>;
-}
-
 export function OrderTrackingPage({ confirmation = false }: { confirmation?: boolean }) {
+  const [now, setNow] = useState(0);
+  useEffect(() => { const tick = () => setNow(Date.now()); tick(); const timer = setInterval(tick, 1000); return () => clearInterval(timer); }, []);
   const read = useServerFn(getCustomerTracking);
   const [result, setResult] = useState<{ order: TrackOrder | null; events: TrackEvent[] } | null>(null);
   const [error, setError] = useState("");
@@ -73,12 +58,9 @@ export function OrderTrackingPage({ confirmation = false }: { confirmation?: boo
   const order = result?.order;
   const day = (v: string) => new Date(v).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "short" });
   const time = (v: string) => new Date(v).toLocaleTimeString("pt-BR", { timeZone: "America/Sao_Paulo", hour: "2-digit", minute: "2-digit" });
-  const events: TrackEvent[] = order ? [...(result?.events ?? []),
-    ...(example ? [] : [{ id: "paid", status: "pago", description: "Pagamento aprovado pela plataforma.", occurred_at: order.paidAt ?? order.createdAt, city: null, region: null, proof_url: null }]),
-    { id: "created", status: "realizado", description: "Pedido realizado.", occurred_at: order.createdAt, city: null, region: null, proof_url: null }]
-    .sort((a, b) => Date.parse(b.occurred_at) - Date.parse(a.occurred_at)) : [];
+  const simulated = order && now ? trackingSimulation(order.createdAt, null, now).filter(e => e.reached).map((e, i) => ({ ...e, id: `demo-${i}`, status: i === 0 ? "realizado" : "simulation", city: demoStops[demoMapProgress(order.createdAt, Date.parse(e.occurred_at)).stopIndex]?.city ?? null, proof_url: null })).reverse() : [];
+  const events: TrackEvent[] = simulated;
   const visible = expanded || events.length <= 6 ? events : events.slice(0, 5);
-  const city = events.find(e => e.city)?.city ?? null;
 
   const header = (overlay: boolean) => <header className={overlay ? "absolute inset-x-0 top-0 z-10 flex items-center justify-between p-4" : "sticky top-0 z-10 flex h-14 items-center justify-between border-b border-border bg-background px-3"}>
     <Button asChild variant="ghost" size="icon" className={overlay ? "rounded-full bg-background shadow" : ""}><Link to="/" aria-label="Voltar à loja"><ChevronLeft className="size-6" /></Link></Button>
@@ -102,8 +84,8 @@ export function OrderTrackingPage({ confirmation = false }: { confirmation?: boo
   return <main className="min-h-screen bg-background text-foreground">
     <div className="relative mx-auto max-w-xl">
       {header(true)}
-      <MapHeader city={city} />
-      {example && <p className="bg-muted px-4 py-2 text-center text-xs text-muted-foreground">Exemplo de visualização — o cliente vê aqui as movimentações reais do pedido dele.</p>}
+      <Suspense fallback={<div className="h-64 bg-muted" />}><TrackingDemoMap createdAt={order.createdAt} now={now} /></Suspense>
+      <p className="bg-muted px-4 py-2 text-center text-xs text-muted-foreground">Acompanhamento demonstrativo — cidades e movimentações simuladas, sem localização real da encomenda.</p>
       <section className="px-4 py-4">
         <div className="flex items-center justify-between gap-3">
           <p className="flex min-w-0 items-center gap-2 font-semibold"><span className="rounded bg-destructive px-1 text-[10px] font-black text-destructive-foreground">ENVIO</span><span className="truncate">{order.carrier || "Envio padrão"}</span></p>
@@ -119,7 +101,7 @@ export function OrderTrackingPage({ confirmation = false }: { confirmation?: boo
         <ol>
           {visible.map((e, i) => {
             const major = MAJOR.has(e.status);
-            const showDay = i === 0 || day(e.occurred_at) !== day(visible[i - 1]!.occurred_at);
+            const showDay = i === 0 || day(e.occurred_at) !== day(visible[i - 1]?.occurred_at ?? e.occurred_at);
             return <li key={e.id} className="grid grid-cols-[60px_22px_1fr] gap-2">
               <time dateTime={e.occurred_at} className="text-xs leading-5 text-muted-foreground">{showDay && <span className="block">{day(e.occurred_at)}</span>}{time(e.occurred_at)}</time>
               <div className="flex flex-col items-center">
