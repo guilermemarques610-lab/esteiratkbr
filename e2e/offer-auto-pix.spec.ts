@@ -163,6 +163,8 @@ test("Front, Up1 e Up2 aceitos seguem a sequência até Obrigado", async ({ page
   await page.getByRole("button", { name: /SIM! Quero minha JBL/ }).click();
   await expect(page).toHaveURL(url => url.pathname === "/obrigado");
   await expect(page.getByRole("heading", { name: "Pedido confirmado! 🎉", exact: true })).toBeVisible();
+  await expect(page.getByText(address.email, { exact: true })).toBeVisible();
+  await expect(page.getByText("R$ 69,90", { exact: true }).first()).toBeVisible();
   await expect.poll(() => created.length).toBe(3);
   expect(created.map(input => input.items[0].id)).toEqual([
     "ref-20455",
