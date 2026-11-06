@@ -456,6 +456,9 @@ textarea {
   color-scheme: light;
 }
 .tracking-reference .simulation-line { transition: transform 1s linear; }
+.tracking-demo-map .demo-map-marker { transition: left 1s linear, top 1s linear; }
+.tracking-demo-map .react-transform-component { touch-action: none; }
 @media (prefers-reduced-motion: reduce) {
+  .tracking-demo-map .demo-map-marker { transition: none; }
   .tracking-reference .simulation-line { transition: none; }
 }
