@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { TransformWrapper, TransformComponent, type ReactZoomPanPinchRef } from "react-zoom-pan-pinch";
-import { LocateFixed, Minus, Plus, MapPin } from "lucide-react";
+import { LocateFixed, Minus, Plus } from "lucide-react";
+import trackingRedPin from "@/assets/tracking-red-pin.png";
 import { Button } from "@/components/ui/button";
 import { demoMapProgress, demoRoute, demoRoadRoute, type DemoStop } from "@/lib/tracking-demo-map";
 
@@ -86,7 +87,7 @@ function DestinationMap({ createdAt, now, destination }: { createdAt: string; no
             {points.map((p, i) => <g key={i}><circle cx={p.x} cy={p.y} r="11" className={i <= progress.stopIndex ? "fill-pix" : "fill-muted-foreground"} />{i <= progress.stopIndex && <path d={`M${p.x - 5} ${p.y}l3 3 7-7`} fill="none" className="stroke-background" strokeWidth="3" />}{(i === 0 || i === 7) && <text x={p.x} y={p.y + 46} textAnchor={p.x < 600 ? "start" : "end"} className="fill-foreground text-[26px] font-semibold">{p.city} - {p.region}</text>}</g>)}
           </svg>
           <div className="demo-map-marker absolute flex -translate-x-1/2 -translate-y-full flex-col items-center" style={{ left: position.x, top: position.y }}>
-            <MapPin className="size-16 fill-pix text-pix" />
+            <img src={trackingRedPin} alt="" aria-hidden="true" className="size-16 object-contain" draggable={false} />
           </div>
         </TransformComponent>
         <div className="absolute bottom-4 right-4 flex flex-col gap-2">
