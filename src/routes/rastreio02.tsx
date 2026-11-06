@@ -1,8 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { getCustomerTracking } from "@/lib/order-tracking.functions";
-import { Search, Tag, Package, Truck, Navigation, CircleCheck, CircleHelp, Info } from "lucide-react";
+import { Search, ArrowLeft, CircleCheck, CircleHelp, ChevronDown, ChevronUp } from "lucide-react";
 import { StoreLogo } from "@/components/store/StoreLogo";
+import { Button } from "@/components/ui/button";
 import { lookupTrackingCode } from "@/lib/tracking-lookup.functions";
 
 export const Route = createFileRoute("/rastreio02")({
@@ -17,19 +18,14 @@ export const Route = createFileRoute("/rastreio02")({
   component: Rastreio02,
 });
 
-const steps = [
-  { key: "pre", label: "Pré-postagem", icon: Tag, match: ["preparacao"] },
-  { key: "postado", label: "Postado", icon: Package, match: ["enviado", "recebido_transportadora"] },
-  { key: "transito", label: "Em trânsito", icon: Truck, match: ["transito", "distribuicao"] },
-  { key: "saiu", label: "Saiu para entrega", icon: Navigation, match: ["saiu_entrega"] },
-  { key: "entregue", label: "Entregue", icon: CircleCheck, match: ["entregue"] },
-];
 type Ev = { status: string; description: string; occurred_at: string; city: string | null; region: string | null };
 type Result = { found: false } | { found: true; code: string; events: Ev[] } | null;
 
-const navy = "#1f3a8a";
+
 
 function Rastreio02() {
+  const [expanded, setExpanded] = useState(true);
+  const [help, setHelp] = useState(false);
   const [value, setValue] = useState("");
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<Result>(null);
@@ -72,103 +68,81 @@ function Rastreio02() {
   }
 
   const events = result?.found ? result.events : [];
-  const reached = events.reduce((max, e) => Math.max(max, steps.findIndex(s => s.match.includes(e.status))), -1);
   const showFound = !result || result.found;
-  const title = !showFound ? "Etiqueta não encontrada" : reached >= 0 ? steps[reached]?.label ?? "" : "Produto encontrado e preparando para o envio";
+  const visibleEvents = expanded ? events : events.slice(0, 2);
 
   return (
-    <div className="min-h-screen p-1 sm:p-1.5" style={{ background: "#f3f5f9", color: "#3b4256", fontFamily: "'Nunito Sans', 'Segoe UI', sans-serif" }}>
-      <header className="flex items-center gap-6 rounded-md bg-white px-5 py-4 shadow-sm sm:gap-24">
-        <StoreLogo className="h-14 w-14" />
-        <h1 className="text-xl sm:text-2xl" style={{ color: "#2b3350" }}>Consulta Objetos SRO</h1>
-      </header>
-
-      <main className="mt-1 rounded-md bg-white px-5 py-10 shadow-sm sm:px-5">
-        <div className="flex flex-col gap-3 px-0 sm:flex-row sm:items-center sm:px-6">
-          <label htmlFor="obj" className="flex items-center gap-1 text-sm" style={{ color: "#3b4a6b" }}>
-            Objeto <Info className="h-3.5 w-3.5 opacity-50" />
-          </label>
-          <textarea id="obj" rows={1} value={value} onChange={e => setValue(e.target.value)}
-            onKeyDown={e => { if (e.key === "Enter") { e.preventDefault(); search(); } }}
-            placeholder="MASV123456789000BR; MASV987654321000BR"
-            className="h-8 flex-1 resize-y rounded-sm border px-2 py-1 text-sm outline-none"
-            style={{ borderColor: navy, fontSize: 16 }} />
-          <button onClick={search} disabled={loading}
-            className="flex h-8 items-center justify-center gap-1.5 rounded px-4 text-xs font-bold text-white disabled:opacity-70"
-            style={{ background: navy }}>
-            <Search className="h-3.5 w-3.5" /> {loading ? "Pesquisando..." : "Pesquisar"}
-          </button>
+    <div className="tracking-reference min-h-screen bg-background text-foreground">
+      <header className="border-b border-border">
+        <div className="mx-auto flex max-w-3xl items-center justify-between px-4 py-4 sm:px-8">
+          <Button variant="ghost" size="icon" aria-label="Voltar" onClick={() => window.history.back()}><ArrowLeft /></Button>
+          <h1 className="text-xl font-semibold">Rastrear pacote</h1>
+          <Button variant="ghost" size="icon" aria-label="Ajuda sobre rastreamento" onClick={() => setHelp(!help)} aria-expanded={help}><CircleHelp /></Button>
         </div>
-
-        {order && (
-          <div className="mt-8 rounded-md border px-5 py-5 sm:mx-6" style={{ borderColor: "#eef0f4" }}>
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="text-base font-semibold" style={{ color: "#2b3350" }}>Seu pedido</p>
-              <p className="text-sm">Código de rastreio:{" "}
-                <strong className="tracking-wider" style={{ color: navy }}>{order.code ?? "gerando..."}</strong>
-              </p>
+      </header>
+      <main className="mx-auto max-w-3xl">
+        {help && <p className="border-b border-border px-6 py-4 text-sm text-muted-foreground">As movimentações são atualizadas quando há informações reais do envio. Para consultar seu pedido, use o link recebido após o pagamento.</p>}
+        <div className="flex items-center gap-3 px-6 pt-6 sm:px-8">
+          <StoreLogo className="h-10 w-10" />
+          <div className="min-w-0 flex-1">
+            <label htmlFor="obj" className="text-xs text-muted-foreground">Código de rastreio</label>
+            <div className="mt-1 flex gap-2">
+              <input id="obj" value={value} onChange={e => setValue(e.target.value)} onKeyDown={e => { if (e.key === "Enter") search(); }} placeholder={order?.code ?? "Digite o código"} className="h-10 min-w-0 flex-1 rounded border border-input bg-background px-3 text-sm" />
+              <Button onClick={search} disabled={loading} variant="outline" size="icon" className="h-10 w-10" aria-label="Pesquisar"><Search /></Button>
             </div>
-            <ul className="mt-3 divide-y text-sm" style={{ borderColor: "#eef0f4" }}>
+          </div>
+        </div>
+        <section className="px-6 py-8 sm:px-8" aria-label="Movimentações do pacote">
+          {showFound ? (
+            <ol>
+              {visibleEvents.length > 0 ? visibleEvents.map((e, i) => (
+                <li key={`${e.occurred_at}-${i}`} className="grid grid-cols-[64px_24px_minmax(0,1fr)] gap-x-3 sm:grid-cols-[90px_28px_minmax(0,1fr)] sm:gap-x-5">
+                  <time className="pt-1 text-xs text-muted-foreground sm:text-sm" dateTime={e.occurred_at}>
+                    <span className="block">{new Date(e.occurred_at).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit" })}</span>
+                    {new Date(e.occurred_at).toLocaleTimeString("pt-BR", { timeZone: "America/Sao_Paulo", hour: "2-digit", minute: "2-digit" })}
+                  </time>
+                  <div className="relative flex justify-center">
+                    {i < visibleEvents.length - 1 && <span className="absolute bottom-0 top-4 w-px bg-border" />}
+                    {i === 0 ? <CircleCheck className="relative mt-1 h-6 w-6 fill-muted text-muted-foreground" /> : <span className="relative mt-2 h-2.5 w-2.5 rounded-full bg-border" />}
+                  </div>
+                  <div className="min-w-0 pb-9">
+                    <p className={`text-base leading-relaxed sm:text-lg ${i === 0 ? "font-semibold" : "text-muted-foreground"}`}>{e.description}</p>
+                    {e.city && <p className="mt-2 text-base italic text-muted-foreground">{e.city}{e.region ? ` / ${e.region}` : ""}</p>}
+                  </div>
+                </li>
+              )) : (
+                <li className="grid grid-cols-[64px_24px_minmax(0,1fr)] gap-x-3 sm:grid-cols-[90px_28px_minmax(0,1fr)] sm:gap-x-5">
+                  <span className="pt-1 text-sm text-muted-foreground">—</span>
+                  <CircleCheck className="mt-1 h-6 w-6 fill-muted text-muted-foreground" />
+                  <div className="pb-6">
+                    <p className="text-base font-semibold leading-relaxed sm:text-lg">Produto encontrado e preparando para o envio</p>
+                    <p className="mt-3 text-base leading-relaxed text-muted-foreground">Rastreamento sendo preparado. As movimentações aparecem assim que houver uma atualização do envio.</p>
+                  </div>
+                </li>
+              )}
+            </ol>
+          ) : <p className="py-8 text-center text-muted-foreground">Etiqueta não encontrada</p>}
+          {events.length > 0 && <p className="mt-2 text-xs text-muted-foreground">Horários mostrados no fuso de São Paulo</p>}
+          {events.length > 2 && <Button variant="ghost" className="ml-auto mt-4 flex" onClick={() => setExpanded(!expanded)}>{expanded ? "Exibir menos" : "Exibir mais"}{expanded ? <ChevronUp /> : <ChevronDown />}</Button>}
+        </section>
+        {order && (
+          <section className="border-t-8 border-muted px-6 py-6 sm:px-8" aria-label="Seu pedido">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="text-lg font-semibold">Seu pedido</h2>
+              <span className="text-sm">{order.items.reduce((total, item) => total + item.quantity, 0)} {order.items.reduce((total, item) => total + item.quantity, 0) === 1 ? "item" : "itens"}</span>
+            </div>
+            <p className="mt-3 break-words text-sm text-muted-foreground">Código de rastreio: <strong className="text-foreground">{order.code ?? "gerando..."}</strong></p>
+            <ul className="mt-5 divide-y divide-border">
               {order.items.map((it, i) => (
-                <li key={i} className="flex justify-between gap-3 py-2">
-                  <span>{it.quantity}x {it.title}</span>
-                  <span className="whitespace-nowrap">{(it.price * it.quantity).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</span>
+                <li key={i} className="flex items-start justify-between gap-4 py-4 text-sm">
+                  <span className="min-w-0 leading-relaxed">{it.quantity}x {it.title}</span>
+                  <span className="shrink-0 pt-1">{(it.price * it.quantity).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</span>
                 </li>
               ))}
             </ul>
-            <p className="mt-2 text-right text-sm font-semibold" style={{ color: "#2b3350" }}>
-              Total pago: {order.amount.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}
-            </p>
-          </div>
+            <p className="mt-4 border-t border-border pt-5 text-right text-sm font-semibold">Total pago: {order.amount.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</p>
+          </section>
         )}
-
-        <section className="mt-8 rounded-md border px-5 pb-5 pt-14" style={{ borderColor: "#eef0f4" }}>
-          <div className="rounded-md border px-6 py-6" style={{ borderColor: "#eef0f4" }}>
-            <p className="flex items-center gap-2 text-base" style={{ color: "#2b3350" }}>
-              {showFound
-                ? <CircleCheck className="h-5 w-5" style={{ color: navy }} />
-                : <CircleHelp className="h-5 w-5 opacity-50" />}
-              {title}
-            </p>
-
-            <div className="relative mx-auto mt-5 flex max-w-6xl justify-between">
-              <div className="absolute left-[10%] right-[10%] top-[18px] h-0.5" style={{ background: "#dfe3ea" }} />
-              {reached > 0 && <div className="absolute left-[10%] top-[18px] h-0.5" style={{ background: navy, width: `${(reached / 4) * 80}%` }} />}
-              {steps.map((s, i) => {
-                const on = i <= reached;
-                return (
-                  <div key={s.key} className="relative z-10 flex w-1/5 flex-col items-center gap-2">
-                    <span className="flex h-9 w-9 items-center justify-center rounded-full border bg-white"
-                      style={{ borderColor: on ? navy : "#dfe3ea", color: on ? navy : "#9aa1b0" }}>
-                      <s.icon className="h-4 w-4" />
-                    </span>
-                    <span className="text-center text-[11px] sm:text-xs" style={{ color: on ? navy : "#8a90a0" }}>{s.label}</span>
-                  </div>
-                );
-              })}
-            </div>
-
-            {result?.found && events.length > 0 ? (
-              <ul className="mx-auto mt-8 max-w-3xl space-y-3 text-sm">
-                {events.map((e, i) => (
-                  <li key={i} className="border-l-2 pl-3" style={{ borderColor: i === 0 ? navy : "#dfe3ea" }}>
-                    <p className="font-semibold" style={{ color: "#2b3350" }}>{e.description}</p>
-                    <p className="text-xs opacity-70">
-                      {new Date(e.occurred_at).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" })}
-                      {e.city ? ` · ${e.city}${e.region ? `/${e.region}` : ""}` : ""}
-                    </p>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="mt-10 text-center text-xs sm:text-sm" style={{ color: "#8a90a0" }}>
-                {showFound
-                  ? "Pedido localizado. Assim que o objeto for postado, as movimentações aparecem aqui."
-                  : "Confira o código digitado. Objetos recém-postados podem levar algumas horas para aparecer no rastreamento."}
-              </p>
-            )}
-          </div>
-        </section>
       </main>
     </div>
   );

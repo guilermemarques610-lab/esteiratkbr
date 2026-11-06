@@ -10,6 +10,7 @@
 <!-- LOVABLE:END -->
 
 - Scope confirmation-page theme overrides to its wrapper so matching a reference never changes storefront or admin styling.
+- Scope tracking-reference theme tokens to its page wrapper and render only recorded shipment events in the vertical timeline, keeping product summaries tied to the authorized order.
 - Customer order tracking uses hash-only revocable capabilities in URL fragments, independent provider-confirmation provenance, and admin-authored real shipment events; private pages never mount analytics or cart to prevent token leakage and preserve storefront performance.
 - Guard server-bundle import.meta.url before minification because Worker execution may omit it and createRequire otherwise prevents startup.
 - Keep the active offer in the shared product catalog and version cart storage when switching products so previous offers cannot enter the new checkout.
