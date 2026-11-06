@@ -55,6 +55,22 @@ describe("schematic daily map", () => {
     assert.equal(findTrackingDestination("Cidade inexistente", "SP"), null);
     assert.equal(findTrackingDestination("São Paulo", null), null);
   });
+  it("uses real road geometry without changing the seven-day schedule", () => {
+    const road = [
+      { city: "Guarulhos", region: "SP", latitude: -23.4538, longitude: -46.5333 },
+      { city: "Guarulhos", region: "SP", latitude: -23.17955, longitude: -46.7996 },
+      demoDestination,
+    ];
+    const halfway = demoMapProgress(demoStart, start + 3.5 * day, demoDestination, road);
+    assert.equal(halfway.stage, 3);
+    assert.equal(halfway.routeProgress, 3.5);
+    assert.equal(halfway.completed, false);
+    assert.ok(Math.abs(halfway.latitude - road[1]!.latitude) < 0.001);
+    const final = demoMapProgress(demoStart, start + 7 * day, demoDestination, road);
+    assert.equal(final.completed, true);
+    assert.equal(final.latitude, demoDestination.latitude);
+    assert.equal(final.longitude, demoDestination.longitude);
+  });
   it("always starts in Guarulhos even when the destination is Guarulhos", () => {
     const destination = findTrackingDestination("Guarulhos", "SP");
     assert.ok(destination);

@@ -37,17 +37,16 @@ function routePosition(points: DemoStop[], fraction: number) {
   return { ...demoOrigin, roadIndex: 0 };
 }
 
-export function demoRoute(destination: DemoStop): DemoStop[] {
-  const road = demoRoadRoute(destination);
+export function demoRoute(destination: DemoStop, road: DemoStop[] = demoRoadRoute(destination)): DemoStop[] {
   return Array.from({ length: 8 }, (_, index) => ({ ...demoOrigin, ...routePosition(road, index / 7), ...(index === 7 ? destination : {}) }));
 }
 
-export function demoMapProgress(createdAt: string, now: number, destination: DemoStop = demoDestination) {
+export function demoMapProgress(createdAt: string, now: number, destination: DemoStop = demoDestination, road: DemoStop[] = demoRoadRoute(destination)) {
   const start = Date.parse(createdAt);
   const elapsed = Number.isFinite(start) && Number.isFinite(now) ? Math.max(0, Math.min(DEMO_ROUTE_DAYS, (now - start) / SIMULATION_DAY_MS)) : 0;
   const stage = Math.floor(elapsed);
-  const stops = demoRoute(destination);
-  const position = elapsed === 7 ? { ...destination, roadIndex: 27 } : routePosition(demoRoadRoute(destination), elapsed / 7);
+  const stops = demoRoute(destination, road);
+  const position = elapsed === 7 ? { ...destination, roadIndex: Math.max(0, road.length - 2) } : routePosition(road, elapsed / 7);
   const completed = elapsed === DEMO_ROUTE_DAYS;
   const origin = stops[0] ?? demoOrigin;
   return {
