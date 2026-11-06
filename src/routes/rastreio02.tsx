@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { getCustomerTracking } from "@/lib/order-tracking.functions";
 import { Search, ArrowLeft, CircleCheck, CircleHelp, ChevronDown, ChevronUp } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { trackingSimulation, SIMULATION_DAY_MS } from "@/lib/tracking-simulation";
 import { lookupTrackingCode } from "@/lib/tracking-lookup.functions";
 
 export const Route = createFileRoute("/rastreio02")({
@@ -19,18 +20,12 @@ export const Route = createFileRoute("/rastreio02")({
 
 type Ev = { status: string; description: string; occurred_at: string; city: string | null; region: string | null };
 type Result = { found: false } | { found: true; code: string; events: Ev[] } | null;
-const previewEvents: Ev[] = [
-  { status: "transito", description: "Chegou às instalações do parceiro de transporte em Jundiaí.", occurred_at: "2026-11-05T19:52:00-03:00", city: "Jundiaí", region: null },
-  { status: "transito", description: "Partiu das instalações do parceiro de transporte em Vinhedo.", occurred_at: "2026-11-05T19:11:00-03:00", city: "Vinhedo", region: null },
-  { status: "transito", description: "Partiu das instalações da transportadora em Vinhedo.", occurred_at: "2026-11-05T18:02:00-03:00", city: "Vinhedo", region: null },
-  { status: "recebido_transportadora", description: "Chegou às instalações da transportadora em Vinhedo.", occurred_at: "2026-11-05T17:59:00-03:00", city: "Vinhedo", region: null },
-  { status: "enviado", description: "Pacote retirado e atualmente está em Vinhedo.", occurred_at: "2026-11-05T13:58:00-03:00", city: "Vinhedo", region: null },
-  { status: "preparacao", description: "Pedido embalado e pronto para retirada.", occurred_at: "2026-11-05T08:07:00-03:00", city: null, region: null },
-];
 
 
 function Rastreio02() {
   const [expanded, setExpanded] = useState(true);
+  const [simulation, setSimulation] = useState<{ paidAt: string; city: string | null } | null>(null);
+  const [now, setNow] = useState(0);
   const [help, setHelp] = useState(false);
   const [preview, setPreview] = useState(false);
   const [productImages, setProductImages] = useState<Record<string, string>>({});
@@ -59,6 +54,7 @@ function Rastreio02() {
     if (!orderId || !token) {
       // Sem link de pedido: mostra o card preenchido apenas para visualização do layout.
       setPreview(true);
+      setSimulation({ paidAt: new Date(Date.now() - 2 * SIMULATION_DAY_MS).toISOString(), city: "São Paulo" });
       setOrder({ code: "LA123456789BR", amount: 79.9, items: [{ title: "Esteira Elétrica Ergométrica Dobrável — 220V", quantity: 1, price: 79.9 }] });
       return;
     }
@@ -68,6 +64,7 @@ function Rastreio02() {
         const r = await getCustomerTracking({ data: { orderId, token } });
         if (stop) return;
         if (r.verified && r.order) {
+          setSimulation({ paidAt: r.order.paidAt ?? "", city: r.order.city ?? null });
           setOrder({ code: r.order.code, amount: r.order.amount, items: r.order.items });
           if (r.order.code) {
             setValue(r.order.code);
@@ -86,12 +83,23 @@ function Rastreio02() {
     if (!code) return setResult({ found: false });
     setLoading(true);
     setPreview(false);
+    setSimulation(null);
     try { setResult(await lookupTrackingCode({ data: { code } })); }
     catch { setResult({ found: false }); }
     finally { setLoading(false); }
   }
 
-  const events = preview ? previewEvents : result?.found ? result.events : [];
+  useEffect(() => {
+    const tick = () => setNow(Date.now());
+    tick();
+    const timer = setInterval(tick, 1000);
+    return () => clearInterval(timer);
+  }, []);
+
+  const events: (Ev & { reached?: boolean })[] = simulation ? trackingSimulation(simulation.paidAt, simulation.city, now) : result?.found ? result.events : [];
+  const nextStage = events.find(e => e.reached === false);
+  const remaining = nextStage ? Math.max(0, Date.parse(nextStage.occurred_at) - now) : 0;
+  const countdown = `${String(Math.floor(remaining / 3600000)).padStart(2, "0")}:${String(Math.floor(remaining / 60000) % 60).padStart(2, "0")}:${String(Math.floor(remaining / 1000) % 60).padStart(2, "0")}`;
   const showFound = !result || result.found;
   const visibleEvents = expanded ? events : events.slice(0, 2);
 
@@ -106,7 +114,11 @@ function Rastreio02() {
       </header>
       <main className="mx-auto max-w-3xl">
         {help && <p className="border-b border-border px-6 py-4 text-sm text-muted-foreground">As movimentações são atualizadas quando há informações reais do envio. Para consultar seu pedido, use o link recebido após o pagamento.</p>}
-        {preview && <p className="px-3 py-3 text-xs text-muted-foreground sm:px-6">Demonstração visual — movimentações e horários de exemplo.</p>}
+        {simulation && <div className="border-b border-border px-3 py-3 sm:px-6">
+          <p className="text-sm font-semibold text-primary">Simulação de acompanhamento — não é rastreamento real</p>
+          <p className="mt-1 text-xs text-muted-foreground">{preview ? "Pedido de demonstração. " : ""}Etapas ilustrativas; não confirmam postagem, localização ou entrega do pacote.</p>
+          {nextStage && <p className="mt-2 text-xs text-muted-foreground">Próxima etapa simulada em <strong className="font-mono text-primary">{countdown}</strong></p>}
+        </div>}
         <details className="border-b border-border px-3 py-3 text-sm sm:px-6">
           <summary className="cursor-pointer text-muted-foreground">Consultar código de rastreio</summary>
           <div className="min-w-0 flex-1">
@@ -123,14 +135,15 @@ function Rastreio02() {
               {visibleEvents.length > 0 ? visibleEvents.map((e, i) => (
                 <li key={`${e.occurred_at}-${i}`} className="grid grid-cols-[56px_18px_minmax(0,1fr)] gap-x-5 sm:grid-cols-[78px_20px_minmax(0,1fr)] sm:gap-x-6">
                   <time className="pt-1 text-xs text-muted-foreground sm:text-base" dateTime={e.occurred_at} title={new Date(e.occurred_at).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" })}>
+                    {simulation && <span className="block">{new Date(e.occurred_at).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit" })}</span>}
                     {new Date(e.occurred_at).toLocaleTimeString("pt-BR", { timeZone: "America/Sao_Paulo", hour: "2-digit", minute: "2-digit" })}
                   </time>
                   <div className="relative flex justify-center">
-                    <span className={`absolute w-px bg-border ${i === 0 ? "top-3" : "top-0"} ${i === visibleEvents.length - 1 ? "h-3" : "bottom-0"}`} />
-                    {e.status === "preparacao" ? <CircleCheck className="relative mt-0.5 h-5 w-5 fill-border text-background" /> : <span className="relative mt-2 h-2 w-2 rounded-full bg-border" />}
+                    <span className={`absolute w-px ${simulation && e.reached ? "bg-primary" : "bg-border"} ${i === 0 ? "top-3" : "top-0"} ${i === visibleEvents.length - 1 ? "h-3" : "bottom-0"}`} />
+                    {e.status === "preparacao" ? <CircleCheck className="relative mt-0.5 h-5 w-5 fill-primary text-primary-foreground" /> : <span className={`relative mt-2 h-2 w-2 rounded-full ${simulation && e.reached ? "bg-primary" : "bg-border"}`} />}
                   </div>
-                  <div className="min-w-0 pb-6 sm:pb-8">
-                    {e.status === "preparacao" && <p className="mb-1 text-base font-semibold sm:text-xl">Pedido realizado</p>}
+                  <div className={`min-w-0 pb-6 sm:pb-8 ${simulation && !e.reached ? "opacity-50" : ""}`}>
+                    {!simulation && e.status === "preparacao" && <p className="mb-1 text-base font-semibold sm:text-xl">Pedido realizado</p>}
                     <p className="text-base leading-snug text-muted-foreground sm:text-xl">{e.description}</p>
                     {e.city && <p className="mt-2 text-base italic text-muted-foreground sm:text-xl">{e.city}{e.region ? ` / ${e.region}` : ""}</p>}
                   </div>
