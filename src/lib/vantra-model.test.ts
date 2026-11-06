@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { purchaseMetadata, vantraRetryMs, campaignDestination } from "./vantra-model";
+import { purchaseMetadata, vantraRetryMs, campaignDestination, consolidatedVantraItems } from "./vantra-model";
 test("front and additional purchases are identified by catalog ID, not price", () => {
   assert.deepEqual(purchaseMetadata([{ id:"ref-20455" }]),{ role:"front" });
   assert.deepEqual(purchaseMetadata([{ id:"ref-20449" }]),{ role:"additional" });
@@ -18,4 +18,9 @@ test("all campaign query bytes survive offer redirects", () => {
 });
 test("failed delivery backoff increases and is capped at one hour", () => {
   assert.equal(vantraRetryMs(1),30000); assert.equal(vantraRetryMs(2),60000); assert.equal(vantraRetryMs(10),3600000);
+});
+test("bump in the same Pix is one sale whose parts equal the decimal total", () => {
+  const parts = consolidatedVantraItems([{id:"main",price:39.9,quantity:1},{id:"bump",price:8,quantity:1}],0,["bump"]);
+  assert.deepEqual(parts,[{role:"front",amount:39.9},{role:"order_bump",amount:8}]);
+  assert.equal(Math.round((parts ?? []).reduce((sum,p)=>sum+p.amount,0)*100)/100,47.9);
 });

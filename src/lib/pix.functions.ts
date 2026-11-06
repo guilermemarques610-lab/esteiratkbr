@@ -3,7 +3,7 @@ import { validatePaymentItems, resolveShipping, paymentAmountMatches } from "./p
 import { paymentCustomerErrors } from "./payment-customer";
 import { trackingTokenHash, trackingAccessMatches } from "./order-tracking";
 import { existingPixResult, kirvusMayCheck, KIRVUS_CHECK_INTERVAL_MS, publicSiteUrl } from "./payment-providers";
-import { purchaseMetadata } from "./vantra-model";
+import { purchaseMetadata, consolidatedVantraItems } from "./vantra-model";
 
 /**
  * Cobrança Pix da loja.
@@ -112,6 +112,7 @@ export const criarCobrancaPix = createServerFn({ method: "POST" })
       payment_attempt_key: key, payment_creation_state: "creating",
       vantra_enabled: true, purchase_role: metadata.role, offer_index: metadata.offerIndex ?? null,
       parent_transaction_id: parentTransactionId, campaign_params: data.campaignParams,
+      vantra_items: consolidatedVantraItems(data.items, data.shippingFee),
       tracking_access_hash: data.trackingToken ? await trackingTokenHash(data.trackingToken) : null,
     }).select("id").single();
     if (error?.code === "23505") {
