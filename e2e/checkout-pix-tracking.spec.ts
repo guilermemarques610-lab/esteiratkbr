@@ -150,3 +150,19 @@ test("Pix pendente e aprovado leva ao rastreio com os dados do pedido", async ({
 
   await page.screenshot({ path: testInfo.outputPath("rastreio02-pedido-aprovado.png") });
 });
+
+test("mapa demonstrativo avança a cada 24h e mantém a etapa após reabrir", async ({ page }) => {
+  await page.route("**/_serverFn/*", route => respond(route, null));
+  await page.route(/^https:\/\//, route => route.abort());
+  await page.clock.install({ time: new Date("2026-11-05T06:20:00Z") });
+  await page.goto("/rastreio");
+  await expect(page.getByRole("status")).toHaveText("Vinhedo");
+  await page.clock.setSystemTime(new Date("2026-11-06T06:20:00Z"));
+  await expect(page.getByRole("status")).toHaveText("Barueri");
+  await page.reload();
+  await expect(page.getByRole("status")).toHaveText("Barueri");
+  await page.clock.setSystemTime(new Date("2026-11-07T06:20:00Z"));
+  await expect(page.getByRole("status")).toHaveText("Guarulhos");
+  await page.clock.setSystemTime(new Date("2026-11-08T06:20:00Z"));
+  await expect(page.getByRole("status")).toHaveText("Taubaté");
+});
