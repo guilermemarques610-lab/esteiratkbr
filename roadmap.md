@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Retirar marca do remetente/cabeçalho do modelo do painel e incluir botão /rastreio no teste sem acesso de comprador; 14 testes aprovados, botão renderizado conferido, build OK e novo envio autorizado confirmado como sent às 13:33:54 UTC. Caixa de entrada/spam depende do Gmail; publicar para aplicar às compras do site.
+
 - [x] Conectar modelo imediato ativo do painel ao envio gerenciado por pagamento verificado, com link privado HMAC revogável por pedido, chave estável contra duplicidade e teste administrativo sem compra fictícia. Um teste autorizado enviado a guilermemarques610@gmail.com e evento `sent` confirmado em 06/11 às 13:21:28 UTC; 23 testes de regras e 14 fluxos isolados aprovados, build OK. Publicar para aplicar ao site em produção; nenhuma cobrança ou envio para compradores realizado, recebimento na caixa de entrada não verificável.
 
 - [x] Manter sequência do funil e trocar ação final por acompanhamento privado em `/rastreio` de cada compra paga, preservando itens e acessos por aba; 10 testes de regras e 14 fluxos isolados aprovados, build OK. Conferência solicitada de e-mail: domínio ativo, “Novo modelo” desabilitado e não conectado ao envio gerenciado; nenhuma ativação ou envio real realizado.

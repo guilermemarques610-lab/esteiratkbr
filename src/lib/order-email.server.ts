@@ -46,17 +46,19 @@ export async function sendPaidOrderEmail(admin: AdminClient, orderId: string, se
   return send("panel-order-confirmation", recipient, {
     templateData: orderEmailProps(model, fields),
     idempotencyKey: `paid-order-confirmation-${order.id}`,
+    senderName: null,
     ...(model.reply_to ? { replyTo: model.reply_to } : {}),
   });
 }
 
-export async function sendPanelEmailTest(admin: AdminClient, templateId: string, eventId: string) {
+export async function sendPanelEmailTest(admin: AdminClient, templateId: string, eventId: string, send = sendTemplateEmail) {
   const { data, error } = await admin.from("email_templates").select(modelColumns).eq("id", templateId).maybeSingle();
   if (error || !data || !data.enabled) throw new Error("Selecione um modelo ativo e salvo.");
   const model = data as OrderEmailModel;
-  return sendTemplateEmail("panel-order-confirmation", "guilermemarques610@gmail.com", {
-    templateData: orderEmailProps(model, { nome: "Guilherme", pedido: "TESTE", valor: "R$ 0,00 (teste)", itens: "Produto de teste — nenhuma compra realizada", rastreio: "não emitido — teste de e-mail", link_rastreio: "" }, true),
+  return send("panel-order-confirmation", "guilermemarques610@gmail.com", {
+    templateData: orderEmailProps(model, { nome: "Guilherme", pedido: "TESTE", valor: "R$ 0,00 (teste)", itens: "Produto de teste — nenhuma compra realizada", rastreio: "não emitido — teste de e-mail", link_rastreio: `${siteOrigin()}/rastreio` }, true),
     idempotencyKey: `panel-email-test-${eventId}`,
+    senderName: null,
     ...(model.reply_to ? { replyTo: model.reply_to } : {}),
   });
 }
