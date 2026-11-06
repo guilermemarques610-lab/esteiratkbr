@@ -69,7 +69,7 @@ function Rastreio02() {
 
   const events = result?.found ? result.events : [];
   const reached = events.reduce((max, e) => Math.max(max, steps.findIndex(s => s.match.includes(e.status))), -1);
-  const title = !result || !result.found ? "Etiqueta não encontrada" : reached >= 0 ? steps[reached]?.label ?? "" : "Aguardando postagem";
+  const title = !result || !result.found ? "Etiqueta não encontrada" : reached >= 0 ? steps[reached]?.label ?? "" : "Produto encontrado e preparando para o envio";
 
   return (
     <div className="min-h-screen p-1 sm:p-1.5" style={{ background: "#f3f5f9", color: "#3b4256", fontFamily: "'Nunito Sans', 'Segoe UI', sans-serif" }}>
