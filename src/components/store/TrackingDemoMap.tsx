@@ -16,7 +16,9 @@ function DestinationMap({ createdAt, now, destination }: { createdAt: string; no
   const longitudes = road.map(p => p.longitude);
   const minLat = Math.min(...latitudes), maxLat = Math.max(...latitudes);
   const minLon = Math.min(...longitudes), maxLon = Math.max(...longitudes);
-  const project = (latitude: number, longitude: number) => ({ x: 90 + (longitude - minLon) / Math.max(0.01, maxLon - minLon) * 1020, y: 140 + (maxLat - latitude) / Math.max(0.01, maxLat - minLat) * 420 });
+  // Leave clear margins around both endpoints, including their pin and city label.
+  // At minimum zoom these keep the route below the header and left of the controls.
+  const project = (latitude: number, longitude: number) => ({ x: 230 + (longitude - minLon) / Math.max(0.01, maxLon - minLon) * 740, y: 250 + (maxLat - latitude) / Math.max(0.01, maxLat - minLat) * 200 });
   const points = stops.map(stop => ({ ...stop, ...project(stop.latitude, stop.longitude) }));
   const roadPoints = road.map(stop => project(stop.latitude, stop.longitude));
   const progress = demoMapProgress(createdAt, now, destination);
