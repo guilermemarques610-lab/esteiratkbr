@@ -43,7 +43,7 @@ export function OfferModal(props: { open: boolean; onOpenChange: (open: boolean)
     void logStoreEvent(`${props.spec.eventName}:aceito`);
     startDirectPurchase(item, 1);
     props.onOpenChange(false);
-    void navigate({ to: "/checkout" });
+    void navigate({ to: "/checkout", search: { origem: "oferta" } });
   };
   const recusar = () => {
     void logStoreEvent(`${props.spec.eventName}:recusado`);

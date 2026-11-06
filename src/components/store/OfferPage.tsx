@@ -56,7 +56,7 @@ export function OfferPage(props: OfferPageProps) {
   const aceitar = () => {
     void logStoreEvent(`${props.eventName}:aceito`);
     startDirectPurchase(item, 1);
-    void navigate({ to: "/checkout" });
+    void navigate({ to: "/checkout", search: { origem: "oferta" } });
   };
   const recusar = () => {
     void logStoreEvent(`${props.eventName}:recusado`);
