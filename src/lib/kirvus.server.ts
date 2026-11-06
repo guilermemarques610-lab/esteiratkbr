@@ -34,6 +34,17 @@ export function kirvusRejection(body: unknown): KirvusRejection {
   if (/(conta|account).*(bloquead|blocked|suspend|inativ|inactive)/.test(message)) return "account_unavailable";
   return "provider_failure";
 }
+/** Redacted rejection summary: field names and message with emails/digits masked, never input values. */
+export function kirvusRejectionDiagnostic(body: unknown) {
+  if (!body || typeof body !== "object") return { keys: [], message: "" };
+  const value = body as Record<string, unknown>;
+  const mask = (s: unknown) => typeof s === "string" ? s.replace(/\S+@\S+/g, "[email]").replace(/\d/g, "#").slice(0, 200) : "";
+  const errors = value['errors'];
+  const fields = errors && typeof errors === "object"
+    ? Array.isArray(errors) ? errors.map((e: any) => mask(e?.field ?? e?.path ?? e?.message)) : Object.entries(errors).map(([k, v]) => `${k}: ${mask(Array.isArray(v) ? v[0] : v)}`)
+    : [];
+  return { keys: Object.keys(value).slice(0, 10), message: mask(value['message'] ?? value['error']), fields: fields.slice(0, 10) };
+}
 export class KirvusResponseError extends Error {
   constructor(public readonly category: "transport" | "invalid_response" | "missing_pix") {
     super("A Kirvus não confirmou um código Pix utilizável.");
@@ -71,7 +82,11 @@ async function request(creds: KirvusCredentials, path: string, init: { method: "
   } catch { throw new KirvusResponseError("transport"); }
   if (!response.ok) {
     let category: KirvusRejection = "provider_failure";
-    try { category = kirvusRejection(await response.json()); } catch { /* preserve HTTP status even without JSON */ }
+    try {
+      const body = await response.json();
+      category = kirvusRejection(body);
+      console.warn("Kirvus rejection detail", kirvusRejectionDiagnostic(body));
+    } catch { /* preserve HTTP status even without JSON */ }
     throw new KirvusRequestError(response.status, category);
   }
   let text: string;
