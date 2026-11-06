@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Ampliar ruas e percurso sinuoso seguindo a via ilustrativa, manter origem sempre Guarulhos e prévia fixa no Dia 1; 15 testes de regras e seis fluxos isolados aprovados, zoom/centralização e celular/computador conferidos sem rolagem horizontal, nomes das cidades inteiros e build OK.
+
 - [x] Corrigir mapa demonstrativo com destino individual cidade/UF e coordenadas locais licenciadas, origem Guarulhos e chegada em 168h; 14 testes de regras e cinco fluxos isolados aprovados, Taubaté/São Paulo/Belo Horizonte, reabertura e controles conferidos; celular/computador sem rolagem horizontal ou erros. Sem cobrança nem envio real.
 
 - [x] Implementar mapa demonstrativo interativo no rastreio existente, sincronizado ao progresso diário; cidades, zoom, centralização e reabertura conferidos em 393/768/1280px sem rolagem horizontal ou erros.
