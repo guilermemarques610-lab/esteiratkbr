@@ -69,7 +69,8 @@ function Rastreio02() {
 
   const events = result?.found ? result.events : [];
   const reached = events.reduce((max, e) => Math.max(max, steps.findIndex(s => s.match.includes(e.status))), -1);
-  const title = !result || !result.found ? "Etiqueta não encontrada" : reached >= 0 ? steps[reached]?.label ?? "" : "Produto encontrado e preparando para o envio";
+  const showFound = !result || result.found;
+  const title = !showFound ? "Etiqueta não encontrada" : reached >= 0 ? steps[reached]?.label ?? "" : "Produto encontrado e preparando para o envio";
 
   return (
     <div className="min-h-screen p-1 sm:p-1.5" style={{ background: "#f3f5f9", color: "#3b4256", fontFamily: "'Nunito Sans', 'Segoe UI', sans-serif" }}>
@@ -120,7 +121,7 @@ function Rastreio02() {
         <section className="mt-8 rounded-md border px-5 pb-5 pt-14" style={{ borderColor: "#eef0f4" }}>
           <div className="rounded-md border px-6 py-6" style={{ borderColor: "#eef0f4" }}>
             <p className="flex items-center gap-2 text-base" style={{ color: "#2b3350" }}>
-              {result?.found && reached >= 0
+              {showFound
                 ? <CircleCheck className="h-5 w-5" style={{ color: navy }} />
                 : <CircleHelp className="h-5 w-5 opacity-50" />}
               {title}
@@ -157,7 +158,7 @@ function Rastreio02() {
               </ul>
             ) : (
               <p className="mt-10 text-center text-xs sm:text-sm" style={{ color: "#8a90a0" }}>
-                {result?.found
+                {showFound
                   ? "Pedido localizado. Assim que o objeto for postado, as movimentações aparecem aqui."
                   : "Confira o código digitado. Objetos recém-postados podem levar algumas horas para aparecer no rastreamento."}
               </p>
