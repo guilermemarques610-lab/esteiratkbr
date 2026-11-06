@@ -23,7 +23,7 @@ export async function confirmOrderPaid(supabaseAdmin: AdminClient, orderId: stri
 
   const { data: order, error: orderError } = await supabaseAdmin
     .from("pix_orders")
-    .select("id, amount, items, customer, email")
+    .select("id, amount, items, customer, email, paid_at, created_at")
     .eq("id", orderId)
     .maybeSingle();
   if (orderError) throw orderError;
@@ -34,6 +34,16 @@ export async function confirmOrderPaid(supabaseAdmin: AdminClient, orderId: stri
       import("@/lib/pushcut.server"), import("@/lib/background-task.server"),
     ]);
     await finishNoncriticalTask(notifyPushcut("pago", { amount: Number(order.amount) }));
+    const { sendTrackrOrder } = await import("@/lib/trackr-webhook.server");
+    await finishNoncriticalTask(sendTrackrOrder({
+      id: order.id,
+      amount: Number(order.amount),
+      items: order.items,
+      customer: order.customer as Record<string, unknown> | null,
+      email: order.email ?? null,
+      paid_at: order.paid_at,
+      created_at: order.created_at,
+    }));
   }
 
   const { data: settings } = await supabaseAdmin
