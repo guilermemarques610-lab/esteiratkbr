@@ -1,10 +1,11 @@
 # Roadmap
 
-- [ ] Instalar VantraTrack nas páginas públicas do funil, sem carregar em admin, login ou acompanhamento privado de pedidos.
+- [x] Instalar VantraTrack nas páginas públicas do funil, sem carregar em admin, login ou acompanhamento privado de pedidos; acompanhamento abre documento novo para não carregar observadores do funil no acesso privado.
 
-- [ ] Auditar e corrigir visitantes, jornada individual, fontes, períodos São Paulo e funil sem mudar o design; excluir bots/testes dos indicadores sem apagar histórico.
-- [ ] Registrar eventos idempotentes e estados de pagamento confirmados, preservar gateways, validar notificações e atualização automática com testes isolados.
-- [ ] Entregar relatório da auditoria com evidências, testes e limites da verificação ponta a ponta.
+- [x] Auditar e corrigir visitantes, jornada individual, fontes, períodos São Paulo e funil sem mudar o design; 34 bots e quatro acessos de prévia identificáveis excluídos, sem apagar histórico.
+- [x] Registrar eventos idempotentes e estados de pagamento confirmados, preservar gateways, conferir autorização e atualização automática (três leituras sem recarregar), filtros e 44 testes de regras; jornada e 14 regressões isoladas aprovadas sem pagamentos reais.
+- [ ] Validar recebimento de webhook real e gravação de confirmação até o painel após publicação — depende de pagamento legítimo autorizado; sem inserir testes no banco compartilhado. Notificação Kirvus sem token continua apenas um gatilho não confiável de consulta autenticada, nunca prova de aprovação.
+- [x] Entregar relatório da auditoria com evidências, testes e limites da verificação ponta a ponta.
 
 - [x] Retirar marca do remetente/cabeçalho do modelo do painel e incluir botão /rastreio no teste sem acesso de comprador; 14 testes aprovados, botão renderizado conferido, build OK e novo envio autorizado confirmado como sent às 13:33:54 UTC. Caixa de entrada/spam depende do Gmail; publicar para aplicar às compras do site.
 
