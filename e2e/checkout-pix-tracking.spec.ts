@@ -95,7 +95,7 @@ test("Pix pendente e aprovado leva ao rastreio com os dados do pedido", async ({
   });
 
   // Não envia eventos para TikTok, Clarity, CEP ou qualquer serviço externo.
-  await page.route(/^https:\/\/\//, route => route.abort());
+  await page.route(/^https:\/\//, route => route.abort());
 
   await page.goto("/rastreio02");
   await page.evaluate(items => {

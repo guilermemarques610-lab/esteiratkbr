@@ -9,7 +9,8 @@
     "build:dev": "vite build --mode development",
     "preview": "vite preview",
     "lint": "eslint .",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "test:e2e:tracking": "playwright test e2e/checkout-pix-tracking.spec.ts"
   },
   "overrides": {
     "rolldown": "1.2.1"
