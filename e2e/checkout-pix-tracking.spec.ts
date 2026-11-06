@@ -138,7 +138,7 @@ test("Pix pendente e aprovado leva ao rastreio com os dados do pedido", async ({
   await expect(page.getByText("R$ 159,80", { exact: true })).toBeVisible();
   await expect(page.getByText("R$ 89,80", { exact: true })).toBeVisible();
   await expect(page.getByText("Total pago: R$ 249,60", { exact: true })).toBeVisible();
-  await expect(page.getByRole("strong", { name: trackingCode, exact: true })).toBeVisible();
+  await expect(page.locator("strong").filter({ hasText: new RegExp(`^${trackingCode}$`) })).toBeVisible();
   await expect(page.getByText("LA123456789BR", { exact: true })).toHaveCount(0);
   expect(trackingRequests).toBe(1);
   expect(pageErrors).toEqual([]);
