@@ -47,7 +47,7 @@
 - Read active payment provider and its credentials in one server-only query; historical orders still resolve their recorded provider independently so switching never breaks reconciliation.
 - Keep the payment gateway input typed and normalize customer document aliases at its boundary; credential lookup errors must abort rather than fall back, so each adapter receives only its own validated configuration.
 - Fail closed on ambiguous active-provider reads and reject cross-provider credential rows or saved Pix reuse; preserve the shared attempt key so switching cannot duplicate an unresolved charge.
-- Never follow payment API redirects with credentials or repeat transaction POSTs; classify response failures without logging raw payloads or token-bearing URLs.
+- Never follow payment API redirects with credentials or repeat transaction POSTs; classify response failures with allowlisted categories only, including Kirvus rejection fields, without retaining or logging raw payloads or token-bearing URLs.
 - Run noncritical payment notifications with the request lifetime extension when available, awaiting safely otherwise; saved Pix results must not fail because notification delivery failed.
 - Expose cart storage readiness and disable purchase actions until hydration so initial rendering cannot present an empty saved cart or an inert purchase button.
 - Lazy-load catalog-dependent cart and fallback product views outside verification/admin so those pages do not pay storefront startup costs.

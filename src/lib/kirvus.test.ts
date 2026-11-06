@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { kirvusPayload, createKirvusCharge, findKirvusCharge, kirvusCredentialsFromRow, sameToken, KirvusResponseError, KirvusRequestError } from "./kirvus.server";
+import { kirvusPayload, createKirvusCharge, findKirvusCharge, kirvusCredentialsFromRow, sameToken, kirvusRejection, KirvusResponseError, KirvusRequestError } from "./kirvus.server";
 import { kirvusMayCheck } from "./payment-providers";
 
 const creds = { publicKey: "local-pub", secretKey: "local-secret", webhookUrl: null };
@@ -11,6 +11,28 @@ const input = {
 };
 
 describe("Kirvus Pay", () => {
+  it("classifies document rejection without retaining the echoed buyer data or repeating POST", async () => {
+    const original = globalThis.fetch;
+    let calls = 0;
+    globalThis.fetch = async () => {
+      calls++;
+      return Response.json({ errors: { "client.document": ["private-echo-value"] } }, { status: 400 });
+    };
+    try {
+      await assert.rejects(createKirvusCharge(creds, input), (error: unknown) => {
+        assert.ok(error instanceof KirvusRequestError);
+        assert.equal(error.status, 400);
+        assert.equal(error.category, "invalid_document");
+        assert.equal(JSON.stringify(error).includes("private-echo-value"), false);
+        return true;
+      });
+      assert.equal(calls, 1);
+    } finally { globalThis.fetch = original; }
+  });
+  it("does not infer a document rejection from an unrelated private value", () => {
+    assert.equal(kirvusRejection({ customer: { document: "invalid" }, message: "Falha na adquirente" }), "provider_failure");
+    assert.equal(kirvusRejection({ errors: { callbackUrl: ["invalid"] } }), "invalid_callback");
+  });
   it("sends amount equal to products plus shipping, in reais", () => {
     const body = kirvusPayload({ ...input, amount: 127.2, shippingFee: 17.5 });
     assert.equal(body.amount, 127.2);
