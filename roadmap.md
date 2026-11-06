@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Restaurar somente o mapa superior de `/rastreio` da versão pré-reformulação `e4fcc299`: componente visual e apenas estilos do mapa; destino individual, sete dias e linha do tempo preservados. 33 testes de regras e 14 fluxos isolados aprovados, celular/computador sem erros ou rolagem horizontal, build OK; nenhuma cobrança, mudança de página ou redirecionamento.
+
 - [x] Reformular somente o mapa do rastreio com Leaflet/OpenStreetMap, trajeto OSRM com alternativa local, rota Guarulhos→destino individual, marcadores/controles e progresso de sete dias preservados; 9 testes de regras e 8 fluxos isolados aprovados, Campinas/São Paulo/Belo Horizonte conferidos com ruas reais no celular e computador, sem erros e build OK.
 - [x] Copiar `/upsell`, `/upsell2`, `/downsell` e `/obrigado` do projeto indicado, com seis ofertas no catálogo, fotos existentes, compra direta e dados do último pedido; navegação e checkout conferidos sem Pix, 12 testes de regras e 8 fluxos de rastreio aprovados, build OK e redirecionamento pós-Pix preservado.
 - [x] Aceite de oferta abre um único Pix com dados reais hidratados, sem inventar dados ausentes; pop-up e bloqueio sem endereço aprovados em fluxo isolado, sem cobrança real.

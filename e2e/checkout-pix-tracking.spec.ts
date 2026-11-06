@@ -211,15 +211,16 @@ test("zoom suave e arrasto mantêm o mapa dentro das bordas", async ({ page }) =
   await page.route(/^https:\/\//, route => route.abort());
   await page.goto("/rastreio");
   const map = page.getByRole("region", { name: "Mapa demonstrativo interativo" });
-  const content = map.locator(".leaflet-container");
-  const zoom = async () => Number(await content.getAttribute("data-zoom"));
+  const content = map.locator(".react-transform-component");
+  const scale = () => content.evaluate(el => new DOMMatrix(getComputedStyle(el).transform).a);
   await expect(content).toBeVisible();
-  await expect.poll(zoom).toBeGreaterThan(0);
-  const initial = await zoom();
+  const initial = await scale();
   await page.getByRole("button", { name: "Aumentar mapa", exact: true }).click();
-  await expect.poll(zoom).toBeGreaterThan(initial);
-  expect((await zoom()) - initial).toBeLessThanOrEqual(0.26);
+  await expect.poll(scale).toBeGreaterThan(initial);
+  await page.waitForTimeout(350);
+  expect((await scale()) / initial).toBeLessThan(1.15);
   for (let i = 0; i < 4; i++) await page.getByRole("button", { name: "Aumentar mapa", exact: true }).click();
+  await page.waitForTimeout(350);
   const box = await map.boundingBox();
   if (!box) throw new Error("Mapa ausente");
   for (const [dx, dy] of [[-1000, -1000], [1000, 1000]]) {
@@ -227,15 +228,20 @@ test("zoom suave e arrasto mantêm o mapa dentro das bordas", async ({ page }) =
     await page.mouse.down();
     await page.mouse.move(box.x + box.width / 2 + dx, box.y + box.height / 2 + dy, { steps: 15 });
     await page.mouse.up();
-    await expect(content).toHaveAttribute("data-within-max-bounds", "true");
+    await page.waitForTimeout(350);
     const bounds = await content.boundingBox();
-    expect(bounds?.x).toBe(box.x);
-    expect(bounds?.y).toBe(box.y);
-    expect(bounds?.width).toBe(box.width);
-    expect(bounds?.height).toBe(box.height);
+    if (!bounds) throw new Error("Conteúdo do mapa ausente");
+    expect(bounds.x).toBeLessThanOrEqual(box.x + 1);
+    expect(bounds.y).toBeLessThanOrEqual(box.y + 1);
+    expect(bounds.x + bounds.width).toBeGreaterThanOrEqual(box.x + box.width - 1);
+    expect(bounds.y + bounds.height).toBeGreaterThanOrEqual(box.y + box.height - 1);
   }
-  for (let i = 0; i < 15; i++) await page.getByRole("button", { name: "Diminuir mapa", exact: true }).click();
-  await expect.poll(zoom).toBe(initial);
+  for (let i = 0; i < 15; i++) {
+    await page.getByRole("button", { name: "Diminuir mapa", exact: true }).click();
+    await page.waitForTimeout(280);
+  }
+  expect(await scale()).toBeGreaterThanOrEqual(initial);
+  expect(await scale()).toBeLessThan(initial * 1.02);
 });
 
 for (const destination of [
@@ -256,12 +262,7 @@ for (const destination of [
     await page.clock.install({ time: new Date("2026-11-06T18:20:00Z") });
     await page.goto(`/rastreio#pedido=${orderId}&acesso=${token}`);
     await expect(page.getByRole("status")).toHaveText(`Em percurso até ${destination.city} - ${destination.region}`);
-    await expect(page.getByText("Entrega em", { exact: true })).toBeVisible();
-    const destinationLabel = page.getByText(`${destination.city}, ${destination.region}`, { exact: true });
-    await expect(destinationLabel).toBeVisible();
-    const balloonBox = await destinationLabel.locator("..").boundingBox();
-    const destinationPinBox = await page.locator(".demo-map-destination-marker").boundingBox();
-    expect(destinationPinBox?.y).toBeGreaterThanOrEqual((balloonBox?.y ?? 0) + (balloonBox?.height ?? 0) - 1);
+    await expect(page.getByRole("region", { name: "Mapa demonstrativo interativo" }).getByText(`${destination.city} - ${destination.region}`, { exact: true })).toBeVisible();
     await expect(page.getByLabel(`Percurso ilustrativo de Guarulhos - SP até ${destination.city} - ${destination.region}`)).toBeVisible();
     await page.clock.setFixedTime(new Date("2026-11-06T18:20:10Z"));
     await page.clock.runFor(1000);

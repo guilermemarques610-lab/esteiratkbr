@@ -1,245 +1,102 @@
 import { useEffect, useId, useRef, useState } from "react";
+import { TransformWrapper, TransformComponent, type ReactZoomPanPinchRef } from "react-zoom-pan-pinch";
 import { LocateFixed, Minus, Plus } from "lucide-react";
-import type { LatLngBounds, LatLngExpression, Map as LeafletMap, Marker, CircleMarker } from "leaflet";
-import "leaflet/dist/leaflet.css";
 import trackingRedPin from "@/assets/tracking-red-pin.png";
 import { Button } from "@/components/ui/button";
-import { demoMapProgress, demoOrigin, demoRoadRoute, demoRoute, type DemoStop } from "@/lib/tracking-demo-map";
-
-const coordinates = (point: DemoStop): LatLngExpression => [point.latitude, point.longitude];
-const MAX_ROAD_POINTS = 600;
-
-function compactRoad(points: DemoStop[]) {
-  if (points.length <= MAX_ROAD_POINTS) return points;
-  return Array.from({ length: MAX_ROAD_POINTS }, (_, index) => points[Math.round(index * (points.length - 1) / (MAX_ROAD_POINTS - 1))]!);
-}
-
-type MapApi = {
-  map: LeafletMap;
-  render: () => void;
-  fit: () => void;
-  center: () => void;
-};
+import { demoMapProgress, demoRoute, demoRoadRoute, type DemoStop } from "@/lib/tracking-demo-map";
 
 export default function TrackingDemoMap({ createdAt, now, destination }: { createdAt: string; now: number; destination: DemoStop | null }) {
-  if (!destination) return <div className="tracking-demo-map grid h-72 place-items-center bg-muted px-16 text-center text-sm text-muted-foreground sm:h-80">Destino demonstrativo indisponível para este endereço.</div>;
+  if (!destination) return <div className="tracking-demo-map grid h-64 place-items-center bg-muted px-16 text-center text-sm text-muted-foreground">Destino demonstrativo indisponível para este endereço.</div>;
   return <DestinationMap createdAt={createdAt} now={now} destination={destination} />;
 }
 
 function DestinationMap({ createdAt, now, destination }: { createdAt: string; now: number; destination: DemoStop }) {
-  const container = useRef<HTMLDivElement | null>(null);
-  const api = useRef<MapApi | null>(null);
-  const [road, setRoad] = useState<DemoStop[]>(() => demoRoadRoute(destination));
-  const latest = useRef({ createdAt, now, destination, road });
-  latest.current = { createdAt, now, destination, road };
-  const gradientId = `route-${useId().replace(/:/g, "")}`;
-
+  const stops = demoRoute(destination);
+  const road = demoRoadRoute(destination);
+  const latitudes = road.map(p => p.latitude);
+  const longitudes = road.map(p => p.longitude);
+  const minLat = Math.min(...latitudes), maxLat = Math.max(...latitudes);
+  const minLon = Math.min(...longitudes), maxLon = Math.max(...longitudes);
+  // Leave clear margins around both endpoints, including their pin and city label.
+  // At minimum zoom these keep the route below the header and left of the controls.
+  const project = (latitude: number, longitude: number) => ({ x: 230 + (longitude - minLon) / Math.max(0.01, maxLon - minLon) * 610, y: 250 + (maxLat - latitude) / Math.max(0.01, maxLat - minLat) * 200 });
+  const points = stops.map(stop => ({ ...stop, ...project(stop.latitude, stop.longitude) }));
+  const roadPoints = road.map(stop => project(stop.latitude, stop.longitude));
+  const progress = demoMapProgress(createdAt, now, destination);
+  const position = project(progress.latitude, progress.longitude);
+  const transform = useRef<ReactZoomPanPinchRef | null>(null);
+  const frame = useRef<HTMLDivElement | null>(null);
+  const [following, setFollowing] = useState(false);
+  const [minimumScale, setMinimumScale] = useState(256 / 700);
+  const completed = [...roadPoints.slice(0, progress.roadIndex + 1), position];
+  const gradientId = useId().replace(/:/g, "");
+  // The animated overlay stops halfway to the next checkpoint; it never changes the clock.
+  const nextStage = Math.min(7, progress.stage + 1);
+  const halfwayStage = (progress.routeProgress + nextStage) / 2;
+  const halfway = demoMapProgress(createdAt, Date.parse(createdAt) + halfwayStage * 86400000, destination);
+  const animatedPoints = [position, ...roadPoints.slice(progress.roadIndex + 1, halfway.roadIndex + 1), project(halfway.latitude, halfway.longitude)];
+  const center = () => {
+    const width = frame.current?.clientWidth ?? 393;
+    const height = frame.current?.clientHeight ?? 256;
+    const scale = Math.max(minimumScale, transform.current?.instance.state.scale ?? minimumScale);
+    const x = Math.max(width - 1200 * scale, Math.min(0, width / 2 - position.x * scale));
+    const y = Math.max(height - 700 * scale, Math.min(0, height / 2 - position.y * scale));
+    transform.current?.setTransform(x, y, scale, 300);
+  };
   useEffect(() => {
-    const fallback = demoRoadRoute(destination);
-    setRoad(fallback);
-    if (destination.latitude === demoOrigin.latitude && destination.longitude === demoOrigin.longitude) return;
-    const controller = new AbortController();
-    const loadRoad = async () => {
-      try {
-        const endpoints = `${demoOrigin.longitude},${demoOrigin.latitude};${destination.longitude},${destination.latitude}`;
-        const response = await fetch(`https://router.project-osrm.org/route/v1/driving/${endpoints}?overview=full&geometries=geojson&alternatives=false&steps=false`, { signal: controller.signal });
-        if (!response.ok) return;
-        const payload = await response.json() as { routes?: Array<{ geometry?: { coordinates?: Array<[number, number]> } }> };
-        const route = payload.routes?.[0]?.geometry?.coordinates;
-        if (!route || route.length < 2) return;
-        const points = route.map(([longitude, latitude]) => ({ ...demoOrigin, latitude, longitude }));
-        points[0] = { ...demoOrigin };
-        points[points.length - 1] = { ...destination };
-        setRoad(compactRoad(points));
-      } catch {
-        // A rota ilustrativa local mantém o mapa utilizável sem rede.
-      }
-    };
-    void loadRoad();
-    return () => controller.abort();
-  }, [destination.city, destination.region, destination.latitude, destination.longitude]);
-
+    if (following) center();
+  }, [position.x, position.y, following]);
   useEffect(() => {
-    const element = container.current;
+    const element = frame.current;
     if (!element) return;
-    let disposed = false;
-    let observer: ResizeObserver | null = null;
-    let maxBounds: LatLngBounds | null = null;
-
-    void import("leaflet").then(L => {
-      if (disposed || !container.current) return;
-      const map = L.map(element, {
-        zoomControl: false,
-        attributionControl: true,
-        zoomSnap: 0.25,
-        zoomDelta: 0.25,
-        minZoom: 3,
-        maxZoom: 18,
-        maxBoundsViscosity: 1,
-        scrollWheelZoom: false,
-      });
-      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-        maxZoom: 19,
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-      }).addTo(map);
-
-      const remainingCasing = L.polyline([], { color: "var(--background)", weight: 12, opacity: 0.9, lineJoin: "round", interactive: false }).addTo(map);
-      const remaining = L.polyline([], { color: "var(--border)", weight: 7, opacity: 1, lineJoin: "round", interactive: false }).addTo(map);
-      const completed = L.polyline([], { color: "var(--pix)", weight: 7, opacity: 1, lineCap: "round", lineJoin: "round", interactive: false }).addTo(map);
-      const animated = L.polyline([], { color: "var(--pix)", weight: 8, opacity: 1, lineCap: "round", lineJoin: "round", className: "map-motion-route", interactive: false }).addTo(map);
-      const animatedPath = animated.getElement() as SVGPathElement | undefined;
-      const svg = animatedPath?.ownerSVGElement;
-      let gradient: SVGLinearGradientElement | null = null;
-      if (svg) {
-        const defs = document.createElementNS("http://www.w3.org/2000/svg", "defs");
-        gradient = document.createElementNS("http://www.w3.org/2000/svg", "linearGradient");
-        gradient.id = gradientId;
-        gradient.setAttribute("gradientUnits", "userSpaceOnUse");
-        for (const [offset, opacity] of [["0", "0.2"], ["0.5", "1"], ["1", "0.2"]] as const) {
-          const stop = document.createElementNS("http://www.w3.org/2000/svg", "stop");
-          stop.setAttribute("offset", offset);
-          stop.setAttribute("stop-opacity", opacity);
-          stop.setAttribute("class", "map-motion-stop");
-          gradient.appendChild(stop);
-        }
-        defs.appendChild(gradient);
-        svg.prepend(defs);
-        animatedPath?.setAttribute("pathLength", "100");
-        animatedPath?.setAttribute("stroke", `url(#${gradientId})`);
-      }
-
-      const checkpoints: CircleMarker[] = Array.from({ length: 8 }, () => L.circleMarker([0, 0], {
-        radius: 5,
-        color: "var(--background)",
-        weight: 2,
-        fillColor: "var(--muted-foreground)",
-        fillOpacity: 1,
-        interactive: false,
-      }).addTo(map));
-      checkpoints[0]?.bindTooltip("Guarulhos - SP", { permanent: true, direction: "bottom", offset: [0, 8], className: "demo-map-city-label" });
-      checkpoints[7]?.bindTooltip(`${destination.city} - ${destination.region}`, { permanent: true, direction: "bottom", offset: [0, 10], className: "demo-map-city-label" });
-
-      const currentMarker: Marker = L.marker(coordinates(demoOrigin), {
-        icon: L.divIcon({
-          className: "demo-map-marker",
-          html: `<img src="${trackingRedPin}" alt="" aria-hidden="true" draggable="false" />`,
-          iconSize: [64, 64],
-          iconAnchor: [32, 62],
-        }),
-        keyboard: false,
-        zIndexOffset: 800,
-      }).addTo(map);
-      L.marker(coordinates(destination), {
-        icon: L.divIcon({
-          className: "demo-map-destination-marker",
-          html: '<span class="demo-map-destination-pin" aria-hidden="true"></span>',
-          iconSize: [44, 44],
-          iconAnchor: [22, 42],
-        }),
-        keyboard: false,
-        zIndexOffset: 500,
-      }).addTo(map);
-
-      const updateGradient = (from: DemoStop, to: DemoStop) => {
-        if (!gradient) return;
-        const start = map.latLngToLayerPoint(coordinates(from));
-        const end = map.latLngToLayerPoint(coordinates(to));
-        gradient.setAttribute("x1", String(start.x));
-        gradient.setAttribute("y1", String(start.y));
-        gradient.setAttribute("x2", String(end.x));
-        gradient.setAttribute("y2", String(end.y));
-      };
-
-      const render = () => {
-        const current = latest.current;
-        const progress = demoMapProgress(current.createdAt, current.now, current.destination, current.road);
-        const position = { ...demoOrigin, latitude: progress.latitude, longitude: progress.longitude };
-        const points = current.road.map(coordinates);
-        const completedPoints = [...current.road.slice(0, progress.roadIndex + 1), position].map(coordinates);
-        const nextStage = Math.min(7, progress.stage + 1);
-        const halfwayStage = (progress.routeProgress + nextStage) / 2;
-        const halfway = demoMapProgress(current.createdAt, Date.parse(current.createdAt) + halfwayStage * 86400000, current.destination, current.road);
-        const halfwayPosition = { ...demoOrigin, latitude: halfway.latitude, longitude: halfway.longitude };
-        const animatedPoints = progress.completed ? [] : [position, ...current.road.slice(progress.roadIndex + 1, halfway.roadIndex + 1), halfwayPosition].map(coordinates);
-        remainingCasing.setLatLngs(points);
-        remaining.setLatLngs(points);
-        completed.setLatLngs(completedPoints);
-        animated.setLatLngs(animatedPoints);
-        currentMarker.setLatLng(coordinates(position));
-        currentMarker.getElement()?.setAttribute("data-position", `${progress.latitude.toFixed(6)},${progress.longitude.toFixed(6)}`);
-        currentMarker.getElement()?.setAttribute("data-stage", String(progress.stage));
-        demoRoute(current.destination, current.road).forEach((stop, index) => {
-          checkpoints[index]?.setLatLng(coordinates(stop));
-          checkpoints[index]?.setStyle({ fillColor: index <= progress.stopIndex ? "var(--pix)" : "var(--muted-foreground)" });
-        });
-        updateGradient(position, halfwayPosition);
-      };
-
-      const fit = () => {
-        const current = latest.current;
-        const bounds = L.latLngBounds(current.road.map(coordinates));
-        maxBounds = bounds.pad(0.8);
-        map.invalidateSize();
-        map.fitBounds(bounds, { paddingTopLeft: [56, 175], paddingBottomRight: [64, 74], animate: false });
-        map.setMinZoom(Math.max(3, map.getZoom()));
-        map.setMaxBounds(maxBounds);
-        element.dataset["zoom"] = map.getZoom().toFixed(2);
-      };
-
-      map.on("zoomend", () => { element.dataset["zoom"] = map.getZoom().toFixed(2); });
-      map.on("moveend", () => {
-        element.dataset["withinMaxBounds"] = String(maxBounds?.contains(map.getCenter()) ?? true);
-      });
-      map.on("move zoom resize", () => {
-        const current = latest.current;
-        const progress = demoMapProgress(current.createdAt, current.now, current.destination, current.road);
-        const position = { ...demoOrigin, latitude: progress.latitude, longitude: progress.longitude };
-        const nextStage = Math.min(7, progress.stage + 1);
-        const halfwayStage = (progress.routeProgress + nextStage) / 2;
-        const halfway = demoMapProgress(current.createdAt, Date.parse(current.createdAt) + halfwayStage * 86400000, current.destination, current.road);
-        updateGradient(position, { ...demoOrigin, latitude: halfway.latitude, longitude: halfway.longitude });
-      });
-
-      api.current = { map, render, fit, center: () => map.panTo(currentMarker.getLatLng(), { animate: true }) };
-      render();
-      fit();
-      render();
-      observer = new ResizeObserver(fit);
-      observer.observe(element);
-    }).catch(() => {
-      // O restante do rastreio continua disponível se o mapa não puder carregar.
-    });
-
-    return () => {
-      disposed = true;
-      observer?.disconnect();
-      api.current?.map.remove();
-      api.current = null;
+    const fit = () => {
+      const width = element.clientWidth, height = element.clientHeight;
+      const scale = Math.max(width / 1200, height / 700);
+      setMinimumScale(scale);
+      transform.current?.setTransform((width - 1200 * scale) / 2, (height - 700 * scale) / 2, scale, 0);
     };
-  }, [destination.city, destination.region, gradientId]);
-
-  useEffect(() => {
-    api.current?.render();
-  }, [createdAt, now, destination, road]);
-
-  useEffect(() => {
-    api.current?.render();
-    api.current?.fit();
-  }, [road]);
-
-  return <div className="tracking-demo-map relative isolate h-72 w-full overflow-hidden bg-muted sm:h-80" role="region" aria-label="Mapa demonstrativo interativo" data-destination={`${destination.city} - ${destination.region}`}>
-    <div ref={container} className="absolute inset-0" aria-label={`Percurso ilustrativo de Guarulhos - SP até ${destination.city} - ${destination.region}`} />
-    <div className="pointer-events-none absolute inset-x-16 top-4 z-[500] flex justify-center">
-      <div className="relative max-w-full rounded-xl bg-background px-4 py-3 text-center shadow-lg">
-        <p className="text-xs text-foreground">Entrega em</p>
-        <p className="truncate text-sm font-bold text-pix-text sm:text-base">{destination.city}, {destination.region}</p>
-      </div>
-    </div>
-    <div className="absolute bottom-4 right-4 z-[500] flex flex-col gap-2">
-      <Button variant="ghost" size="icon" className="rounded-full bg-background shadow" aria-label="Aumentar mapa" onClick={() => api.current?.map.zoomIn(0.25)}><Plus /></Button>
-      <Button variant="ghost" size="icon" className="rounded-full bg-background shadow" aria-label="Diminuir mapa" onClick={() => api.current?.map.zoomOut(0.25)}><Minus /></Button>
-      <Button variant="ghost" size="icon" className="rounded-full bg-background shadow" aria-label="Centralizar encomenda simulada" onClick={() => api.current?.center()}><LocateFixed /></Button>
-    </div>
-    <span className="sr-only" role="status">{demoMapProgress(createdAt, now, destination, road).city}{demoMapProgress(createdAt, now, destination, road).completed && " · Percurso concluído"}</span>
+    fit();
+    const observer = new ResizeObserver(fit);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [destination.city, destination.region]);
+  return <div ref={frame} className="tracking-demo-map relative h-64 w-full overflow-hidden bg-muted" role="region" aria-label="Mapa demonstrativo interativo">
+    <TransformWrapper ref={transform} minScale={minimumScale} maxScale={minimumScale * 3} limitToBounds centerZoomedOut disablePadding panning={{ velocityDisabled: true }} wheel={{ step: 0.002 }} doubleClick={{ disabled: true }} onPanningStart={() => setFollowing(false)} onZoomStart={() => setFollowing(false)}>
+      {({ zoomIn, zoomOut }) => <>
+        <TransformComponent wrapperStyle={{ width: "100%", height: "100%" }} contentStyle={{ width: 1200, height: 700 }}>
+          <svg width="1200" height="700" viewBox="0 0 1200 700" className="bg-muted" aria-label={`Percurso ilustrativo de ${stops[0]?.city} - ${stops[0]?.region} até ${destination.city} - ${destination.region}`}>
+            <defs>
+              <linearGradient id={gradientId} gradientUnits="userSpaceOnUse" x1={position.x} y1={position.y} x2={animatedPoints.at(-1)?.x} y2={animatedPoints.at(-1)?.y}>
+                <stop offset="0" className="map-motion-stop" stopOpacity="0.2" />
+                <stop offset="0.5" className="map-motion-stop" />
+                <stop offset="1" className="map-motion-stop" stopOpacity="0.2" />
+              </linearGradient>
+            </defs>
+            <g className="map-streets" fill="none" strokeLinejoin="round" strokeLinecap="round">
+              {Array.from({ length: 10 }, (_, i) => <path key={`street-v-${i}`} className="map-street" d={`M${55 + i * 121} -30 L${55 + i * 121} ${190 + i % 3 * 60} L${95 + i * 121} ${230 + i % 3 * 60} L${95 + i * 121} 730`} />)}
+              {Array.from({ length: 7 }, (_, i) => <path key={`street-h-${i}`} className="map-street" d={`M-30 ${50 + i * 102} H${310 + i % 3 * 145} L${370 + i % 3 * 145} ${85 + i * 102} H1230`} />)}
+              <path className="map-avenue" d="M-40 610 L260 490 L430 310 L790 180 L1240 70 M80 -30 L290 220 L580 390 L860 570 L1070 740 M-30 160 L340 160 L540 270 L940 270 L1230 390" />
+              <path className="map-street" d="M180 0V110H420 M0 390H170V700 M740 0V95H1080 M850 700V470H1200 M530 700V530H710V390 M0 285H95 M980 0V150 M420 0V70H620 M1130 400V600H1200" />
+            </g>
+            <g className="text-background" stroke="currentColor" fill="none">
+              <polyline points={roadPoints.map(p => `${p.x},${p.y}`).join(" ")} strokeWidth="18" strokeLinejoin="round" />
+            </g>
+            <polyline points={roadPoints.map(p => `${p.x},${p.y}`).join(" ")} fill="none" className="stroke-border" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round" />
+            <polyline points={completed.map(p => `${p.x},${p.y}`).join(" ")} fill="none" className="stroke-pix" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round" />
+            {!progress.completed && <polyline points={animatedPoints.map(p => `${p.x},${p.y}`).join(" ")} fill="none" stroke={`url(#${gradientId})`} className="map-motion-route" pathLength="100" strokeWidth="10" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" />}
+            {points.map((p, i) => <g key={i}><circle cx={p.x} cy={p.y} r="11" className={i <= progress.stopIndex ? "fill-pix" : "fill-muted-foreground"} />{i <= progress.stopIndex && <path d={`M${p.x - 5} ${p.y}l3 3 7-7`} fill="none" className="stroke-background" strokeWidth="3" />}{i === 7 && <text x={p.x} y={p.y + 46} textAnchor={p.x < 600 ? "start" : "end"} className="fill-foreground text-[26px] font-semibold">{p.city} - {p.region}</text>}</g>)}
+          </svg>
+          <div className="demo-map-marker absolute flex -translate-x-1/2 -translate-y-full flex-col items-center" data-position={`${progress.latitude.toFixed(6)},${progress.longitude.toFixed(6)}`} data-stage={progress.stage} style={{ left: position.x, top: position.y }}>
+            <img src={trackingRedPin} alt="" aria-hidden="true" className="size-16 object-contain" draggable={false} />
+          </div>
+        </TransformComponent>
+        <div className="absolute bottom-4 right-4 flex flex-col gap-2">
+          <Button variant="ghost" size="icon" className="rounded-full bg-background shadow" aria-label="Aumentar mapa" onClick={() => zoomIn((transform.current?.instance.state.scale ?? minimumScale) * 0.1, 250)}><Plus /></Button>
+          <Button variant="ghost" size="icon" className="rounded-full bg-background shadow" aria-label="Diminuir mapa" onClick={() => zoomOut((transform.current?.instance.state.scale ?? minimumScale) / 11, 250)}><Minus /></Button>
+          <Button variant="ghost" size="icon" className="rounded-full bg-background shadow" aria-label="Centralizar encomenda simulada" onClick={() => { setFollowing(true); center(); }}><LocateFixed /></Button>
+        </div>
+      </>}
+    </TransformWrapper>
+    <span className="sr-only" role="status">{progress.city}{progress.completed && " · Percurso concluído"}</span>
   </div>;
 }
