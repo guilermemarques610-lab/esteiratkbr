@@ -178,12 +178,12 @@ test("mapa demonstrativo avança a cada 24h e mantém a etapa após reabrir", as
   await expect(page.locator("ol .bg-pix")).toHaveCount(1);
   await expect(page.locator("ol p", { hasText: /^Dia \d+:/ })).toHaveCount(7);
   await page.clock.setSystemTime(new Date("2026-11-04T06:20:00Z"));
-  await expect(page.getByRole("status")).toHaveText("Em percurso até Taubaté - SP");
+  await expect(page.getByRole("status")).toHaveText("Em percurso");
   await page.clock.setFixedTime(new Date("2026-11-04T06:20:10Z"));
   await page.clock.runFor(1000);
   const position = await page.locator(".demo-map-marker").getAttribute("data-position");
   await page.reload();
-  await expect(page.getByRole("status")).toHaveText("Em percurso até Taubaté - SP");
+  await expect(page.getByRole("status")).toHaveText("Em percurso");
   await expectMarkerNear(page, position);
   await page.clock.setSystemTime(new Date("2026-11-10T06:20:00Z"));
   await page.clock.runFor(1000);
@@ -261,7 +261,7 @@ for (const destination of [
     });
     await page.clock.install({ time: new Date("2026-11-06T18:20:00Z") });
     await page.goto(`/rastreio#pedido=${orderId}&acesso=${token}`);
-    await expect(page.getByRole("status")).toHaveText(`Em percurso até ${destination.city} - ${destination.region}`);
+    await expect(page.getByRole("status")).toHaveText("Em percurso");
     await expect(page.getByRole("region", { name: "Mapa demonstrativo interativo" }).getByText(`${destination.city} - ${destination.region}`, { exact: true })).toBeVisible();
     await expect(page.getByLabel(`Percurso ilustrativo de Guarulhos - SP até ${destination.city} - ${destination.region}`)).toBeVisible();
     await page.clock.setFixedTime(new Date("2026-11-06T18:20:10Z"));
