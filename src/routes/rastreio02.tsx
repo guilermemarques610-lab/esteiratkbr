@@ -39,8 +39,8 @@ function Rastreio02() {
     const h = new URLSearchParams(window.location.hash.slice(1));
     const orderId = h.get("pedido"), token = h.get("acesso");
     if (!orderId || !token) {
-      // Sem link de pedido: mostra um exemplo só para visualização do layout.
-      setOrder({ code: "LA123456789BR", amount: 79.9, items: [{ title: "Exemplo: Esteira Elétrica Ergométrica Dobrável — 220V", quantity: 1, price: 79.9 }] });
+      // Sem link de pedido: mostra o card preenchido apenas para visualização do layout.
+      setOrder({ code: "LA123456789BR", amount: 79.9, items: [{ title: "Esteira Elétrica Ergométrica Dobrável — 220V", quantity: 1, price: 79.9 }] });
       return;
     }
     let stop = false, timer: ReturnType<typeof setTimeout>;
