@@ -20,6 +20,9 @@ export async function confirmOrderPaid(supabaseAdmin: AdminClient, orderId: stri
     .update({ payment_verified_at: new Date().toISOString() })
     .eq("id", orderId).eq("status", "pago").is("payment_verified_at", null);
   if (verifiedError) throw verifiedError;
+  const digits = Array.from(crypto.getRandomValues(new Uint8Array(9)), n => n % 10).join("");
+  await supabaseAdmin.from("pix_orders").update({ tracking_code: `LA${digits}BR` })
+    .eq("id", orderId).eq("status", "pago").is("tracking_code", null);
 
   const { data: order, error: orderError } = await supabaseAdmin
     .from("pix_orders")
