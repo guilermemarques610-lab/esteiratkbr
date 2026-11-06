@@ -29,7 +29,7 @@ describe("schematic daily map", () => {
     assert.equal(halfway.routeProgress, 2.5);
     assert.ok(halfway.roadIndex > demoMapProgress(demoStart, start + 2 * day).roadIndex);
     assert.notEqual(halfway.latitude, demoMapProgress(demoStart, start + 2 * day).latitude);
-    assert.equal(halfway.city, "Em percurso até Campinas - SP");
+    assert.equal(halfway.city, "Em percurso");
   });
   it("clamps before purchase and after completion", () => {
     assert.equal(demoMapProgress(demoStart, start - day).routeProgress, 0);
