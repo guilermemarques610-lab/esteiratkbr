@@ -19,7 +19,7 @@ function siteOrigin() {
   return "https://esteiratkbr.lovable.app";
 }
 
-export async function sendPaidOrderEmail(admin: AdminClient, orderId: string) {
+export async function sendPaidOrderEmail(admin: AdminClient, orderId: string, send = sendTemplateEmail) {
   const { data: order, error } = await admin.from("pix_orders")
     .select("id,status,payment_verified_at,tracking_access_hash,customer,email,amount,items,tracking_code")
     .eq("id", orderId).maybeSingle();
@@ -29,7 +29,7 @@ export async function sendPaidOrderEmail(admin: AdminClient, orderId: string) {
   const recipient = order.email || (typeof customer["email"] === "string" ? customer["email"] : "");
   if (!recipient) return { sent: false, reason: "missing_email" };
   const items = (Array.isArray(order.items) ? order.items : []).filter((item): item is { id: string; title: string; quantity: number } =>
-    Boolean(item) && typeof item === "object" && !Array.isArray(item) && typeof item["id"] === "string" && typeof item["title"] === "string" && typeof item["quantity"] === "number");
+    item !== null && typeof item === "object" && !Array.isArray(item) && typeof item["id"] === "string" && typeof item["title"] === "string" && typeof item["quantity"] === "number");
   const model = await loadOrderEmailModel(admin, items.map(item => item.id));
   if (!model) return { sent: false, reason: "no_active_immediate_model" };
   const secret = process.env["LOVABLE_API_KEY"];
@@ -43,7 +43,7 @@ export async function sendPaidOrderEmail(admin: AdminClient, orderId: string) {
     rastreio: order.tracking_code || "em preparação",
     link_rastreio: `${siteOrigin()}/rastreio#pedido=${encodeURIComponent(order.id)}&acesso=${token}`,
   };
-  return sendTemplateEmail("panel-order-confirmation", recipient, {
+  return send("panel-order-confirmation", recipient, {
     templateData: orderEmailProps(model, fields),
     idempotencyKey: `paid-order-confirmation-${order.id}`,
     ...(model.reply_to ? { replyTo: model.reply_to } : {}),
