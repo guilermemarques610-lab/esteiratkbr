@@ -58,7 +58,7 @@ describe("schematic daily map", () => {
   it("uses real road geometry without changing the seven-day schedule", () => {
     const road = [
       { city: "Guarulhos", region: "SP", latitude: -23.4538, longitude: -46.5333 },
-      { city: "Guarulhos", region: "SP", latitude: -23.2, longitude: -46.8 },
+      { city: "Guarulhos", region: "SP", latitude: -23.17955, longitude: -46.7996 },
       demoDestination,
     ];
     const halfway = demoMapProgress(demoStart, start + 3.5 * day, demoDestination, road);
