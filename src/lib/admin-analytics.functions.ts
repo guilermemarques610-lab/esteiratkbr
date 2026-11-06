@@ -39,7 +39,7 @@ export const getAdminAnalytics = createServerFn({ method: "POST" })
         const { data: page, error } = await client.from("pix_orders").select("id,session_id,status,amount,created_at,paid_at,items,customer,pix_qrcode,payment_creation_state,payment_verified_at").or(`and(created_at.gte.${since},created_at.lte.${until}),and(paid_at.gte.${since},paid_at.lte.${until})`).order("created_at", { ascending: false }).order("id").range(offset, offset + 999);
         if (error) throw error;
         // Never return Pix codes to the analytics page, only proof that one is stored.
-        rows.push(...(page ?? []).map(({ pix_qrcode, ...order }) => ({ ...order, has_pix: Boolean(pix_qrcode), customer: Object.fromEntries(Object.entries((order.customer ?? {}) as Record<string, unknown>).filter(([key]) => key === "nome" || /^(utm_|ttclid|src)/.test(key))) })));
+        rows.push(...(page ?? []).map(({ pix_qrcode, ...order }) => ({ ...order, has_pix: Boolean(pix_qrcode), customer: Object.fromEntries(Object.entries((order.customer ?? {}) as Record<string, unknown>).filter(([key,value]) => typeof value === "string" && (key === "nome" || /^(utm_|ttclid|src)/.test(key))).map(([key,value]) => [key,String(value)])) })));
         if (!page || page.length < 1000) return rows;
       }
     };

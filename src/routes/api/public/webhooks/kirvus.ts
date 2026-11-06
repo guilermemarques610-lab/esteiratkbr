@@ -14,8 +14,7 @@ export const Route = createFileRoute("/api/public/webhooks/kirvus")({
       try { payload = await request.json(); } catch { return new Response("payload inválido", { status: 400 }); }
       const parsed = notification.safeParse(payload);
       if (!parsed.success) return new Response("aviso inválido", { status: 400 });
-      // Only a paid notification can change an order; acknowledge the rest.
-      if (parsed.data.event !== "TRANSACTION_PAID") return new Response("ok");
+      // Non-paid notifications also require an authenticated provider lookup.
       const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
       const { data: order } = await supabaseAdmin.from("pix_orders")
         .select("id,status,amount,created_at,provider_webhook_token,provider_checked_at")
@@ -24,22 +23,29 @@ export const Route = createFileRoute("/api/public/webhooks/kirvus")({
       const { getKirvusCredentials, findKirvusCharge, sameToken } = await import("@/lib/kirvus.server");
       if (order.provider_webhook_token) {
         if (!sameToken(order.provider_webhook_token, parsed.data.token)) return new Response("token inválido", { status: 401 });
-      } else if (!kirvusMayCheck(new Date(0).toISOString(), order.provider_checked_at)) {
-        // Without a stored token, limit lookups so forged calls cannot trigger polling blocks.
-        return new Response("aguarde", { status: 429 });
+      } else {
+        // Token-less callbacks are untrusted hints. A database claim limits provider lookups.
+        if (!kirvusMayCheck(new Date(0).toISOString(), order.provider_checked_at)) return new Response("aguarde", { status: 429 });
       }
+      const stale = new Date(Date.now() - 60_000).toISOString();
+      const { data: slot } = await supabaseAdmin.from("pix_orders").update({ provider_checked_at: new Date().toISOString() })
+        .eq("id",order.id).or(`provider_checked_at.is.null,provider_checked_at.lt.${stale}`).select("id").maybeSingle();
+      if (!slot) return new Response("aguarde", { status: 429 });
+
       const creds = await getKirvusCredentials(supabaseAdmin, false);
       if (!creds) return new Response("indisponível", { status: 503 });
       try {
         await supabaseAdmin.from("pix_orders").update({ provider_checked_at: new Date().toISOString() }).eq("id", order.id);
         // The callback is not trusted on its own: confirm status and amount with the provider.
         const charge = await findKirvusCharge(creds, parsed.data.transaction.id);
+        const { observePayment } = await import("@/lib/payment-observation.server");
+        await observePayment(supabaseAdmin, order.id, "kirvus", "webhook_lookup", charge.paid ? "paid_lookup" : charge.status);
         if (!charge.paid) return new Response("ok");
-        if (!paymentAmountMatches(Number(order.amount), charge.amount)) return new Response("valor divergente", { status: 409 });
+        if (!paymentAmountMatches(Number(order.amount), charge.amount)) { await observePayment(supabaseAdmin, order.id, "kirvus", "webhook_lookup", "amount_mismatch"); return new Response("valor divergente", { status: 409 }); }
         const { confirmOrderPaid } = await import("@/lib/pix-confirm.server");
         await confirmOrderPaid(supabaseAdmin, order.id);
         return new Response("ok");
-      } catch { return new Response("erro ao conferir", { status: 502 }); }
+      } catch { const { observePayment } = await import("@/lib/payment-observation.server"); await observePayment(supabaseAdmin, order.id, "kirvus", "webhook", "lookup_error").catch(() => {}); return new Response("erro ao conferir", { status: 502 }); }
     },
   } },
 });

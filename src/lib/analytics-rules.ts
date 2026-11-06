@@ -11,7 +11,7 @@ export function analyticsStart(period: AnalyticsPeriod, now = new Date()): Date 
 export function trafficSource(v: { utm_source?: string | null; referrer?: string | null; ttclid?: string | null; attribution?: Record<string, string> }): string {
   const s = (v.utm_source ?? "").toLowerCase();
   const ref = (v.referrer ?? "").toLowerCase();
-  const paid = /^(cpc|ppc|paid|paid_social|ads)$/.test(v.attribution?.utm_medium ?? "");
+  const paid = /^(cpc|ppc|paid|paid_social|ads)$/.test(v.attribution?.["utm_medium"] ?? "");
   if (v.ttclid || (s === "tiktok" && paid)) return "TikTok Ads";
   if (s === "tiktok" || ref.includes("tiktok.com")) return "TikTok";
   if (/^(ig|instagram)$/.test(s) || ref.includes("instagram.com")) return "Instagram";

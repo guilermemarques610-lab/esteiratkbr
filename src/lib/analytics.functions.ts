@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 
 const ALLOWED_EVENTS = new Set(["ViewContent", "ClickButton", "AddToCart", "InitiateCheckout", "AddPaymentInfo", "SelectColor", "VerificationView", "VerificationContinue", "OfferView", "FormStarted", "CheckoutContinue"]);
 const BOT_RE = /bot|crawler|spider|crawling|facebookexternalhit|whatsapp|telegrambot|discordbot|headlesschrome|phantom|pingdom|uptimerobot|site24x7|curl\/|python-requests|axios\//i;
-function cleanPath(value: string) { return value.split(/[?#]/)[0].slice(0, 300); }
+function cleanPath(value: string) { return (value.split(/[?#]/)[0] ?? "").slice(0, 300); }
 function safeAttribution(input: Record<string, string> = {}) {
   return Object.fromEntries(Object.entries(input).filter(([k]) => /^(utm_[a-z_]+|ttclid|fbclid|gclid|campaign_id|adset_id|ad_id|src)$/.test(k)).map(([k,v]) => [k,String(v).slice(0,200)]));
 }
@@ -36,8 +36,8 @@ export const recordStoreEvent = createServerFn({ method: "POST" })
       session_id: data.sessionId, visitor_id: data.visitorId, browser: identity.browser,
       is_bot: identity.isBot, is_test: identity.isTest, country: identity.country,
       entry_path: data.path, referrer: data.referrer, device: data.device,
-      utm_source: data.attribution.utm_source ?? "", utm_campaign: data.attribution.utm_campaign ?? "",
-      utm_content: data.attribution.utm_content ?? "", ttclid: data.attribution.ttclid ?? "", attribution: data.attribution,
+      utm_source: data.attribution["utm_source"] ?? "", utm_campaign: data.attribution["utm_campaign"] ?? "",
+      utm_content: data.attribution["utm_content"] ?? "", ttclid: data.attribution["ttclid"] ?? "", attribution: data.attribution,
     }, { onConflict: "session_id", ignoreDuplicates: true });
     if (sessionError) throw sessionError;
     const { error } = await supabaseAdmin.from("analytics_events").upsert({
