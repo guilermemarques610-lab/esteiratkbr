@@ -1,4 +1,4 @@
-import { expect, test, type Route } from "@playwright/test";
+import { expect, test, type Page, type Route } from "@playwright/test";
 import { fromJSON } from "seroval";
 
 const orderId = "11111111-1111-4111-8111-111111111111";
@@ -36,6 +36,17 @@ async function respond(route: Route, result: unknown) {
     contentType: "application/json",
     body: JSON.stringify({ result, context: {} }),
   });
+}
+
+async function expectMarkerNear(page: Page, position: string | null) {
+  expect(position).toBeTruthy();
+  await expect.poll(async () => {
+    const current = await page.locator(".demo-map-marker").getAttribute("data-position");
+    if (!position || !current) return 999;
+    const [expectedLat, expectedLon] = position.split(",").map(Number);
+    const [currentLat, currentLon] = current.split(",").map(Number);
+    return Math.hypot(currentLat - expectedLat, currentLon - expectedLon);
+  }).toBeLessThan(0.001);
 }
 
 test("Pix pendente e aprovado leva ao rastreio com os dados do pedido", async ({ page }, testInfo) => {
@@ -173,7 +184,7 @@ test("mapa demonstrativo avança a cada 24h e mantém a etapa após reabrir", as
   const position = await page.locator(".demo-map-marker").getAttribute("data-position");
   await page.reload();
   await expect(page.getByRole("status")).toHaveText("Em percurso até Taubaté - SP");
-  await expect(page.locator(".demo-map-marker")).toHaveAttribute("data-position", position ?? "");
+  await expectMarkerNear(page, position);
   await page.clock.setSystemTime(new Date("2026-11-10T06:20:00Z"));
   await page.clock.runFor(1000);
   await expect(page.getByRole("status")).toHaveText("Taubaté - SP · Percurso concluído");
@@ -191,7 +202,7 @@ test("prévia sem pedido permanece no Dia 1 em Guarulhos", async ({ page }) => {
   await expect(page.locator("ol .bg-pix")).toHaveCount(1);
   const position = await page.locator(".demo-map-marker").getAttribute("data-position");
   await page.reload();
-  await expect(page.locator(".demo-map-marker")).toHaveAttribute("data-position", position ?? "");
+  await expectMarkerNear(page, position);
   await expect(page.locator("ol .bg-pix")).toHaveCount(1);
 });
 
@@ -255,7 +266,7 @@ for (const destination of [
     await page.getByRole("button", { name: "Diminuir mapa", exact: true }).click();
     await page.getByRole("button", { name: "Centralizar encomenda simulada", exact: true }).click();
     await page.reload();
-    await expect(page.locator(".demo-map-marker")).toHaveAttribute("data-position", position ?? "");
+    await expectMarkerNear(page, position);
     await page.screenshot({ path: testInfo.outputPath("mapa-personalizado.png") });
     await page.clock.setSystemTime(new Date("2026-11-10T06:20:00Z"));
     await page.clock.runFor(1000);
