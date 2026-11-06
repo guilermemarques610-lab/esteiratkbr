@@ -14,7 +14,7 @@ test("verificação registra tentativa, só conclui na sequência correta e mant
     await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ result: name.startsWith("record") ? { ok: true } : null, context: {} }) });
   });
   await context.route(/^https:\/\//, route => route.abort());
-  await page.goto("/verificar?utm_source=instagram&utm_campaign=presell-test");
+  await page.goto("/?utm_source=instagram&utm_campaign=presell-test");
   await expect.poll(() => events.some(e => e.name === "VerificationView")).toBe(true);
   const orderLabel = await page.locator('[aria-label^="Ordem:"]').getAttribute("aria-label");
   const sequence = (orderLabel ?? "").replace("Ordem: ", "").split(", ");
@@ -39,4 +39,11 @@ test("verificação registra tentativa, só conclui na sequência correta e mant
   expect(offer.url()).toContain("utm_campaign=presell-test");
   expect(offer.url()).not.toContain(events[0]?.sessionId ?? "session-id");
   await offer.screenshot({ path: "/tmp/browser/presell-offer.png" });
+});
+
+test("the old verification address reaches the gate without losing the campaign", async ({ page }) => {
+  await page.route("**/_serverFn/*", route => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ result: { ok: true }, context: {} }) }));
+  await page.route(/^https:\/\//, route => route.abort());
+  await page.goto("/verificar?utm_source=instagram&utm_campaign=presell-test");
+  await expect(page).toHaveURL(url => url.pathname === "/" && url.searchParams.get("utm_campaign") === "presell-test");
 });

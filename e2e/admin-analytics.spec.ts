@@ -32,7 +32,7 @@ test("jornada isolada registra formulário, pagamento e Pix sem chamadas reais e
     return respond(route,null);
   });
   await page.route(/^https:\/\//, route => route.abort());
-  await page.goto("/?utm_source=instagram&utm_campaign=auditoria&utm_medium=paid_social&campaign_id=campaign-test");
+  await page.goto("/loja?utm_source=instagram&utm_campaign=auditoria&utm_medium=paid_social&campaign_id=campaign-test");
   await expect.poll(() => events.some(e => e.name === "OfferView")).toBe(true);
   await page.goto("/produto?id=ref-20449");
   await expect.poll(() => events.some(e => e.name === "ViewContent")).toBe(true);
