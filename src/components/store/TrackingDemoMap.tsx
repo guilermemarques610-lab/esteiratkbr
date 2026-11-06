@@ -60,7 +60,7 @@ function DestinationMap({ createdAt, now, destination }: { createdAt: string; no
             </g>
             <polyline points={roadPoints.map(p => `${p.x},${p.y}`).join(" ")} fill="none" className="stroke-border" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round" />
             <polyline points={completed.map(p => `${p.x},${p.y}`).join(" ")} fill="none" className="stroke-pix" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round" />
-            {points.map((p, i) => <g key={i}><circle cx={p.x} cy={p.y} r="11" className={i <= progress.stopIndex ? "fill-pix" : "fill-muted-foreground"} />{i <= progress.stopIndex && <path d={`M${p.x - 5} ${p.y}l3 3 7-7`} fill="none" className="stroke-background" strokeWidth="3" />}{(i === 0 || i === 7) && <text x={p.x} y={p.y + 46} textAnchor={i === 0 ? "start" : "end"} className="fill-foreground text-[26px] font-semibold">{p.city} - {p.region}</text>}</g>)}
+            {points.map((p, i) => <g key={i}><circle cx={p.x} cy={p.y} r="11" className={i <= progress.stopIndex ? "fill-pix" : "fill-muted-foreground"} />{i <= progress.stopIndex && <path d={`M${p.x - 5} ${p.y}l3 3 7-7`} fill="none" className="stroke-background" strokeWidth="3" />}{(i === 0 || i === 7) && <text x={p.x} y={p.y + 46} textAnchor={p.x < 600 ? "start" : "end"} className="fill-foreground text-[26px] font-semibold">{p.city} - {p.region}</text>}</g>)}
           </svg>
           <div className="demo-map-marker absolute flex -translate-x-1/2 -translate-y-full flex-col items-center" style={{ left: position.x, top: position.y }}>
             <MapPin className="size-16 fill-pix text-pix" />
