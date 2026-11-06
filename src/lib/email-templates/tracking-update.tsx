@@ -34,7 +34,7 @@ const Email = ({ customerName, orderId, statusLabel, description, location, trac
         <Text style={paragraph}>Olá{customerName ? `, ${customerName}` : ''}! Seu pedido{orderId ? ` ${orderId}` : ''} teve uma nova movimentação.</Text>
         <Section style={updateBox}>
           <Text style={status}>{statusLabel || 'Pedido atualizado'}</Text>
-          <Text style={description}>{description || 'Abra o acompanhamento para conferir os detalhes mais recentes.'}</Text>
+          <Text style={descriptionText}>{description || 'Abra o acompanhamento para conferir os detalhes mais recentes.'}</Text>
           {location ? <Text style={detail}><strong>Local:</strong> {location}</Text> : null}
           {trackingCode ? <Text style={detail}><strong>Código de rastreio:</strong> {trackingCode}</Text> : null}
         </Section>
@@ -52,7 +52,7 @@ const Email = ({ customerName, orderId, statusLabel, description, location, trac
 
 export const template = {
   component: Email,
-  subject: (data) => `${data.statusLabel || 'Atualização do rastreio'}${data.orderId ? ` — pedido ${data.orderId}` : ''}`,
+  subject: (data) => `${data['statusLabel'] || 'Atualização do rastreio'}${data['orderId'] ? ` — pedido ${data['orderId']}` : ''}`,
   displayName: 'Atualização de rastreio',
   previewData: {
     customerName: 'Maria',
@@ -72,7 +72,7 @@ const heading = { color: '#292524', fontSize: '26px', lineHeight: '32px', margin
 const paragraph = { color: '#44403c', fontSize: '15px', lineHeight: '24px', margin: '0 0 18px' }
 const updateBox = { backgroundColor: '#fff7ed', borderLeft: '4px solid #f26522', borderRadius: '8px', padding: '16px 18px', margin: '0 0 20px' }
 const status = { color: '#9a3412', fontSize: '17px', fontWeight: '700', margin: '0 0 8px' }
-const description = { color: '#44403c', fontSize: '14px', lineHeight: '22px', margin: '0 0 8px' }
+const descriptionText = { color: '#44403c', fontSize: '14px', lineHeight: '22px', margin: '0 0 8px' }
 const detail = { color: '#57534e', fontSize: '13px', lineHeight: '21px', margin: '0' }
 const buttonSection = { padding: '4px 0 12px', textAlign: 'center' as const }
 const button = { backgroundColor: '#f26522', borderRadius: '8px', color: '#ffffff', display: 'inline-block', fontSize: '15px', fontWeight: '700', padding: '14px 24px', textDecoration: 'none' }

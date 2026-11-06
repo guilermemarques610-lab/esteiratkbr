@@ -51,7 +51,7 @@ const Email = ({ customerName, orderId, items, total, trackingUrl }: Props) => (
 
 export const template = {
   component: Email,
-  subject: (data) => `Pagamento confirmado${data.orderId ? ` — pedido ${data.orderId}` : ''}`,
+  subject: (data) => `Pagamento confirmado${data['orderId'] ? ` — pedido ${data['orderId']}` : ''}`,
   displayName: 'Confirmação de pagamento',
   previewData: {
     customerName: 'Maria',
