@@ -2,7 +2,7 @@ import { it } from "node:test";
 import assert from "node:assert/strict";
 import { selectOrderEmailModel, orderEmailProps, type OrderEmailModel } from "./order-email-model";
 import { emailTrackingAccessMatches, emailTrackingToken } from "./email-tracking-access.server";
-import { sendPaidOrderEmail } from "./order-email.server";
+import { sendPaidOrderEmail, sendPanelEmailTest } from "./order-email.server";
 
 const model: OrderEmailModel = { id: "model", name: "Novo modelo", enabled: true, is_default: false, product_id: null, delay_hours: 0,
   subject: "Pedido {{pedido}}", body: "{{nome}} comprou {{itens}} por {{valor}}, código {{rastreio}}", title: "Confirmado", highlight: "Olá {{nome}}",
@@ -26,6 +26,26 @@ it("email access belongs to one order and revoking its hash revokes email access
   assert.equal(await emailTrackingAccessMatches(token, "order-two", hash, secret), false);
   assert.equal(await emailTrackingAccessMatches(token, "order-one", null, secret), false);
   assert.equal(await emailTrackingAccessMatches(token, "order-one", "b".repeat(64), secret), false);
+});
+it("admin test uses only the authorized recipient and public /rastreio without buyer access", async () => {
+  const admin = { from: () => {
+    const chain = { select: () => chain, eq: () => chain, maybeSingle: async () => ({ data: model, error: null }) };
+    return chain;
+  } } as unknown as Parameters<typeof sendPanelEmailTest>[0];
+  let sends = 0;
+  await sendPanelEmailTest(admin, "model", "test-event", async (template, to, options) => {
+    sends++;
+    assert.equal(template, "panel-order-confirmation");
+    assert.equal(to, "guilermemarques610@gmail.com");
+    const url = new URL(String(options?.templateData?.["trackingUrl"]));
+    assert.equal(url.protocol, "https:");
+    assert.equal(url.pathname, "/rastreio");
+    assert.equal(url.hash, "");
+    assert.equal(options?.senderName, null);
+    assert.equal(options?.templateData?.["test"], true);
+    return { sent: true };
+  });
+  assert.equal(sends, 1);
 });
 function fakeAdmin(status: string, verified: string | null) {
   const order = { id: "11111111-1111-4111-8111-111111111111", status, payment_verified_at: verified,

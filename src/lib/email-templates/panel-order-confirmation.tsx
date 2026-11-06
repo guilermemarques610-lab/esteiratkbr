@@ -6,11 +6,10 @@ interface Props {
   subject?: string; title?: string; highlight?: string; body?: string; buttonText?: string;
   trackingUrl?: string; signature?: string; senderName?: string; accent?: string; altLinkText?: string; test?: boolean;
 }
-function Email({ subject, title, highlight, body, buttonText, trackingUrl, signature, senderName, accent = "#f26522", altLinkText, test }: Props) {
+function Email({ subject, title, highlight, body, buttonText, trackingUrl, signature, accent = "#f26522", altLinkText, test }: Props) {
   return <Html lang="pt-BR"><Head /><Preview>{subject || "Confirmação do pedido"}</Preview>
     <Body style={{ backgroundColor: "#ffffff", margin: 0, padding: "24px 0", fontFamily: "Arial, sans-serif" }}>
       <Container style={{ maxWidth: "560px", margin: "0 auto", border: "1px solid #eeeeee", borderRadius: "8px", overflow: "hidden" }}>
-        <Section style={{ padding: "24px", backgroundColor: accent }}><Text style={{ color: "#ffffff", margin: 0, fontWeight: 700, fontSize: "18px" }}>{senderName || "Lar Achadinhos"}</Text></Section>
         <Section style={{ padding: "28px 24px", color: "#292929" }}>
           {test && <Text style={{ color: "#555555", fontWeight: 700 }}>TESTE DE E-MAIL — não representa uma compra ou pagamento real.</Text>}
           <Heading style={{ fontSize: "26px", margin: "0 0 18px" }}>{title || "Pagamento confirmado!"}</Heading>
