@@ -29,7 +29,7 @@ function DestinationMap({ createdAt, now, destination }: { createdAt: string; no
   const center = () => {
     const width = frame.current?.clientWidth ?? 393;
     const height = frame.current?.clientHeight ?? 256;
-    const scale = Math.max(minimumScale, transform.current?.instance.transformState.scale ?? minimumScale);
+    const scale = Math.max(minimumScale, transform.current?.instance.state.scale ?? minimumScale);
     const x = Math.max(width - 1200 * scale, Math.min(0, width / 2 - position.x * scale));
     const y = Math.max(height - 700 * scale, Math.min(0, height / 2 - position.y * scale));
     transform.current?.setTransform(x, y, scale, 300);
@@ -74,8 +74,8 @@ function DestinationMap({ createdAt, now, destination }: { createdAt: string; no
           </div>
         </TransformComponent>
         <div className="absolute bottom-4 right-4 flex flex-col gap-2">
-          <Button variant="ghost" size="icon" className="rounded-full bg-background shadow" aria-label="Aumentar mapa" onClick={() => zoomIn(0.1, 250)}><Plus /></Button>
-          <Button variant="ghost" size="icon" className="rounded-full bg-background shadow" aria-label="Diminuir mapa" onClick={() => zoomOut(0.1, 250)}><Minus /></Button>
+          <Button variant="ghost" size="icon" className="rounded-full bg-background shadow" aria-label="Aumentar mapa" onClick={() => zoomIn((transform.current?.instance.state.scale ?? minimumScale) * 0.1, 250)}><Plus /></Button>
+          <Button variant="ghost" size="icon" className="rounded-full bg-background shadow" aria-label="Diminuir mapa" onClick={() => zoomOut((transform.current?.instance.state.scale ?? minimumScale) / 11, 250)}><Minus /></Button>
           <Button variant="ghost" size="icon" className="rounded-full bg-background shadow" aria-label="Centralizar encomenda simulada" onClick={() => { setFollowing(true); center(); }}><LocateFixed /></Button>
         </div>
       </>}
