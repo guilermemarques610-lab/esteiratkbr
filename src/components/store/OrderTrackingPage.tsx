@@ -131,7 +131,6 @@ export function OrderTrackingPage({ confirmation = false }: { confirmation?: boo
               </div>
               <div className="min-w-0 pb-6">
                 <p className={`text-[15px] leading-6 ${e.reached ? "font-semibold text-foreground" : "text-muted-foreground"}`}>Dia {e.simulationDay}: {e.description}.</p>
-                {!e.reached && <p className="text-xs text-muted-foreground">Etapa prevista na demonstração</p>}
                 {e.city && <p className="mt-1 text-sm font-semibold italic text-muted-foreground">{e.city}</p>}
                 {e.proof_url && <figure className="mt-2"><a href={e.proof_url} target="_blank" rel="noopener noreferrer"><img src={e.proof_url} alt="Imagem da transportadora" loading="lazy" referrerPolicy="no-referrer" className="max-h-48 rounded-md object-cover" /></a><figcaption className="mt-1 text-xs text-muted-foreground">Imagens da transportadora</figcaption></figure>}
               </div>
