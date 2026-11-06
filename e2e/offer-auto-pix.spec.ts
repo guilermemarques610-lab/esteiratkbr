@@ -114,6 +114,7 @@ test("aceitar oferta do pop-up também abre o Pix direto", async ({ page }) => {
   await page.evaluate(saved => {
     window.sessionStorage.setItem("lar-checkout-address-v1", JSON.stringify(saved));
   }, address);
+  await page.waitForFunction(() => document.body.innerText.includes("09:5"));
   await page.getByRole("button", { name: "Não, obrigado. Vou ficar só com a esteira.", exact: true }).click();
   await expect(page.getByRole("dialog")).toBeVisible();
   await page.getByRole("button", { name: /SIM! Levo a bicicleta/ }).click();

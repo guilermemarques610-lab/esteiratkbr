@@ -25,7 +25,7 @@ import { copyTextToClipboard } from "@/lib/clipboard";
 
 export const Route = createFileRoute("/checkout")({
   validateSearch: (search: Record<string, unknown>): { origem?: "oferta" } => ({
-    ...(search.origem === "oferta" ? { origem: "oferta" as const } : {}),
+    ...(search["origem"] === "oferta" ? { origem: "oferta" as const } : {}),
   }),
   head: () => ({
     meta: [
