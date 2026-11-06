@@ -33,7 +33,6 @@ test("verificação registra tentativa, só conclui na sequência correta e mant
   const offer = await popupPromise;
   await offer.waitForLoadState("domcontentloaded");
   await expect.poll(() => events.some(e => e.name === "OfferView" && e.path === "/produto")).toBe(true);
-  console.log("EVENTS", JSON.stringify(events.map(e => [e.name, e.path, e.sessionId.slice(0, 8), e.visitorId.slice(0, 8)])));
   expect(events.filter(e => e.name === "VerificationCompleted")).toHaveLength(1);
   expect(new Set(events.map(e => e.visitorId)).size).toBe(1);
   expect(new Set(events.map(e => e.sessionId)).size).toBe(1);
