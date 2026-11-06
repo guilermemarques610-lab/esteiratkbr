@@ -157,6 +157,9 @@ test("mapa demonstrativo avança a cada 24h e mantém a etapa após reabrir", as
   await page.clock.install({ time: new Date("2026-11-03T06:20:00Z") });
   await page.goto("/rastreio");
   await expect(page.getByRole("status")).toHaveText("Guarulhos - SP");
+  await expect(page.locator("ol > li")).toHaveCount(7);
+  await expect(page.locator("ol .bg-pix")).toHaveCount(1);
+  await expect(page.getByText("Etapa prevista na demonstração", { exact: true })).toHaveCount(6);
   await page.clock.setSystemTime(new Date("2026-11-04T06:20:00Z"));
   await expect(page.getByRole("status")).toHaveText("Em percurso até Taubaté - SP");
   await page.clock.setFixedTime(new Date("2026-11-04T06:20:10Z"));
@@ -168,7 +171,9 @@ test("mapa demonstrativo avança a cada 24h e mantém a etapa após reabrir", as
   await page.clock.setSystemTime(new Date("2026-11-10T06:20:00Z"));
   await page.clock.runFor(1000);
   await expect(page.getByRole("status")).toHaveText("Taubaté - SP · Percurso concluído");
-  await expect(page.getByText("Pedido entregue", { exact: true })).toBeVisible();
+  await expect(page.getByText("Dia 7: Pedido entregue.", { exact: true })).toBeVisible();
+  await expect(page.locator("ol .bg-pix")).toHaveCount(7);
+  await expect(page.getByText("Etapa prevista na demonstração", { exact: true })).toHaveCount(0);
 });
 
 for (const destination of [
