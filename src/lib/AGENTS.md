@@ -2,3 +2,4 @@
 - Preserve verification-to-offer identity through a short-lived same-origin storage handoff, never URL identifiers; this keeps native new-tab navigation and campaign parameters intact.
 - Vantra uses exact provider charge IDs and a service-only transactional outbox, independent of adapters; validate parent-order capabilities before linking offers and disable legacy TikTok purchases to avoid duplicate conversions.
 - Wake managed Vantra retry processing on enqueue and pause its schedule after drain; claim deliveries atomically and preserve pending-before-paid ordering so checkout never depends on successful external delivery.
+- Give Vantra delivery requests a generous timeout because the provider endpoint itself takes seconds to answer; a tight cap aborts every request and silently stalls the whole outbox.
