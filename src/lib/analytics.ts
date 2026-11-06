@@ -1,8 +1,9 @@
 import { useEffect } from "react";
-import { supabase } from "@/integrations/supabase/client";
 import { captureClickIds } from "@/lib/tiktok";
-import { recordStoreEvent, recordVisitGeo } from "@/lib/analytics.functions";
+import { recordStoreEvent, recordVisitGeo, recordPresence } from "@/lib/analytics.functions";
 import { needsNewVisit, visitDay } from "@/lib/visit-session";
+
+import { SESSION_IDLE_MS } from "./analytics-rules";
 
 const GEO_KEY = "visitorGeoRecorded";
 
@@ -26,7 +27,7 @@ const SESSION_DAY_KEY = "visitorSessionDay";
 let memorySession: string | null = null;
 let memoryDay: string | null = null;
 
-export function getSessionId(): string {
+export function getVisitorId(): string {
   if (typeof window === "undefined") return "ssr";
   const now = new Date();
   let id = memorySession;
@@ -49,6 +50,20 @@ export function getSessionId(): string {
   memorySession = id;
   memoryDay = day;
   return id ?? "unavailable";
+}
+
+let visitSession: { id: string; visitor: string; seen: number } | null = null;
+export function getSessionId(): string {
+  if (typeof window === "undefined") return "ssr";
+  const visitor = getVisitorId();
+  try { visitSession = JSON.parse(window.sessionStorage.getItem("store-visit-v2") ?? "null"); } catch { /* memory fallback */ }
+  if (!visitSession || visitSession.visitor !== visitor || Date.now() - visitSession.seen >= SESSION_IDLE_MS) {
+    visitSession = { id: crypto.randomUUID(), visitor, seen: Date.now() };
+    maxScroll = 0; activeSeconds = 0; lastTick = Date.now();
+  }
+  visitSession.seen = Date.now();
+  try { window.sessionStorage.setItem("store-visit-v2", JSON.stringify(visitSession)); } catch { /* memory fallback */ }
+  return visitSession.id;
 }
 
 function deviceKind(): string {
@@ -82,25 +97,15 @@ function tickTime() {
 }
 
 async function ping(stage: Stage) {
+  if (document.visibilityState !== "visible") return;
   try {
     tickTime();
     maxScroll = Math.max(maxScroll, scrollDepth());
     const ids = captureClickIds();
-    await supabase.rpc("track_visit", {
-      _session_id: getSessionId(),
-      _stage: stage,
-      _path: window.location.pathname,
-      _referrer: document.referrer || "",
-      _scroll: maxScroll,
-      _seconds: activeSeconds,
-      _device: deviceKind(),
-      _utm: {
-        utm_source: ids["utm_source"] ?? "",
-        utm_campaign: ids["utm_campaign"] ?? "",
-        utm_content: ids["utm_content"] ?? ids["src"] ?? "",
-        ttclid: ids["ttclid"] ?? "",
-      },
-    });
+    await recordPresence({ data: {
+      sessionId: getSessionId(), visitorId: getVisitorId(), stage, path: window.location.pathname,
+      referrer: document.referrer || "", scroll: maxScroll, seconds: activeSeconds, device: deviceKind(), attribution: ids,
+    } });
   } catch {
     /* analytics never breaks the store */
   }
@@ -115,6 +120,7 @@ export async function logStoreEvent(name: string, value?: number) {
         sessionId: getSessionId(),
         name: name.slice(0, 60),
         path: window.location.pathname,
+        visitorId: getVisitorId(), attribution: captureClickIds(), referrer: document.referrer, device: deviceKind(),
         ...(typeof value === "number" && Number.isFinite(value) ? { value } : {}),
       },
     });
@@ -128,7 +134,7 @@ export function usePresence(stage: Stage) {
   useEffect(() => {
     lastTick = Date.now();
     void ping(stage).then(() => recordGeoOnce());
-    const timer = window.setInterval(() => void ping(stage), 5_000);
+    const timer = window.setInterval(() => void ping(stage), 15_000);
     let scrollTimer: number | null = null;
     const onScroll = () => {
       maxScroll = Math.max(maxScroll, scrollDepth());
