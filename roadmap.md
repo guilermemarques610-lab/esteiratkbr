@@ -1,5 +1,7 @@
 # Roadmap
 
+- [ ] Instalar VantraTrack nas páginas públicas do funil, sem carregar em admin, login ou acompanhamento privado de pedidos.
+
 - [ ] Auditar e corrigir visitantes, jornada individual, fontes, períodos São Paulo e funil sem mudar o design; excluir bots/testes dos indicadores sem apagar histórico.
 - [ ] Registrar eventos idempotentes e estados de pagamento confirmados, preservar gateways, validar notificações e atualização automática com testes isolados.
 - [ ] Entregar relatório da auditoria com evidências, testes e limites da verificação ponta a ponta.

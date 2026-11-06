@@ -16,6 +16,7 @@ import { Tracking } from "../components/Tracking";
 import { ClarityTracker } from "../components/ClarityTracker";
 import { CanonicalHost, CANONICAL_URL, OWN_HOSTS } from "../components/CanonicalHost";
 import { NoZoom } from "../components/NoZoom";
+import { FunnelTracker } from "../components/FunnelTracker";
 const CartProvider = lazy(() => import("../lib/cart").then((module) => ({ default: module.CartProvider })));
 const ProductPage = lazy(() => import("../components/store/ProductPage").then((module) => ({ default: module.ProductPage })));
 
@@ -145,6 +146,7 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
         <CanonicalHost />
         <NoZoom />
+        <FunnelTracker />
         {!privateOrderPage && !adminPage && <Tracking />}
         {!privateOrderPage && !adminPage && <ClarityTracker />}
         {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
