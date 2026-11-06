@@ -138,7 +138,7 @@ function RootShell({ children }: { children: ReactNode }) {
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const lightweight = useRouterState({ select: (state) => state.location.pathname === "/verificar" || state.location.pathname === "/auth" || state.location.pathname.startsWith("/admin") });
-  const privateOrderPage = useRouterState({ select: state => ["/confirmacao", "/rastreio"].includes(state.location.pathname) });
+  const privateOrderPage = useRouterState({ select: state => ["/confirmacao", "/rastreio", "/rastreio02"].includes(state.location.pathname) });
 
   return (
     <QueryClientProvider client={queryClient}>
