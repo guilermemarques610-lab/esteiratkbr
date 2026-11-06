@@ -64,6 +64,13 @@
       "when": 1793975704707,
       "tag": "0008_vantra_retry_lifecycle",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1793975891957,
+      "tag": "0009_vantra_service_only_grants",
+      "breakpoints": true
     }
   ]
 }

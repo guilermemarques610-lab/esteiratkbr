@@ -1,0 +1,1 @@
+REVOKE ALL ON public.vantra_deliveries FROM anon, authenticated; GRANT ALL ON public.vantra_deliveries TO service_role;
