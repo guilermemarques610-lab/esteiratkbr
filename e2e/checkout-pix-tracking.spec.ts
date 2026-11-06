@@ -165,6 +165,7 @@ test("mapa demonstrativo avança a cada 24h e mantém a etapa após reabrir", as
   await expect(page.getByRole("status")).toHaveText("Em percurso até Taubaté - SP");
   await expect(page.locator(".demo-map-marker")).toHaveAttribute("style", position ?? "");
   await page.clock.setSystemTime(new Date("2026-11-10T06:20:00Z"));
+  await page.clock.runFor(1000);
   await expect(page.getByRole("status")).toHaveText("Taubaté - SP · Percurso concluído");
   await expect(page.getByText("Pedido entregue", { exact: true })).toBeVisible();
 });
