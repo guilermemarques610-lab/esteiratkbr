@@ -5,7 +5,7 @@ import { useCart } from "@/lib/cart";
 import { logStoreEvent } from "@/lib/analytics";
 import { StoreLogo } from "@/components/store/StoreLogo";
 import { OfferModal, type OfferModalSpec } from "@/components/store/OfferModal";
-import { campaignDestination } from "@/lib/vantra-model";
+import { campaignDestination, offerCheckoutDestination } from "@/lib/vantra-model";
 
 export interface OfferPageProps {
   offerId: string;
@@ -57,7 +57,7 @@ export function OfferPage(props: OfferPageProps) {
   const aceitar = () => {
     void logStoreEvent(`${props.eventName}:aceito`);
     startDirectPurchase(item, 1);
-    window.location.assign(campaignDestination("/checkout", `${window.location.search}${window.location.search ? "&" : "?"}origem=oferta`));
+    window.location.assign(offerCheckoutDestination(window.location.search));
   };
   const recusar = () => {
     void logStoreEvent(`${props.eventName}:recusado`);

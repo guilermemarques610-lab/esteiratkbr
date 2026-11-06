@@ -12,7 +12,7 @@ export const Route = createFileRoute("/api/public/webhooks/ironpay")({
       const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
       const { data: order } = await supabaseAdmin.from("pix_orders").select("id,status,amount")
         .eq("provider", "ironpay").eq("charge_id", parsed.data.hash).maybeSingle();
-      if (!order || order.status === "pago") return new Response("ok");
+      if (!order) return new Response("ok");
       const stale = new Date(Date.now() - 15_000).toISOString();
       const { data: slot } = await supabaseAdmin.from("pix_orders").update({ provider_checked_at: new Date().toISOString() })
         .eq("id",order.id).or(`provider_checked_at.is.null,provider_checked_at.lt.${stale}`).select("id").maybeSingle();

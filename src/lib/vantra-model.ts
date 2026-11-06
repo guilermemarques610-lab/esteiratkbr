@@ -12,3 +12,8 @@ export function vantraRetryMs(attempt: number) { return Math.min(60 * 60_000, 30
 export function campaignDestination(path: string, search: string) {
   return `${path}${search && !search.startsWith("?") ? "?" : ""}${search}`;
 }
+export function offerCheckoutDestination(search: string) {
+  const params = new URLSearchParams(search);
+  params.set("origem", "oferta");
+  return campaignDestination("/checkout", `?${params.toString()}`);
+}
