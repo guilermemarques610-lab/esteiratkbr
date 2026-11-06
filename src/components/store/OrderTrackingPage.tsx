@@ -11,7 +11,12 @@ const TrackingDemoMap = lazy(() => import("./TrackingDemoMap"));
 import { copyTextToClipboard } from "@/lib/clipboard";
 
 type TrackEvent = { id: string; status: string; description: string; occurred_at: string; city: string | null; region: string | null; proof_url: string | null };
-type TrackOrder = { id: string; createdAt: string; paidAt: string | null; city: string | null; region: string | null; destination: DemoStop | null; code: string | null; carrier: string | null; estimatedAt: string | null; url: string | null };
+type TrackItem = { id: string; title: string; quantity: number; price: number; image: string | null };
+type TrackOrder = { id: string; createdAt: string; paidAt: string | null; city: string | null; region: string | null; destination: DemoStop | null; code: string | null; carrier: string | null; estimatedAt: string | null; url: string | null; items?: TrackItem[]; amount?: number | null };
+
+/** Produto mostrado na prévia da demonstração; o pedido real traz o item comprado. */
+const DEMO_PRODUCT_ID = "ref-20455";
+const brl = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
 const MAJOR = new Set(["realizado", "pago", "enviado", "transito", "saiu_entrega", "entregue"]);
 
