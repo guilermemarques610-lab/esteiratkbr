@@ -25,7 +25,7 @@ export type CriarPixInput = {
   shippingId?: string;
   paymentAttempt?: string;
   trackingToken?: string;
-  parentOrder?: { id: string; trackingToken: string };
+  parentOrder?: { id: string; trackingToken: string } | undefined;
   campaignParams?: Record<string, string>;
 };
 
