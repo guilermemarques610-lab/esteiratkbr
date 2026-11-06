@@ -1,6 +1,6 @@
 # Roadmap
 
-- [ ] Corrigir mapa demonstrativo com destino individual cidade/UF, coordenadas geográficas locais, origem Guarulhos e percurso contínuo sincronizado em sete dias; preservar controles e conferir reabertura e destinos em testes isolados.
+- [x] Corrigir mapa demonstrativo com destino individual cidade/UF e coordenadas locais licenciadas, origem Guarulhos e chegada em 168h; 14 testes de regras e cinco fluxos isolados aprovados, Taubaté/São Paulo/Belo Horizonte, reabertura e controles conferidos; celular/computador sem rolagem horizontal ou erros. Sem cobrança nem envio real.
 
 - [x] Implementar mapa demonstrativo interativo no rastreio existente, sincronizado ao progresso diário; cidades, zoom, centralização e reabertura conferidos em 393/768/1280px sem rolagem horizontal ou erros.
 
