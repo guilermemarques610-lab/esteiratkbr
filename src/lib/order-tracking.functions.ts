@@ -19,7 +19,7 @@ export const getCustomerTracking = createServerFn({ method: "POST" })
     if (eventError) throw new Error("Não foi possível consultar as movimentações.");
     let url: string | null = null;
     const customer = order.customer && typeof order.customer === "object" && !Array.isArray(order.customer) ? order.customer : {};
-    const city = typeof customer.cidade === "string" ? customer.cidade.trim().slice(0, 120) || null : null;
+    const city = typeof customer['cidade'] === "string" ? customer['cidade'].trim().slice(0, 120) || null : null;
     try { url = safeTrackingUrl(order.tracking_url ?? ""); } catch { /* legacy unsafe URL is not exposed */ }
     return { verified: true as const, order: { id: order.id, createdAt: order.created_at, paidAt: order.payment_verified_at, city,
       items: (Array.isArray(order.items) ? order.items : []).map((i: any) => ({ title: String(i?.title ?? "Produto"), quantity: Number(i?.quantity ?? 1), price: Number(i?.price ?? 0) })),
