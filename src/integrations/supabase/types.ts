@@ -414,6 +414,7 @@ export type Database = {
           tracking_estimated_at: string | null
           tracking_url: string | null
           vantra_enabled: boolean
+          vantra_items: Json | null
         }
         Insert: {
           amount?: number
@@ -444,6 +445,7 @@ export type Database = {
           tracking_estimated_at?: string | null
           tracking_url?: string | null
           vantra_enabled?: boolean
+          vantra_items?: Json | null
         }
         Update: {
           amount?: number
@@ -474,6 +476,7 @@ export type Database = {
           tracking_estimated_at?: string | null
           tracking_url?: string | null
           vantra_enabled?: boolean
+          vantra_items?: Json | null
         }
         Relationships: []
       }
