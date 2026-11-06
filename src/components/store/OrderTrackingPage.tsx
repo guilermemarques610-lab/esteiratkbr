@@ -11,7 +11,12 @@ const TrackingDemoMap = lazy(() => import("./TrackingDemoMap"));
 import { copyTextToClipboard } from "@/lib/clipboard";
 
 type TrackEvent = { id: string; status: string; description: string; occurred_at: string; city: string | null; region: string | null; proof_url: string | null };
-type TrackOrder = { id: string; createdAt: string; paidAt: string | null; city: string | null; region: string | null; destination: DemoStop | null; code: string | null; carrier: string | null; estimatedAt: string | null; url: string | null };
+type TrackItem = { id: string; title: string; quantity: number; price: number; image: string | null };
+type TrackOrder = { id: string; createdAt: string; paidAt: string | null; city: string | null; region: string | null; destination: DemoStop | null; code: string | null; carrier: string | null; estimatedAt: string | null; url: string | null; items?: TrackItem[]; amount?: number | null };
+
+/** Produto mostrado na prévia da demonstração; o pedido real traz o item comprado. */
+const DEMO_PRODUCT_ID = "ref-20455";
+const brl = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
 const MAJOR = new Set(["realizado", "pago", "enviado", "transito", "saiu_entrega", "entregue"]);
 
@@ -19,7 +24,7 @@ function exampleData(): { order: TrackOrder; events: TrackEvent[] } {
   const h = (hours: number) => new Date(Date.parse(demoStart) + (70 - hours) * 3_600_000).toISOString();
   const ev = (id: string, status: string, description: string, hours: number, city: string | null): TrackEvent => ({ id, status, description, occurred_at: h(hours), city, region: null, proof_url: null });
   return {
-    order: { id: "exemplo-0000", createdAt: demoStart, paidAt: h(69), city: demoDestination.city, region: demoDestination.region, destination: demoDestination, code: "BR000000000000", carrier: "Transportadora · Envio padrão", estimatedAt: null, url: null },
+    order: { id: "exemplo-0000", createdAt: demoStart, paidAt: h(69), city: demoDestination.city, region: demoDestination.region, destination: demoDestination, code: "BR000000000000", carrier: "Transportadora · Envio padrão", estimatedAt: null, url: null, items: [], amount: 0 },
     events: [
       ev("e1", "saiu_entrega", "Saiu para entrega", 2, demoDestination.city),
       ev("e2", "transito", `Chegou à instalação de destino em ${demoDestination.city}.`, 9, demoDestination.city),
@@ -38,10 +43,19 @@ export function OrderTrackingPage({ confirmation = false }: { confirmation?: boo
   const [result, setResult] = useState<{ order: TrackOrder | null; events: TrackEvent[] } | null>(null);
   const [error, setError] = useState("");
   const [example, setExample] = useState(false);
+  const [demoItems, setDemoItems] = useState<TrackItem[]>([]);
   const [copied, setCopied] = useState(false);
   useEffect(() => {
     const access = new URLSearchParams(window.location.hash.slice(1));
-    if (!confirmation && !access.get("pedido")) { setExample(true); setResult(exampleData()); return; }
+    if (!confirmation && !access.get("pedido")) {
+      setExample(true); setResult(exampleData());
+      // O catálogo entra só na prévia, sem pesar na abertura do rastreio real.
+      void import("@/data/products").then(({ products }) => {
+        const offer = products.find(p => p.id === DEMO_PRODUCT_ID) ?? products[0];
+        if (offer) setDemoItems([{ id: offer.id, title: offer.title, quantity: 1, price: offer.price, image: offer.images[0] ?? null }]);
+      }).catch(() => { /* a prévia continua útil sem a foto */ });
+      return;
+    }
     let active = true;
     const load = async () => {
       try {
@@ -55,6 +69,9 @@ export function OrderTrackingPage({ confirmation = false }: { confirmation?: boo
   }, [read, confirmation]);
 
   const order = result?.order;
+  const orderItems = example ? demoItems : (order?.items ?? []);
+  const orderTotal = example ? orderItems.reduce((s, i) => s + i.price * i.quantity, 0) : (order?.amount ?? 0);
+  const itemCount = orderItems.reduce((s, i) => s + i.quantity, 0);
   const trackingNow = example ? Date.parse(demoStart) : now;
   const day = (v: string) => new Date(v).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "short" });
   const time = (v: string) => new Date(v).toLocaleTimeString("pt-BR", { timeZone: "America/Sao_Paulo", hour: "2-digit", minute: "2-digit" });
@@ -124,6 +141,23 @@ export function OrderTrackingPage({ confirmation = false }: { confirmation?: boo
         </ol>
         <p className="text-xs text-muted-foreground">Horários mostrados no fuso horário de Brasília</p>
       </section>
+      {orderItems.length > 0 && <section className="border-t border-border bg-background px-4 py-4">
+        <div className="flex items-baseline justify-between gap-3">
+          <p className="text-sm font-bold">{itemCount} {itemCount === 1 ? "item" : "itens"}</p>
+          <p className="text-sm text-muted-foreground">Seu pedido</p>
+        </div>
+        {order.code && <p className="mt-1 text-sm text-muted-foreground">Código de rastreio: <span className="font-bold break-all text-foreground">{order.code}</span></p>}
+        <ul>
+          {orderItems.map((item, i) => <li key={`${item.id || item.title}-${i}`} className="mt-3 flex items-center gap-3">
+            {item.image
+              ? <img src={item.image} alt={item.title} loading="lazy" referrerPolicy="no-referrer" className="size-16 shrink-0 rounded-md border border-border bg-muted object-cover" />
+              : <span className="grid size-16 shrink-0 place-items-center rounded-md border border-border bg-muted text-center text-[10px] text-muted-foreground">Sem foto</span>}
+            <p className="min-w-0 flex-1 text-sm leading-5">{item.quantity}x {item.title}</p>
+            <p className="shrink-0 text-sm whitespace-nowrap">{brl(item.price * item.quantity)}</p>
+          </li>)}
+        </ul>
+        <p className="mt-4 border-t border-border pt-3 text-right text-sm font-bold">Total pago: {brl(orderTotal)}</p>
+      </section>}
     </div>
   </main>;
 }
