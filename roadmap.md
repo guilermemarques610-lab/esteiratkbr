@@ -1,5 +1,7 @@
 # Roadmap
 
+- [ ] Conectar modelo ativo do painel ao envio gerenciado por pagamento verificado, com link privado por pedido e proteção contra duplicidade; enviar um único teste autorizado para guilermemarques610@gmail.com e conferir aceitação pelo serviço.
+
 - [x] Manter sequência do funil e trocar ação final por acompanhamento privado em `/rastreio` de cada compra paga, preservando itens e acessos por aba; 10 testes de regras e 14 fluxos isolados aprovados, build OK. Conferência solicitada de e-mail: domínio ativo, “Novo modelo” desabilitado e não conectado ao envio gerenciado; nenhuma ativação ou envio real realizado.
 
 - [x] Restaurar somente o mapa superior de `/rastreio` da versão pré-reformulação `e4fcc299`: componente visual e apenas estilos do mapa; destino individual, sete dias e linha do tempo preservados. 33 testes de regras e 14 fluxos isolados aprovados, celular/computador sem erros ou rolagem horizontal, build OK; nenhuma cobrança, mudança de página ou redirecionamento.
