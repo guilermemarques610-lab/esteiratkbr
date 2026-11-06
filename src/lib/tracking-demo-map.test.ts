@@ -27,8 +27,8 @@ describe("schematic daily map", () => {
   it("interpolates halfway without random movement", () => {
     const halfway = demoMapProgress(demoStart, start + 2.5 * day);
     assert.equal(halfway.routeProgress, 2.5);
-    const stops = demoRoute(demoDestination);
-    assert.equal(halfway.latitude, ((stops[2]?.latitude ?? 0) + (stops[3]?.latitude ?? 0)) / 2);
+    assert.ok(halfway.roadIndex > demoMapProgress(demoStart, start + 2 * day).roadIndex);
+    assert.notEqual(halfway.latitude, demoMapProgress(demoStart, start + 2 * day).latitude);
     assert.equal(halfway.city, "Em percurso até Taubaté - SP");
   });
   it("clamps before purchase and after completion", () => {
@@ -54,5 +54,13 @@ describe("schematic daily map", () => {
     assert.notEqual(findTrackingDestination("Bom Jesus", "PI")?.latitude, findTrackingDestination("Bom Jesus", "RS")?.latitude);
     assert.equal(findTrackingDestination("Cidade inexistente", "SP"), null);
     assert.equal(findTrackingDestination("São Paulo", null), null);
+  });
+  it("always starts in Guarulhos even when the destination is Guarulhos", () => {
+    const destination = findTrackingDestination("Guarulhos", "SP");
+    assert.ok(destination);
+    const initial = demoMapProgress(demoStart, start, destination);
+    assert.equal(initial.city, "Guarulhos - SP");
+    assert.equal(initial.latitude, -23.4538);
+    assert.equal(initial.longitude, -46.5333);
   });
 });

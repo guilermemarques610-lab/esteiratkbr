@@ -152,10 +152,10 @@ test("Pix pendente e aprovado leva ao rastreio com os dados do pedido", async ({
 });
 
 test("mapa demonstrativo avança a cada 24h e mantém a etapa após reabrir", async ({ page }) => {
-  await page.route("**/_serverFn/*", route => respond(route, null));
+  await page.route("**/_serverFn/*", route => respond(route, functionName(route).startsWith("getCustomerTracking") ? { verified: true, order: { id: orderId, createdAt: "2026-11-03T06:20:00Z", paidAt: "2026-11-03T06:25:00Z", city: "Taubaté", region: "SP", destination: { city: "Taubaté", region: "SP", latitude: -23.0104, longitude: -45.5593 }, code: trackingCode, carrier: null, estimatedAt: null, url: null }, events: [] } : null));
   await page.route(/^https:\/\//, route => route.abort());
   await page.clock.install({ time: new Date("2026-11-03T06:20:00Z") });
-  await page.goto("/rastreio");
+  await page.goto(`/rastreio#pedido=${orderId}&acesso=${"a".repeat(64)}`);
   await expect(page.getByRole("status")).toHaveText("Guarulhos - SP");
   await expect(page.locator("ol > li")).toHaveCount(7);
   await expect(page.locator("ol .bg-pix")).toHaveCount(1);
@@ -174,6 +174,19 @@ test("mapa demonstrativo avança a cada 24h e mantém a etapa após reabrir", as
   await expect(page.getByText("Dia 7: Pedido entregue.", { exact: true })).toBeVisible();
   await expect(page.locator("ol .bg-pix")).toHaveCount(7);
   await expect(page.getByText("Etapa prevista na demonstração", { exact: true })).toHaveCount(0);
+});
+
+test("prévia sem pedido permanece no Dia 1 em Guarulhos", async ({ page }) => {
+  await page.route("**/_serverFn/*", route => respond(route, null));
+  await page.route(/^https:\/\//, route => route.abort());
+  await page.clock.install({ time: new Date("2026-11-20T06:20:00Z") });
+  await page.goto("/rastreio");
+  await expect(page.getByRole("status")).toHaveText("Guarulhos - SP");
+  await expect(page.locator("ol .bg-pix")).toHaveCount(1);
+  const position = await page.locator(".demo-map-marker").getAttribute("style");
+  await page.reload();
+  await expect(page.locator(".demo-map-marker")).toHaveAttribute("style", position ?? "");
+  await expect(page.locator("ol .bg-pix")).toHaveCount(1);
 });
 
 for (const destination of [
