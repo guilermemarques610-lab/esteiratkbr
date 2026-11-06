@@ -50,7 +50,7 @@ test("jornada isolada registra formulário, pagamento e Pix sem chamadas reais e
   await page.goto("/checkout");
   await expect(page.getByRole("button",{name:/Teste •/})).toBeVisible();
   await page.getByRole("button",{name:/Teste •/}).click();
-  await page.locator("#nome").fill("Teste Isolado");
+  await page.locator("#nome").fill("Teste Isolado Editado");
   await expect.poll(() => events.some(e => e.name === "FormStarted")).toBe(true);
   await page.getByRole("button",{name:"Salvar",exact:true}).click();
   await expect.poll(() => events.some(e => e.name === "CheckoutContinue")).toBe(true);
