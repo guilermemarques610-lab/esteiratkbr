@@ -43,6 +43,13 @@
       "when": 1793974266424,
       "tag": "0005_classify_identifiable_preview_history",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1793974591369,
+      "tag": "0006_lock_legacy_order_creation",
+      "breakpoints": true
     }
   ]
 }
