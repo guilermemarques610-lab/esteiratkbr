@@ -33,10 +33,25 @@ function Rastreio02() {
   const [expanded, setExpanded] = useState(true);
   const [help, setHelp] = useState(false);
   const [preview, setPreview] = useState(false);
+  const [productImages, setProductImages] = useState<Record<string, string>>({});
   const [value, setValue] = useState("");
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<Result>(null);
   const [order, setOrder] = useState<{ code: string | null; amount: number; items: { title: string; quantity: number; price: number }[] } | null>(null);
+
+  useEffect(() => {
+    if (!order) return;
+    let cancelled = false;
+    import("@/data/reference-products").then(({ referenceProducts }) => {
+      const images: Record<string, string> = {};
+      for (const item of order.items) {
+        const product = referenceProducts.find(p => p.title === item.title || (preview && item.title.startsWith("Esteira") && p.id === "ref-20455"));
+        if (product?.images[0]) images[item.title] = product.images[0];
+      }
+      if (!cancelled) setProductImages(images);
+    });
+    return () => { cancelled = true; };
+  }, [order, preview]);
 
   useEffect(() => {
     const h = new URLSearchParams(window.location.hash.slice(1));
@@ -136,15 +151,16 @@ function Rastreio02() {
           {events.length > 2 && <Button variant="ghost" className="ml-[94px] mt-3 flex px-0 text-base sm:ml-[146px]" onClick={() => setExpanded(!expanded)}>{expanded ? "Exibir menos" : "Exibir mais"}{expanded ? <ChevronUp /> : <ChevronDown />}</Button>}
         </section>
         {order && (
-          <section className="border-t-8 border-muted px-6 py-6 sm:px-8" aria-label="Seu pedido">
+          <section className="border-y-8 border-muted px-4 py-5 sm:px-6" aria-label="Seu pedido">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-lg font-semibold">Seu pedido</h2>
-              <span className="text-sm">{order.items.reduce((total, item) => total + item.quantity, 0)} {order.items.reduce((total, item) => total + item.quantity, 0) === 1 ? "item" : "itens"}</span>
+              <h2 className="text-base font-semibold">{order.items.reduce((total, item) => total + item.quantity, 0)} {order.items.reduce((total, item) => total + item.quantity, 0) === 1 ? "item" : "itens"}</h2>
+              <span className="text-xs text-muted-foreground">Seu pedido</span>
             </div>
             <p className="mt-3 break-words text-sm text-muted-foreground">Código de rastreio: <strong className="text-foreground">{order.code ?? "gerando..."}</strong></p>
             <ul className="mt-5 divide-y divide-border">
               {order.items.map((it, i) => (
                 <li key={i} className="flex items-start justify-between gap-4 py-4 text-sm">
+                  {productImages[it.title] && <img src={productImages[it.title]} alt={it.title} className="h-14 w-14 shrink-0 object-contain sm:h-20 sm:w-20" />}
                   <span className="min-w-0 leading-relaxed">{it.quantity}x {it.title}</span>
                   <span className="shrink-0 pt-1">{(it.price * it.quantity).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</span>
                 </li>
