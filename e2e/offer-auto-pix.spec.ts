@@ -41,7 +41,7 @@ async function respond(route: Route, result: unknown) {
   });
 }
 
-async function isolate(page: Page, created: any[]) {
+async function isolate(page: Page, created: any[], paid = false) {
   await page.route("**/_serverFn/*", async route => {
     const name = functionName(route);
     if (name.startsWith("criarCobrancaPix")) {
@@ -55,7 +55,9 @@ async function isolate(page: Page, created: any[]) {
       });
     }
     if (name.startsWith("consultarPagamentoPix")) {
-      return respond(route, { status: "gerado", paid: false, trackingReady: false });
+      return respond(route, paid
+        ? { status: "pago", paid: true, trackingReady: true }
+        : { status: "gerado", paid: false, trackingReady: false });
     }
     return respond(route, null);
   });
@@ -137,4 +139,68 @@ test("sem endereço salvo não gera Pix nem inventa dados", async ({ page }) => 
   await expect(page.getByRole("dialog")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Pedido gerado!", exact: true })).toHaveCount(0);
   expect(created).toHaveLength(0);
+});
+
+test("Front, Up1 e Up2 aceitos seguem a sequência até Obrigado", async ({ page }) => {
+  const created: any[] = [];
+  await isolate(page, created, true);
+  await page.goto("/");
+  await page.evaluate(saved => {
+    window.localStorage.setItem("store-cart-catalog-v2", JSON.stringify([{ id: "ref-20455", quantity: 1 }]));
+    window.sessionStorage.removeItem("store-direct-catalog-v2");
+    window.sessionStorage.setItem("lar-checkout-address-v1", JSON.stringify(saved));
+  }, address);
+  await page.goto("/checkout");
+  await page.getByRole("button", { name: "Fazer pedido", exact: true }).click();
+  await expect(page).toHaveURL(url => url.pathname === "/upsell");
+
+  await page.waitForFunction(() => document.body.innerText.includes("09:5"));
+  await page.getByRole("button", { name: "SIM! Quero completar minha academia", exact: true }).click();
+  await expect(page).toHaveURL(url => url.pathname === "/upsell2");
+
+  await page.waitForFunction(() => document.body.innerText.includes("09:5"));
+  await page.getByRole("button", { name: /SIM! Quero minha JBL/ }).click();
+  await expect(page).toHaveURL(url => url.pathname === "/obrigado");
+  await expect(page.getByRole("heading", { name: "Pedido confirmado! 🎉", exact: true })).toBeVisible();
+  await expect.poll(() => created.length).toBe(3);
+  expect(created.map(input => input.items[0].id)).toEqual([
+    "ref-20455",
+    "upsell-bicicleta-spinning",
+    "upsell-partybox-stage-320",
+  ]);
+});
+
+test("recusas seguem Up1, Up2, Downsell e Obrigado sem gerar Pix", async ({ page }) => {
+  const created: any[] = [];
+  await isolate(page, created);
+  await page.goto("/upsell");
+  await page.waitForFunction(() => document.body.innerText.includes("09:5"));
+  await page.getByRole("button", { name: "Não, obrigado. Vou ficar só com a esteira.", exact: true }).click();
+  await page.getByRole("button", { name: "Não, obrigado. Quero só a esteira.", exact: true }).click();
+  await expect(page).toHaveURL(url => url.pathname === "/upsell2");
+
+  await page.waitForFunction(() => document.body.innerText.includes("09:5"));
+  await page.getByRole("button", { name: "Não, obrigado. Prefiro treinar sem música.", exact: true }).click();
+  await page.getByRole("button", { name: "Não, obrigado. Dispenso a caixa.", exact: true }).click();
+  await expect(page).toHaveURL(url => url.pathname === "/downsell");
+
+  await page.waitForFunction(() => document.body.innerText.includes("04:5"));
+  await page.getByRole("button", { name: "Não, obrigado. Dispenso essa oferta.", exact: true }).click();
+  await page.getByRole("button", { name: "Não, obrigado. Vou ficar só com a esteira.", exact: true }).click();
+  await expect(page).toHaveURL(url => url.pathname === "/obrigado");
+  expect(created).toHaveLength(0);
+});
+
+test("Downsell aceito termina em Obrigado após o Pix", async ({ page }) => {
+  const created: any[] = [];
+  await isolate(page, created, true);
+  await page.goto("/downsell");
+  await page.evaluate(saved => {
+    window.sessionStorage.setItem("lar-checkout-address-v1", JSON.stringify(saved));
+  }, address);
+  await page.waitForFunction(() => document.body.innerText.includes("04:5"));
+  await page.getByRole("button", { name: /SIM! Quero a JBL/ }).click();
+  await expect(page).toHaveURL(url => url.pathname === "/obrigado");
+  await expect.poll(() => created.length).toBe(1);
+  expect(created[0].items[0].id).toBe("downsell-jbl-charge-6");
 });
