@@ -47,6 +47,8 @@ const CLICK_ID_KEY = "tt_click_ids";
 const EVENT_QUEUE_KEY = "tt_pending_events";
 const CURRENCY = "BRL";
 
+let memoryClickIds: ClickIds = {};
+let memoryClickSeen = 0;
 let loadedPixelId: string | null = null;
 let testEventCode: string | null = null;
 
@@ -110,6 +112,7 @@ export function captureClickIds(): ClickIds {
         changed = true;
       }
     }
+    memoryClickIds = stored; memoryClickSeen = Date.now();
     if (changed) {
       window.sessionStorage.setItem(CLICK_ID_KEY, JSON.stringify(stored));
       window.sessionStorage.setItem(`${CLICK_ID_KEY}:seen`, String(Date.now()));
@@ -131,7 +134,7 @@ export function readClickIds(): ClickIds {
     const parsed = raw ? JSON.parse(raw) : {};
     return parsed && typeof parsed === "object" ? (parsed as ClickIds) : {};
   } catch {
-    return {};
+    return Date.now() - memoryClickSeen < 30 * 60_000 ? { ...memoryClickIds } : {};
   }
 }
 

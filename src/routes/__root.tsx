@@ -138,14 +138,15 @@ function RootShell({ children }: { children: ReactNode }) {
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const lightweight = useRouterState({ select: (state) => state.location.pathname === "/verificar" || state.location.pathname === "/auth" || state.location.pathname.startsWith("/admin") });
+  const adminPage = useRouterState({ select: state => state.location.pathname.startsWith("/admin") || state.location.pathname === "/auth" });
   const privateOrderPage = useRouterState({ select: state => ["/confirmacao", "/rastreio", "/rastreio02"].includes(state.location.pathname) });
 
   return (
     <QueryClientProvider client={queryClient}>
         <CanonicalHost />
         <NoZoom />
-        {!privateOrderPage && !lightweight && <Tracking />}
-        {!privateOrderPage && !lightweight && <ClarityTracker />}
+        {!privateOrderPage && !adminPage && <Tracking />}
+        {!privateOrderPage && !adminPage && <ClarityTracker />}
         {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
         {lightweight || privateOrderPage ? <Outlet /> : <Suspense fallback={<div role="status" aria-label="Carregando loja" className="min-h-screen bg-background" />}><CartProvider><Outlet /></CartProvider></Suspense>}
     </QueryClientProvider>

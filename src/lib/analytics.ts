@@ -99,11 +99,12 @@ function tickTime() {
 async function ping(stage: Stage) {
   if (document.visibilityState !== "visible") return;
   try {
+    const sessionId = getSessionId();
     tickTime();
     maxScroll = Math.max(maxScroll, scrollDepth());
     const ids = captureClickIds();
     await recordPresence({ data: {
-      sessionId: getSessionId(), visitorId: getVisitorId(), stage, path: window.location.pathname,
+      sessionId, visitorId: getVisitorId(), stage, path: window.location.pathname,
       referrer: document.referrer || "", scroll: maxScroll, seconds: activeSeconds, device: deviceKind(), attribution: ids,
     } });
   } catch {
@@ -142,7 +143,7 @@ export function usePresence(stage: Stage) {
       scrollTimer = window.setTimeout(() => {
         scrollTimer = null;
         void ping(stage);
-      }, 1200);
+      }, 5000);
     };
     const onVisible = () => {
       tickTime();

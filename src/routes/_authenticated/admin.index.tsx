@@ -137,6 +137,11 @@ function AdminOverview() {
   const visitas = sessions.data ?? [];
   const acoes = events.data ?? [];
   const visitorKey = (id: string) => visitas.find(v => v.session_id === id)?.visitor_id ?? id;
+  const visitorSummaries = [...visitas.reduce((map, v) => {
+    const key = v.visitor_id ?? v.session_id; const previous = map.get(key);
+    map.set(key, previous ? { ...previous, seconds: previous.seconds + v.seconds, max_scroll: Math.max(previous.max_scroll,v.max_scroll), max_stage: previous.stage_rank >= v.stage_rank ? previous.max_stage : v.max_stage, stage_rank: Math.max(previous.stage_rank,v.stage_rank) } : v);
+    return map;
+  }, new Map<string,SessionRow>()).values()];
   const distinct = (rows: SessionRow[]) => new Set(rows.map(v => v.visitor_id ?? v.session_id)).size;
   const reached = (names: string[]) => new Set(acoes.filter(e => names.includes(e.name)).map(e => visitorKey(e.session_id)));
 
@@ -174,33 +179,33 @@ function AdminOverview() {
   // Onde cada visitante parou (última etapa vista)
   const abandono = STAGES.map((s) => ({
     label: s.label,
-    value: distinct(visitas.filter((v) => v.max_stage === s.id && !paidVisitors.has(v.visitor_id ?? v.session_id))),
+    value: distinct(visitorSummaries.filter((v) => v.max_stage === s.id && !paidVisitors.has(v.visitor_id ?? v.session_id))),
   }));
 
   // Rolagem e tempo
-  const comTempo = visitas.filter((v) => v.seconds > 0);
+  const comTempo = visitorSummaries.filter((v) => v.seconds > 0);
   const tempoMedio = comTempo.length
     ? comTempo.reduce((a, v) => a + v.seconds, 0) / comTempo.length
     : 0;
-  const rolagemMedia = total ? visitas.reduce((a, v) => a + v.max_scroll, 0) / total : 0;
+  const rolagemMedia = total ? visitorSummaries.reduce((a, v) => a + v.max_scroll, 0) / total : 0;
   const faixas = [
-    { label: "Só o topo (até 25%)", value: visitas.filter((v) => v.max_scroll < 25).length },
+    { label: "Só o topo (até 25%)", value: visitorSummaries.filter((v) => v.max_scroll < 25).length },
     {
       label: "Metade da página (25-50%)",
-      value: visitas.filter((v) => v.max_scroll >= 25 && v.max_scroll < 50).length,
+      value: visitorSummaries.filter((v) => v.max_scroll >= 25 && v.max_scroll < 50).length,
     },
     {
       label: "Boa parte (50-75%)",
-      value: visitas.filter((v) => v.max_scroll >= 50 && v.max_scroll < 75).length,
+      value: visitorSummaries.filter((v) => v.max_scroll >= 50 && v.max_scroll < 75).length,
     },
-    { label: "Até o fim (75-100%)", value: visitas.filter((v) => v.max_scroll >= 75).length },
+    { label: "Até o fim (75-100%)", value: visitorSummaries.filter((v) => v.max_scroll >= 75).length },
   ];
   const sessionsComIntencao = new Set(
     acoes
       .filter((a) => ["AddToCart", "InitiateCheckout", "PlaceAnOrder"].includes(a.name))
       .map((a) => a.session_id),
   );
-  const rejeicao = visitas.filter(
+  const rejeicao = visitorSummaries.filter(
     (v) => v.seconds < 10 && v.max_scroll < 25 && !sessionsComIntencao.has(v.session_id),
   ).length;
 
@@ -241,7 +246,7 @@ function AdminOverview() {
 
   // Por onde entraram
   const entradaMap = new Map<string, number>();
-  for (const v of visitas) {
+  for (const v of visitorSummaries) {
     const key = v.entry_path && v.entry_path.trim() ? v.entry_path : "/";
     entradaMap.set(key, (entradaMap.get(key) ?? 0) + 1);
   }
@@ -252,15 +257,15 @@ function AdminOverview() {
     string,
     { chave: string; campanha: string; fonte: string; visitas: number; checkout: number; pix: number }
   >();
-  for (const v of visitas) {
+  for (const v of visitorSummaries) {
     const temTtclid = Boolean(v.ttclid);
-    const fonte = v.utm_source || (temTtclid ? "tiktok" : v.referrer || "direto / sem parâmetro");
+    const fonte = fonteDaVisita(v);
     const campanha = v.utm_campaign || (temTtclid ? "TikTok (sem nome)" : "Sem campanha");
     const chave = `${fonte}|${campanha}`;
     const atual = origemMap.get(chave) ?? { chave, campanha, fonte, visitas: 0, checkout: 0, pix: 0 };
     atual.visitas += 1;
     if (v.stage_rank >= 3) atual.checkout += 1;
-    if (v.stage_rank >= 4) atual.pix += 1;
+    if (generatedVisitors.has(v.visitor_id ?? v.session_id)) atual.pix += 1;
     origemMap.set(chave, atual);
   }
   const origensVisita = [...origemMap.values()].sort((a, b) => b.visitas - a.visitas).slice(0, 10);
@@ -270,13 +275,13 @@ function AdminOverview() {
     string,
     { fonte: string; visitas: number; bots: number; checkout: number; pix: number }
   >();
-  for (const v of visitas) {
+  for (const v of visitorSummaries) {
     const fonte = fonteDaVisita(v);
     const atual = fonteMap.get(fonte) ?? { fonte, visitas: 0, bots: 0, checkout: 0, pix: 0 };
     atual.visitas += 1;
     if (v.is_bot) atual.bots += 1;
     if (v.stage_rank >= 3) atual.checkout += 1;
-    if (v.stage_rank >= 4) atual.pix += 1;
+    if (generatedVisitors.has(v.visitor_id ?? v.session_id)) atual.pix += 1;
     fonteMap.set(fonte, atual);
   }
   const fontes = [...fonteMap.values()].sort((a, b) => b.visitas - a.visitas);
@@ -285,7 +290,7 @@ function AdminOverview() {
 
   // Locais (cidade - UF / país), agregados
   const localMap = new Map<string, number>();
-  for (const v of visitas) {
+  for (const v of visitorSummaries) {
     const local = localDaVisita(v);
     localMap.set(local, (localMap.get(local) ?? 0) + 1);
   }
@@ -294,7 +299,7 @@ function AdminOverview() {
 
   // Aparelhos
   const deviceMap = new Map<string, number>();
-  for (const v of visitas) {
+  for (const v of visitorSummaries) {
     const key = v.device && v.device.trim() ? v.device : "Não identificado";
     deviceMap.set(key, (deviceMap.get(key) ?? 0) + 1);
   }
@@ -370,7 +375,7 @@ function AdminOverview() {
     const c = order.customer ?? {};
     const texto = (v: unknown) => (typeof v === "string" && v.trim() ? v.trim() : "");
     const temTtclid = Boolean(texto(c["ttclid"]));
-    const fonte = texto(c["utm_source"]) || (temTtclid ? "tiktok" : "direto / sem parâmetro");
+    const fonte = trafficSource({ utm_source: texto(c["utm_source"]), ttclid: texto(c["ttclid"]), attribution: { utm_medium: texto(c["utm_medium"]) } });
     const campanha = texto(c["utm_campaign"]) || (temTtclid ? "TikTok (sem nome de campanha)" : "Sem campanha");
     const anuncio = texto(c["utm_content"]) || texto(c["src"]) || (temTtclid ? "identificado pelo ttclid" : "—");
     const chave = `${fonte}|${campanha}|${anuncio}`;
@@ -789,12 +794,12 @@ function AdminOverview() {
         )}
       </section>
       <Dialog open={Boolean(selected)} onOpenChange={open => { if (!open) setSelected(null); }}>
-        <DialogContent className="max-h-[80dvh] overflow-y-auto">
+        <DialogContent className="dark admin-shell max-h-[80dvh] overflow-y-auto">
           <DialogHeader><DialogTitle>Visitante #{(selected?.visitor_id ?? selected?.session_id ?? "").slice(0,8)}</DialogTitle></DialogHeader>
           {selected && <>
             <p className="text-sm text-muted-foreground">{fonteDaVisita(selected)} · {selected.device || "Aparelho não identificado"} · {selected.browser || "Navegador não identificado"}</p>
             <p className="text-xs text-muted-foreground">Campanha: {selected.utm_campaign || "Sem campanha"} · País: {selected.country || "Não identificado"}</p>
-            <ol className="space-y-3">{acoes.filter(e => visitorKey(e.session_id) === (selected.visitor_id ?? selected.session_id)).sort((a,b) => a.created_at.localeCompare(b.created_at)).map((e,i) => <li key={`${e.created_at}-${i}`} className="border-l-2 border-border pl-3 text-sm"><strong>{hora(e.created_at)}</strong> — {JOURNEY_LABELS[e.name] ?? e.name}<span className="block text-xs text-muted-foreground">{e.path ?? "Confirmação do provedor"}{e.order_id ? ` · Pedido #${e.order_id.slice(0,8)}` : ""}</span></li>)}</ol>
+            <ol className="space-y-3">{acoes.filter(e => visitorKey(e.session_id) === (selected.visitor_id ?? selected.session_id)).filter((e,i,all) => all.findIndex(other => other.session_id === e.session_id && other.name === e.name && other.path === e.path && other.order_id === e.order_id) === i).sort((a,b) => a.created_at.localeCompare(b.created_at)).map((e,i) => <li key={`${e.created_at}-${i}`} className="border-l-2 border-border pl-3 text-sm"><strong>{hora(e.created_at)}</strong> — {JOURNEY_LABELS[e.name] ?? e.name}<span className="block text-xs text-muted-foreground">{e.path ?? "Confirmação do provedor"}{e.order_id ? ` · Pedido #${e.order_id.slice(0,8)}` : ""}</span></li>)}</ol>
           </>}
         </DialogContent>
       </Dialog>
