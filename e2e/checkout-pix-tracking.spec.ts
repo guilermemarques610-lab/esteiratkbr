@@ -159,7 +159,8 @@ test("mapa demonstrativo avança a cada 24h e mantém a etapa após reabrir", as
   await expect(page.getByRole("status")).toHaveText("Guarulhos - SP");
   await page.clock.setSystemTime(new Date("2026-11-04T06:20:00Z"));
   await expect(page.getByRole("status")).toHaveText("Em percurso até Taubaté - SP");
-  await page.clock.pauseAt(new Date("2026-11-04T06:20:10Z"));
+  await page.clock.setFixedTime(new Date("2026-11-04T06:20:10Z"));
+  await page.clock.runFor(1000);
   const position = await page.locator(".demo-map-marker").getAttribute("style");
   await page.reload();
   await expect(page.getByRole("status")).toHaveText("Em percurso até Taubaté - SP");
@@ -189,7 +190,8 @@ for (const destination of [
     await page.goto(`/rastreio#pedido=${orderId}&acesso=${token}`);
     await expect(page.getByRole("status")).toHaveText(`Em percurso até ${destination.city} - ${destination.region}`);
     await expect(page.getByLabel(`Percurso ilustrativo de Guarulhos - SP até ${destination.city} - ${destination.region}`)).toBeVisible();
-    await page.clock.pauseAt(new Date("2026-11-06T18:20:10Z"));
+    await page.clock.setFixedTime(new Date("2026-11-06T18:20:10Z"));
+    await page.clock.runFor(1000);
     const position = await page.locator(".demo-map-marker").getAttribute("style");
     await page.getByRole("button", { name: "Aumentar mapa", exact: true }).click();
     await page.getByRole("button", { name: "Diminuir mapa", exact: true }).click();
