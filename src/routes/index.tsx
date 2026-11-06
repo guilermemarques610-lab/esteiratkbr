@@ -79,8 +79,14 @@ function EmojiCheck({ destination }: { destination: string }) {
     </div>
     <div className="relative mt-3 rounded-2xl border border-border bg-muted p-3">
       <div className="grid grid-cols-3 gap-3">
-        {EMOJIS.map((e) => <button key={e} type="button" onClick={() => tap(e)} disabled={done} aria-label={`Emoji ${e}`}
-          className={`mx-auto flex aspect-square w-full max-w-20 touch-manipulation items-center justify-center rounded-full bg-card text-3xl shadow-md transition-transform duration-150 active:scale-90 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring ${wrong === e ? "animate-pulse ring-2 ring-destructive" : ""}`}>{e}</button>)}
+        {EMOJIS.map((e) => {
+          const picked = (done ? target : target.slice(0, step)).includes(e);
+          return <button key={e} type="button" onClick={() => tap(e)} disabled={done} aria-label={`Emoji ${e}`} aria-pressed={picked}
+            className={`relative mx-auto flex aspect-square w-full max-w-20 touch-manipulation items-center justify-center rounded-full text-3xl shadow-md transition-all duration-150 active:scale-90 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring ${picked ? "border-2 border-success bg-success/10" : "border-2 border-transparent bg-card"} ${wrong === e ? "animate-pulse ring-2 ring-destructive" : ""}`}>
+            {e}
+            {picked && <span className="absolute -bottom-0.5 -right-0.5 flex size-6 items-center justify-center rounded-full border-2 border-card bg-success text-card animate-in zoom-in-50 fade-in" aria-hidden="true"><Check className="size-3.5" strokeWidth={3.5} /></span>}
+          </button>;
+        })}
       </div>
       {done && <div className="absolute inset-0 flex flex-col items-center justify-center rounded-2xl bg-muted/95 animate-in fade-in zoom-in-95" role="status">
         <span className="flex size-14 items-center justify-center rounded-full bg-brand text-brand-foreground"><Check className="size-8" aria-hidden="true" /></span>
