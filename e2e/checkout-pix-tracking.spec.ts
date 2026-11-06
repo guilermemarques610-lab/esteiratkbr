@@ -43,6 +43,7 @@ test("Pix pendente e aprovado leva ao rastreio com os dados do pedido", async ({
   // confirmação, métrica ou integração externa pode ser executada pelo teste.
   await page.route("**/_serverFn/*", async route => {
     const name = functionName(route);
+    console.log("RPC simulada:", name);
 
     if (name.startsWith("criarCobrancaPix")) {
       const input = functionInput(route);
