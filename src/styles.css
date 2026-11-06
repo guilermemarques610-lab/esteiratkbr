@@ -456,43 +456,14 @@ textarea {
   color-scheme: light;
 }
 .tracking-reference .simulation-line { transition: transform 1s linear; }
-.tracking-demo-map .leaflet-container { width: 100%; height: 100%; background: var(--muted); font: inherit; }
-.tracking-demo-map .leaflet-tile-pane { filter: grayscale(0.65) saturate(0.45) brightness(1.07) contrast(0.92); }
-.tracking-demo-map .demo-map-marker { background: none; border: 0; pointer-events: none; transition: transform 1s linear; }
-.tracking-demo-map .demo-map-marker img { display: block; width: 64px; height: 64px; object-fit: contain; }
-.tracking-demo-map .demo-map-destination-marker { background: none; border: 0; pointer-events: none; }
-.tracking-demo-map .demo-map-destination-pin {
-  position: relative;
-  display: block;
-  width: 40px;
-  height: 40px;
-  margin: 2px;
-  border: 3px solid var(--background);
-  border-radius: 50% 50% 50% 0;
-  background: var(--pix);
-  box-shadow: 0 3px 8px color-mix(in oklab, var(--foreground) 25%, transparent);
-  transform: rotate(-45deg);
+.tracking-demo-map .demo-map-marker { transition: left 1s linear, top 1s linear; }
+.tracking-demo-map {
+  --map-street: oklch(0.79 0.009 100);
+  --map-avenue: oklch(0.75 0.03 90);
 }
-.tracking-demo-map .demo-map-destination-pin::after {
-  content: "";
-  position: absolute;
-  inset: 9px;
-  border-radius: 50%;
-  background: var(--background);
-}
-.tracking-demo-map .leaflet-tooltip.demo-map-city-label {
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  background: var(--background);
-  color: var(--foreground);
-  box-shadow: 0 2px 8px color-mix(in oklab, var(--foreground) 12%, transparent);
-  font-size: 12px;
-  font-weight: 600;
-  white-space: nowrap;
-}
-.tracking-demo-map .leaflet-tooltip.demo-map-city-label::before { display: none; }
-.tracking-demo-map .leaflet-control-attribution { background: color-mix(in oklab, var(--background) 85%, transparent); color: var(--muted-foreground); font-size: 9px; }
-.tracking-demo-map .leaflet-control-attribution a { color: var(--foreground); }
+.tracking-demo-map .map-street { stroke: var(--map-street); stroke-width: 5; }
+.tracking-demo-map .map-avenue { stroke: var(--map-avenue); stroke-width: 11; }
+.tracking-demo-map .react-transform-component { touch-action: none; }
 .tracking-demo-map .map-motion-stop { stop-color: var(--pix); }
 .tracking-demo-map .map-motion-route {
   stroke-dasharray: 45 155;
