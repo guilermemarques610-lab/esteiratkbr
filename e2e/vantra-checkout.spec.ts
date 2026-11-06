@@ -33,6 +33,7 @@ test("tracker atrasado, checkout único, ID exato e campanha nas ofertas sem Pur
     localStorage.setItem("store-cart-catalog-v2",JSON.stringify([{id:"ref-20455",quantity:1}]));
   });
   await page.reload();
+  await page.waitForFunction(() => document.body.innerText.includes("O cupom expira em 04:59"));
   await page.getByRole("button",{name:"Fazer pedido",exact:true}).click();
   await expect(page).toHaveURL(url=>url.pathname==="/upsell");
   await expect.poll(()=>calls.filter(c=>c.kind==="link").length).toBe(1);
