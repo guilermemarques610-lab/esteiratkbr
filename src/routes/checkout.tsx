@@ -21,9 +21,13 @@ import { paymentCustomerErrors } from "@/lib/payment-customer";
 import { useDialogFocus } from "@/lib/dialog-focus";
 import { readCheckoutAddress, saveCheckoutAddress } from "@/lib/checkout-address";
 import { saveLastOrder } from "@/lib/last-order";
+import { getPostPurchaseDestination } from "@/lib/post-purchase-flow";
 import { copyTextToClipboard } from "@/lib/clipboard";
 
 export const Route = createFileRoute("/checkout")({
+  validateSearch: (search: Record<string, unknown>): { origem?: "oferta" } => ({
+    ...(search["origem"] === "oferta" ? { origem: "oferta" as const } : {}),
+  }),
   head: () => ({
     meta: [
       { title: "Finalizar pedido — Lar Achadinhos" },
@@ -226,18 +230,22 @@ const ttkInput =
   "w-full border-0 border-b border-input bg-transparent py-2 text-[15px] outline-none transition-colors placeholder:text-muted-foreground/80 focus:border-brand";
 
 function CheckoutPage() {
-  const { items, subtotal, count, setQuantity, removeItem, addItem } = useCart();
+  const { items, subtotal, count, setQuantity, removeItem, addItem, loaded: cartLoaded } = useCart();
+  const { origem } = Route.useSearch();
   const [placedStage, setPlacedStage] = useState<Stage>("checkout");
   usePresence(placedStage);
   const coupon = useCouponCountdown(5 * 60 * 60);
 
   const [form, setForm] = useState<Address>(emptyAddress);
   const [saved, setSaved] = useState<Address | null>(null);
+  const [addressLoaded, setAddressLoaded] = useState(false);
   useEffect(() => {
     const address = readCheckoutAddress();
-    if (!address) return;
-    setForm(address);
-    setSaved(address);
+    if (address) {
+      setForm(address);
+      setSaved(address);
+    }
+    setAddressLoaded(true);
   }, []);
   const [errors, setErrors] = useState<Partial<Record<FieldId, string>>>({});
   const [addressOpen, setAddressOpen] = useState(false);
@@ -264,6 +272,7 @@ function CheckoutPage() {
   const paymentAttempt = useRef<string | null>(null);
   const trackingToken = useRef<string | null>(null);
   const processingRef = useRef(false);
+  const autoOfferStarted = useRef(false);
   useDialogFocus(addressOpen);
   const pedidoTracked = useRef<{ id: string; title: string; price: number; quantity: number }[]>([]);
   const pedidoValor = useRef(0);
@@ -341,7 +350,10 @@ function CheckoutPage() {
             compraEnviada.current = orderId;
             trackCompletePayment(pedidoTracked.current, pedidoValor.current, orderId);
           }
-          if (res.trackingReady && trackingToken.current) {
+          const postPurchaseDestination = getPostPurchaseDestination(items);
+          if (postPurchaseDestination) {
+            window.location.replace(postPurchaseDestination);
+          } else if (res.trackingReady && trackingToken.current) {
             window.location.replace(`/rastreio02#pedido=${encodeURIComponent(orderId)}&acesso=${trackingToken.current}`);
           }
         }
@@ -595,6 +607,16 @@ function CheckoutPage() {
       setProcessing(false);
     }
   };
+
+  // Oferta aceita: usa os dados reais já salvos, depois que carrinho e endereço
+  // terminarem de carregar. As validações e a trava de tentativa são as mesmas.
+  useEffect(() => {
+    if (origem !== "oferta" || autoOfferStarted.current || !cartLoaded || !addressLoaded || placed || processingRef.current) return;
+    autoOfferStarted.current = true;
+    void finalizarCompra();
+    // finalizarCompra usa o estado hidratado acima; a trava impede repetição.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [origem, cartLoaded, addressLoaded, placed]);
 
   const editarPedido = () => {
     paymentAttempt.current = null;

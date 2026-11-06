@@ -15,7 +15,7 @@
 - Customer order tracking uses hash-only revocable capabilities in URL fragments, independent provider-confirmation provenance, and admin-authored real shipment events; private pages never mount analytics or cart to prevent token leakage and preserve storefront performance.
 - Guard server-bundle import.meta.url before minification because Worker execution may omit it and createRequire otherwise prevents startup.
 - Keep the active offer in the shared product catalog and version cart storage when switching products so previous offers cannot enter the new checkout.
-- Resolve upsell/downsell pages through shared catalog offer IDs and direct purchase so displayed prices match Pix validation; preserve the existing paid-order tracking redirect when integrating their navigation.
+- Resolve offers through shared catalog IDs and direct purchase; accepted offers auto-Pix after cart/address hydration with normal validation locks. Map paid items Front→Up1→Up2, Up2/Downsell acceptance→Obrigado, while unrelated orders retain the tracking redirect.
 - Keep reference products in a typed catalog consumed by storefront, product search IDs, cart normalization and exact Pix SKU validation; legacy cooktop links remain available without appearing in the reference storefront.
 - Manufacturer videos may use an explicit embedded-video URL; render manufacturer attribution and hide unavailable product reviews instead of reusing unrelated social proof.
 - Keep reference-store review totals separate from product review counts so imported marketplace metrics never imply reviews collected by this storefront.
