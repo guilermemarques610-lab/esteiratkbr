@@ -10,7 +10,7 @@ export async function deliverVantra(client: Client, url: string | undefined, ord
   for (const row of rows ?? []) {
     let delivered = false;
     try {
-      const response = await fetch(url, { method: "POST", redirect: "error", headers: { "Content-Type": "application/json" }, body: JSON.stringify(row.payload), signal: AbortSignal.timeout(2500) });
+      const response = await fetch(url, { method: "POST", redirect: "error", headers: { "Content-Type": "application/json" }, body: JSON.stringify(row.payload), signal: AbortSignal.timeout(15_000) });
       delivered = response.ok;
       await response.body?.cancel();
     } catch { /* durable retry; never log response or URL */ }
