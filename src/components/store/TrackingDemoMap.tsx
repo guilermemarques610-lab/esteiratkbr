@@ -180,7 +180,7 @@ function DestinationMap({ createdAt, now, destination }: { createdAt: string; no
         const bounds = L.latLngBounds(current.road.map(coordinates));
         maxBounds = bounds.pad(0.8);
         map.invalidateSize();
-        map.fitBounds(bounds, { paddingTopLeft: [56, 96], paddingBottomRight: [64, 68], animate: false });
+        map.fitBounds(bounds, { paddingTopLeft: [56, 150], paddingBottomRight: [64, 74], animate: false });
         map.setMinZoom(Math.max(3, map.getZoom()));
         map.setMaxBounds(maxBounds);
         element.dataset["zoom"] = map.getZoom().toFixed(2);

@@ -257,7 +257,11 @@ for (const destination of [
     await page.goto(`/rastreio#pedido=${orderId}&acesso=${token}`);
     await expect(page.getByRole("status")).toHaveText(`Em percurso até ${destination.city} - ${destination.region}`);
     await expect(page.getByText("Entrega em", { exact: true })).toBeVisible();
-    await expect(page.getByText(`${destination.city}, ${destination.region}`, { exact: true })).toBeVisible();
+    const destinationLabel = page.getByText(`${destination.city}, ${destination.region}`, { exact: true });
+    await expect(destinationLabel).toBeVisible();
+    const balloonBox = await destinationLabel.locator("..").boundingBox();
+    const destinationPinBox = await page.locator(".demo-map-destination-marker").boundingBox();
+    expect(destinationPinBox?.y).toBeGreaterThanOrEqual((balloonBox?.y ?? 0) + (balloonBox?.height ?? 0) - 1);
     await expect(page.getByLabel(`Percurso ilustrativo de Guarulhos - SP até ${destination.city} - ${destination.region}`)).toBeVisible();
     await page.clock.setFixedTime(new Date("2026-11-06T18:20:10Z"));
     await page.clock.runFor(1000);

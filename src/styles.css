@@ -457,7 +457,7 @@ textarea {
 }
 .tracking-reference .simulation-line { transition: transform 1s linear; }
 .tracking-demo-map .leaflet-container { width: 100%; height: 100%; background: var(--muted); font: inherit; }
-.tracking-demo-map .leaflet-tile-pane { filter: saturate(0.55) brightness(1.04); }
+.tracking-demo-map .leaflet-tile-pane { filter: grayscale(0.65) saturate(0.45) brightness(1.07) contrast(0.92); }
 .tracking-demo-map .demo-map-marker { background: none; border: 0; pointer-events: none; transition: transform 1s linear; }
 .tracking-demo-map .demo-map-marker img { display: block; width: 64px; height: 64px; object-fit: contain; }
 .tracking-demo-map .demo-map-destination-marker { background: none; border: 0; pointer-events: none; }
