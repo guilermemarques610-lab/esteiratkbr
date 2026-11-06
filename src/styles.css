@@ -439,6 +439,7 @@ textarea {
 
 /* Tracking reference stays independent of storefront and admin themes. */
 .tracking-reference {
+  --success: oklch(0.58 0.17 145);
   --primary: oklch(0.57 0.22 27);
   --primary-foreground: oklch(1 0 0);
   --background: oklch(1 0 0);
@@ -453,4 +454,8 @@ textarea {
   font-family: Arial, 'Segoe UI', sans-serif;
   letter-spacing: 0;
   color-scheme: light;
+}
+.tracking-reference .simulation-line { transition: transform 1s linear; }
+@media (prefers-reduced-motion: reduce) {
+  .tracking-reference .simulation-line { transition: none; }
 }

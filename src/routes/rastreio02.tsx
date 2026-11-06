@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { getCustomerTracking } from "@/lib/order-tracking.functions";
 import { Search, ArrowLeft, CircleCheck, CircleHelp, ChevronDown, ChevronUp } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { trackingSimulation, SIMULATION_DAY_MS } from "@/lib/tracking-simulation";
+import { trackingSimulation, simulationDate } from "@/lib/tracking-simulation";
 import { lookupTrackingCode } from "@/lib/tracking-lookup.functions";
 
 export const Route = createFileRoute("/rastreio02")({
@@ -24,7 +24,7 @@ type Result = { found: false } | { found: true; code: string; events: Ev[] } | n
 
 function Rastreio02() {
   const [expanded, setExpanded] = useState(true);
-  const [simulation, setSimulation] = useState<{ paidAt: string; city: string | null } | null>(null);
+  const [simulation, setSimulation] = useState<{ purchasedAt: string; city: string | null } | null>(null);
   const [now, setNow] = useState(0);
   const [help, setHelp] = useState(false);
   const [preview, setPreview] = useState(false);
@@ -54,7 +54,7 @@ function Rastreio02() {
     if (!orderId || !token) {
       // Sem link de pedido: mostra o card preenchido apenas para visualização do layout.
       setPreview(true);
-      setSimulation({ paidAt: new Date(Date.now() - 2 * SIMULATION_DAY_MS).toISOString(), city: "São Paulo" });
+      setSimulation({ purchasedAt: "2026-11-03T06:20:00Z", city: "São Paulo" });
       setOrder({ code: "LA123456789BR", amount: 79.9, items: [{ title: "Esteira Elétrica Ergométrica Dobrável — 220V", quantity: 1, price: 79.9 }] });
       return;
     }
@@ -64,7 +64,7 @@ function Rastreio02() {
         const r = await getCustomerTracking({ data: { orderId, token } });
         if (stop) return;
         if (r.verified && r.order) {
-          setSimulation({ paidAt: r.order.paidAt ?? "", city: r.order.city ?? null });
+          setSimulation({ purchasedAt: r.order.createdAt, city: r.order.city ?? null });
           setOrder({ code: r.order.code, amount: r.order.amount, items: r.order.items });
           if (r.order.code) {
             setValue(r.order.code);
@@ -96,7 +96,7 @@ function Rastreio02() {
     return () => clearInterval(timer);
   }, []);
 
-  const events: (Ev & { reached?: boolean })[] = simulation ? trackingSimulation(simulation.paidAt, simulation.city, now) : result?.found ? result.events : [];
+  const events: (Ev & { reached?: boolean; segmentProgress?: number })[] = simulation ? trackingSimulation(simulation.purchasedAt, simulation.city, now) : result?.found ? result.events : [];
   const nextStage = events.find(e => e.reached === false);
   const remaining = nextStage ? Math.max(0, Date.parse(nextStage.occurred_at) - now) : 0;
   const countdown = `${String(Math.floor(remaining / 3600000)).padStart(2, "0")}:${String(Math.floor(remaining / 60000) % 60).padStart(2, "0")}:${String(Math.floor(remaining / 1000) % 60).padStart(2, "0")}`;
@@ -135,12 +135,15 @@ function Rastreio02() {
               {visibleEvents.length > 0 ? visibleEvents.map((e, i) => (
                 <li key={`${e.occurred_at}-${i}`} className="grid grid-cols-[56px_18px_minmax(0,1fr)] gap-x-5 sm:grid-cols-[78px_20px_minmax(0,1fr)] sm:gap-x-6">
                   <time className="pt-1 text-xs text-muted-foreground sm:text-base" dateTime={e.occurred_at} title={new Date(e.occurred_at).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" })}>
-                    {simulation && <span className="block">{new Date(e.occurred_at).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit" })}</span>}
+                    {simulation && <span className="block">{simulationDate(e.occurred_at)}</span>}
                     {new Date(e.occurred_at).toLocaleTimeString("pt-BR", { timeZone: "America/Sao_Paulo", hour: "2-digit", minute: "2-digit" })}
                   </time>
                   <div className="relative flex justify-center">
-                    <span className={`absolute w-px ${simulation && e.reached ? "bg-primary" : "bg-border"} ${i === 0 ? "top-3" : "top-0"} ${i === visibleEvents.length - 1 ? "h-3" : "bottom-0"}`} />
-                    {e.status === "preparacao" ? <CircleCheck className="relative mt-0.5 h-5 w-5 fill-primary text-primary-foreground" /> : <span className={`relative mt-2 h-2 w-2 rounded-full ${simulation && e.reached ? "bg-primary" : "bg-border"}`} />}
+                    {i < visibleEvents.length - 1 && <>
+                      <span className="absolute -bottom-2.5 top-2.5 w-px bg-border" />
+                      {simulation && <span data-simulation-progress={e.segmentProgress} className="simulation-line absolute -bottom-2.5 top-2.5 w-px origin-top bg-primary" style={{ transform: `scaleY(${e.segmentProgress ?? 0})` }} />}
+                    </>}
+                    {simulation && e.reached ? <CircleCheck data-simulation-check="complete" className="relative mt-0.5 h-5 w-5 fill-success text-primary-foreground" /> : !simulation && e.status === "preparacao" ? <CircleCheck className="relative mt-0.5 h-5 w-5 fill-primary text-primary-foreground" /> : <span className="relative mt-2 h-2 w-2 rounded-full bg-border" />}
                   </div>
                   <div className={`min-w-0 pb-6 sm:pb-8 ${simulation && !e.reached ? "opacity-50" : ""}`}>
                     {!simulation && e.status === "preparacao" && <p className="mb-1 text-base font-semibold sm:text-xl">Pedido realizado</p>}
