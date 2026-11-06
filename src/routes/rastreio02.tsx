@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { getCustomerTracking } from "@/lib/order-tracking.functions";
 import { Search, Tag, Package, Truck, Navigation, CircleCheck, CircleHelp, Info } from "lucide-react";
 import { StoreLogo } from "@/components/store/StoreLogo";
 import { lookupTrackingCode } from "@/lib/tracking-lookup.functions";
@@ -32,6 +33,30 @@ function Rastreio02() {
   const [value, setValue] = useState("");
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<Result>(null);
+  const [order, setOrder] = useState<{ code: string | null; amount: number; items: { title: string; quantity: number; price: number }[] } | null>(null);
+
+  useEffect(() => {
+    const h = new URLSearchParams(window.location.hash.slice(1));
+    const orderId = h.get("pedido"), token = h.get("acesso");
+    if (!orderId || !token) return;
+    let stop = false, timer: ReturnType<typeof setTimeout>;
+    const load = async () => {
+      try {
+        const r = await getCustomerTracking({ data: { orderId, token } });
+        if (stop) return;
+        if (r.verified && r.order) {
+          setOrder({ code: r.order.code, amount: r.order.amount, items: r.order.items });
+          if (r.order.code) {
+            setValue(r.order.code);
+            setResult({ found: true, code: r.order.code, events: r.events as Ev[] });
+          }
+          if (!r.order.code) timer = setTimeout(load, 4000);
+        } else timer = setTimeout(load, 4000);
+      } catch { /* link inválido: mantém a busca manual */ }
+    };
+    load();
+    return () => { stop = true; clearTimeout(timer); };
+  }, []);
 
   async function search() {
     const code = value.split(/[;,\s]+/).find(Boolean) ?? "";
@@ -69,6 +94,28 @@ function Rastreio02() {
             <Search className="h-3.5 w-3.5" /> {loading ? "Pesquisando..." : "Pesquisar"}
           </button>
         </div>
+
+        {order && (
+          <div className="mt-8 rounded-md border px-5 py-5 sm:mx-6" style={{ borderColor: "#eef0f4" }}>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-base font-semibold" style={{ color: "#2b3350" }}>Seu pedido</p>
+              <p className="text-sm">Código de rastreio:{" "}
+                <strong className="tracking-wider" style={{ color: navy }}>{order.code ?? "gerando..."}</strong>
+              </p>
+            </div>
+            <ul className="mt-3 divide-y text-sm" style={{ borderColor: "#eef0f4" }}>
+              {order.items.map((it, i) => (
+                <li key={i} className="flex justify-between gap-3 py-2">
+                  <span>{it.quantity}x {it.title}</span>
+                  <span className="whitespace-nowrap">{(it.price * it.quantity).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</span>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-2 text-right text-sm font-semibold" style={{ color: "#2b3350" }}>
+              Total pago: {order.amount.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}
+            </p>
+          </div>
+        )}
 
         <section className="mt-8 rounded-md border px-5 pb-5 pt-14" style={{ borderColor: "#eef0f4" }}>
           <div className="rounded-md border px-6 py-6" style={{ borderColor: "#eef0f4" }}>
