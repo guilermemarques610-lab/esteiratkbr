@@ -16,9 +16,13 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as CarrinhoRouteImport } from './routes/carrinho'
 import { Route as CheckoutRouteImport } from './routes/checkout'
 import { Route as ConfirmacaoRouteImport } from './routes/confirmacao'
+import { Route as DownsellRouteImport } from './routes/downsell'
+import { Route as ObrigadoRouteImport } from './routes/obrigado'
 import { Route as ProdutoRouteImport } from './routes/produto'
 import { Route as RastreioRouteImport } from './routes/rastreio'
 import { Route as Rastreio02RouteImport } from './routes/rastreio02'
+import { Route as UpsellRouteImport } from './routes/upsell'
+import { Route as Upsell2RouteImport } from './routes/upsell2'
 import { Route as VerificarRouteImport } from './routes/verificar'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin.index'
@@ -66,6 +70,16 @@ const ConfirmacaoRoute = ConfirmacaoRouteImport.update({
   path: '/confirmacao',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DownsellRoute = DownsellRouteImport.update({
+  id: '/downsell',
+  path: '/downsell',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ObrigadoRoute = ObrigadoRouteImport.update({
+  id: '/obrigado',
+  path: '/obrigado',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ProdutoRoute = ProdutoRouteImport.update({
   id: '/produto',
   path: '/produto',
@@ -79,6 +93,16 @@ const RastreioRoute = RastreioRouteImport.update({
 const Rastreio02Route = Rastreio02RouteImport.update({
   id: '/rastreio02',
   path: '/rastreio02',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const UpsellRoute = UpsellRouteImport.update({
+  id: '/upsell',
+  path: '/upsell',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const Upsell2Route = Upsell2RouteImport.update({
+  id: '/upsell2',
+  path: '/upsell2',
   getParentRoute: () => rootRouteImport,
 } as any)
 const VerificarRoute = VerificarRouteImport.update({
@@ -155,9 +179,13 @@ export interface FileRoutesByFullPath {
   '/carrinho': typeof CarrinhoRoute
   '/checkout': typeof CheckoutRoute
   '/confirmacao': typeof ConfirmacaoRoute
+  '/downsell': typeof DownsellRoute
+  '/obrigado': typeof ObrigadoRoute
   '/produto': typeof ProdutoRoute
   '/rastreio': typeof RastreioRoute
   '/rastreio02': typeof Rastreio02Route
+  '/upsell': typeof UpsellRoute
+  '/upsell2': typeof Upsell2Route
   '/verificar': typeof VerificarRoute
   '/admin': typeof AuthenticatedAdminRouteWithChildren
   '/admin/api': typeof AuthenticatedAdminApiRoute
@@ -178,9 +206,13 @@ export interface FileRoutesByTo {
   '/carrinho': typeof CarrinhoRoute
   '/checkout': typeof CheckoutRoute
   '/confirmacao': typeof ConfirmacaoRoute
+  '/downsell': typeof DownsellRoute
+  '/obrigado': typeof ObrigadoRoute
   '/produto': typeof ProdutoRoute
   '/rastreio': typeof RastreioRoute
   '/rastreio02': typeof Rastreio02Route
+  '/upsell': typeof UpsellRoute
+  '/upsell2': typeof Upsell2Route
   '/verificar': typeof VerificarRoute
   '/admin/api': typeof AuthenticatedAdminApiRoute
   '/admin/catalogo': typeof AuthenticatedAdminCatalogoRoute
@@ -202,9 +234,13 @@ export interface FileRoutesById {
   '/carrinho': typeof CarrinhoRoute
   '/checkout': typeof CheckoutRoute
   '/confirmacao': typeof ConfirmacaoRoute
+  '/downsell': typeof DownsellRoute
+  '/obrigado': typeof ObrigadoRoute
   '/produto': typeof ProdutoRoute
   '/rastreio': typeof RastreioRoute
   '/rastreio02': typeof Rastreio02Route
+  '/upsell': typeof UpsellRoute
+  '/upsell2': typeof Upsell2Route
   '/verificar': typeof VerificarRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRouteWithChildren
   '/_authenticated/admin/api': typeof AuthenticatedAdminApiRoute
@@ -227,9 +263,13 @@ export interface FileRouteTypes {
     | '/carrinho'
     | '/checkout'
     | '/confirmacao'
+    | '/downsell'
+    | '/obrigado'
     | '/produto'
     | '/rastreio'
     | '/rastreio02'
+    | '/upsell'
+    | '/upsell2'
     | '/verificar'
     | '/admin'
     | '/admin/api'
@@ -250,9 +290,13 @@ export interface FileRouteTypes {
     | '/carrinho'
     | '/checkout'
     | '/confirmacao'
+    | '/downsell'
+    | '/obrigado'
     | '/produto'
     | '/rastreio'
     | '/rastreio02'
+    | '/upsell'
+    | '/upsell2'
     | '/verificar'
     | '/admin/api'
     | '/admin/catalogo'
@@ -273,9 +317,13 @@ export interface FileRouteTypes {
     | '/carrinho'
     | '/checkout'
     | '/confirmacao'
+    | '/downsell'
+    | '/obrigado'
     | '/produto'
     | '/rastreio'
     | '/rastreio02'
+    | '/upsell'
+    | '/upsell2'
     | '/verificar'
     | '/_authenticated/admin'
     | '/_authenticated/admin/api'
@@ -298,9 +346,13 @@ export interface RootRouteChildren {
   CarrinhoRoute: typeof CarrinhoRoute
   CheckoutRoute: typeof CheckoutRoute
   ConfirmacaoRoute: typeof ConfirmacaoRoute
+  DownsellRoute: typeof DownsellRoute
+  ObrigadoRoute: typeof ObrigadoRoute
   ProdutoRoute: typeof ProdutoRoute
   RastreioRoute: typeof RastreioRoute
   Rastreio02Route: typeof Rastreio02Route
+  UpsellRoute: typeof UpsellRoute
+  Upsell2Route: typeof Upsell2Route
   VerificarRoute: typeof VerificarRoute
   ApiPublicCronEmailsRoute: typeof ApiPublicCronEmailsRoute
   ApiPublicWebhooksIronpayRoute: typeof ApiPublicWebhooksIronpayRoute
@@ -360,6 +412,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ConfirmacaoRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/downsell': {
+      id: '/downsell'
+      path: '/downsell'
+      fullPath: '/downsell'
+      preLoaderRoute: typeof DownsellRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/obrigado': {
+      id: '/obrigado'
+      path: '/obrigado'
+      fullPath: '/obrigado'
+      preLoaderRoute: typeof ObrigadoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/produto': {
       id: '/produto'
       path: '/produto'
@@ -379,6 +445,20 @@ declare module '@tanstack/react-router' {
       path: '/rastreio02'
       fullPath: '/rastreio02'
       preLoaderRoute: typeof Rastreio02RouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/upsell': {
+      id: '/upsell'
+      path: '/upsell'
+      fullPath: '/upsell'
+      preLoaderRoute: typeof UpsellRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/upsell2': {
+      id: '/upsell2'
+      path: '/upsell2'
+      fullPath: '/upsell2'
+      preLoaderRoute: typeof Upsell2RouteImport
       parentRoute: typeof rootRouteImport
     }
     '/verificar': {
@@ -506,9 +586,13 @@ const rootRouteChildren: RootRouteChildren = {
   CarrinhoRoute: CarrinhoRoute,
   CheckoutRoute: CheckoutRoute,
   ConfirmacaoRoute: ConfirmacaoRoute,
+  DownsellRoute: DownsellRoute,
+  ObrigadoRoute: ObrigadoRoute,
   ProdutoRoute: ProdutoRoute,
   RastreioRoute: RastreioRoute,
   Rastreio02Route: Rastreio02Route,
+  UpsellRoute: UpsellRoute,
+  Upsell2Route: Upsell2Route,
   VerificarRoute: VerificarRoute,
   ApiPublicCronEmailsRoute: ApiPublicCronEmailsRoute,
   ApiPublicWebhooksIronpayRoute: ApiPublicWebhooksIronpayRoute,

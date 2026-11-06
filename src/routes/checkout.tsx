@@ -20,6 +20,7 @@ import { StoreLogo } from "@/components/store/StoreLogo";
 import { paymentCustomerErrors } from "@/lib/payment-customer";
 import { useDialogFocus } from "@/lib/dialog-focus";
 import { readCheckoutAddress, saveCheckoutAddress } from "@/lib/checkout-address";
+import { saveLastOrder } from "@/lib/last-order";
 import { copyTextToClipboard } from "@/lib/clipboard";
 
 export const Route = createFileRoute("/checkout")({
@@ -333,6 +334,7 @@ function CheckoutPage() {
       try {
         const res = await conferirPix({ data: { orderId, ...(trackingToken.current ? { trackingToken: trackingToken.current } : {}) } });
         if (ativo && res.paid) {
+          saveLastOrder({ id: orderId, total: pedidoValor.current, email: form.email || saved?.email || "" });
           setPago(true);
           // Compra também pelo navegador (mesmo event_id do servidor: sem duplicar).
           if (compraEnviada.current !== orderId) {
