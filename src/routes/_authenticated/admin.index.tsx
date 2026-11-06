@@ -794,7 +794,7 @@ function AdminOverview() {
         )}
       </section>
       <Dialog open={Boolean(selected)} onOpenChange={open => { if (!open) setSelected(null); }}>
-        <DialogContent className="dark admin-night max-h-[80dvh] overflow-y-auto">
+        <DialogContent className="dark admin-night max-h-[80dvh] overflow-y-auto text-foreground">
           <DialogHeader><DialogTitle>Visitante #{(selected?.visitor_id ?? selected?.session_id ?? "").slice(0,8)}</DialogTitle></DialogHeader>
           {selected && <>
             <p className="text-sm text-muted-foreground">{fonteDaVisita(selected)} · {selected.device || "Aparelho não identificado"} · {selected.browser || "Navegador não identificado"}</p>

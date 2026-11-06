@@ -3,14 +3,12 @@
 type AdminClient = Awaited<
   typeof import("@/integrations/supabase/client.server")
 >["supabaseAdmin"];
+import { claimVerifiedPayment } from "./payment-confirmation.server";
 
 export async function confirmOrderPaid(supabaseAdmin: AdminClient, orderId: string) {
   const verifiedAt = new Date().toISOString();
   // The affected row is the atomic claim, never a preceding read.
-  const { data: claimed, error: paidError } = await supabaseAdmin.from("pix_orders")
-    .update({ status: "pago", paid_at: verifiedAt, payment_verified_at: verifiedAt })
-    .eq("id", orderId).neq("status", "pago").select("id").maybeSingle();
-  if (paidError) throw paidError;
+  const claimed = await claimVerifiedPayment(supabaseAdmin, orderId, verifiedAt);
   // A provider-verified retry may repair an older paid row without inventing its receipt date.
   if (!claimed) {
     const { error } = await supabaseAdmin.from("pix_orders").update({ payment_verified_at: verifiedAt })
