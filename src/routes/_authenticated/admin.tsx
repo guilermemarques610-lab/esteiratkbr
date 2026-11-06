@@ -111,7 +111,7 @@ function AdminLayout() {
         </nav>
 
         <div className="space-y-1 border-t border-border p-3">
-          <Link to="/" className={`flex h-10 items-center gap-3 rounded-lg px-3 text-[12px] font-semibold text-muted-foreground hover:bg-muted hover:text-foreground ${collapsed ? "lg:justify-center" : ""}`}>
+          <Link to="/loja" className={`flex h-10 items-center gap-3 rounded-lg px-3 text-[12px] font-semibold text-muted-foreground hover:bg-muted hover:text-foreground ${collapsed ? "lg:justify-center" : ""}`}>
             <ExternalLink className="size-4" /><span className={collapsed ? "lg:hidden" : ""}>Ver loja</span>
           </Link>
           <Button variant="ghost" onClick={() => void sair()} className={`h-10 w-full justify-start gap-3 px-3 text-muted-foreground hover:text-foreground ${collapsed ? "lg:justify-center" : ""}`}>

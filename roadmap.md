@@ -125,3 +125,5 @@
 - [x] Nova leva de mudanças e vídeos para "Conteúdo de criadores" — quatro vídeos do cooktop incorporados
 
 - [x] Corrigir recusa da Kirvus (endereço de aviso inválido) e permitir nova tentativa após recusa — QR Code testado
+
+- [x] Deixar a verificação como página inicial e mover a loja para /loja, com /verificar redirecionando para a inicial

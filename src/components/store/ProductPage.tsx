@@ -235,7 +235,7 @@ export function ProductPage({ product = getProduct(STORE_ENTRY_PRODUCT_ID) ?? de
           <Button asChild variant="ghost" size="icon"><Link aria-label="Voltar" to={backDestination.to} search={backDestination.search} replace>
             <ChevronRight className="h-5 w-5 rotate-180" />
           </Link></Button>
-          <Button asChild variant="ghost" className="flex h-9 min-w-0 flex-1 justify-start gap-2 rounded-full bg-muted px-3 text-left"><Link to="/" search={catalogSearch} aria-label="Pesquisar produtos">
+          <Button asChild variant="ghost" className="flex h-9 min-w-0 flex-1 justify-start gap-2 rounded-full bg-muted px-3 text-left"><Link to="/loja" search={catalogSearch} aria-label="Pesquisar produtos">
             <Search className="h-4 w-4 shrink-0 text-muted-foreground" />
             <span className="truncate text-xs text-muted-foreground">{product.title}</span>
           </Link></Button>
@@ -707,7 +707,7 @@ export function ProductPage({ product = getProduct(STORE_ENTRY_PRODUCT_ID) ?? de
                   {product.store.soldCount ? `${product.store.soldCount} vendido(s)` : "Loja"}
                 </p>
               </div>
-              <Button onClick={() => void navigate({ to: "/", search: catalogSearch })} className="h-10 shrink-0 whitespace-nowrap rounded-full bg-brand px-5 text-sm font-bold text-brand-foreground">
+              <Button onClick={() => void navigate({ to: "/loja", search: catalogSearch })} className="h-10 shrink-0 whitespace-nowrap rounded-full bg-brand px-5 text-sm font-bold text-brand-foreground">
                 Visitar
               </Button>
             </div>
@@ -861,7 +861,7 @@ export function ProductPage({ product = getProduct(STORE_ENTRY_PRODUCT_ID) ?? de
 
         {/* Sticky bottom bar */}
         <div className="fixed bottom-0 left-1/2 z-30 flex w-full max-w-md -translate-x-1/2 items-center gap-2 border-t border-border bg-background px-3 py-2">
-          <Button asChild variant="ghost" className="h-auto flex-col gap-0.5 px-1 text-[10px]"><Link to="/" search={catalogSearch}>
+          <Button asChild variant="ghost" className="h-auto flex-col gap-0.5 px-1 text-[10px]"><Link to="/loja" search={catalogSearch}>
             <Store className="h-5 w-5" />
             Loja
           </Link></Button>

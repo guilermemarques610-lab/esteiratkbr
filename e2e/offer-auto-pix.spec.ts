@@ -144,7 +144,7 @@ test("sem endereço salvo não gera Pix nem inventa dados", async ({ page }) => 
 test("Front, Up1 e Up2 aceitos seguem a sequência até Obrigado", async ({ page }, testInfo) => {
   const created: any[] = [];
   await isolate(page, created, true);
-  await page.goto("/");
+  await page.goto("/loja");
   await page.evaluate(saved => {
     window.localStorage.setItem("store-cart-catalog-v2", JSON.stringify([{ id: "ref-20455", quantity: 1 }]));
     window.sessionStorage.removeItem("store-direct-catalog-v2");

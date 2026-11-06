@@ -55,7 +55,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
             Tentar novamente
           </button>
           <a
-            href="/"
+            href="/loja"
             className="inline-flex items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent"
           >
             Voltar à loja
@@ -138,7 +138,7 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
-  const lightweight = useRouterState({ select: (state) => state.location.pathname === "/verificar" || state.location.pathname === "/auth" || state.location.pathname.startsWith("/admin") });
+  const lightweight = useRouterState({ select: (state) => ["/", "/verificar", "/auth"].includes(state.location.pathname) || state.location.pathname.startsWith("/admin") });
   const adminPage = useRouterState({ select: state => state.location.pathname.startsWith("/admin") || state.location.pathname === "/auth" });
   const privateOrderPage = useRouterState({ select: state => ["/confirmacao", "/rastreio", "/rastreio02"].includes(state.location.pathname) });
 

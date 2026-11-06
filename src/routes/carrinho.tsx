@@ -94,7 +94,7 @@ function CartPage() {
     <div className="min-h-screen bg-muted/60">
       <div className="mx-auto max-w-md bg-muted/40 pb-28">
         <header className="sticky top-0 z-30 flex items-center gap-2 border-b border-border bg-background px-3 py-3">
-          <Link to="/" aria-label="Voltar">
+          <Link to="/loja" aria-label="Voltar">
             <ChevronRight className="h-5 w-5 rotate-180" />
           </Link>
           <h1 className="text-base font-bold">Carrinho ({count})</h1>
@@ -108,7 +108,7 @@ function CartPage() {
               Adicione produtos para continuar comprando.
             </p>
             <Link
-              to="/"
+              to="/loja"
               className="mt-6 inline-block rounded-full bg-brand px-8 py-3 text-sm font-bold text-brand-foreground"
             >
               Ver produtos

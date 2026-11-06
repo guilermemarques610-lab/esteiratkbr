@@ -13,6 +13,6 @@ describe("public catalog navigation", () => {
     assert.deepEqual(back, { to: "/produto", search: { id: "ref-20454", trail: "ref-20455", ttclid: "campaign" } });
     const first = previousProductDestination(back.search);
     assert.deepEqual(first, { to: "/produto", search: { id: "ref-20455", ttclid: "campaign" } });
-    assert.deepEqual(previousProductDestination(first.search), { to: "/", search: { ttclid: "campaign" } });
+    assert.deepEqual(previousProductDestination(first.search), { to: "/loja", search: { ttclid: "campaign" } });
   });
 });

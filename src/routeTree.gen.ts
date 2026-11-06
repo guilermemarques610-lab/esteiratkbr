@@ -17,6 +17,7 @@ import { Route as CarrinhoRouteImport } from './routes/carrinho'
 import { Route as CheckoutRouteImport } from './routes/checkout'
 import { Route as ConfirmacaoRouteImport } from './routes/confirmacao'
 import { Route as DownsellRouteImport } from './routes/downsell'
+import { Route as LojaRouteImport } from './routes/loja'
 import { Route as ObrigadoRouteImport } from './routes/obrigado'
 import { Route as ProdutoRouteImport } from './routes/produto'
 import { Route as RastreioRouteImport } from './routes/rastreio'
@@ -74,6 +75,11 @@ const ConfirmacaoRoute = ConfirmacaoRouteImport.update({
 const DownsellRoute = DownsellRouteImport.update({
   id: '/downsell',
   path: '/downsell',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LojaRoute = LojaRouteImport.update({
+  id: '/loja',
+  path: '/loja',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ObrigadoRoute = ObrigadoRouteImport.update({
@@ -187,6 +193,7 @@ export interface FileRoutesByFullPath {
   '/checkout': typeof CheckoutRoute
   '/confirmacao': typeof ConfirmacaoRoute
   '/downsell': typeof DownsellRoute
+  '/loja': typeof LojaRoute
   '/obrigado': typeof ObrigadoRoute
   '/produto': typeof ProdutoRoute
   '/rastreio': typeof RastreioRoute
@@ -215,6 +222,7 @@ export interface FileRoutesByTo {
   '/checkout': typeof CheckoutRoute
   '/confirmacao': typeof ConfirmacaoRoute
   '/downsell': typeof DownsellRoute
+  '/loja': typeof LojaRoute
   '/obrigado': typeof ObrigadoRoute
   '/produto': typeof ProdutoRoute
   '/rastreio': typeof RastreioRoute
@@ -244,6 +252,7 @@ export interface FileRoutesById {
   '/checkout': typeof CheckoutRoute
   '/confirmacao': typeof ConfirmacaoRoute
   '/downsell': typeof DownsellRoute
+  '/loja': typeof LojaRoute
   '/obrigado': typeof ObrigadoRoute
   '/produto': typeof ProdutoRoute
   '/rastreio': typeof RastreioRoute
@@ -274,6 +283,7 @@ export interface FileRouteTypes {
     | '/checkout'
     | '/confirmacao'
     | '/downsell'
+    | '/loja'
     | '/obrigado'
     | '/produto'
     | '/rastreio'
@@ -302,6 +312,7 @@ export interface FileRouteTypes {
     | '/checkout'
     | '/confirmacao'
     | '/downsell'
+    | '/loja'
     | '/obrigado'
     | '/produto'
     | '/rastreio'
@@ -330,6 +341,7 @@ export interface FileRouteTypes {
     | '/checkout'
     | '/confirmacao'
     | '/downsell'
+    | '/loja'
     | '/obrigado'
     | '/produto'
     | '/rastreio'
@@ -360,6 +372,7 @@ export interface RootRouteChildren {
   CheckoutRoute: typeof CheckoutRoute
   ConfirmacaoRoute: typeof ConfirmacaoRoute
   DownsellRoute: typeof DownsellRoute
+  LojaRoute: typeof LojaRoute
   ObrigadoRoute: typeof ObrigadoRoute
   ProdutoRoute: typeof ProdutoRoute
   RastreioRoute: typeof RastreioRoute
@@ -431,6 +444,13 @@ declare module '@tanstack/react-router' {
       path: '/downsell'
       fullPath: '/downsell'
       preLoaderRoute: typeof DownsellRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/loja': {
+      id: '/loja'
+      path: '/loja'
+      fullPath: '/loja'
+      preLoaderRoute: typeof LojaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/obrigado': {
@@ -608,6 +628,7 @@ const rootRouteChildren: RootRouteChildren = {
   CheckoutRoute: CheckoutRoute,
   ConfirmacaoRoute: ConfirmacaoRoute,
   DownsellRoute: DownsellRoute,
+  LojaRoute: LojaRoute,
   ObrigadoRoute: ObrigadoRoute,
   ProdutoRoute: ProdutoRoute,
   RastreioRoute: RastreioRoute,

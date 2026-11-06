@@ -27,3 +27,8 @@ test("a repeated visitor with an active attempt is not abandoned", () => {
   const rows = [{...session,last_seen:"2026-11-06T13:00:00Z"},{...session,session_id:"session-two"}];
   assert.equal(presellJourney(rows,[entry,{...entry,session_id:"session-two"}],now).abandoned.size,0);
 });
+test("the site root is the verification gate and its offer page is /loja", () => {
+  const root = { ...entry, path: "/" };
+  const result = presellJourney(sessions,[root,event("VerificationCompleted","/"),event("OfferView","/loja")],now);
+  assert.equal(result.entered.size,1); assert.equal(result.completed.size,1); assert.equal(result.arrived.size,1);
+});
