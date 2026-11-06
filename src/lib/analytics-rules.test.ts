@@ -1,7 +1,12 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { analyticsStart, trafficSource, terminalPaymentStatus, ONLINE_WINDOW_MS, SESSION_IDLE_MS } from "./analytics-rules";
+import { analyticsStart, trafficSource, terminalPaymentStatus, ONLINE_WINDOW_MS, SESSION_IDLE_MS, journeyEventKey } from "./analytics-rules";
 describe("regras reais do painel", () => {
+  it("reenvios da mesma etapa usam a mesma chave, outras sessões e páginas não", () => {
+    assert.equal(journeyEventKey("session1","AddToCart","/produto"),journeyEventKey("session1","AddToCart","/produto"));
+    assert.notEqual(journeyEventKey("session1","AddToCart","/produto"),journeyEventKey("session2","AddToCart","/produto"));
+    assert.notEqual(journeyEventKey("session1","ViewContent","/produto"),journeyEventKey("session1","ViewContent","/"));
+  });
   it("Hoje começa à meia-noite de São Paulo, inclusive perto da virada UTC", () => {
     assert.equal(analyticsStart("hoje", new Date("2026-11-06T02:59:00Z")).toISOString(), "2026-11-05T03:00:00.000Z");
   });

@@ -3,6 +3,9 @@ import { visitDay } from "./visit-session";
 export type AnalyticsPeriod = "hoje" | "2h" | "7d" | "30d";
 export const ONLINE_WINDOW_MS = 70_000;
 export const SESSION_IDLE_MS = 30 * 60_000;
+export function journeyEventKey(sessionId: string, name: string, path: string) {
+  return `visit:${sessionId}:${name}:${path}`;
+}
 export function analyticsStart(period: AnalyticsPeriod, now = new Date()): Date {
   if (period === "2h") return new Date(now.getTime() - 2 * 60 * 60_000);
   const midnight = new Date(`${visitDay(now)}T00:00:00-03:00`);

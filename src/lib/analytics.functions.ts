@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { journeyEventKey } from "./analytics-rules";
 
 const ALLOWED_EVENTS = new Set(["ViewContent", "ClickButton", "AddToCart", "InitiateCheckout", "AddPaymentInfo", "SelectColor", "VerificationView", "VerificationContinue", "OfferView", "FormStarted", "CheckoutContinue"]);
 const BOT_RE = /bot|crawler|spider|crawling|facebookexternalhit|whatsapp|telegrambot|discordbot|headlesschrome|phantom|pingdom|uptimerobot|site24x7|curl\/|python-requests|axios\//i;
@@ -42,7 +43,7 @@ export const recordStoreEvent = createServerFn({ method: "POST" })
     if (sessionError) throw sessionError;
     const { error } = await supabaseAdmin.from("analytics_events").upsert({
       session_id: data.sessionId, name: data.name, path: data.path, value: data.value,
-      event_key: `visit:${data.sessionId}:${data.name}:${data.path}`, source: "browser",
+      event_key: journeyEventKey(data.sessionId,data.name,data.path), source: "browser",
     }, { onConflict: "event_key", ignoreDuplicates: true });
     if (error) throw error;
     return { ok: true };

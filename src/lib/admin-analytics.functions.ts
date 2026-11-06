@@ -59,8 +59,15 @@ export const getAdminAnalytics = createServerFn({ method: "POST" })
     };
     const [sessions, rawEvents, orders, presence] = await Promise.all([loadSessions(), loadEvents(), loadOrders(), loadPresence()]);
     const valid = new Set(sessions.map(s => s.session_id));
+    const orderSessionIds = [...new Set(orders.map(o => o.session_id).filter((id): id is string => Boolean(id)))];
+    const excludedOrderSessions = new Set<string>();
+    for (let start = 0; start < orderSessionIds.length; start += 500) {
+      const { data: excludedSessions, error } = await client.from("analytics_sessions").select("session_id").in("session_id",orderSessionIds.slice(start,start+500)).or("is_bot.eq.true,is_test.eq.true");
+      if (error) throw error;
+      for (const session of excludedSessions ?? []) excludedOrderSessions.add(session.session_id);
+    }
     // Payment events outside the entry cohort still stay in the payment ledger, not visitor actions.
     const events = rawEvents.filter(e => valid.has(e.session_id));
     const { count: excluded } = await client.from("analytics_sessions").select("session_id", { count: "exact", head: true }).gte("created_at", since).lte("created_at", until).or("is_bot.eq.true,is_test.eq.true");
-    return { since, until, sessions, events, orders, presence, excluded: excluded ?? 0 };
+    return { since, until, sessions, events, orders: orders.filter(o => !o.session_id || !excludedOrderSessions.has(o.session_id)), presence, excluded: excluded ?? 0 };
   });
