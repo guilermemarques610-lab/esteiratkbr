@@ -211,5 +211,29 @@ export function getCatalogItem(id: string) {
     const variant = item.variations[index];
     if (variant) return { ...item, id, title: `${item.title} — ${variant.name}`, image: variant.image };
   }
-  return orderBumps.find((item) => item.id === id);
+  return orderBumps.find((item) => item.id === id) ?? upsellOffers.find((item) => item.id === id);
+}
+
+/** Ofertas pós-compra com preço próprio; o pagamento valida por este preço. */
+export const UPSELL_BIKE_ID = "upsell-bicicleta-spinning";
+export const UPSELL_OFFER_ID = "upsell-partybox-stage-320";
+export const DOWNSELL_JBL_ID = "downsell-jbl-charge-6";
+export const DOWNSELL_BIKE_ID = "downsell-bicicleta-spinning";
+export const DOWNSELL_BOX_ID = "downsell-partybox-stage-320";
+export const DOWNSELL_JBL_FINAL_ID = "downsell-jbl-charge-6-final";
+function offer(id: string, baseId: string, price: number): OrderBump[] {
+  const base = referenceProducts.find((item) => item.id === baseId);
+  if (!base) return [];
+  return [{ id, title: base.title, price, originalPrice: base.originalPrice, image: base.variations[0]?.image ?? base.images[0] ?? "" }];
+}
+export const upsellOffers: OrderBump[] = [
+  ...offer(UPSELL_BIKE_ID, "ref-20450", 79.9),
+  ...offer(DOWNSELL_BIKE_ID, "ref-20450", 59.9),
+  ...offer(UPSELL_OFFER_ID, "ref-20454", 69.9),
+  ...offer(DOWNSELL_BOX_ID, "ref-20454", 49.9),
+  ...offer(DOWNSELL_JBL_ID, "ref-20453", 47.2),
+  ...offer(DOWNSELL_JBL_FINAL_ID, "ref-20453", 29.9),
+];
+export function getUpsellOffer(id: string = UPSELL_OFFER_ID) {
+  return upsellOffers.find((item) => item.id === id);
 }
