@@ -1,5 +1,7 @@
 # Roadmap
 
+- [ ] Implementar mapa demonstrativo interativo no rastreio existente, sincronizado ao progresso diário e validado em celular/tablet/computador.
+
 - [x] Ajustar simulação identificada para sete etapas, horário original em Brasília, progresso vermelho contínuo e checks verdes; sete testes de regras e fluxo Pix isolado aprovados, preenchimento de 50% e reabertura conferidos em celular/computador.
 
 - [x] Implementar teste isolado do fluxo Pix pendente/aprovado → `/rastreio02`: dois produtos, quantidades 2/1, valores R$159,80/R$89,80, total R$249,60 e código LA987654321BR aprovados no navegador; todas as chamadas de servidor e eventos externos interceptados, sem cobrança ou pedido real. Comando: `bun run test:e2e:tracking`.
