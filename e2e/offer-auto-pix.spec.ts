@@ -162,6 +162,7 @@ test("Front, Up1 e Up2 aceitos seguem a sequência até Obrigado", async ({ page
   await page.waitForFunction(() => document.body.innerText.includes("09:5"));
   await page.getByRole("button", { name: /SIM! Quero minha JBL/ }).click();
   await expect(page).toHaveURL(url => url.pathname === "/obrigado");
+  console.log("DEBUG_LAST_ORDER", await page.evaluate(() => window.sessionStorage.getItem("lar-last-order-v1")));
   await expect(page.getByRole("heading", { name: "Pedido confirmado! 🎉", exact: true })).toBeVisible();
   await expect(page.getByText(address.email, { exact: true })).toBeVisible();
   await expect(page.getByText("R$ 69,90", { exact: true }).first()).toBeVisible();
