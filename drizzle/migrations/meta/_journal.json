@@ -57,6 +57,13 @@
       "when": 1793975462114,
       "tag": "0007_vantra_payment_outbox",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1793975704707,
+      "tag": "0008_vantra_retry_lifecycle",
+      "breakpoints": true
     }
   ]
 }
