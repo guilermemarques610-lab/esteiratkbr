@@ -50,6 +50,13 @@
       "when": 1793974591369,
       "tag": "0006_lock_legacy_order_creation",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1793975462114,
+      "tag": "0007_vantra_payment_outbox",
+      "breakpoints": true
     }
   ]
 }
