@@ -7,6 +7,8 @@ import { currency } from "@/data/products";
 import { markOrderPaid, runEmailQueue, saveTracking } from "@/lib/orders.functions";
 import { Mail, PackageCheck, Plus, Send } from "lucide-react";
 import { ShipmentEditor } from "@/components/admin/ShipmentEditor";
+import { testActiveOrderEmail } from "@/lib/order-email.functions";
+import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/_authenticated/admin/emails")({
   head: () => ({ meta: [
@@ -204,6 +206,12 @@ function AdminEmails() {
   const marcarPago = useServerFn(markOrderPaid);
   const gravarRastreio = useServerFn(saveTracking);
   const rodarFila = useServerFn(runEmailQueue);
+  const sendTest = useServerFn(testActiveOrderEmail);
+  const testEmail = useMutation({
+    mutationFn: (templateId: string) => sendTest({ data: { templateId, eventId: crypto.randomUUID() } }),
+    onSuccess: result => setAviso(result.sent ? "E-mail de teste aceito para envio a guilermemarques610@gmail.com." : "Este destinatário está bloqueado para e-mails; o envio foi respeitado."),
+    onError: (error: Error) => setAviso(error.message),
+  });
 
   const pagar = useMutation({
     mutationFn: (orderId: string) => marcarPago({ data: { orderId } }),
@@ -272,6 +280,8 @@ function AdminEmails() {
       {aba === "modelos" && (
       <section className="space-y-3">
         <div className="flex flex-wrap items-center gap-2">
+          <Button variant="outline" size="sm" disabled={!selecionado?.enabled || testEmail.isPending}
+            onClick={() => { if (selecionado) testEmail.mutate(selecionado.id); }}><Send className="size-3.5" />{testEmail.isPending ? "Enviando teste…" : "Enviar teste do modelo"}</Button>
           <button
             type="button"
             onClick={() => criarTemplate.mutate()}

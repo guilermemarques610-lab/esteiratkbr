@@ -1,4 +1,4 @@
-/** Confirmação de pagamento: agenda os e-mails e envia a compra ao TikTok. */
+/** Confirmação do provedor: envia confirmação individual gerenciada e compra ao TikTok. */
 
 type AdminClient = Awaited<
   typeof import("@/integrations/supabase/client.server")
@@ -12,9 +12,9 @@ export async function confirmOrderPaid(supabaseAdmin: AdminClient, orderId: stri
     .maybeSingle();
   const wasPaid = before?.status === "pago";
 
-  const { error: paidError } = await supabaseAdmin.rpc("mark_pix_paid", {
-    _order_id: orderId,
-  });
+  // Do not call the legacy RPC: it enqueues into the old, unconfigured sender.
+  const { error: paidError } = await supabaseAdmin.from("pix_orders")
+    .update({ status: "pago", paid_at: new Date().toISOString() }).eq("id", orderId).eq("status", "gerado");
   if (paidError) throw paidError;
   const { error: verifiedError } = await supabaseAdmin.from("pix_orders")
     .update({ payment_verified_at: new Date().toISOString() })
@@ -31,6 +31,12 @@ export async function confirmOrderPaid(supabaseAdmin: AdminClient, orderId: stri
     .maybeSingle();
   if (orderError) throw orderError;
   if (!order) throw new Error("Pedido não encontrado.");
+
+  const { finishNoncriticalTask: finishEmail } = await import("@/lib/background-task.server");
+  const { sendPaidOrderEmail } = await import("@/lib/order-email.server");
+  // Stable event key lets the managed service dedupe polling/webhook races.
+  // A failed call can retry on reconciliation without resetting payment state.
+  await finishEmail(sendPaidOrderEmail(supabaseAdmin, orderId));
 
   if (!wasPaid) {
     const [{ notifyPushcut }, { finishNoncriticalTask }] = await Promise.all([
