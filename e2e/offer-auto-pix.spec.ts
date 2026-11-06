@@ -151,6 +151,7 @@ test("Front, Up1 e Up2 aceitos seguem a sequência até Obrigado", async ({ page
     window.sessionStorage.setItem("lar-checkout-address-v1", JSON.stringify(saved));
   }, address);
   await page.goto("/checkout");
+  await page.waitForFunction(() => document.body.innerText.includes("O cupom expira em 04:59"));
   await page.getByRole("button", { name: "Fazer pedido", exact: true }).click();
   await expect(page).toHaveURL(url => url.pathname === "/upsell");
 
