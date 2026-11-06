@@ -1,7 +1,7 @@
 # Roadmap
 
 - [x] Reformular somente o mapa do rastreio com Leaflet/OpenStreetMap, trajeto OSRM com alternativa local, rota Guarulhos→destino individual, marcadores/controles e progresso de sete dias preservados; 9 testes de regras e 8 fluxos isolados aprovados, Campinas/São Paulo/Belo Horizonte conferidos com ruas reais no celular e computador, sem erros e build OK.
-- [ ] Copiar as páginas `/upsell`, `/upsell2`, `/downsell` e `/obrigado` do projeto `8b5c78db-a220-4216-8a33-54299a09cedf`, adaptando dependências e preservando a loja atual.
+- [x] Copiar `/upsell`, `/upsell2`, `/downsell` e `/obrigado` do projeto indicado, com seis ofertas no catálogo, fotos existentes, compra direta e dados do último pedido; navegação e checkout conferidos sem Pix, 12 testes de regras e 8 fluxos de rastreio aprovados, build OK e redirecionamento pós-Pix preservado.
 
 - [x] Ampliar ruas e percurso sinuoso seguindo a via ilustrativa, manter origem sempre Guarulhos e prévia fixa no Dia 1; 15 testes de regras e seis fluxos isolados aprovados, zoom/centralização e celular/computador conferidos sem rolagem horizontal, nomes das cidades inteiros e build OK.
 
