@@ -1,5 +1,6 @@
 # Roadmap
 
+- [ ] Implementar teste isolado do fluxo Pix aprovado → `/rastreio02`, conferindo produtos, quantidades, valores e código sem emitir cobrança nem alterar pedidos reais.
 - [x] Apresentar e aprovar plano de confirmação pós-pagamento e rastreamento independente com base no vídeo.
 - [x] Implementar confirmação, acesso privado revogável, linha do tempo real e gestão na seção existente do painel; 30 testes aprovados, painel autenticado e celular sem overflow/erros, build OK.
 - [ ] Validar compra paga até confirmação e rastreamento — depende de uma compra legítima autorizada; não simular aprovação nem reutilizar dados de compradores.
