@@ -16,6 +16,10 @@ export async function confirmOrderPaid(supabaseAdmin: AdminClient, orderId: stri
     _order_id: orderId,
   });
   if (paidError) throw paidError;
+  const { error: verifiedError } = await supabaseAdmin.from("pix_orders")
+    .update({ payment_verified_at: new Date().toISOString() })
+    .eq("id", orderId).eq("status", "pago").is("payment_verified_at", null);
+  if (verifiedError) throw verifiedError;
 
   const { data: order, error: orderError } = await supabaseAdmin
     .from("pix_orders")

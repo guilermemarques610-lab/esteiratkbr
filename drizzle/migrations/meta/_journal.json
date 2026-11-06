@@ -15,6 +15,13 @@
       "when": 1793916916882,
       "tag": "0001_email_templates_design_fields",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1793926975973,
+      "tag": "0002_private_order_tracking",
+      "breakpoints": true
     }
   ]
 }

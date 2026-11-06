@@ -15,7 +15,9 @@ import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as CarrinhoRouteImport } from './routes/carrinho'
 import { Route as CheckoutRouteImport } from './routes/checkout'
+import { Route as ConfirmacaoRouteImport } from './routes/confirmacao'
 import { Route as ProdutoRouteImport } from './routes/produto'
+import { Route as RastreioRouteImport } from './routes/rastreio'
 import { Route as VerificarRouteImport } from './routes/verificar'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin.index'
@@ -57,9 +59,19 @@ const CheckoutRoute = CheckoutRouteImport.update({
   path: '/checkout',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ConfirmacaoRoute = ConfirmacaoRouteImport.update({
+  id: '/confirmacao',
+  path: '/confirmacao',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ProdutoRoute = ProdutoRouteImport.update({
   id: '/produto',
   path: '/produto',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RastreioRoute = RastreioRouteImport.update({
+  id: '/rastreio',
+  path: '/rastreio',
   getParentRoute: () => rootRouteImport,
 } as any)
 const VerificarRoute = VerificarRouteImport.update({
@@ -129,7 +141,9 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/carrinho': typeof CarrinhoRoute
   '/checkout': typeof CheckoutRoute
+  '/confirmacao': typeof ConfirmacaoRoute
   '/produto': typeof ProdutoRoute
+  '/rastreio': typeof RastreioRoute
   '/verificar': typeof VerificarRoute
   '/admin': typeof AuthenticatedAdminRouteWithChildren
   '/admin/api': typeof AuthenticatedAdminApiRoute
@@ -148,7 +162,9 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/carrinho': typeof CarrinhoRoute
   '/checkout': typeof CheckoutRoute
+  '/confirmacao': typeof ConfirmacaoRoute
   '/produto': typeof ProdutoRoute
+  '/rastreio': typeof RastreioRoute
   '/verificar': typeof VerificarRoute
   '/admin/api': typeof AuthenticatedAdminApiRoute
   '/admin/catalogo': typeof AuthenticatedAdminCatalogoRoute
@@ -168,7 +184,9 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/carrinho': typeof CarrinhoRoute
   '/checkout': typeof CheckoutRoute
+  '/confirmacao': typeof ConfirmacaoRoute
   '/produto': typeof ProdutoRoute
+  '/rastreio': typeof RastreioRoute
   '/verificar': typeof VerificarRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRouteWithChildren
   '/_authenticated/admin/api': typeof AuthenticatedAdminApiRoute
@@ -189,7 +207,9 @@ export interface FileRouteTypes {
     | '/auth'
     | '/carrinho'
     | '/checkout'
+    | '/confirmacao'
     | '/produto'
+    | '/rastreio'
     | '/verificar'
     | '/admin'
     | '/admin/api'
@@ -208,7 +228,9 @@ export interface FileRouteTypes {
     | '/auth'
     | '/carrinho'
     | '/checkout'
+    | '/confirmacao'
     | '/produto'
+    | '/rastreio'
     | '/verificar'
     | '/admin/api'
     | '/admin/catalogo'
@@ -227,7 +249,9 @@ export interface FileRouteTypes {
     | '/auth'
     | '/carrinho'
     | '/checkout'
+    | '/confirmacao'
     | '/produto'
+    | '/rastreio'
     | '/verificar'
     | '/_authenticated/admin'
     | '/_authenticated/admin/api'
@@ -248,7 +272,9 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   CarrinhoRoute: typeof CarrinhoRoute
   CheckoutRoute: typeof CheckoutRoute
+  ConfirmacaoRoute: typeof ConfirmacaoRoute
   ProdutoRoute: typeof ProdutoRoute
+  RastreioRoute: typeof RastreioRoute
   VerificarRoute: typeof VerificarRoute
   ApiPublicCronEmailsRoute: typeof ApiPublicCronEmailsRoute
   ApiPublicWebhooksIronpayRoute: typeof ApiPublicWebhooksIronpayRoute
@@ -300,11 +326,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CheckoutRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/confirmacao': {
+      id: '/confirmacao'
+      path: '/confirmacao'
+      fullPath: '/confirmacao'
+      preLoaderRoute: typeof ConfirmacaoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/produto': {
       id: '/produto'
       path: '/produto'
       fullPath: '/produto'
       preLoaderRoute: typeof ProdutoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/rastreio': {
+      id: '/rastreio'
+      path: '/rastreio'
+      fullPath: '/rastreio'
+      preLoaderRoute: typeof RastreioRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/verificar': {
@@ -424,7 +464,9 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   CarrinhoRoute: CarrinhoRoute,
   CheckoutRoute: CheckoutRoute,
+  ConfirmacaoRoute: ConfirmacaoRoute,
   ProdutoRoute: ProdutoRoute,
+  RastreioRoute: RastreioRoute,
   VerificarRoute: VerificarRoute,
   ApiPublicCronEmailsRoute: ApiPublicCronEmailsRoute,
   ApiPublicWebhooksIronpayRoute: ApiPublicWebhooksIronpayRoute,

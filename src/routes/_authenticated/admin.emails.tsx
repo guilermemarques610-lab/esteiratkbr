@@ -6,6 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { currency } from "@/data/products";
 import { markOrderPaid, runEmailQueue, saveTracking } from "@/lib/orders.functions";
 import { Mail, PackageCheck, Plus, Send } from "lucide-react";
+import { ShipmentEditor } from "@/components/admin/ShipmentEditor";
 
 export const Route = createFileRoute("/_authenticated/admin/emails")({
   head: () => ({ meta: [
@@ -556,7 +557,6 @@ function EmailPreview({ d, narrow }: { d: Template; narrow: boolean }) {
 function OrderCard({
   order,
   onPay,
-  onTrack,
   busy,
 }: {
   order: OrderRow;
@@ -564,8 +564,6 @@ function OrderCard({
   onTrack: (code: string, url: string) => void;
   busy: boolean;
 }) {
-  const [code, setCode] = useState(order.tracking_code ?? "");
-  const [url, setUrl] = useState(order.tracking_url ?? "");
   const nome = (order.customer?.["nome"] as string | undefined) ?? "Visitante";
   const email = order.email ?? (order.customer?.["email"] as string | undefined) ?? "sem e-mail";
 
@@ -595,28 +593,7 @@ function OrderCard({
           </button>
         )}
       </div>
-      <div className="mt-3 flex flex-wrap gap-2">
-        <input
-          className="min-w-[160px] flex-1 rounded-lg border border-input px-3 py-2 text-[13px]"
-          placeholder="Código de rastreio"
-          value={code}
-          onChange={(e) => setCode(e.target.value)}
-        />
-        <input
-          className="min-w-[200px] flex-1 rounded-lg border border-input px-3 py-2 text-[13px]"
-          placeholder="Link de acompanhamento"
-          value={url}
-          onChange={(e) => setUrl(e.target.value)}
-        />
-        <button
-          type="button"
-          onClick={() => onTrack(code, url)}
-          disabled={busy}
-          className="rounded-lg border border-border px-4 py-2 text-[12px] font-bold disabled:opacity-60"
-        >
-          Salvar rastreio
-        </button>
-      </div>
+      <ShipmentEditor orderId={order.id} />
     </article>
   );
 }

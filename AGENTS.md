@@ -10,6 +10,7 @@
 <!-- LOVABLE:END -->
 
 - Scope confirmation-page theme overrides to its wrapper so matching a reference never changes storefront or admin styling.
+- Customer order tracking uses hash-only revocable capabilities in URL fragments, independent provider-confirmation provenance, and admin-authored real shipment events; private pages never mount analytics or cart to prevent token leakage and preserve storefront performance.
 - Guard server-bundle import.meta.url before minification because Worker execution may omit it and createRequire otherwise prevents startup.
 - Keep the active offer in the shared product catalog and version cart storage when switching products so previous offers cannot enter the new checkout.
 - Keep reference products in a typed catalog consumed by storefront, product search IDs, cart normalization and exact Pix SKU validation; legacy cooktop links remain available without appearing in the reference storefront.
