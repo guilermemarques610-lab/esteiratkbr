@@ -49,14 +49,18 @@ function DestinationMap({ createdAt, now, destination }: { createdAt: string; no
       {({ zoomIn, zoomOut }) => <>
         <TransformComponent wrapperStyle={{ width: "100%", height: "100%" }} contentStyle={{ width: 1200, height: 700 }}>
           <svg width="1200" height="700" viewBox="0 0 1200 700" className="bg-muted" aria-label={`Percurso ilustrativo de ${stops[0]?.city} - ${stops[0]?.region} até ${destination.city} - ${destination.region}`}>
-            <g className="text-background" stroke="currentColor" strokeWidth="8" fill="none">
-              {Array.from({ length: 12 }, (_, i) => <path key={`street-v-${i}`} d={`M${40 + i * 105} 0 Q${100 + i * 95} 210 ${30 + i * 105} 350 T${65 + i * 105} 700`} />)}
-              {Array.from({ length: 9 }, (_, i) => <path key={`street-h-${i}`} d={`M0 ${30 + i * 80} Q330 ${65 + i * 75} 600 ${20 + i * 80} T1200 ${40 + i * 78}`} />)}
+            <g className="map-streets" fill="none" strokeLinejoin="round" strokeLinecap="round">
+              {Array.from({ length: 10 }, (_, i) => <path key={`street-v-${i}`} className="map-street" d={`M${55 + i * 121} -30 L${55 + i * 121} ${190 + i % 3 * 60} L${95 + i * 121} ${230 + i % 3 * 60} L${95 + i * 121} 730`} />)}
+              {Array.from({ length: 7 }, (_, i) => <path key={`street-h-${i}`} className="map-street" d={`M-30 ${50 + i * 102} H${310 + i % 3 * 145} L${370 + i % 3 * 145} ${85 + i * 102} H1230`} />)}
+              <path className="map-avenue" d="M-40 610 L260 490 L430 310 L790 180 L1240 70 M80 -30 L290 220 L580 390 L860 570 L1070 740 M-30 160 L340 160 L540 270 L940 270 L1230 390" />
+              <path className="map-street" d="M180 0V110H420 M0 390H170V700 M740 0V95H1080 M850 700V470H1200 M530 700V530H710V390 M0 285H95 M980 0V150 M420 0V70H620 M1130 400V600H1200" />
+            </g>
+            <g className="text-background" stroke="currentColor" fill="none">
               <polyline points={roadPoints.map(p => `${p.x},${p.y}`).join(" ")} strokeWidth="18" strokeLinejoin="round" />
             </g>
             <polyline points={roadPoints.map(p => `${p.x},${p.y}`).join(" ")} fill="none" className="stroke-border" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round" />
             <polyline points={completed.map(p => `${p.x},${p.y}`).join(" ")} fill="none" className="stroke-pix" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round" />
-            {points.map((p, i) => <g key={i}><circle cx={p.x} cy={p.y} r="11" className={i <= progress.stopIndex ? "fill-pix" : "fill-muted-foreground"} />{i <= progress.stopIndex && <path d={`M${p.x - 5} ${p.y}l3 3 7-7`} fill="none" className="stroke-background" strokeWidth="3" />}{(i === 0 || i === 7) && <text x={p.x} y={p.y + 46} textAnchor={i === 0 ? "start" : "end"} className="fill-foreground text-[26px] font-semibold">{p.city} - {p.region}</text>}</g>)}
+            {points.map((p, i) => <g key={i}><circle cx={p.x} cy={p.y} r="11" className={i <= progress.stopIndex ? "fill-pix" : "fill-muted-foreground"} />{i <= progress.stopIndex && <path d={`M${p.x - 5} ${p.y}l3 3 7-7`} fill="none" className="stroke-background" strokeWidth="3" />}{(i === 0 || i === 7) && <text x={p.x} y={p.y + 46} textAnchor={p.x < 600 ? "start" : "end"} className="fill-foreground text-[26px] font-semibold">{p.city} - {p.region}</text>}</g>)}
           </svg>
           <div className="demo-map-marker absolute flex -translate-x-1/2 -translate-y-full flex-col items-center" style={{ left: position.x, top: position.y }}>
             <MapPin className="size-16 fill-pix text-pix" />

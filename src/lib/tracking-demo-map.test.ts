@@ -16,10 +16,10 @@ describe("schematic daily map", () => {
       if (dayIndex > 0) assert.notEqual(current.longitude, stops[dayIndex - 1]?.longitude);
     }
   });
-  it("arrives at Taubaté only after seven full days (168h)", () => {
+  it("arrives at Campinas only after seven full days (168h)", () => {
     assert.equal(demoMapProgress(demoStart, start + 7 * day - 1).completed, false);
     const final = demoMapProgress(demoStart, start + 7 * day);
-    assert.equal(final.city, "Taubaté - SP");
+    assert.equal(final.city, "Campinas - SP");
     assert.equal(final.completed, true);
     assert.equal(final.latitude, demoDestination.latitude);
     assert.equal(final.longitude, demoDestination.longitude);
@@ -29,7 +29,7 @@ describe("schematic daily map", () => {
     assert.equal(halfway.routeProgress, 2.5);
     assert.ok(halfway.roadIndex > demoMapProgress(demoStart, start + 2 * day).roadIndex);
     assert.notEqual(halfway.latitude, demoMapProgress(demoStart, start + 2 * day).latitude);
-    assert.equal(halfway.city, "Em percurso até Taubaté - SP");
+    assert.equal(halfway.city, "Em percurso até Campinas - SP");
   });
   it("clamps before purchase and after completion", () => {
     assert.equal(demoMapProgress(demoStart, start - day).routeProgress, 0);
