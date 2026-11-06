@@ -8,6 +8,7 @@ const expectedItems = [
   { id: "ref-20449", title: "Patinete elétrico dobrável para adultos, pedal tripulado, compras ao ar livre, viagem", quantity: 1, price: 89.8 },
 ];
 const expectedTotal = 249.6;
+const productPhoto = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Crect width='80' height='80' fill='%23ddd'/%3E%3C/svg%3E";
 
 function functionName(route: Route): string {
   const id = new URL(route.request().url()).pathname.split("/").pop() ?? "";
@@ -80,7 +81,7 @@ test("Pix pendente e aprovado leva ao rastreio com os dados do pedido", async ({
           createdAt: "2026-11-06T03:40:00.000Z",
           paidAt: "2026-11-06T03:45:00.000Z",
           city: "Recife",
-          items: expectedItems.map(({ title, quantity, price }) => ({ title, quantity, price })),
+          items: expectedItems.map(({ id, title, quantity, price }) => ({ id, title, quantity, price, image: productPhoto })),
           amount: expectedTotal,
           code: trackingCode,
           carrier: null,
