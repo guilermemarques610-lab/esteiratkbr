@@ -13,7 +13,7 @@ type AdminClient = Awaited<typeof import("@/integrations/supabase/client.server"
 export class KirvusRequestError extends Error {
   constructor(public readonly status: number, public readonly category: KirvusRejection = "provider_failure") { super(`Kirvus HTTP ${status}`); }
 }
-type KirvusRejection = "provider_failure" | "invalid_document" | "invalid_email" | "invalid_phone" | "invalid_callback" | "account_unavailable";
+type KirvusRejection = "provider_failure" | "invalid_document" | "invalid_email" | "invalid_phone" | "invalid_callback" | "webhook_limit" | "account_unavailable";
 /** Inspect in memory only: never retain provider text, which may echo private input. */
 export function kirvusRejection(body: unknown): KirvusRejection {
   if (!body || typeof body !== "object") return "provider_failure";
@@ -30,6 +30,7 @@ export function kirvusRejection(body: unknown): KirvusRejection {
   if (/(cpf|cnpj|document).*(inv[aá]lid|invalid)/.test(message)) return "invalid_document";
   if (/email.*(inv[aá]lid|invalid)/.test(message)) return "invalid_email";
   if (/(phone|telefone).*(inv[aá]lid|invalid)/.test(message)) return "invalid_phone";
+  if (/m[aá]ximo.*webhook|webhook.*(limit|m[aá]ximo)/.test(message)) return "webhook_limit";
   if (/callback.*(inv[aá]lid|invalid)/.test(message)) return "invalid_callback";
   if (/(conta|account).*(bloquead|blocked|suspend|inativ|inactive)/.test(message)) return "account_unavailable";
   return "provider_failure";
@@ -136,7 +137,14 @@ export function kirvusPayload(input: KirvusInput) {
 const FAILED = new Set(["FAILED", "REJECTED", "CANCELED"]);
 
 export async function createKirvusCharge(creds: KirvusCredentials, input: KirvusInput) {
-  const payload: any = await request(creds, "/gateway/pix/receive", { method: "POST", body: kirvusPayload(input) });
+  let payload: any;
+  try {
+    payload = await request(creds, "/gateway/pix/receive", { method: "POST", body: kirvusPayload(input) });
+  } catch (error) {
+    // A confirmed 400 for the account's webhook limit created no charge; resend once without callbackUrl.
+    if (!(error instanceof KirvusRequestError && error.category === "webhook_limit" && input.postbackUrl)) throw error;
+    payload = await request(creds, "/gateway/pix/receive", { method: "POST", body: kirvusPayload({ ...input, postbackUrl: null }) });
+  }
   const id = payload?.transactionId;
   const code = payload?.pix?.code;
   if (FAILED.has(String(payload?.status ?? "").toUpperCase())) throw new KirvusResponseError("missing_pix");
