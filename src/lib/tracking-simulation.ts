@@ -1,10 +1,12 @@
 export const SIMULATION_DAY_MS = 24 * 60 * 60 * 1000;
 const stages = [
-  "Produto encontrado e preparando para o envio",
-  "Preparação para retirada — simulação",
-  "Em trânsito — simulação",
-  "Saiu para entrega — simulação",
-  "Entregue — simulação",
+  "Pedido realizado",
+  "Pedido embalado e pronto para retirada",
+  "Pedido enviado",
+  "Chegou às instalações da transportadora",
+  "Em trânsito",
+  "Chegou à unidade de distribuição e saiu para entrega",
+  "Pedido entregue",
 ];
 
 export function trackingSimulation(paidAt: string, city: string | null, now: number) {
@@ -17,5 +19,10 @@ export function trackingSimulation(paidAt: string, city: string | null, now: num
     city,
     region: null,
     reached: now >= start + index * SIMULATION_DAY_MS,
+    segmentProgress: index === stages.length - 1 ? 0 : Math.max(0, Math.min(1, (now - start - index * SIMULATION_DAY_MS) / SIMULATION_DAY_MS)),
   }));
+}
+
+export function simulationDate(timestamp: string) {
+  return new Date(timestamp).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "short" });
 }
