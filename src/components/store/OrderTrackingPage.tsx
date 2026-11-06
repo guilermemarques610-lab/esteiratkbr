@@ -107,7 +107,6 @@ export function OrderTrackingPage({ confirmation = false }: { confirmation?: boo
     <div className="relative mx-auto max-w-xl">
       {header(true)}
       <Suspense fallback={<div className="h-64 bg-muted" />}><TrackingDemoMap createdAt={order.createdAt} now={trackingNow} destination={order.destination} /></Suspense>
-      <p className="bg-muted px-4 py-2 text-center text-xs text-muted-foreground">Acompanhamento demonstrativo — cidades e movimentações simuladas, sem localização real da encomenda.</p>
       <section className="px-4 py-4">
         <div className="flex items-center justify-between gap-3">
           <p className="flex min-w-0 items-center gap-2 font-semibold"><span className="rounded bg-destructive px-1 text-[10px] font-black text-destructive-foreground">ENVIO</span><span className="truncate">{order.carrier || "Envio padrão"}</span></p>
