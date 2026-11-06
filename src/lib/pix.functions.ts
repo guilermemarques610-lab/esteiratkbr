@@ -3,6 +3,7 @@ import { validatePaymentItems, resolveShipping, paymentAmountMatches } from "./p
 import { paymentCustomerErrors } from "./payment-customer";
 import { trackingTokenHash, trackingAccessMatches } from "./order-tracking";
 import { existingPixResult, kirvusMayCheck, KIRVUS_CHECK_INTERVAL_MS, publicSiteUrl } from "./payment-providers";
+import { purchaseMetadata } from "./vantra-model";
 
 /**
  * Cobrança Pix da loja.
@@ -24,6 +25,8 @@ export type CriarPixInput = {
   shippingId?: string;
   paymentAttempt?: string;
   trackingToken?: string;
+  parentOrder?: { id: string; trackingToken: string };
+  campaignParams?: Record<string, string>;
 };
 
 export type CriarPixResult = {
@@ -35,6 +38,7 @@ export type CriarPixResult = {
   fieldErrors?: Partial<Record<"email" | "cpf", string>>;
   /** A plataforma recusou com certeza (nenhuma cobrança criada): o navegador pode tentar de novo com nova tentativa. */
   retryable?: boolean;
+  transactionId?: string | null;
 };
 
 
@@ -58,6 +62,8 @@ export const criarCobrancaPix = createServerFn({ method: "POST" })
       sessionId: text(input.sessionId, 100) || "anon",
       paymentAttempt: text(input.paymentAttempt, 100),
       trackingToken: /^[a-f0-9]{64}$/.test(input.trackingToken ?? "") ? input.trackingToken : null,
+      parentOrder: input.parentOrder,
+      campaignParams: Object.fromEntries(Object.entries(input.campaignParams ?? {}).filter(([k,v]) => k.length <= 100 && typeof v === "string").map(([k,v]) => [k, v.slice(0,512)])),
       amount,
       shippingFee,
       items: validatedItems,
@@ -92,21 +98,29 @@ export const criarCobrancaPix = createServerFn({ method: "POST" })
     catch (error) { return { orderId: null, qrcode: null, expiresAt: null, real: false, aviso: error instanceof Error ? error.message : "Confira os dados de pagamento." }; }
     // A database unique key is the concurrency boundary, not the button state.
     const attempt = data.paymentAttempt || crypto.randomUUID();
+    const metadata = purchaseMetadata(data.items);
+    let parentTransactionId: string | null = null;
+    if (data.parentOrder && metadata.role !== "front") {
+      const { data: parent } = await supabaseAdmin.from("pix_orders").select("charge_id,status,payment_verified_at,tracking_access_hash,purchase_role").eq("id", data.parentOrder.id).maybeSingle();
+      if (parent?.status === "pago" && parent.payment_verified_at && parent.purchase_role === "front" && await trackingAccessMatches(data.parentOrder.trackingToken, parent.tracking_access_hash)) parentTransactionId = parent.charge_id;
+    }
     const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(JSON.stringify([data.sessionId, attempt, data.items, data.shippingFee, data.customer])));
     const key = Array.from(new Uint8Array(digest), (n) => n.toString(16).padStart(2, "0")).join("");
     const { data: created, error } = await supabaseAdmin.from("pix_orders").insert({
       session_id: data.sessionId, amount: data.amount, items: data.items,
       customer: data.customer, provider: gateway.provider, email: data.customer['email'] || null,
       payment_attempt_key: key, payment_creation_state: "creating",
+      vantra_enabled: true, purchase_role: metadata.role, offer_index: metadata.offerIndex ?? null,
+      parent_transaction_id: parentTransactionId, campaign_params: data.campaignParams,
       tracking_access_hash: data.trackingToken ? await trackingTokenHash(data.trackingToken) : null,
     }).select("id").single();
     if (error?.code === "23505") {
-      const { data: existing } = await supabaseAdmin.from("pix_orders").select("id, provider, pix_qrcode, pix_expires_at, payment_creation_state").eq("payment_attempt_key", key).maybeSingle();
+      const { data: existing } = await supabaseAdmin.from("pix_orders").select("id, provider, charge_id, pix_qrcode, pix_expires_at, payment_creation_state").eq("payment_attempt_key", key).maybeSingle();
       if (existing && !existing.pix_qrcode && existing.payment_creation_state === "rejected") {
         return { orderId: existing.id, qrcode: null, expiresAt: null, real: false, retryable: true,
           aviso: "A plataforma recusou a tentativa anterior. Toque em Fazer pedido para gerar um novo Pix." };
       }
-      return existingPixResult(existing, gateway.provider);
+      return { ...existingPixResult(existing, gateway.provider), transactionId: existing?.provider === gateway.provider ? existing.charge_id : null };
     }
     if (error || !created) throw new Error("Não foi possível registrar o pedido.");
     const id = created.id;
@@ -152,9 +166,12 @@ export const criarCobrancaPix = createServerFn({ method: "POST" })
         import("@/lib/pushcut.server"), import("@/lib/background-task.server"),
       ]);
       await finishNoncriticalTask((background) => notifyPushcut("gerado", { amount: data.amount }, background ? 3000 : 500));
+      const { deliverVantra } = await import("./vantra-delivery.server");
+      await finishNoncriticalTask(deliverVantra(supabaseAdmin, process.env['VANTRA_WEBHOOK_URL'], id));
 
       return {
         orderId: id,
+        transactionId: charge.chargeId,
         qrcode: charge.qrcode,
         expiresAt: charge.expiresAt,
         real: true,

@@ -5,6 +5,7 @@ import { useCart } from "@/lib/cart";
 import { logStoreEvent } from "@/lib/analytics";
 import { StoreLogo } from "@/components/store/StoreLogo";
 import { OfferModal, type OfferModalSpec } from "@/components/store/OfferModal";
+import { campaignDestination } from "@/lib/vantra-model";
 
 export interface OfferPageProps {
   offerId: string;
@@ -56,7 +57,7 @@ export function OfferPage(props: OfferPageProps) {
   const aceitar = () => {
     void logStoreEvent(`${props.eventName}:aceito`);
     startDirectPurchase(item, 1);
-    void navigate({ to: "/checkout", search: { origem: "oferta" } });
+    window.location.assign(campaignDestination("/checkout", `${window.location.search}${window.location.search ? "&" : "?"}origem=oferta`));
   };
   const recusar = () => {
     void logStoreEvent(`${props.eventName}:recusado`);
@@ -64,7 +65,7 @@ export function OfferPage(props: OfferPageProps) {
       setShowDownsell(true);
       return;
     }
-    void navigate({ to: props.declineTo });
+    window.location.assign(campaignDestination(props.declineTo, window.location.search));
   };
 
   return (
@@ -118,7 +119,7 @@ export function OfferPage(props: OfferPageProps) {
           open={showDownsell}
           onOpenChange={setShowDownsell}
           spec={props.downsell}
-          onDecline={() => void navigate({ to: props.declineTo })}
+          onDecline={() => window.location.assign(campaignDestination(props.declineTo, window.location.search))}
         />
       )}
     </div>

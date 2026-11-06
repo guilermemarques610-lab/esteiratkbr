@@ -4,6 +4,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/compone
 import { currency, getUpsellOffer } from "@/data/products";
 import { useCart } from "@/lib/cart";
 import { logStoreEvent } from "@/lib/analytics";
+import { campaignDestination } from "@/lib/vantra-model";
 
 export interface OfferModalSpec {
   offerId: string;
@@ -43,7 +44,7 @@ export function OfferModal(props: { open: boolean; onOpenChange: (open: boolean)
     void logStoreEvent(`${props.spec.eventName}:aceito`);
     startDirectPurchase(item, 1);
     props.onOpenChange(false);
-    void navigate({ to: "/checkout", search: { origem: "oferta" } });
+    window.location.assign(campaignDestination("/checkout", `${window.location.search}${window.location.search ? "&" : "?"}origem=oferta`));
   };
   const recusar = () => {
     void logStoreEvent(`${props.spec.eventName}:recusado`);

@@ -9,7 +9,6 @@ import {
   identifyTikTok,
   readClickIds,
   trackAddPaymentInfo,
-  trackCompletePayment,
   trackPlaceAnOrder,
 } from "@/lib/tiktok";
 import ticketImg from "@/assets/ticket.png";
@@ -20,12 +19,15 @@ import { StoreLogo } from "@/components/store/StoreLogo";
 import { paymentCustomerErrors } from "@/lib/payment-customer";
 import { useDialogFocus } from "@/lib/dialog-focus";
 import { readCheckoutAddress, saveCheckoutAddress } from "@/lib/checkout-address";
-import { saveLastOrder } from "@/lib/last-order";
+import { saveLastOrder, readPaidOrders } from "@/lib/last-order";
 import { getPostPurchaseDestination } from "@/lib/post-purchase-flow";
 import { copyTextToClipboard } from "@/lib/clipboard";
+import { initiateVantraCheckout, linkVantraOrder } from "@/lib/vantra";
+import { campaignDestination, purchaseMetadata } from "@/lib/vantra-model";
 
 export const Route = createFileRoute("/checkout")({
-  validateSearch: (search: Record<string, unknown>): { origem?: "oferta" } => ({
+  validateSearch: (search: Record<string, unknown>): Record<string, unknown> & { origem?: "oferta" } => ({
+    ...search,
     ...(search["origem"] === "oferta" ? { origem: "oferta" as const } : {}),
   }),
   head: () => ({
@@ -259,6 +261,7 @@ function CheckoutPage() {
   const [processing, setProcessing] = useState(false);
   const [placed, setPlaced] = useState(false);
   const [orderId, setOrderId] = useState<string | null>(null);
+  const transactionId = useRef<string | null>(null);
   const [pixCode, setPixCode] = useState<string | null>(null);
   const [pixImage, setPixImage] = useState<string | null>(null);
   const [pixAviso, setPixAviso] = useState<string | null>(null);
@@ -290,6 +293,7 @@ function CheckoutPage() {
   };
 
   useEffect(() => {
+    initiateVantraCheckout(origem === "oferta");
     passo("Etapa:checkout_aberto");
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -344,6 +348,7 @@ function CheckoutPage() {
         const res = await conferirPix({ data: { orderId, ...(trackingToken.current ? { trackingToken: trackingToken.current } : {}) } });
         if (ativo && res.paid) {
           saveLastOrder({ id: orderId, total: pedidoValor.current, email: form.email || saved?.email || "",
+            ...(transactionId.current ? { transactionId: transactionId.current } : {}),
             ...(trackingToken.current ? { trackingToken: trackingToken.current } : {}),
             items: items.map(({ id, title, quantity, price }) => ({ id, title, quantity, price })),
           });
@@ -352,13 +357,12 @@ function CheckoutPage() {
           if (compraEnviada.current !== orderId) {
             compraEnviada.current = orderId;
             window.__lovableEvents?.track?.("project.pix_payment_confirmed", {});
-            trackCompletePayment(pedidoTracked.current, pedidoValor.current, orderId);
           }
           const postPurchaseDestination = getPostPurchaseDestination(items);
           if (postPurchaseDestination) {
-            window.location.replace(postPurchaseDestination);
+            window.location.replace(campaignDestination(postPurchaseDestination, window.location.search));
           } else if (res.trackingReady && trackingToken.current) {
-            window.location.replace(`/rastreio02#pedido=${encodeURIComponent(orderId)}&acesso=${trackingToken.current}`);
+            window.location.replace(`${campaignDestination("/rastreio02", window.location.search)}#pedido=${encodeURIComponent(orderId)}&acesso=${trackingToken.current}`);
           }
         }
       } catch {
@@ -551,6 +555,8 @@ function CheckoutPage() {
     pedidoTracked.current = tracked;
     pedidoValor.current = total;
     const pedido = {
+      campaignParams: Object.fromEntries(new URLSearchParams(window.location.search)),
+      parentOrder: (() => { const parent = readPaidOrders().find(order => purchaseMetadata(order.items ?? []).role === "front"); return parent?.trackingToken ? {id:parent.id,trackingToken:parent.trackingToken} : undefined; })(),
       paymentAttempt: paymentAttempt.current ?? (paymentAttempt.current = crypto.randomUUID()),
       sessionId: getSessionId(),
       amount: total,
@@ -597,6 +603,8 @@ function CheckoutPage() {
       passo("Etapa:pix_gerado");
       window.__lovableEvents?.track?.("project.pix_generated", {});
       setOrderId(res.orderId);
+      transactionId.current = res.transactionId ?? null;
+      if (res.transactionId) linkVantraOrder(res.transactionId);
       setPixCode(res.qrcode);
       setPixAviso(res.aviso);
       trackAddPaymentInfo(tracked, total, "Pix");

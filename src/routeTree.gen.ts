@@ -31,6 +31,7 @@ import { Route as AuthenticatedAdminCatalogoRouteImport } from './routes/_authen
 import { Route as AuthenticatedAdminEmailsRouteImport } from './routes/_authenticated/admin.emails'
 import { Route as AuthenticatedAdminPagamentosRouteImport } from './routes/_authenticated/admin.pagamentos'
 import { Route as ApiPublicCronEmailsRouteImport } from './routes/api/public/cron/emails'
+import { Route as ApiPublicJobsVantraRetryRouteImport } from './routes/api/public/jobs/vantra-retry'
 import { Route as ApiPublicWebhooksIronpayRouteImport } from './routes/api/public/webhooks/ironpay'
 import { Route as ApiPublicWebhooksKirvusRouteImport } from './routes/api/public/webhooks/kirvus'
 import { Route as ApiPublicWebhooksSpeedpagRouteImport } from './routes/api/public/webhooks/speedpag'
@@ -148,6 +149,12 @@ const ApiPublicCronEmailsRoute = ApiPublicCronEmailsRouteImport.update({
   path: '/api/public/cron/emails',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicJobsVantraRetryRoute =
+  ApiPublicJobsVantraRetryRouteImport.update({
+    id: '/api/public/jobs/vantra-retry',
+    path: '/api/public/jobs/vantra-retry',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicWebhooksIronpayRoute =
   ApiPublicWebhooksIronpayRouteImport.update({
     id: '/api/public/webhooks/ironpay',
@@ -194,6 +201,7 @@ export interface FileRoutesByFullPath {
   '/admin/pagamentos': typeof AuthenticatedAdminPagamentosRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
   '/api/public/cron/emails': typeof ApiPublicCronEmailsRoute
+  '/api/public/jobs/vantra-retry': typeof ApiPublicJobsVantraRetryRoute
   '/api/public/webhooks/ironpay': typeof ApiPublicWebhooksIronpayRoute
   '/api/public/webhooks/kirvus': typeof ApiPublicWebhooksKirvusRoute
   '/api/public/webhooks/speedpag': typeof ApiPublicWebhooksSpeedpagRoute
@@ -220,6 +228,7 @@ export interface FileRoutesByTo {
   '/admin/pagamentos': typeof AuthenticatedAdminPagamentosRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
   '/api/public/cron/emails': typeof ApiPublicCronEmailsRoute
+  '/api/public/jobs/vantra-retry': typeof ApiPublicJobsVantraRetryRoute
   '/api/public/webhooks/ironpay': typeof ApiPublicWebhooksIronpayRoute
   '/api/public/webhooks/kirvus': typeof ApiPublicWebhooksKirvusRoute
   '/api/public/webhooks/speedpag': typeof ApiPublicWebhooksSpeedpagRoute
@@ -249,6 +258,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/pagamentos': typeof AuthenticatedAdminPagamentosRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
   '/api/public/cron/emails': typeof ApiPublicCronEmailsRoute
+  '/api/public/jobs/vantra-retry': typeof ApiPublicJobsVantraRetryRoute
   '/api/public/webhooks/ironpay': typeof ApiPublicWebhooksIronpayRoute
   '/api/public/webhooks/kirvus': typeof ApiPublicWebhooksKirvusRoute
   '/api/public/webhooks/speedpag': typeof ApiPublicWebhooksSpeedpagRoute
@@ -278,6 +288,7 @@ export interface FileRouteTypes {
     | '/admin/pagamentos'
     | '/admin/'
     | '/api/public/cron/emails'
+    | '/api/public/jobs/vantra-retry'
     | '/api/public/webhooks/ironpay'
     | '/api/public/webhooks/kirvus'
     | '/api/public/webhooks/speedpag'
@@ -304,6 +315,7 @@ export interface FileRouteTypes {
     | '/admin/pagamentos'
     | '/admin'
     | '/api/public/cron/emails'
+    | '/api/public/jobs/vantra-retry'
     | '/api/public/webhooks/ironpay'
     | '/api/public/webhooks/kirvus'
     | '/api/public/webhooks/speedpag'
@@ -332,6 +344,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/pagamentos'
     | '/_authenticated/admin/'
     | '/api/public/cron/emails'
+    | '/api/public/jobs/vantra-retry'
     | '/api/public/webhooks/ironpay'
     | '/api/public/webhooks/kirvus'
     | '/api/public/webhooks/speedpag'
@@ -355,6 +368,7 @@ export interface RootRouteChildren {
   Upsell2Route: typeof Upsell2Route
   VerificarRoute: typeof VerificarRoute
   ApiPublicCronEmailsRoute: typeof ApiPublicCronEmailsRoute
+  ApiPublicJobsVantraRetryRoute: typeof ApiPublicJobsVantraRetryRoute
   ApiPublicWebhooksIronpayRoute: typeof ApiPublicWebhooksIronpayRoute
   ApiPublicWebhooksKirvusRoute: typeof ApiPublicWebhooksKirvusRoute
   ApiPublicWebhooksSpeedpagRoute: typeof ApiPublicWebhooksSpeedpagRoute
@@ -517,6 +531,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicCronEmailsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/jobs/vantra-retry': {
+      id: '/api/public/jobs/vantra-retry'
+      path: '/api/public/jobs/vantra-retry'
+      fullPath: '/api/public/jobs/vantra-retry'
+      preLoaderRoute: typeof ApiPublicJobsVantraRetryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/webhooks/ironpay': {
       id: '/api/public/webhooks/ironpay'
       path: '/api/public/webhooks/ironpay'
@@ -595,6 +616,7 @@ const rootRouteChildren: RootRouteChildren = {
   Upsell2Route: Upsell2Route,
   VerificarRoute: VerificarRoute,
   ApiPublicCronEmailsRoute: ApiPublicCronEmailsRoute,
+  ApiPublicJobsVantraRetryRoute: ApiPublicJobsVantraRetryRoute,
   ApiPublicWebhooksIronpayRoute: ApiPublicWebhooksIronpayRoute,
   ApiPublicWebhooksKirvusRoute: ApiPublicWebhooksKirvusRoute,
   ApiPublicWebhooksSpeedpagRoute: ApiPublicWebhooksSpeedpagRoute,
