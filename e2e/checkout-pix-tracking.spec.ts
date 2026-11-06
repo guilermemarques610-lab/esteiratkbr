@@ -262,3 +262,27 @@ for (const destination of [
     expect(errors).toEqual([]);
   });
 }
+
+test("resumo do pedido mostra os produtos comprados e o total pago", async ({ page }, testInfo) => {
+  const token = "a".repeat(64);
+  await page.route(/^https:\/\//, route => route.abort());
+  await page.route("**/_serverFn/*", route => respond(route, functionName(route).startsWith("getCustomerTracking") ? {
+    verified: true,
+    order: { id: orderId, createdAt: "2026-11-03T06:20:00Z", paidAt: "2026-11-03T06:25:00Z", city: "Recife", region: "PE",
+      destination: { city: "Recife", region: "PE", latitude: -8.0476, longitude: -34.877 }, code: trackingCode, carrier: null, estimatedAt: null, url: null,
+      items: expectedItems.map(({ id, title, quantity, price }) => ({ id, title, quantity, price, image: productPhoto })), amount: expectedTotal },
+    events: [],
+  } : null));
+  await page.clock.install({ time: new Date("2026-11-04T06:20:00Z") });
+  await page.goto(`/rastreio#pedido=${orderId}&acesso=${token}`);
+  await expect(page.getByText(/^3 itens$/)).toBeVisible();
+  await expect(page.getByText("Seu pedido", { exact: true })).toBeVisible();
+  await expect(page.getByText(/Código de rastreio:\s*LA987654321BR/)).toBeVisible();
+  await expect(page.getByText("2x Esteira Elétrica Ergométrica Ginástica Corrida Dobrável")).toBeVisible();
+  await expect(page.getByText("1x Patinete elétrico dobrável para adultos, pedal tripulado, compras ao ar livre, viagem")).toBeVisible();
+  await expect(page.getByText(/R\$\s*159,80/)).toBeVisible();
+  await expect(page.getByText(/R\$\s*89,80/)).toBeVisible();
+  await expect(page.getByText(/Total pago:\s*R\$\s*249,60/)).toBeVisible();
+  await expect(page.locator("section img[alt^='Esteira'], section img[alt^='Patinete']")).toHaveCount(2);
+  await page.screenshot({ path: testInfo.outputPath("resumo-pedido.png") });
+});
