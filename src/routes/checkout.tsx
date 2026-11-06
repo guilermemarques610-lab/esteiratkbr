@@ -340,7 +340,7 @@ function CheckoutPage() {
             trackCompletePayment(pedidoTracked.current, pedidoValor.current, orderId);
           }
           if (res.trackingReady && trackingToken.current) {
-            window.location.replace(`/confirmacao#pedido=${encodeURIComponent(orderId)}&acesso=${trackingToken.current}`);
+            window.location.replace(`/rastreio#pedido=${encodeURIComponent(orderId)}&acesso=${trackingToken.current}`);
           }
         }
       } catch {
