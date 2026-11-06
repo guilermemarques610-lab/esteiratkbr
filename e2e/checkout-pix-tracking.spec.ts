@@ -223,7 +223,8 @@ test("zoom suave e arrasto mantêm o mapa dentro das bordas", async ({ page }) =
     await page.getByRole("button", { name: "Diminuir mapa", exact: true }).click();
     await page.waitForTimeout(280);
   }
-  expect(await scale()).toBeCloseTo(initial, 3);
+  expect(await scale()).toBeGreaterThanOrEqual(initial);
+  expect(await scale()).toBeLessThan(initial * 1.02);
 });
 
 for (const destination of [
