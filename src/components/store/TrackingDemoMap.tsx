@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { LocateFixed, Minus, Plus } from "lucide-react";
-import type { LatLngExpression, Map as LeafletMap, Marker, Polyline, CircleMarker } from "leaflet";
+import type { LatLngBounds, LatLngExpression, Map as LeafletMap, Marker, CircleMarker } from "leaflet";
 import "leaflet/dist/leaflet.css";
 import trackingRedPin from "@/assets/tracking-red-pin.png";
 import { Button } from "@/components/ui/button";
@@ -64,6 +64,7 @@ function DestinationMap({ createdAt, now, destination }: { createdAt: string; no
     if (!element) return;
     let disposed = false;
     let observer: ResizeObserver | null = null;
+    let maxBounds: LatLngBounds | null = null;
 
     void import("leaflet").then(L => {
       if (disposed || !container.current) return;
@@ -177,16 +178,17 @@ function DestinationMap({ createdAt, now, destination }: { createdAt: string; no
       const fit = () => {
         const current = latest.current;
         const bounds = L.latLngBounds(current.road.map(coordinates));
+        maxBounds = bounds.pad(0.8);
         map.invalidateSize();
         map.fitBounds(bounds, { paddingTopLeft: [56, 96], paddingBottomRight: [64, 68], animate: false });
         map.setMinZoom(Math.max(3, map.getZoom()));
-        map.setMaxBounds(bounds.pad(0.8));
+        map.setMaxBounds(maxBounds);
         element.dataset["zoom"] = map.getZoom().toFixed(2);
       };
 
       map.on("zoomend", () => { element.dataset["zoom"] = map.getZoom().toFixed(2); });
       map.on("moveend", () => {
-        element.dataset["withinMaxBounds"] = String(map.getMaxBounds().contains(map.getCenter()));
+        element.dataset["withinMaxBounds"] = String(maxBounds?.contains(map.getCenter()) ?? true);
       });
       map.on("move zoom resize", () => {
         const current = latest.current;

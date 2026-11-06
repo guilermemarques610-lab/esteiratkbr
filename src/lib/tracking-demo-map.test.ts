@@ -65,7 +65,7 @@ describe("schematic daily map", () => {
     assert.equal(halfway.stage, 3);
     assert.equal(halfway.routeProgress, 3.5);
     assert.equal(halfway.completed, false);
-    assert.ok(Math.abs(halfway.latitude - road[1].latitude) < 0.001);
+    assert.ok(Math.abs(halfway.latitude - road[1]!.latitude) < 0.001);
     const final = demoMapProgress(demoStart, start + 7 * day, demoDestination, road);
     assert.equal(final.completed, true);
     assert.equal(final.latitude, demoDestination.latitude);
