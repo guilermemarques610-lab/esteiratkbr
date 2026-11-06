@@ -53,3 +53,4 @@
 - Validate PUBLIC_SITE_URL as https before building payment callback URLs and fall back to the published store; an invalid value makes providers reject the charge. Confirmed provider rejections must let checkout retry with a fresh attempt key.
 - Copy actions must fall back to a hidden-textarea execCommand when the async clipboard is blocked, and the copied string must be byte-identical to the code shown on screen so buyers never paste a truncated Pix.
 - Keep checkout-to-tracking E2E tests isolated by intercepting every server-function call and external request; use synthetic fixtures and never emit real charges, orders, payment confirmations, analytics or integration events.
+- Decode intercepted server-function ids as base64url of "file.ts#name" (falling back to the legacy JSON "export" form) so E2E mocks keep matching after the framework changes its id encoding; an unmatched id silently returns null and fakes a payment failure.
