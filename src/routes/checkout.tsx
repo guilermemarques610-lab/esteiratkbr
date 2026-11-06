@@ -261,6 +261,7 @@ function CheckoutPage() {
   const lastCep = useRef("");
   const currentCep = useRef("");
   const paymentAttempt = useRef<string | null>(null);
+  const trackingToken = useRef<string | null>(null);
   const processingRef = useRef(false);
   useDialogFocus(addressOpen);
   const pedidoTracked = useRef<{ id: string; title: string; price: number; quantity: number }[]>([]);
@@ -330,13 +331,16 @@ function CheckoutPage() {
     let ativo = true;
     const checar = async () => {
       try {
-        const res = await conferirPix({ data: { orderId } });
+        const res = await conferirPix({ data: { orderId, trackingToken: trackingToken.current ?? undefined } });
         if (ativo && res.paid) {
           setPago(true);
           // Compra também pelo navegador (mesmo event_id do servidor: sem duplicar).
           if (compraEnviada.current !== orderId) {
             compraEnviada.current = orderId;
             trackCompletePayment(pedidoTracked.current, pedidoValor.current, orderId);
+          }
+          if (res.trackingReady && trackingToken.current) {
+            window.location.replace(`/confirmacao#pedido=${encodeURIComponent(orderId)}&acesso=${trackingToken.current}`);
           }
         }
       } catch {
@@ -555,7 +559,8 @@ function CheckoutPage() {
       },
     };
     try {
-      const res = await gerarPix({ data: pedido });
+      if (!trackingToken.current) trackingToken.current = Array.from(crypto.getRandomValues(new Uint8Array(32)), n => n.toString(16).padStart(2, "0")).join("");
+      const res = await gerarPix({ data: { ...pedido, trackingToken: trackingToken.current } });
       if (!res.orderId || !res.qrcode) {
         passo("Etapa:pix_falhou");
         if (res.retryable) paymentAttempt.current = null;

@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { validatePaymentItems, resolveShipping, paymentAmountMatches } from "./payment-validation";
 import { paymentCustomerErrors } from "./payment-customer";
+import { trackingTokenHash, trackingAccessMatches } from "./order-tracking";
 import { existingPixResult, kirvusMayCheck, KIRVUS_CHECK_INTERVAL_MS, publicSiteUrl } from "./payment-providers";
 
 /**
@@ -22,6 +23,7 @@ export type CriarPixInput = {
   shippingFee?: number;
   shippingId?: string;
   paymentAttempt?: string;
+  trackingToken?: string;
 };
 
 export type CriarPixResult = {
@@ -55,6 +57,7 @@ export const criarCobrancaPix = createServerFn({ method: "POST" })
     return {
       sessionId: text(input.sessionId, 100) || "anon",
       paymentAttempt: text(input.paymentAttempt, 100),
+      trackingToken: /^[a-f0-9]{64}$/.test(input.trackingToken ?? "") ? input.trackingToken : null,
       amount,
       shippingFee,
       items: validatedItems,
@@ -95,6 +98,7 @@ export const criarCobrancaPix = createServerFn({ method: "POST" })
       session_id: data.sessionId, amount: data.amount, items: data.items,
       customer: data.customer, provider: gateway.provider, email: data.customer['email'] || null,
       payment_attempt_key: key, payment_creation_state: "creating",
+      tracking_access_hash: data.trackingToken ? await trackingTokenHash(data.trackingToken) : null,
     }).select("id").single();
     if (error?.code === "23505") {
       const { data: existing } = await supabaseAdmin.from("pix_orders").select("id, provider, pix_qrcode, pix_expires_at, payment_creation_state").eq("payment_attempt_key", key).maybeSingle();
@@ -174,24 +178,25 @@ export const criarCobrancaPix = createServerFn({ method: "POST" })
     }
   });
 
-export type StatusPixResult = { status: string; paid: boolean };
+export type StatusPixResult = { status: string; paid: boolean; trackingReady?: boolean };
 
 /** Consulta o pagamento direto na SpeedPag e confirma o pedido quando pago. */
 export const consultarPagamentoPix = createServerFn({ method: "POST" })
-  .inputValidator((input: { orderId: string }) => {
+  .inputValidator((input: { orderId: string; trackingToken?: string }) => {
     const orderId = text(input?.orderId, 60);
     if (!orderId) throw new Error("Pedido inválido.");
-    return { orderId };
+    return { orderId, trackingToken: text(input.trackingToken, 64) };
   })
   .handler(async ({ data }): Promise<StatusPixResult> => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: order } = await supabaseAdmin
       .from("pix_orders")
-      .select("id, status, charge_id, amount, provider, created_at, provider_checked_at")
+      .select("id, status, charge_id, amount, provider, created_at, provider_checked_at, payment_verified_at, tracking_access_hash")
       .eq("id", data.orderId)
       .maybeSingle();
     if (!order) return { status: "desconhecido", paid: false };
-    if (order.status === "pago") return { status: "pago", paid: true };
+    const accessAllowed = await trackingAccessMatches(data.trackingToken, order.tracking_access_hash);
+    if (order.status === "pago") return { status: "pago", paid: true, trackingReady: Boolean(order.payment_verified_at) && accessAllowed };
     if (!order.charge_id) return { status: order.status, paid: false };
 
     if (order.provider === "kirvus") {
@@ -214,7 +219,7 @@ export const consultarPagamentoPix = createServerFn({ method: "POST" })
       if (!charge.paid || !paymentAmountMatches(Number(order.amount), charge.amount)) return { status: charge.status, paid: false };
       const { confirmOrderPaid } = await import("@/lib/pix-confirm.server");
       await confirmOrderPaid(supabaseAdmin, String(order.id));
-      return { status: "pago", paid: true };
+      return { status: "pago", paid: true, trackingReady: accessAllowed };
     } catch {
       return { status: order.status, paid: false };
     }
