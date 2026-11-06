@@ -1,5 +1,7 @@
 # Roadmap
 
+- [ ] Corrigir mapa demonstrativo com destino individual cidade/UF, coordenadas geográficas locais, origem Guarulhos e percurso contínuo sincronizado em sete dias; preservar controles e conferir reabertura e destinos em testes isolados.
+
 - [x] Implementar mapa demonstrativo interativo no rastreio existente, sincronizado ao progresso diário; cidades, zoom, centralização e reabertura conferidos em 393/768/1280px sem rolagem horizontal ou erros.
 
 - [x] Ajustar simulação identificada para sete etapas, horário original em Brasília, progresso vermelho contínuo e checks verdes; sete testes de regras e fluxo Pix isolado aprovados, preenchimento de 50% e reabertura conferidos em celular/computador.
