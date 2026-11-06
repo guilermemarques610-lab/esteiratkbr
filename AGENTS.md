@@ -16,6 +16,7 @@
 - Guard server-bundle import.meta.url before minification because Worker execution may omit it and createRequire otherwise prevents startup.
 - Keep the active offer in the shared product catalog and version cart storage when switching products so previous offers cannot enter the new checkout.
 - Resolve offers through shared catalog IDs and direct purchase; accepted offers auto-Pix after cart/address hydration with normal validation locks. Map paid items Front→Up1→Up2, Up2/Downsell acceptance→Obrigado, while unrelated orders retain the tracking redirect.
+- Keep paid-order item snapshots and individual tracking capabilities in tab-scoped checkout history; Obrigado links each paid purchase to /rastreio using URL fragments, never the generic preview or analytics, so accepting another offer does not erase earlier purchases.
 - Keep reference products in a typed catalog consumed by storefront, product search IDs, cart normalization and exact Pix SKU validation; legacy cooktop links remain available without appearing in the reference storefront.
 - Manufacturer videos may use an explicit embedded-video URL; render manufacturer attribution and hide unavailable product reviews instead of reusing unrelated social proof.
 - Keep reference-store review totals separate from product review counts so imported marketplace metrics never imply reviews collected by this storefront.

@@ -1,6 +1,6 @@
 import { it } from "node:test";
 import assert from "node:assert/strict";
-import { parseLastOrder, readLastOrder, saveLastOrder } from "./last-order";
+import { paidOrderTrackingHash, parseLastOrder, readLastOrder, readPaidOrders, saveLastOrder } from "./last-order";
 
 it("saves and restores the paid order for the thank-you page", () => {
   const values = new Map<string, string>();
@@ -24,4 +24,23 @@ it("rejects corrupt or incomplete saved orders", () => {
   assert.equal(parseLastOrder('{"id":"abc"}'), null);
   assert.equal(parseLastOrder('{"id":"abc","total":"79,90","email":""}'), null);
   assert.equal(parseLastOrder("invalid"), null);
+});
+
+it("opens /rastreio using only the paid order's own private capability", () => {
+  const order = { id: "11111111-1111-4111-8111-111111111111", total: 79.9, email: "teste@example.invalid", trackingToken: "a".repeat(64) };
+  assert.equal(paidOrderTrackingHash(order), `pedido=${order.id}&acesso=${"a".repeat(64)}`);
+  assert.equal(paidOrderTrackingHash({ ...order, trackingToken: "invalid" }), null);
+  assert.equal(paidOrderTrackingHash({ id: order.id, total: 79.9, email: "" }), null);
+});
+
+it("preserves each paid Front and offer with its own items and access after navigation", () => {
+  const values = new Map<string, string>();
+  const storage = { getItem: (key: string) => values.get(key) ?? null, setItem: (key: string, value: string) => { values.set(key, value); } };
+  const front = { id: "front", total: 79.9, email: "teste@example.invalid", trackingToken: "a".repeat(64), items: [{ id: "ref-20455", title: "Esteira", quantity: 1, price: 79.9 }] };
+  const offer = { id: "up1", total: 79.9, email: front.email, trackingToken: "b".repeat(64), items: [{ id: "upsell-bicicleta-spinning", title: "Bicicleta", quantity: 1, price: 79.9 }] };
+  saveLastOrder(front, storage);
+  saveLastOrder(offer, storage);
+  saveLastOrder(offer, storage);
+  assert.deepEqual(readPaidOrders(storage), [front, offer]);
+  assert.deepEqual(readLastOrder(storage), offer);
 });

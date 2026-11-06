@@ -5,10 +5,15 @@ export interface LastOrder {
   total: number;
   /** E-mail informado no checkout, para onde vão rastreio e detalhes. */
   email: string;
+  /** Acesso privado guardado apenas nesta aba, nunca em eventos de analytics. */
+  trackingToken?: string;
+  items?: { id: string; title: string; quantity: number; price: number }[];
 }
 
 const key = "lar-last-order-v1";
+const historyKey = "lar-paid-orders-v1";
 let fallback: LastOrder | null = null;
+let historyFallback: LastOrder[] = [];
 
 type OrderStorage = Pick<Storage, "getItem" | "setItem">;
 
@@ -17,11 +22,18 @@ export function parseLastOrder(raw: string | null): LastOrder | null {
   try {
     const value = JSON.parse(raw);
     if (!value || typeof value !== "object") return null;
-    const { id, total, email } = value as Record<string, unknown>;
+    const { id, total, email, trackingToken, items } = value as Record<string, unknown>;
     if (typeof id !== "string" || !id.trim()) return null;
     if (typeof total !== "number" || !Number.isFinite(total)) return null;
     if (typeof email !== "string") return null;
-    return { id, total, email };
+    const validItems = Array.isArray(items) ? items.filter((item): item is NonNullable<LastOrder["items"]>[number] =>
+      Boolean(item) && typeof item.id === "string" && typeof item.title === "string" &&
+      Number.isInteger(item.quantity) && item.quantity > 0 && typeof item.price === "number" && Number.isFinite(item.price) && item.price >= 0,
+    ).map(({ id, title, quantity, price }) => ({ id, title, quantity, price })) : undefined;
+    return { id, total, email,
+      ...(typeof trackingToken === "string" && /^[a-f0-9]{64}$/.test(trackingToken) ? { trackingToken } : {}),
+      ...(validItems ? { items: validItems } : {}),
+    };
   } catch {
     return null;
   }
@@ -38,11 +50,41 @@ export function readLastOrder(storage?: OrderStorage): LastOrder | null {
 }
 
 export function saveLastOrder(order: LastOrder, storage?: OrderStorage): void {
+  const history = readPaidOrders(storage).filter(previous => previous.id !== order.id);
+  historyFallback = [...history, { ...order }];
   fallback = { ...order };
   try {
     const target = storage ?? (typeof window === "undefined" ? null : window.sessionStorage);
     target?.setItem(key, JSON.stringify(order));
+    target?.setItem(historyKey, JSON.stringify(historyFallback));
   } catch {
     /* Keep the in-memory order when session storage is unavailable. */
   }
+}
+
+export function readPaidOrders(storage?: OrderStorage): LastOrder[] {
+  try {
+    const target = storage ?? (typeof window === "undefined" ? null : window.sessionStorage);
+    if (target) {
+      const raw = target.getItem(historyKey);
+      if (!raw) {
+        const last = readLastOrder(storage);
+        return last ? [last] : [];
+      }
+      const entries: unknown = JSON.parse(raw);
+      if (!Array.isArray(entries)) return [];
+      return entries.flatMap(entry => {
+        const parsed = parseLastOrder(JSON.stringify(entry));
+        return parsed ? [parsed] : [];
+      });
+    }
+  } catch {
+    /* Aba sem storage continua funcionando sem expor o acesso na URL do funil. */
+  }
+  return historyFallback.map(order => ({ ...order }));
+}
+
+export function paidOrderTrackingHash(order: LastOrder | null): string | null {
+  if (!order?.trackingToken || !/^[a-f0-9]{64}$/.test(order.trackingToken)) return null;
+  return `pedido=${encodeURIComponent(order.id)}&acesso=${order.trackingToken}`;
 }
