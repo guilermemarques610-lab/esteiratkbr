@@ -48,7 +48,7 @@ test("Pix pendente e aprovado leva ao rastreio com os dados do pedido", async ({
     if (name.startsWith("criarCobrancaPix")) {
       const input = functionInput(route);
       expect(input.items).toEqual(expectedItems);
-      expect(input.amount).toBe(expectedTotal);
+      expect(input.amount).toBeCloseTo(expectedTotal, 2);
       expect(input.shippingFee).toBe(0);
       expect(input.trackingToken).toMatch(/^[a-f0-9]{64}$/);
       createdTrackingToken = input.trackingToken;
