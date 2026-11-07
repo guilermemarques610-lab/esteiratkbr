@@ -209,6 +209,7 @@ export const referenceProducts: Product[] = [
   {
     "id": "ref-20449",
     "title": "Patinete elétrico dobrável para adultos, pedal tripulado, compras ao ar livre, viagem",
+    "shortName": "Patinete elétrico",
     "images": [
       media184.url,
       media170.url,
@@ -385,6 +386,7 @@ export const referenceProducts: Product[] = [
   {
     "id": "ref-20455",
     "title": "Esteira Elétrica Ergométrica Ginástica Corrida Dobrável",
+    "shortName": "Esteira elétrica",
     "images": [
       media192.url,
       media193.url,
@@ -547,6 +549,7 @@ export const referenceProducts: Product[] = [
   {
     "id": "ref-20450",
     "title": "Bicicleta Spinning Ergométrica Para Exercícios Com Monitor Profissional Sport Suporta até 120kg",
+    "shortName": "Bicicleta spinning",
     "images": [
       media183.url,
       media180.url,
@@ -738,6 +741,7 @@ export const referenceProducts: Product[] = [
   {
     "id": "ref-20454",
     "title": "Caixa De Som Bluetooth Partybox Stage 320 Jbl - Branca Branco",
+    "shortName": "Caixa JBL PartyBox Stage 320",
     "images": [
       media156.url,
       media157.url,
@@ -887,6 +891,7 @@ export const referenceProducts: Product[] = [
   {
     "id": "ref-20452",
     "title": "Caixa de som Bluetooth JBL PartyBox Club 120",
+    "shortName": "Caixa JBL PartyBox Club 120",
     "images": [
       media147.url,
       media148.url,
@@ -1026,6 +1031,7 @@ export const referenceProducts: Product[] = [
   {
     "id": "ref-20453",
     "title": "Caixa De Som Bluetooth Jbl Charge 6 Azul",
+    "shortName": "Caixa JBL Charge 6",
     "images": [
       media152.url,
       media153.url,
@@ -1173,6 +1179,7 @@ export const referenceProducts: Product[] = [
   {
     "id": "ref-20451",
     "title": "Caixa de Som JBL Partybox Encore Bluetooth, 2 microfones, 100W RMS",
+    "shortName": "Caixa JBL PartyBox Encore",
     "images": [
       media143.url,
       media144.url,
