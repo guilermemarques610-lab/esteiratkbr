@@ -107,6 +107,14 @@ function pct(part: number, total: number) {
   return `${Math.round((part / total) * 100)}%`;
 }
 
+/** Porcentagem com uma casa decimal abaixo de 10%, para taxas pequenas não virarem "0%". */
+function pctFino(part: number, total: number) {
+  if (!total) return "0%";
+  const valor = (part / total) * 100;
+  if (valor >= 10) return `${Math.round(valor)}%`;
+  return `${valor.toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%`;
+}
+
 function AdminOverview() {
   const [period, setPeriod] = useState<PeriodId>("hoje");
   const [selected, setSelected] = useState<SessionRow | null>(null);
@@ -184,10 +192,19 @@ function AdminOverview() {
   ];
 
   // Onde cada visitante parou (última etapa vista)
-  const abandono = STAGES.map((s) => ({
-    label: s.label,
-    value: distinct(visitorSummaries.filter((v) => v.max_stage === s.id && !paidVisitors.has(v.visitor_id ?? v.session_id))),
-  }));
+  // Quem nunca abriu a oferta/produto ficou na verificação, mesmo com a etapa inicial "produto".
+  const viramOferta = reached(["OfferView", "ViewContent", "AddToCart"]);
+  const naoPagos = visitorSummaries.filter((v) => !paidVisitors.has(v.visitor_id ?? v.session_id));
+  const abandono = [
+    {
+      label: "Na verificação",
+      value: distinct(naoPagos.filter((v) => v.max_stage === "produto" && !viramOferta.has(v.visitor_id ?? v.session_id))),
+    },
+    ...STAGES.map((s) => ({
+      label: s.label,
+      value: distinct(naoPagos.filter((v) => v.max_stage === s.id && (s.id !== "produto" || viramOferta.has(v.visitor_id ?? v.session_id)))),
+    })),
+  ];
 
   // Rolagem e tempo
   const comTempo = visitorSummaries.filter((v) => v.seconds > 0);
@@ -370,9 +387,25 @@ function AdminOverview() {
     label,
     value: acaoMap.get(name)?.size ?? 0,
   })).filter((p) => p.value > 0);
+  const CAMPO_LABEL: Record<string, string> = {
+    nome: "Nome completo",
+    telefone: "Telefone",
+    email: "E-mail",
+    cep: "CEP",
+    estado: "Estado (UF)",
+    cidade: "Cidade",
+    bairro: "Bairro",
+    endereco: "Endereço (rua)",
+    numero: "Número da casa",
+    complemento: "Complemento",
+    cpf: "CPF/CNPJ",
+  };
   const errosCampo = [...acaoMap.entries()]
     .filter(([name]) => name.startsWith("ErroCampo:"))
-    .map(([name, set]) => ({ campo: name.replace("ErroCampo:", ""), value: set.size }))
+    .map(([name, set]) => {
+      const id = name.replace("ErroCampo:", "");
+      return { campo: CAMPO_LABEL[id] ?? id, value: set.size };
+    })
     .sort((a, b) => b.value - a.value);
 
   // Origem dos pedidos (Pix)
@@ -428,12 +461,12 @@ function AdminOverview() {
         <MetricCard icon={ReceiptText} title="Pix gerados" value={String(pedidosPeriodo.length)} hint={periodLabel} />
         <MetricCard icon={CheckCircle2} title="Pix pagos" value={String(pagosPeriodo.length)} hint={`${conversaoPeriodo}% dos gerados`} success />
         <MetricCard icon={Banknote} title="Faturamento" value={currency(faturamentoPeriodo)} hint={`Recebido ${periodLabel.toLowerCase()}`} success />
-        <MetricCard icon={Activity} title="Conversão da loja" value={pct(paidVisitors.size, total)} hint="Visitantes que pagaram ÷ visitantes" />
+        <MetricCard icon={Activity} title="Conversão da loja" value={pctFino(paidVisitors.size, total)} hint="Visitantes que pagaram ÷ visitantes" />
       </section>
 
       <section className="grid gap-3 sm:grid-cols-3">
         <MetricCard icon={Eye} title="Abriram a verificação" value={String(acaoMap.get("VerificationView")?.size ?? 0)} hint={periodLabel} />
-        <MetricCard icon={CheckCircle2} title="Tocaram em continuar" value={String(acaoMap.get("VerificationContinue")?.size ?? 0)} hint={periodLabel} />
+        <MetricCard icon={CheckCircle2} title="Concluíram a verificação" value={String(reached(["VerificationCompleted", "VerificationContinue"]).size)} hint={periodLabel} />
         <MetricCard icon={Users} title="Abriram o produto" value={String(acaoMap.get("ViewContent")?.size ?? 0)} hint={periodLabel} />
       </section>
 
