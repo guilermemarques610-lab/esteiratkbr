@@ -1,8 +1,9 @@
 import { createFileRoute, useRouterState } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { AlertCircle, ArrowRight, Gift, RotateCcw, ShieldCheck, TicketPercent, Truck } from "lucide-react";
+import { AlertCircle, ArrowRight, Check, Copy, Gift, RotateCcw, ShieldCheck, TicketPercent, Truck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { copyTextToClipboard } from "@/lib/clipboard";
 import { logStoreEvent, prepareVerificationHandoff, useVerificationPresence } from "@/lib/analytics";
 import { verificationDestination } from "@/lib/verification-destination";
 import { isValidPresellCoupon, PRESELL_COUPON } from "@/lib/presell-coupon";
@@ -33,9 +34,19 @@ function Index() {
   const [coupon, setCoupon] = useState("");
   const [error, setError] = useState("");
   const [done, setDone] = useState(false);
+  const [copied, setCopied] = useState(false);
   const ready = isValidPresellCoupon(coupon);
   const started = useRef(false);
+  const copiedTimer = useRef<number | null>(null);
   useEffect(() => { void logStoreEvent("VerificationView"); }, []);
+  useEffect(() => () => { if (copiedTimer.current) window.clearTimeout(copiedTimer.current); }, []);
+
+  async function copyCoupon() {
+    if (!(await copyTextToClipboard(PRESELL_COUPON))) return;
+    setCopied(true);
+    if (copiedTimer.current) window.clearTimeout(copiedTimer.current);
+    copiedTimer.current = window.setTimeout(() => setCopied(false), 2000);
+  }
 
   const markStarted = () => {
     if (started.current) return;
