@@ -356,6 +356,18 @@ textarea {
 /* Pré-sell de cupom: fundo cinza claro e cartão flutuante, escopados à página inicial. */
 .presell-backdrop { background: color-mix(in oklab, oklch(0.93 0.004 260) 92%, transparent); }
 .presell-card { box-shadow: 0 24px 60px -18px color-mix(in oklab, var(--foreground) 22%, transparent); }
+/* Chip do cupom: mesmo desenho de antes, agora clicável para copiar o código. */
+.presell-coupon-copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease, transform 150ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.presell-coupon-copy:hover { background: color-mix(in oklab, var(--primary) 20%, var(--card)); }
+.presell-coupon-copy:active { transform: scale(0.95); }
+.presell-coupon-copy:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 /* Campo do cupom no formato de ticket: borda sólida, preenchimento rosado suave e ícone à esquerda. */
 .presell-ticket {
   display: flex;
