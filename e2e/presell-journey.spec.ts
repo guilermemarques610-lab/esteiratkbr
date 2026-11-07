@@ -46,8 +46,11 @@ test("the coupon chip copies exactly the code shown on screen", async ({ context
   await page.goto("/");
   const chip = page.locator("[data-presell-copy]");
   await expect(chip).toHaveText("75OFF");
-  await chip.click();
-  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe("75OFF");
+  // O clique pode cair antes da hidratação do React; repetir até a cópia acontecer.
+  await expect.poll(async () => {
+    await chip.click();
+    return page.evaluate(() => navigator.clipboard.readText());
+  }, { timeout: 10_000 }).toBe("75OFF");
   await expect(chip).toHaveText("75OFF");
 });
 
