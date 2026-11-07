@@ -33,6 +33,7 @@ function Index() {
   const [coupon, setCoupon] = useState("");
   const [error, setError] = useState("");
   const [done, setDone] = useState(false);
+  const ready = isValidPresellCoupon(coupon);
   const started = useRef(false);
   useEffect(() => { void logStoreEvent("VerificationView"); }, []);
 
@@ -112,8 +113,21 @@ function Index() {
                   <AlertCircle className="h-4 w-4 shrink-0" /> {error}
                 </p>
               ) : null}
-              <Button type="submit" size="lg" disabled={done} className={`mt-4 ${CTA}`}>
-                {done ? "Abrindo sua oferta…" : <>Liberar <ArrowRight className="h-5 w-5" /></>}
+              <Button
+                type="submit"
+                size="lg"
+                disabled={done}
+                data-presell-cta
+                aria-label={ready ? undefined : "Digite o cupom para liberar sua oferta"}
+                className={`mt-4 ${CTA} ${ready && !done ? "presell-cta-live" : "presell-cta-idle"}`}
+              >
+                {done ? (
+                  "Abrindo sua oferta…"
+                ) : ready ? (
+                  <span className="flex animate-in items-center gap-2 fade-in zoom-in-75 duration-200">
+                    Liberar <ArrowRight className="h-5 w-5" />
+                  </span>
+                ) : null}
               </Button>
             </form>
           </section>
