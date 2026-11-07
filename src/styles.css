@@ -380,6 +380,14 @@ textarea {
   margin-block: 0.85rem;
   background: color-mix(in oklab, var(--primary) 30%, transparent);
 }
+/* O campo em si não desenha borda própria: o destaque de foco é o do ticket inteiro. */
+.presell-ticket input {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+}
+.presell-ticket input:focus-visible { outline: none; }
 .presell-cta { box-shadow: 0 12px 26px -10px color-mix(in oklab, var(--primary) 70%, transparent); }
 .presell-cta-live { animation: presell-cta-pulse 1.2s ease-in-out infinite; }
 @keyframes presell-cta-pulse {
