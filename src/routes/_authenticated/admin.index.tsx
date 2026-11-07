@@ -591,7 +591,6 @@ function AdminOverview() {
         </div>
 
         <p className="mt-2 text-[12px] text-muted-foreground">{total} visitantes · {visitas.length} sessões · horários de Brasília</p>
-        {visitas.length > 0 && <div className="mt-3 flex flex-wrap gap-2">{visitas.slice(0,100).map(v => <Button key={v.session_id} variant="outline" size="sm" onClick={() => setSelected(v)}>Visitante #{(v.visitor_id ?? v.session_id).slice(0,8)} · {v.max_stage}</Button>)}</div>}
         {sessions.isLoading ? (
           <p className="mt-4 text-[13px] text-muted-foreground">Carregando os dados...</p>
         ) : total === 0 ? (
