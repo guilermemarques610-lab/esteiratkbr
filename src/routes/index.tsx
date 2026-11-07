@@ -87,7 +87,7 @@ function Index() {
           <section className="pt-6" aria-live="polite">
             <form onSubmit={unlock} noValidate>
               <label htmlFor="exclusive-coupon" className="flex items-center justify-center gap-2">
-                <span className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-muted-foreground">
+                <span className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-foreground">
                   Digite seu cupom
                 </span>
                 <span className="rounded-lg border border-dashed border-primary/45 bg-primary/10 px-2 py-0.5 text-[11px] font-black uppercase tracking-[0.18em] text-primary">
