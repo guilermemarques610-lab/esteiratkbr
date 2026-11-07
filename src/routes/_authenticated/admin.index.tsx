@@ -11,6 +11,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { currency } from "@/data/products";
 import { GatewaySwitcher } from "@/components/admin/GatewaySwitcher";
 import { presellJourney } from "@/lib/presell-journey";
+import { checkoutOutcomes, entryCounts, scrollBands, type PanelVisitor } from "@/lib/admin-journey-panels";
 
 export const Route = createFileRoute("/_authenticated/admin/")({
   head: () => ({ meta: [
@@ -148,7 +149,8 @@ function AdminOverview() {
   const visitorKey = (id: string) => visitas.find(v => v.session_id === id)?.visitor_id ?? id;
   const visitorSummaries = [...visitas.reduce((map, v) => {
     const key = v.visitor_id ?? v.session_id; const previous = map.get(key);
-    map.set(key, previous ? { ...previous, seconds: previous.seconds + v.seconds, max_scroll: Math.max(previous.max_scroll,v.max_scroll), max_stage: previous.stage_rank >= v.stage_rank ? previous.max_stage : v.max_stage, stage_rank: Math.max(previous.stage_rank,v.stage_rank) } : v);
+    // Entrada = primeira página da primeira visita do dia (as linhas vêm da mais nova para a mais antiga).
+    map.set(key, previous ? { ...previous, entry_path: v.created_at < previous.created_at ? v.entry_path : previous.entry_path, created_at: v.created_at < previous.created_at ? v.created_at : previous.created_at, seconds: previous.seconds + v.seconds, max_scroll: Math.max(previous.max_scroll,v.max_scroll), max_stage: previous.stage_rank >= v.stage_rank ? previous.max_stage : v.max_stage, stage_rank: Math.max(previous.stage_rank,v.stage_rank) } : v);
     return map;
   }, new Map<string,SessionRow>()).values()];
   const distinct = (rows: SessionRow[]) => new Set(rows.map(v => v.visitor_id ?? v.session_id)).size;
@@ -213,18 +215,12 @@ function AdminOverview() {
     ? comTempo.reduce((a, v) => a + v.seconds, 0) / comTempo.length
     : 0;
   const rolagemMedia = total ? visitorSummaries.reduce((a, v) => a + v.max_scroll, 0) / total : 0;
-  const faixas = [
-    { label: "Só o topo (até 25%)", value: visitorSummaries.filter((v) => v.max_scroll < 25).length },
-    {
-      label: "Metade da página (25-50%)",
-      value: visitorSummaries.filter((v) => v.max_scroll >= 25 && v.max_scroll < 50).length,
-    },
-    {
-      label: "Boa parte (50-75%)",
-      value: visitorSummaries.filter((v) => v.max_scroll >= 50 && v.max_scroll < 75).length,
-    },
-    { label: "Até o fim (75-100%)", value: visitorSummaries.filter((v) => v.max_scroll >= 75).length },
-  ];
+  const panelVisitors: PanelVisitor[] = visitorSummaries.map((v) => ({
+    key: v.visitor_id ?? v.session_id, stage_rank: v.stage_rank, max_scroll: v.max_scroll, seconds: v.seconds, entry_path: v.entry_path,
+  }));
+  const panelByKey = new Map(visitorSummaries.map((v) => [v.visitor_id ?? v.session_id, v]));
+  const rolagem = scrollBands(panelVisitors, viramOferta);
+  const faixas = rolagem.bands;
   const sessionsComIntencao = new Set(
     acoes
       .filter((a) => ["AddToCart", "InitiateCheckout", "PlaceAnOrder"].includes(a.name))
@@ -235,47 +231,38 @@ function AdminOverview() {
   ).length;
 
   // ── Diagnóstico do checkout: quem chegou lá e por onde travou ──────
-  const setDe = (name: string) =>
-    new Set(acoes.filter((a) => a.name === name).map((a) => a.session_id));
-  const comPedido = setDe("PlaceAnOrder");
-  const comPagamento = setDe("AddPaymentInfo");
-  const noCheckout = visitas.filter((v) => v.stage_rank >= 3);
-  const travouNoFormulario = noCheckout.filter(
-    (v) => !comPedido.has(v.session_id) && !comPagamento.has(v.session_id),
+  // Por pessoa (não por aba) e com o Pix real gravado, igual ao "Geraram Pix" do caminho até a compra.
+  const resultadoCheckout = checkoutOutcomes(
+    panelVisitors,
+    reached(["Etapa:checkout_aberto"]),
+    reached(["AddPaymentInfo"]),
+    generatedVisitors,
   );
-  const tentouPagarSemPix = noCheckout.filter(
-    (v) => comPagamento.has(v.session_id) && !comPedido.has(v.session_id),
-  );
-  const gerouPix = noCheckout.filter((v) => comPedido.has(v.session_id));
-  const mediaSeg = (arr: SessionRow[]) =>
-    arr.length ? arr.reduce((a, v) => a + v.seconds, 0) / arr.length : 0;
+  const noCheckout = resultadoCheckout.reached;
+  const mediaSeg = (arr: PanelVisitor[]) =>
+    arr.length ? arr.reduce((a, v) => a + (panelByKey.get(v.key)?.seconds ?? 0), 0) / arr.length : 0;
   const checkoutDiag = [
     {
       label: "Preencheram e geraram o Pix",
-      value: gerouPix.length,
-      hint: `tempo médio ${tempo(mediaSeg(gerouPix))}`,
+      value: resultadoCheckout.generated.length,
+      hint: `tempo médio na loja ${tempo(mediaSeg(resultadoCheckout.generated))}`,
     },
     {
       label: "Clicaram em pagar mas o Pix falhou",
-      value: tentouPagarSemPix.length,
-      hint: `tempo médio ${tempo(mediaSeg(tentouPagarSemPix))}`,
+      value: resultadoCheckout.failed.length,
+      hint: `tempo médio na loja ${tempo(mediaSeg(resultadoCheckout.failed))}`,
     },
     {
       label: "Desistiram no formulário de endereço",
-      value: travouNoFormulario.length,
-      hint: `tempo médio ${tempo(mediaSeg(travouNoFormulario))}`,
+      value: resultadoCheckout.quit.length,
+      hint: `tempo médio na loja ${tempo(mediaSeg(resultadoCheckout.quit))}`,
     },
   ];
 
 
 
   // Por onde entraram
-  const entradaMap = new Map<string, number>();
-  for (const v of visitorSummaries) {
-    const key = v.entry_path && v.entry_path.trim() ? v.entry_path : "/";
-    entradaMap.set(key, (entradaMap.get(key) ?? 0) + 1);
-  }
-  const entradas = [...entradaMap.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8);
+  const entradas = entryCounts(panelVisitors).slice(0, 8);
 
   // De onde vieram (campanha / anúncio / referência)
   const origemMap = new Map<
@@ -343,6 +330,7 @@ function AdminOverview() {
     VerificationStarted: "Começaram a verificação",
     VerificationCompleted: "Concluíram a verificação",
     VerificationCouponError: "Erraram o cupom",
+    OfferView: "Entraram na oferta",
     ViewContent: "Viram o produto",
     ClickButton: "Clicaram para comprar",
     FormStarted: "Começaram a preencher",
@@ -678,9 +666,9 @@ function AdminOverview() {
                 ))}
               </Panel>
 
-              <Panel title="Até onde eles olham" hint="Parte da página vista antes de sair">
+              <Panel title="Até onde eles olham" hint={`Página do produto, entre as ${rolagem.base} pessoas que chegaram nela`}>
                 {faixas.map((f) => (
-                  <Row key={f.label} label={f.label} value={`${f.value} (${pct(f.value, total)})`} />
+                  <Row key={f.label} label={f.label} value={`${f.value} (${pct(f.value, rolagem.base)})`} />
                 ))}
               </Panel>
 
