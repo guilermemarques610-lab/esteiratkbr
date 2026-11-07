@@ -10,7 +10,8 @@ export async function deliverVantra(client: Client, url: string | undefined, ord
   for (const row of rows ?? []) {
     let delivered = false;
     try {
-      const response = await fetch(url, { method: "POST", redirect: "error", headers: { "Content-Type": "application/json" }, body: JSON.stringify(row.payload), signal: AbortSignal.timeout(vantraDeliveryTimeoutMs) });
+      // Workers reject redirect:"error" before sending; "manual" keeps redirects unfollowed and 3xx is not ok.
+      const response = await fetch(url, { method: "POST", redirect: "manual", headers: { "Content-Type": "application/json" }, body: JSON.stringify(row.payload), signal: AbortSignal.timeout(vantraDeliveryTimeoutMs) });
       delivered = response.ok;
       await response.body?.cancel();
     } catch { /* durable retry; never log response or URL */ }

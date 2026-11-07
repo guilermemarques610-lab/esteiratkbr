@@ -25,4 +25,13 @@ test("failed webhook is saved for retry and success is acknowledged without chan
     await deliverVantra(client as unknown as Parameters<typeof deliverVantra>[0],"https://vantratrack.com/test");
     assert.equal(typeof saved[1]?.["delivered_at"],"string");
   } finally {globalThis.fetch=original;}
+});test("delivery uses a redirect mode the Worker runtime accepts and never treats a redirect as delivered",async()=>{
+  const original=globalThis.fetch; const saved:Record<string,unknown>[]=[]; let mode:string|undefined;
+  const row={id:"redirect-delivery",attempts:0,payload:{transaction_id:"EXACT_gateway-r",status:"paid",amount:79.9,currency:"BRL"}};
+  const client={rpc:async()=>({data:[row],error:null}),from:()=>({update:(value:Record<string,unknown>)=>{saved.push(value);return{eq:()=>({eq:async()=>({error:null})})};}})};
+  try {
+    globalThis.fetch=async(_url,options)=>{mode=options?.redirect;if(mode==="error")throw new TypeError("Invalid redirect value");return new Response(null,{status:302,headers:{location:"https://example.com"}});};
+    await deliverVantra(client as unknown as Parameters<typeof deliverVantra>[0],"https://vantratrack.com/test");
+    assert.equal(mode,"manual");assert.equal(saved[0]?.["delivered_at"],undefined);assert.equal(typeof saved[0]?.["next_attempt_at"],"string");
+  } finally {globalThis.fetch=original;}
 });
