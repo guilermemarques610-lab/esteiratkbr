@@ -78,6 +78,13 @@
       "when": 1793975920465,
       "tag": "0010_vantra_consolidated_items",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1794062900216,
+      "tag": "0011_order_email_sends",
+      "breakpoints": true
     }
   ]
 }
