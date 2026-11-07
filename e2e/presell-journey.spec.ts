@@ -39,6 +39,18 @@ test("pré-sell registra tentativa, só conclui com cupom válido e mantém iden
   await offer.screenshot({ path: "/tmp/browser/presell-offer.png" });
 });
 
+test("the coupon chip copies exactly the code shown on screen", async ({ context, page }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.route("**/_serverFn/*", route => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ result: { ok: true }, context: {} }) }));
+  await page.route(/^https:\/\//, route => route.abort());
+  await page.goto("/");
+  const chip = page.locator("[data-presell-copy]");
+  await expect(chip).toHaveText("75OFF");
+  await chip.click();
+  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe("75OFF");
+  await expect(chip).toHaveText("75OFF");
+});
+
 test("the old verification address reaches the gate without losing the campaign", async ({ page }) => {
   await page.route("**/_serverFn/*", route => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ result: { ok: true }, context: {} }) }));
   await page.route(/^https:\/\//, route => route.abort());
