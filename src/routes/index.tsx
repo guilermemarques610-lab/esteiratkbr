@@ -1,6 +1,6 @@
 import { createFileRoute, useRouterState } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { AlertCircle, ArrowRight, Gift, RotateCcw, ShieldCheck, Truck } from "lucide-react";
+import { AlertCircle, ArrowRight, Gift, RotateCcw, ShieldCheck, TicketPercent, Truck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { logStoreEvent, prepareVerificationHandoff, useVerificationPresence } from "@/lib/analytics";
@@ -23,7 +23,7 @@ export const Route = createFileRoute("/")({
 });
 
 const TICKET_FIELD =
-  "h-14 rounded-2xl border-2 border-dashed border-primary/45 bg-primary/5 text-center text-xl font-black uppercase tracking-[0.3em] text-foreground placeholder:text-muted-foreground placeholder:tracking-[0.16em] placeholder:text-base focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/25 focus-visible:ring-offset-0";
+  "h-full flex-1 border-0 bg-transparent p-0 text-left text-xl font-extrabold uppercase tracking-[0.06em] text-foreground placeholder:text-muted-foreground/70 placeholder:font-extrabold placeholder:tracking-[0.06em] focus-visible:outline-none focus-visible:ring-0";
 const CTA =
   "presell-cta h-14 w-full whitespace-normal rounded-2xl bg-primary text-base font-extrabold text-primary-foreground transition hover:bg-primary/90 active:scale-[0.98]";
 
@@ -94,20 +94,24 @@ function Index() {
                   {PRESELL_COUPON}
                 </span>
               </label>
-              <Input
-                id="exclusive-coupon"
-                value={coupon}
-                onChange={event => { markStarted(); setCoupon(event.target.value); setError(""); }}
-                placeholder={PRESELL_COUPON}
-                autoComplete="off"
-                autoCapitalize="characters"
-                spellCheck={false}
-                inputMode="text"
-                disabled={done}
-                aria-invalid={Boolean(error)}
-                aria-describedby={error ? "coupon-error" : undefined}
-                className={`mt-2 ${TICKET_FIELD}`}
-              />
+              <div className="presell-ticket mt-2">
+                <TicketPercent aria-hidden className="h-7 w-7 shrink-0 text-primary" strokeWidth={2} />
+                <span aria-hidden className="presell-ticket-divider" />
+                <Input
+                  id="exclusive-coupon"
+                  value={coupon}
+                  onChange={event => { markStarted(); setCoupon(event.target.value); setError(""); }}
+                  placeholder={PRESELL_COUPON}
+                  autoComplete="off"
+                  autoCapitalize="characters"
+                  spellCheck={false}
+                  inputMode="text"
+                  disabled={done}
+                  aria-invalid={Boolean(error)}
+                  aria-describedby={error ? "coupon-error" : undefined}
+                  className={TICKET_FIELD}
+                />
+              </div>
               {error ? (
                 <p id="coupon-error" role="alert" className="mt-3 flex items-center justify-center gap-1.5 text-[13px] font-medium text-destructive">
                   <AlertCircle className="h-4 w-4 shrink-0" /> {error}
