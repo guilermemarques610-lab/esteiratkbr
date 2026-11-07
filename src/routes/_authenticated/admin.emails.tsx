@@ -406,7 +406,7 @@ function EmailHistory({ rows, loading }: { rows: SendRow[]; loading: boolean }) 
                     </span>
                   </td>
                   <td className="max-w-[220px] px-3 py-3 text-[11px] text-muted-foreground">{row.error || "—"}</td>
-                  <td className="px-3 py-3"><Abertura row={row} /></td>
+                  <td className="whitespace-nowrap px-3 py-3"><Abertura row={row} /></td>
                 </tr>
               );
             })}
