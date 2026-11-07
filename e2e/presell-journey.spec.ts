@@ -18,11 +18,13 @@ test("pré-sell registra tentativa, só conclui com cupom válido e mantém iden
   await expect.poll(() => events.some(e => e.name === "VerificationView")).toBe(true);
   const coupon = page.getByLabel(/Digite seu cupom/);
   await coupon.fill("DESCONTO");
-  await page.getByRole("button", { name: /^Liberar$/ }).click();
+  await expect(page.getByRole("button", { name: /^Liberar$/ })).toHaveCount(0);
+  await page.locator("[data-presell-cta]").click();
   await expect.poll(() => events.some(e => e.name === "VerificationStarted")).toBe(true);
   await expect(page.getByRole("alert")).toContainText("Cupom inválido");
   expect(events.some(e => e.name === "VerificationCompleted")).toBe(false);
   await coupon.fill("75OFF");
+  await expect(page.getByRole("button", { name: /^Liberar$/ })).toBeVisible();
   const popupPromise = context.waitForEvent("page");
   await page.getByRole("button", { name: /^Liberar$/ }).click();
   const offer = await popupPromise;
