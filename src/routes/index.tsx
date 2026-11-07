@@ -104,6 +104,7 @@ function Index() {
                 <button
                   type="button"
                   onClick={copyCoupon}
+                  data-presell-copy
                   aria-label={`Copiar cupom ${PRESELL_COUPON}`}
                   className="presell-coupon-copy rounded-lg border border-dashed border-primary/45 bg-primary/10 px-2 py-0.5 text-[11px] font-black uppercase tracking-[0.18em] text-primary"
                 >
