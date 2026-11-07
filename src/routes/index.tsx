@@ -97,14 +97,24 @@ function Index() {
 
           <section className="pt-6" aria-live="polite">
             <form onSubmit={unlock} noValidate>
-              <label htmlFor="exclusive-coupon" className="flex items-center justify-center gap-2">
-                <span className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-foreground">
+              <div className="flex items-center justify-center gap-2">
+                <label htmlFor="exclusive-coupon" className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-foreground">
                   Digite seu cupom
-                </span>
-                <span className="rounded-lg border border-dashed border-primary/45 bg-primary/10 px-2 py-0.5 text-[11px] font-black uppercase tracking-[0.18em] text-primary">
+                </label>
+                <button
+                  type="button"
+                  onClick={copyCoupon}
+                  aria-label={`Copiar cupom ${PRESELL_COUPON}`}
+                  className="presell-coupon-copy rounded-lg border border-dashed border-primary/45 bg-primary/10 px-2 py-0.5 text-[11px] font-black uppercase tracking-[0.18em] text-primary"
+                >
                   {PRESELL_COUPON}
-                </span>
-              </label>
+                  {copied ? (
+                    <Check aria-hidden className="h-3 w-3" strokeWidth={3} />
+                  ) : (
+                    <Copy aria-hidden className="h-3 w-3" strokeWidth={2.4} />
+                  )}
+                </button>
+              </div>
               <div className="presell-ticket mt-2">
                 <TicketPercent aria-hidden className="h-7 w-7 shrink-0 text-primary" strokeWidth={2} />
                 <span aria-hidden className="presell-ticket-divider" />
