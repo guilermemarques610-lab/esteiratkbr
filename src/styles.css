@@ -366,6 +366,7 @@ textarea {
       0 0 0 0 color-mix(in oklab, var(--primary) 55%, transparent);
   }
   50% {
+    transform: scale(1.04);
     box-shadow:
       0 16px 34px -10px color-mix(in oklab, var(--primary) 85%, transparent),
       0 0 0 12px color-mix(in oklab, var(--primary) 0%, transparent);
