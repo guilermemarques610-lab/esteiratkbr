@@ -353,6 +353,10 @@ textarea {
   color-scheme: light;
 }
 .verification-store-panel { box-shadow: var(--verification-store-shadow); }
+/* Pré-sell de cupom: fundo escurecido e cartão flutuante, escopados à página inicial. */
+.presell-backdrop { background: color-mix(in oklab, var(--foreground) 75%, transparent); }
+.presell-card { box-shadow: 0 28px 80px -16px color-mix(in oklab, var(--foreground) 55%, transparent); }
+.presell-cta { box-shadow: 0 12px 26px -10px color-mix(in oklab, var(--primary) 70%, transparent); }
 /* Ação principal da confirmação: área de toque grande, legível e com destaque. */
 .verification-cta {
   min-height: 5rem;
