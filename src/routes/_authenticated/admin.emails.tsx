@@ -7,6 +7,7 @@ import { currency } from "@/data/products";
 import { markOrderPaid, saveTracking } from "@/lib/orders.functions";
 import { Eye, EyeOff, Mail, MousePointerClick, PackageCheck, Plus, Send } from "lucide-react";
 import { EMAIL_STATUS_LABEL, emailEngagement, type EmailSendRow } from "@/lib/order-email-engagement";
+import { summarizeOrderItems } from "@/lib/order-item-summary";
 import { ShipmentEditor } from "@/components/admin/ShipmentEditor";
 import { testActiveOrderEmail } from "@/lib/order-email.functions";
 import { Button } from "@/components/ui/button";
@@ -345,14 +346,6 @@ function AdminEmails() {
 const SP_DATE = new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
 const fmtDate = (iso: string | null) => (iso ? SP_DATE.format(new Date(iso)) : "");
 const asRecord = (v: unknown): Record<string, unknown> => (v && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, unknown>) : {});
-
-function produtos(items: unknown) {
-  const list = Array.isArray(items) ? items.map(asRecord) : [];
-  return list
-    .filter((i) => typeof i["title"] === "string")
-    .map((i) => `${String(i["title"])}${Number(i["quantity"]) > 1 ? ` x${Number(i["quantity"])}` : ""}`)
-    .join(", ");
-}
 
 const STATUS_TONE: Record<string, string> = {
   enviado: "bg-success/15 text-success",
