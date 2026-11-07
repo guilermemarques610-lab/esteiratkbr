@@ -85,4 +85,32 @@ it("verified payment sends to that buyer with the same idempotency key on retry"
   } finally {
     if (previous === undefined) delete process.env["LOVABLE_API_KEY"]; else process.env["LOVABLE_API_KEY"] = previous;
   }
+});it("logs the paid-order send and routes the button through the opening counter", async () => {
+  const previous = process.env["LOVABLE_API_KEY"];
+  process.env["LOVABLE_API_KEY"] = "synthetic-test-secret";
+  const token = "c".repeat(64);
+  const updates: Record<string, unknown>[] = [];
+  const order = { id: "11111111-1111-4111-8111-111111111111", status: "pago", payment_verified_at: "2026-11-06T13:17:00Z",
+    tracking_access_hash: "a".repeat(64), customer: { nome: "Teste" }, email: "test@example.invalid", amount: 79.9,
+    items: [{ id: "front", title: "Esteira", quantity: 1 }], tracking_code: null };
+  const admin = { from: (table: string) => {
+    const chain: Record<string, unknown> = {};
+    Object.assign(chain, {
+      select: () => chain, eq: () => chain, in: () => chain, upsert: async () => ({ error: null }),
+      update: (patch: Record<string, unknown>) => { updates.push(patch); return chain; },
+      order: async () => ({ data: [model], error: null }),
+      maybeSingle: async () => ({ data: table === "order_email_sends" ? { id: "log", open_token: token } : order, error: null }),
+      then: (resolve: (v: unknown) => void) => resolve({ error: null }),
+    });
+    return chain;
+  } } as unknown as Parameters<typeof sendPaidOrderEmail>[0];
+  try {
+    let props: Record<string, unknown> | undefined;
+    await sendPaidOrderEmail(admin, order.id, async (_t, _to, options) => { props = options?.templateData; return { sent: true }; });
+    assert.equal(props?.["trackingUrl"], `https://esteiratkbr.lovable.app/api/public/email/click/${token}`);
+    assert.equal(props?.["openPixelUrl"], `https://esteiratkbr.lovable.app/api/public/email/open/${token}`);
+    assert.equal(updates.at(-1)?.["status"], "enviado");
+  } finally {
+    if (previous === undefined) delete process.env["LOVABLE_API_KEY"]; else process.env["LOVABLE_API_KEY"] = previous;
+  }
 });

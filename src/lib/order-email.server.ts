@@ -1,6 +1,7 @@
 import { orderEmailProps, selectOrderEmailModel, type OrderEmailModel } from "./order-email-model";
 import { emailTrackingToken } from "./email-tracking-access.server";
 import { sendTemplateEmail } from "./email-templates/send-email";
+import { emailClickUrl, emailOpenPixelUrl, finishEmailLog, openEmailLog, type EmailLogEntry } from "./order-email-log.server";
 
 type AdminClient = Awaited<typeof import("@/integrations/supabase/client.server")>["supabaseAdmin"];
 const modelColumns = "id,name,enabled,is_default,product_id,delay_hours,subject,body,title,highlight,button_text,button_url,accent_color,signature,alt_link_text,sender_name,reply_to";
@@ -11,7 +12,7 @@ export async function loadOrderEmailModel(admin: AdminClient, itemIds: string[])
   return selectOrderEmailModel((data || []) as OrderEmailModel[], itemIds);
 }
 
-function siteOrigin() {
+export function siteOrigin() {
   try {
     const url = new URL(process.env["PUBLIC_SITE_URL"] || "https://esteiratkbr.lovable.app");
     if (url.protocol === "https:" && !url.username && !url.password) return url.origin;
@@ -41,24 +42,48 @@ export async function sendPaidOrderEmail(admin: AdminClient, orderId: string, se
     valor: Number(order.amount).toLocaleString("pt-BR", { style: "currency", currency: "BRL" }),
     itens: items.map(item => `${item.title} x${item.quantity}`).join(", "),
     rastreio: order.tracking_code || "em preparação",
-    link_rastreio: `${siteOrigin()}/rastreio#pedido=${encodeURIComponent(order.id)}&acesso=${token}`,
+    link_rastreio: privateTrackingLink(siteOrigin(), order.id, token),
   };
-  return send("panel-order-confirmation", recipient, {
-    templateData: orderEmailProps(model, fields),
+  const log = await openEmailLog(admin, { orderId: order.id, templateId: model.id, recipient, isTest: false });
+  return sendLogged(admin, log, () => send("panel-order-confirmation", recipient, {
+    templateData: withEngagement(orderEmailProps(model, fields), log),
     idempotencyKey: `paid-order-confirmation-${order.id}`,
     senderName: null,
     ...(model.reply_to ? { replyTo: model.reply_to } : {}),
-  });
+  }));
+}
+
+export const privateTrackingLink = (origin: string, orderId: string, token: string) =>
+  `${origin}/rastreio#pedido=${encodeURIComponent(orderId)}&acesso=${token}`;
+
+/** Routes the button through the click counter (which redirects to the same link) and adds the open pixel. */
+function withEngagement<T extends { trackingUrl: string }>(props: T, log: EmailLogEntry | null) {
+  if (!log) return props;
+  const origin = siteOrigin();
+  return { ...props, trackingUrl: props.trackingUrl ? emailClickUrl(origin, log.token) : "", openPixelUrl: emailOpenPixelUrl(origin, log.token) };
+}
+
+async function sendLogged<R extends { sent: boolean }>(admin: AdminClient, log: EmailLogEntry | null, run: () => Promise<R>) {
+  try {
+    const result = await run();
+    await finishEmailLog(admin, log, result);
+    return result;
+  } catch (error) {
+    await finishEmailLog(admin, log, { error });
+    throw error;
+  }
 }
 
 export async function sendPanelEmailTest(admin: AdminClient, templateId: string, eventId: string, send = sendTemplateEmail) {
   const { data, error } = await admin.from("email_templates").select(modelColumns).eq("id", templateId).maybeSingle();
   if (error || !data || !data.enabled) throw new Error("Selecione um modelo ativo e salvo.");
   const model = data as OrderEmailModel;
-  return send("panel-order-confirmation", "guilermemarques610@gmail.com", {
-    templateData: orderEmailProps(model, { nome: "Guilherme", pedido: "TESTE", valor: "R$ 0,00 (teste)", itens: "Produto de teste — nenhuma compra realizada", rastreio: "não emitido — teste de e-mail", link_rastreio: `${siteOrigin()}/rastreio` }, true),
+  const recipient = "guilermemarques610@gmail.com";
+  const log = await openEmailLog(admin, { orderId: null, templateId: model.id, recipient, isTest: true });
+  return sendLogged(admin, log, () => send("panel-order-confirmation", recipient, {
+    templateData: withEngagement(orderEmailProps(model, { nome: "Guilherme", pedido: "TESTE", valor: "R$ 0,00 (teste)", itens: "Produto de teste — nenhuma compra realizada", rastreio: "não emitido — teste de e-mail", link_rastreio: `${siteOrigin()}/rastreio` }, true), log),
     idempotencyKey: `panel-email-test-${eventId}`,
     senderName: null,
     ...(model.reply_to ? { replyTo: model.reply_to } : {}),
-  });
+  }));
 }

@@ -254,6 +254,71 @@ export type Database = {
         }
         Relationships: []
       }
+      order_email_sends: {
+        Row: {
+          click_count: number
+          created_at: string
+          error: string | null
+          first_clicked_at: string | null
+          first_opened_at: string | null
+          id: string
+          is_test: boolean
+          last_opened_at: string | null
+          open_count: number
+          open_token: string
+          order_id: string | null
+          recipient: string
+          sent_at: string | null
+          status: string
+          template_id: string | null
+          tracking_enabled: boolean
+        }
+        Insert: {
+          click_count?: number
+          created_at?: string
+          error?: string | null
+          first_clicked_at?: string | null
+          first_opened_at?: string | null
+          id?: string
+          is_test?: boolean
+          last_opened_at?: string | null
+          open_count?: number
+          open_token?: string
+          order_id?: string | null
+          recipient: string
+          sent_at?: string | null
+          status?: string
+          template_id?: string | null
+          tracking_enabled?: boolean
+        }
+        Update: {
+          click_count?: number
+          created_at?: string
+          error?: string | null
+          first_clicked_at?: string | null
+          first_opened_at?: string | null
+          id?: string
+          is_test?: boolean
+          last_opened_at?: string | null
+          open_count?: number
+          open_token?: string
+          order_id?: string | null
+          recipient?: string
+          sent_at?: string | null
+          status?: string
+          template_id?: string | null
+          tracking_enabled?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: "order_email_sends_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: true
+            referencedRelation: "pix_orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       order_tracking_events: {
         Row: {
           city: string | null
@@ -694,6 +759,13 @@ export type Database = {
       }
       mark_pix_paid: { Args: { _order_id: string }; Returns: undefined }
       mark_pix_paid_by_charge: { Args: { _charge_id: string }; Returns: string }
+      record_order_email_engagement: {
+        Args: { _kind: string; _token: string }
+        Returns: {
+          out_is_test: boolean
+          out_order_id: string
+        }[]
+      }
       select_payment_provider: {
         Args: { _provider: string }
         Returns: undefined

@@ -31,12 +31,15 @@ import { Route as AuthenticatedAdminApiRouteImport } from './routes/_authenticat
 import { Route as AuthenticatedAdminCatalogoRouteImport } from './routes/_authenticated/admin.catalogo'
 import { Route as AuthenticatedAdminEmailsRouteImport } from './routes/_authenticated/admin.emails'
 import { Route as AuthenticatedAdminPagamentosRouteImport } from './routes/_authenticated/admin.pagamentos'
+import { Route as LovableEmailEventsRouteImport } from './routes/lovable/email/events'
 import { Route as ApiPublicCronEmailsRouteImport } from './routes/api/public/cron/emails'
 import { Route as ApiPublicJobsVantraRetryRouteImport } from './routes/api/public/jobs/vantra-retry'
 import { Route as ApiPublicWebhooksIronpayRouteImport } from './routes/api/public/webhooks/ironpay'
 import { Route as ApiPublicWebhooksKirvusRouteImport } from './routes/api/public/webhooks/kirvus'
 import { Route as ApiPublicWebhooksSpeedpagRouteImport } from './routes/api/public/webhooks/speedpag'
 import { Route as LovableEmailTransactionalPreviewRouteImport } from './routes/lovable/email/transactional/preview'
+import { Route as ApiPublicEmailClickTokenRouteImport } from './routes/api/public/email/click.$token'
+import { Route as ApiPublicEmailOpenTokenRouteImport } from './routes/api/public/email/open.$token'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -150,6 +153,11 @@ const AuthenticatedAdminPagamentosRoute =
     path: '/pagamentos',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
+const LovableEmailEventsRoute = LovableEmailEventsRouteImport.update({
+  id: '/lovable/email/events',
+  path: '/lovable/email/events',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicCronEmailsRoute = ApiPublicCronEmailsRouteImport.update({
   id: '/api/public/cron/emails',
   path: '/api/public/cron/emails',
@@ -184,6 +192,17 @@ const LovableEmailTransactionalPreviewRoute =
     path: '/lovable/email/transactional/preview',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicEmailClickTokenRoute =
+  ApiPublicEmailClickTokenRouteImport.update({
+    id: '/api/public/email/click/$token',
+    path: '/api/public/email/click/$token',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicEmailOpenTokenRoute = ApiPublicEmailOpenTokenRouteImport.update({
+  id: '/api/public/email/open/$token',
+  path: '/api/public/email/open/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -206,6 +225,7 @@ export interface FileRoutesByFullPath {
   '/admin/catalogo': typeof AuthenticatedAdminCatalogoRoute
   '/admin/emails': typeof AuthenticatedAdminEmailsRoute
   '/admin/pagamentos': typeof AuthenticatedAdminPagamentosRoute
+  '/lovable/email/events': typeof LovableEmailEventsRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
   '/api/public/cron/emails': typeof ApiPublicCronEmailsRoute
   '/api/public/jobs/vantra-retry': typeof ApiPublicJobsVantraRetryRoute
@@ -213,6 +233,8 @@ export interface FileRoutesByFullPath {
   '/api/public/webhooks/kirvus': typeof ApiPublicWebhooksKirvusRoute
   '/api/public/webhooks/speedpag': typeof ApiPublicWebhooksSpeedpagRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
+  '/api/public/email/click/$token': typeof ApiPublicEmailClickTokenRoute
+  '/api/public/email/open/$token': typeof ApiPublicEmailOpenTokenRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -234,6 +256,7 @@ export interface FileRoutesByTo {
   '/admin/catalogo': typeof AuthenticatedAdminCatalogoRoute
   '/admin/emails': typeof AuthenticatedAdminEmailsRoute
   '/admin/pagamentos': typeof AuthenticatedAdminPagamentosRoute
+  '/lovable/email/events': typeof LovableEmailEventsRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
   '/api/public/cron/emails': typeof ApiPublicCronEmailsRoute
   '/api/public/jobs/vantra-retry': typeof ApiPublicJobsVantraRetryRoute
@@ -241,6 +264,8 @@ export interface FileRoutesByTo {
   '/api/public/webhooks/kirvus': typeof ApiPublicWebhooksKirvusRoute
   '/api/public/webhooks/speedpag': typeof ApiPublicWebhooksSpeedpagRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
+  '/api/public/email/click/$token': typeof ApiPublicEmailClickTokenRoute
+  '/api/public/email/open/$token': typeof ApiPublicEmailOpenTokenRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -265,6 +290,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/catalogo': typeof AuthenticatedAdminCatalogoRoute
   '/_authenticated/admin/emails': typeof AuthenticatedAdminEmailsRoute
   '/_authenticated/admin/pagamentos': typeof AuthenticatedAdminPagamentosRoute
+  '/lovable/email/events': typeof LovableEmailEventsRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
   '/api/public/cron/emails': typeof ApiPublicCronEmailsRoute
   '/api/public/jobs/vantra-retry': typeof ApiPublicJobsVantraRetryRoute
@@ -272,6 +298,8 @@ export interface FileRoutesById {
   '/api/public/webhooks/kirvus': typeof ApiPublicWebhooksKirvusRoute
   '/api/public/webhooks/speedpag': typeof ApiPublicWebhooksSpeedpagRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
+  '/api/public/email/click/$token': typeof ApiPublicEmailClickTokenRoute
+  '/api/public/email/open/$token': typeof ApiPublicEmailOpenTokenRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -296,6 +324,7 @@ export interface FileRouteTypes {
     | '/admin/catalogo'
     | '/admin/emails'
     | '/admin/pagamentos'
+    | '/lovable/email/events'
     | '/admin/'
     | '/api/public/cron/emails'
     | '/api/public/jobs/vantra-retry'
@@ -303,6 +332,8 @@ export interface FileRouteTypes {
     | '/api/public/webhooks/kirvus'
     | '/api/public/webhooks/speedpag'
     | '/lovable/email/transactional/preview'
+    | '/api/public/email/click/$token'
+    | '/api/public/email/open/$token'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -324,6 +355,7 @@ export interface FileRouteTypes {
     | '/admin/catalogo'
     | '/admin/emails'
     | '/admin/pagamentos'
+    | '/lovable/email/events'
     | '/admin'
     | '/api/public/cron/emails'
     | '/api/public/jobs/vantra-retry'
@@ -331,6 +363,8 @@ export interface FileRouteTypes {
     | '/api/public/webhooks/kirvus'
     | '/api/public/webhooks/speedpag'
     | '/lovable/email/transactional/preview'
+    | '/api/public/email/click/$token'
+    | '/api/public/email/open/$token'
   id:
     | '__root__'
     | '/'
@@ -354,6 +388,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/catalogo'
     | '/_authenticated/admin/emails'
     | '/_authenticated/admin/pagamentos'
+    | '/lovable/email/events'
     | '/_authenticated/admin/'
     | '/api/public/cron/emails'
     | '/api/public/jobs/vantra-retry'
@@ -361,6 +396,8 @@ export interface FileRouteTypes {
     | '/api/public/webhooks/kirvus'
     | '/api/public/webhooks/speedpag'
     | '/lovable/email/transactional/preview'
+    | '/api/public/email/click/$token'
+    | '/api/public/email/open/$token'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -380,12 +417,15 @@ export interface RootRouteChildren {
   UpsellRoute: typeof UpsellRoute
   Upsell2Route: typeof Upsell2Route
   VerificarRoute: typeof VerificarRoute
+  LovableEmailEventsRoute: typeof LovableEmailEventsRoute
   ApiPublicCronEmailsRoute: typeof ApiPublicCronEmailsRoute
   ApiPublicJobsVantraRetryRoute: typeof ApiPublicJobsVantraRetryRoute
   ApiPublicWebhooksIronpayRoute: typeof ApiPublicWebhooksIronpayRoute
   ApiPublicWebhooksKirvusRoute: typeof ApiPublicWebhooksKirvusRoute
   ApiPublicWebhooksSpeedpagRoute: typeof ApiPublicWebhooksSpeedpagRoute
   LovableEmailTransactionalPreviewRoute: typeof LovableEmailTransactionalPreviewRoute
+  ApiPublicEmailClickTokenRoute: typeof ApiPublicEmailClickTokenRoute
+  ApiPublicEmailOpenTokenRoute: typeof ApiPublicEmailOpenTokenRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -544,6 +584,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminPagamentosRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
+    '/lovable/email/events': {
+      id: '/lovable/email/events'
+      path: '/lovable/email/events'
+      fullPath: '/lovable/email/events'
+      preLoaderRoute: typeof LovableEmailEventsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/cron/emails': {
       id: '/api/public/cron/emails'
       path: '/api/public/cron/emails'
@@ -584,6 +631,20 @@ declare module '@tanstack/react-router' {
       path: '/lovable/email/transactional/preview'
       fullPath: '/lovable/email/transactional/preview'
       preLoaderRoute: typeof LovableEmailTransactionalPreviewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/email/click/$token': {
+      id: '/api/public/email/click/$token'
+      path: '/api/public/email/click/$token'
+      fullPath: '/api/public/email/click/$token'
+      preLoaderRoute: typeof ApiPublicEmailClickTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/email/open/$token': {
+      id: '/api/public/email/open/$token'
+      path: '/api/public/email/open/$token'
+      fullPath: '/api/public/email/open/$token'
+      preLoaderRoute: typeof ApiPublicEmailOpenTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -636,12 +697,15 @@ const rootRouteChildren: RootRouteChildren = {
   UpsellRoute: UpsellRoute,
   Upsell2Route: Upsell2Route,
   VerificarRoute: VerificarRoute,
+  LovableEmailEventsRoute: LovableEmailEventsRoute,
   ApiPublicCronEmailsRoute: ApiPublicCronEmailsRoute,
   ApiPublicJobsVantraRetryRoute: ApiPublicJobsVantraRetryRoute,
   ApiPublicWebhooksIronpayRoute: ApiPublicWebhooksIronpayRoute,
   ApiPublicWebhooksKirvusRoute: ApiPublicWebhooksKirvusRoute,
   ApiPublicWebhooksSpeedpagRoute: ApiPublicWebhooksSpeedpagRoute,
   LovableEmailTransactionalPreviewRoute: LovableEmailTransactionalPreviewRoute,
+  ApiPublicEmailClickTokenRoute: ApiPublicEmailClickTokenRoute,
+  ApiPublicEmailOpenTokenRoute: ApiPublicEmailOpenTokenRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

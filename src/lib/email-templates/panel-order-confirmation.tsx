@@ -1,12 +1,12 @@
 import React from "react";
-import { Body, Button, Container, Head, Heading, Hr, Html, Preview, Section, Text } from "@react-email/components";
+import { Body, Button, Container, Head, Heading, Hr, Html, Img, Preview, Section, Text } from "@react-email/components";
 import type { TemplateEntry } from "./registry";
 
 interface Props {
   subject?: string; title?: string; highlight?: string; body?: string; buttonText?: string;
-  trackingUrl?: string; signature?: string; senderName?: string; accent?: string; altLinkText?: string; test?: boolean;
+  trackingUrl?: string; signature?: string; senderName?: string; accent?: string; altLinkText?: string; test?: boolean; openPixelUrl?: string;
 }
-function Email({ subject, title, highlight, body, buttonText, trackingUrl, signature, accent = "#f26522", altLinkText, test }: Props) {
+function Email({ subject, title, highlight, body, buttonText, trackingUrl, signature, accent = "#f26522", altLinkText, test, openPixelUrl }: Props) {
   return <Html lang="pt-BR"><Head /><Preview>{subject || "Confirmação do pedido"}</Preview>
     <Body style={{ backgroundColor: "#ffffff", margin: 0, padding: "24px 0", fontFamily: "Arial, sans-serif" }}>
       <Container style={{ maxWidth: "560px", margin: "0 auto", border: "1px solid #eeeeee", borderRadius: "8px", overflow: "hidden" }}>
@@ -20,6 +20,7 @@ function Email({ subject, title, highlight, body, buttonText, trackingUrl, signa
           {signature && <><Hr /><Text style={{ whiteSpace: "pre-line", color: "#666666", fontSize: "13px" }}>{signature}</Text></>}
         </Section>
       </Container>
+      {openPixelUrl && <Img src={openPixelUrl} width="1" height="1" alt="" style={{ display: "block", width: "1px", height: "1px", border: 0 }} />}
     </Body>
   </Html>;
 }
