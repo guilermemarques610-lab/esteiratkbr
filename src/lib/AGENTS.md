@@ -6,3 +6,4 @@
 - Journey panel figures in admin-journey-panels count daily visitors (never tabs/sessions) and reuse the real-order Pix set; scroll depth is measured only over visitors who reached the product page because the presell fits one screen.
 
 - Email history keeps one row per paid order (tests get their own) written around the managed send; openings come from a per-send random token used by a pixel and a click redirect that recomputes the private /rastreio link, so no capability is stored and history failures never block sending.
+- Admin lists show bought products by the catalog shortName (order-item-summary), never the full marketing title, so a snapshot with several items stays one readable line.
