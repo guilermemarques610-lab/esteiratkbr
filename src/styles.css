@@ -356,6 +356,30 @@ textarea {
 /* Pré-sell de cupom: fundo cinza claro e cartão flutuante, escopados à página inicial. */
 .presell-backdrop { background: color-mix(in oklab, oklch(0.93 0.004 260) 92%, transparent); }
 .presell-card { box-shadow: 0 24px 60px -18px color-mix(in oklab, var(--foreground) 22%, transparent); }
+/* Campo do cupom no formato de ticket: borda sólida, preenchimento rosado suave e ícone à esquerda. */
+.presell-ticket {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  height: 3.5rem;
+  padding: 0 1.15rem;
+  border-radius: 1.25rem;
+  border: 2px solid var(--primary);
+  background: linear-gradient(100deg, color-mix(in oklab, var(--primary) 14%, var(--card)), color-mix(in oklab, var(--primary) 4%, var(--card)));
+  box-shadow: 0 10px 26px -14px color-mix(in oklab, var(--primary) 65%, transparent);
+  transition: box-shadow 150ms ease, border-color 150ms ease;
+}
+.presell-ticket:focus-within {
+  box-shadow:
+    0 10px 26px -14px color-mix(in oklab, var(--primary) 65%, transparent),
+    0 0 0 4px color-mix(in oklab, var(--primary) 18%, transparent);
+}
+.presell-ticket-divider {
+  width: 1px;
+  align-self: stretch;
+  margin-block: 0.85rem;
+  background: color-mix(in oklab, var(--primary) 30%, transparent);
+}
 .presell-cta { box-shadow: 0 12px 26px -10px color-mix(in oklab, var(--primary) 70%, transparent); }
 .presell-cta-live { animation: presell-cta-pulse 1.2s ease-in-out infinite; }
 @keyframes presell-cta-pulse {
