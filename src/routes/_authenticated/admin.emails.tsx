@@ -7,6 +7,7 @@ import { currency } from "@/data/products";
 import { markOrderPaid, saveTracking } from "@/lib/orders.functions";
 import { Eye, EyeOff, Mail, MousePointerClick, PackageCheck, Plus, Send } from "lucide-react";
 import { EMAIL_STATUS_LABEL, emailEngagement, type EmailSendRow } from "@/lib/order-email-engagement";
+import { summarizeOrderItems } from "@/lib/order-item-summary";
 import { ShipmentEditor } from "@/components/admin/ShipmentEditor";
 import { testActiveOrderEmail } from "@/lib/order-email.functions";
 import { Button } from "@/components/ui/button";
@@ -346,14 +347,6 @@ const SP_DATE = new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_Paulo"
 const fmtDate = (iso: string | null) => (iso ? SP_DATE.format(new Date(iso)) : "");
 const asRecord = (v: unknown): Record<string, unknown> => (v && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, unknown>) : {});
 
-function produtos(items: unknown) {
-  const list = Array.isArray(items) ? items.map(asRecord) : [];
-  return list
-    .filter((i) => typeof i["title"] === "string")
-    .map((i) => `${String(i["title"])}${Number(i["quantity"]) > 1 ? ` x${Number(i["quantity"])}` : ""}`)
-    .join(", ");
-}
-
 const STATUS_TONE: Record<string, string> = {
   enviado: "bg-success/15 text-success",
   enviando: "bg-muted text-muted-foreground",
@@ -398,7 +391,7 @@ function EmailHistory({ rows, loading }: { rows: SendRow[]; loading: boolean }) 
                     <span className="block font-semibold">{row.is_test ? "Teste do modelo" : nome || "—"}</span>
                     <span className="block text-[11px] text-muted-foreground">{row.recipient}</span>
                   </td>
-                  <td className="px-3 py-3">{row.is_test ? "—" : produtos(order?.items) || "—"}</td>
+                  <td className="max-w-[200px] px-3 py-3">{row.is_test ? "—" : summarizeOrderItems(order?.items) || "—"}</td>
                   <td className="whitespace-nowrap px-3 py-3 tabular-nums">{order ? currency(Number(order.amount || 0)) : "—"}</td>
                   <td className="px-3 py-3">
                     <span className={`inline-block whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-bold ${STATUS_TONE[row.status] ?? "bg-muted"}`}>

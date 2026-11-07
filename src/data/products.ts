@@ -58,6 +58,8 @@ export interface Review { name: string; date: string; stars: number; text: strin
 export interface Variation { name: string; image: string; images: string[]; }
 export interface Product {
   category?: string;
+  /** Nome curto do produto, usado em listas do painel e no histórico de e-mails. */
+  shortName?: string;
   sourceUrl?: string;
   reviewsOrigin?: string;
   reviewsSourceStoreTotal?: number;
@@ -83,6 +85,7 @@ const cooktopImages = [cooktopImage1.url, cooktopImage2.url, cooktopImage3.url, 
 export const product: Product = {
   id: "cooktop-itatiaia-essencial-5-bocas-preto-bivolt",
   title: "Cooktop Itatiaia Essencial 5 Bocas Preto — Bivolt 127V/220V com Acendimento Superautomático",
+  shortName: "Cooktop Itatiaia",
   images: cooktopImages,
   discountPercent: 74,
   price: 84.9,
