@@ -370,9 +370,25 @@ function AdminOverview() {
     label,
     value: acaoMap.get(name)?.size ?? 0,
   })).filter((p) => p.value > 0);
+  const CAMPO_LABEL: Record<string, string> = {
+    nome: "Nome completo",
+    telefone: "Telefone",
+    email: "E-mail",
+    cep: "CEP",
+    estado: "Estado (UF)",
+    cidade: "Cidade",
+    bairro: "Bairro",
+    endereco: "Endereço (rua)",
+    numero: "Número da casa",
+    complemento: "Complemento",
+    cpf: "CPF/CNPJ",
+  };
   const errosCampo = [...acaoMap.entries()]
     .filter(([name]) => name.startsWith("ErroCampo:"))
-    .map(([name, set]) => ({ campo: name.replace("ErroCampo:", ""), value: set.size }))
+    .map(([name, set]) => {
+      const id = name.replace("ErroCampo:", "");
+      return { campo: CAMPO_LABEL[id] ?? id, value: set.size };
+    })
     .sort((a, b) => b.value - a.value);
 
   // Origem dos pedidos (Pix)
