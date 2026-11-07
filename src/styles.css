@@ -392,16 +392,14 @@ textarea {
 .presell-cta-live { animation: presell-cta-pulse 1.2s ease-in-out infinite; }
 @keyframes presell-cta-pulse {
   0%, 100% {
-    transform: scale(1);
     box-shadow:
       0 12px 26px -10px color-mix(in oklab, var(--primary) 70%, transparent),
       0 0 0 0 color-mix(in oklab, var(--primary) 55%, transparent);
   }
   50% {
-    transform: scale(1.04);
     box-shadow:
       0 16px 34px -10px color-mix(in oklab, var(--primary) 85%, transparent),
-      0 0 0 12px color-mix(in oklab, var(--primary) 0%, transparent);
+      0 0 0 14px color-mix(in oklab, var(--primary) 22%, transparent);
   }
 }
 @media (prefers-reduced-motion: reduce) {
