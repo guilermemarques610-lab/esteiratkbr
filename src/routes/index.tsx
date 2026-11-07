@@ -113,7 +113,7 @@ function Index() {
                 </p>
               ) : null}
               <Button type="submit" size="lg" disabled={done} className={`mt-4 ${CTA}`}>
-                {done ? "Abrindo sua oferta…" : <>Liberar meu super desconto <ArrowRight className="h-5 w-5" /></>}
+                {done ? "Abrindo sua oferta…" : <>Liberar <ArrowRight className="h-5 w-5" /></>}
               </Button>
             </form>
           </section>
