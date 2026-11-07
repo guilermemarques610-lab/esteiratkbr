@@ -118,16 +118,16 @@ function Index() {
                 size="lg"
                 disabled={done}
                 data-presell-cta
-                aria-label={ready ? undefined : "Digite o cupom para liberar sua oferta"}
-                className={`mt-4 ${CTA} ${ready && !done ? "presell-cta-live" : "presell-cta-idle"}`}
+                data-ready={ready ? "true" : "false"}
+                className={`mt-4 ${CTA} ${ready && !done ? "presell-cta-live" : ""}`}
               >
                 {done ? (
                   "Abrindo sua oferta…"
-                ) : ready ? (
-                  <span className="flex animate-in items-center gap-2 fade-in zoom-in-75 duration-200">
+                ) : (
+                  <span className="flex items-center gap-2">
                     Liberar <ArrowRight className="h-5 w-5" />
                   </span>
-                ) : null}
+                )}
               </Button>
             </form>
           </section>

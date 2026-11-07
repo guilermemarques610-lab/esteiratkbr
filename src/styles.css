@@ -357,15 +357,10 @@ textarea {
 .presell-backdrop { background: color-mix(in oklab, var(--foreground) 75%, transparent); }
 .presell-card { box-shadow: 0 28px 80px -16px color-mix(in oklab, var(--foreground) 55%, transparent); }
 .presell-cta { box-shadow: 0 12px 26px -10px color-mix(in oklab, var(--primary) 70%, transparent); }
-.presell-cta-idle {
-  border: 2px dashed color-mix(in oklab, var(--primary) 35%, transparent);
-  background: color-mix(in oklab, var(--muted) 65%, transparent);
-  color: transparent;
-  box-shadow: none;
-}
-.presell-cta-live { animation: presell-cta-pulse 1.5s ease-in-out infinite; }
+.presell-cta-live { animation: presell-cta-pulse 1.2s ease-in-out infinite; }
 @keyframes presell-cta-pulse {
   0%, 100% {
+    transform: scale(1);
     box-shadow:
       0 12px 26px -10px color-mix(in oklab, var(--primary) 70%, transparent),
       0 0 0 0 color-mix(in oklab, var(--primary) 55%, transparent);
