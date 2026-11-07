@@ -38,5 +38,5 @@ export const JOURNEY_LABELS: Record<string, string> = {
   PixRequested: "Solicitou Pix", PlaceAnOrder: "Pix efetivamente gerado", CompletePayment: "Pagamento confirmado",
   PaymentRejected: "Pagamento recusado", PaymentExpired: "Pagamento expirado", PaymentCancelled: "Pagamento cancelado",
   VerificationView: "Abriu a verificação", VerificationContinue: "Concluiu a verificação",
-  VerificationStarted: "Começou a verificação", VerificationCompleted: "Concluiu a verificação",
+  VerificationStarted: "Começou a verificação", VerificationCompleted: "Concluiu a verificação", VerificationCouponError: "Errou o cupom",
 };

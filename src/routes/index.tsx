@@ -59,6 +59,7 @@ function Index() {
     if (done) return;
     markStarted();
     if (!isValidPresellCoupon(coupon)) {
+      void logStoreEvent("VerificationCouponError");
       setError(`Cupom inválido. Digite ${PRESELL_COUPON} para liberar sua oferta.`);
       return;
     }

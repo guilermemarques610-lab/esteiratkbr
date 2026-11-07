@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { journeyEventKey } from "./analytics-rules";
 
-const ALLOWED_EVENTS = new Set(["ViewContent", "ClickButton", "AddToCart", "InitiateCheckout", "AddPaymentInfo", "SelectColor", "VerificationView", "VerificationContinue", "VerificationStarted", "VerificationCompleted", "VerificationHeartbeat", "OfferView", "FormStarted", "CheckoutContinue"]);
+const ALLOWED_EVENTS = new Set(["ViewContent", "ClickButton", "AddToCart", "InitiateCheckout", "AddPaymentInfo", "SelectColor", "VerificationView", "VerificationContinue", "VerificationStarted", "VerificationCompleted", "VerificationCouponError", "VerificationHeartbeat", "OfferView", "FormStarted", "CheckoutContinue"]);
 const BOT_RE = /bot|crawler|spider|crawling|facebookexternalhit|whatsapp|telegrambot|discordbot|headlesschrome|phantom|pingdom|uptimerobot|site24x7|curl\/|python-requests|axios\//i;
 function cleanPath(value: string) { return (value.split(/[?#]/)[0] ?? "").slice(0, 300); }
 function safeAttribution(input: Record<string, string> = {}) {
