@@ -391,7 +391,7 @@ function EmailHistory({ rows, loading }: { rows: SendRow[]; loading: boolean }) 
                     <span className="block font-semibold">{row.is_test ? "Teste do modelo" : nome || "—"}</span>
                     <span className="block text-[11px] text-muted-foreground">{row.recipient}</span>
                   </td>
-                  <td className="px-3 py-3">{row.is_test ? "—" : produtos(order?.items) || "—"}</td>
+                  <td className="max-w-[200px] px-3 py-3">{row.is_test ? "—" : summarizeOrderItems(order?.items) || "—"}</td>
                   <td className="whitespace-nowrap px-3 py-3 tabular-nums">{order ? currency(Number(order.amount || 0)) : "—"}</td>
                   <td className="px-3 py-3">
                     <span className={`inline-block whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-bold ${STATUS_TONE[row.status] ?? "bg-muted"}`}>
