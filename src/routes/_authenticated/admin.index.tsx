@@ -214,7 +214,9 @@ function AdminOverview() {
   const tempoMedio = comTempo.length
     ? comTempo.reduce((a, v) => a + v.seconds, 0) / comTempo.length
     : 0;
-  const rolagemMedia = total ? visitorSummaries.reduce((a, v) => a + v.max_scroll, 0) / total : 0;
+  // A pré-sell cabe na tela e não mede rolagem: a média é só de quem abriu a página do produto.
+  const comRolagem = visitorSummaries.filter((v) => viramOferta.has(v.visitor_id ?? v.session_id));
+  const rolagemMedia = comRolagem.length ? comRolagem.reduce((a, v) => a + v.max_scroll, 0) / comRolagem.length : 0;
   const panelVisitors: PanelVisitor[] = visitorSummaries.map((v) => ({
     key: v.visitor_id ?? v.session_id, stage_rank: v.stage_rank, max_scroll: v.max_scroll, seconds: v.seconds, entry_path: v.entry_path,
   }));
