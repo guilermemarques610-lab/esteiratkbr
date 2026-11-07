@@ -38,6 +38,8 @@ import { Route as ApiPublicWebhooksIronpayRouteImport } from './routes/api/publi
 import { Route as ApiPublicWebhooksKirvusRouteImport } from './routes/api/public/webhooks/kirvus'
 import { Route as ApiPublicWebhooksSpeedpagRouteImport } from './routes/api/public/webhooks/speedpag'
 import { Route as LovableEmailTransactionalPreviewRouteImport } from './routes/lovable/email/transactional/preview'
+import { Route as ApiPublicEmailClickTokenRouteImport } from './routes/api/public/email/click.$token'
+import { Route as ApiPublicEmailOpenTokenRouteImport } from './routes/api/public/email/open.$token'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -190,6 +192,17 @@ const LovableEmailTransactionalPreviewRoute =
     path: '/lovable/email/transactional/preview',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicEmailClickTokenRoute =
+  ApiPublicEmailClickTokenRouteImport.update({
+    id: '/api/public/email/click/$token',
+    path: '/api/public/email/click/$token',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicEmailOpenTokenRoute = ApiPublicEmailOpenTokenRouteImport.update({
+  id: '/api/public/email/open/$token',
+  path: '/api/public/email/open/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -220,6 +233,8 @@ export interface FileRoutesByFullPath {
   '/api/public/webhooks/kirvus': typeof ApiPublicWebhooksKirvusRoute
   '/api/public/webhooks/speedpag': typeof ApiPublicWebhooksSpeedpagRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
+  '/api/public/email/click/$token': typeof ApiPublicEmailClickTokenRoute
+  '/api/public/email/open/$token': typeof ApiPublicEmailOpenTokenRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -249,6 +264,8 @@ export interface FileRoutesByTo {
   '/api/public/webhooks/kirvus': typeof ApiPublicWebhooksKirvusRoute
   '/api/public/webhooks/speedpag': typeof ApiPublicWebhooksSpeedpagRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
+  '/api/public/email/click/$token': typeof ApiPublicEmailClickTokenRoute
+  '/api/public/email/open/$token': typeof ApiPublicEmailOpenTokenRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -281,6 +298,8 @@ export interface FileRoutesById {
   '/api/public/webhooks/kirvus': typeof ApiPublicWebhooksKirvusRoute
   '/api/public/webhooks/speedpag': typeof ApiPublicWebhooksSpeedpagRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
+  '/api/public/email/click/$token': typeof ApiPublicEmailClickTokenRoute
+  '/api/public/email/open/$token': typeof ApiPublicEmailOpenTokenRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -313,6 +332,8 @@ export interface FileRouteTypes {
     | '/api/public/webhooks/kirvus'
     | '/api/public/webhooks/speedpag'
     | '/lovable/email/transactional/preview'
+    | '/api/public/email/click/$token'
+    | '/api/public/email/open/$token'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -342,6 +363,8 @@ export interface FileRouteTypes {
     | '/api/public/webhooks/kirvus'
     | '/api/public/webhooks/speedpag'
     | '/lovable/email/transactional/preview'
+    | '/api/public/email/click/$token'
+    | '/api/public/email/open/$token'
   id:
     | '__root__'
     | '/'
@@ -373,6 +396,8 @@ export interface FileRouteTypes {
     | '/api/public/webhooks/kirvus'
     | '/api/public/webhooks/speedpag'
     | '/lovable/email/transactional/preview'
+    | '/api/public/email/click/$token'
+    | '/api/public/email/open/$token'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -399,6 +424,8 @@ export interface RootRouteChildren {
   ApiPublicWebhooksKirvusRoute: typeof ApiPublicWebhooksKirvusRoute
   ApiPublicWebhooksSpeedpagRoute: typeof ApiPublicWebhooksSpeedpagRoute
   LovableEmailTransactionalPreviewRoute: typeof LovableEmailTransactionalPreviewRoute
+  ApiPublicEmailClickTokenRoute: typeof ApiPublicEmailClickTokenRoute
+  ApiPublicEmailOpenTokenRoute: typeof ApiPublicEmailOpenTokenRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -606,6 +633,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LovableEmailTransactionalPreviewRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/email/click/$token': {
+      id: '/api/public/email/click/$token'
+      path: '/api/public/email/click/$token'
+      fullPath: '/api/public/email/click/$token'
+      preLoaderRoute: typeof ApiPublicEmailClickTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/email/open/$token': {
+      id: '/api/public/email/open/$token'
+      path: '/api/public/email/open/$token'
+      fullPath: '/api/public/email/open/$token'
+      preLoaderRoute: typeof ApiPublicEmailOpenTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -663,6 +704,8 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicWebhooksKirvusRoute: ApiPublicWebhooksKirvusRoute,
   ApiPublicWebhooksSpeedpagRoute: ApiPublicWebhooksSpeedpagRoute,
   LovableEmailTransactionalPreviewRoute: LovableEmailTransactionalPreviewRoute,
+  ApiPublicEmailClickTokenRoute: ApiPublicEmailClickTokenRoute,
+  ApiPublicEmailOpenTokenRoute: ApiPublicEmailOpenTokenRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

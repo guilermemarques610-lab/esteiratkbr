@@ -4,8 +4,9 @@ import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { currency } from "@/data/products";
-import { markOrderPaid, runEmailQueue, saveTracking } from "@/lib/orders.functions";
-import { Mail, PackageCheck, Plus, Send } from "lucide-react";
+import { markOrderPaid, saveTracking } from "@/lib/orders.functions";
+import { Eye, EyeOff, Mail, MousePointerClick, PackageCheck, Plus, Send } from "lucide-react";
+import { EMAIL_STATUS_LABEL, emailEngagement, type EmailSendRow } from "@/lib/order-email-engagement";
 import { ShipmentEditor } from "@/components/admin/ShipmentEditor";
 import { testActiveOrderEmail } from "@/lib/order-email.functions";
 import { Button } from "@/components/ui/button";
@@ -88,13 +89,13 @@ type OrderRow = {
   customer: Record<string, unknown> | null;
 };
 
-type QueueRow = {
+type SendRow = EmailSendRow & {
   id: string;
-  to_email: string;
-  subject: string;
-  send_at: string;
-  status: string;
+  recipient: string;
+  is_test: boolean;
   error: string | null;
+  created_at: string;
+  pix_orders: { amount: number; items: unknown; customer: unknown } | null;
 };
 
 const CAMPOS = [
@@ -136,17 +137,17 @@ function AdminEmails() {
     },
   });
 
-  const queue = useQuery({
-    queryKey: ["admin", "queue"],
+  const sends = useQuery({
+    queryKey: ["admin", "email-sends"],
     refetchInterval: 15_000,
-    queryFn: async (): Promise<QueueRow[]> => {
+    queryFn: async (): Promise<SendRow[]> => {
       const { data, error } = await supabase
-        .from("email_queue")
-        .select("id, to_email, subject, send_at, status, error")
-        .order("send_at", { ascending: false })
-        .limit(30);
+        .from("order_email_sends")
+        .select("id, recipient, is_test, status, error, tracking_enabled, created_at, open_count, first_opened_at, last_opened_at, click_count, first_clicked_at, pix_orders(amount, items, customer)")
+        .order("created_at", { ascending: false })
+        .limit(100);
       if (error) throw error;
-      return (data ?? []) as QueueRow[];
+      return (data ?? []) as SendRow[];
     },
   });
 
@@ -205,11 +206,13 @@ function AdminEmails() {
 
   const marcarPago = useServerFn(markOrderPaid);
   const gravarRastreio = useServerFn(saveTracking);
-  const rodarFila = useServerFn(runEmailQueue);
   const sendTest = useServerFn(testActiveOrderEmail);
   const testEmail = useMutation({
     mutationFn: (templateId: string) => sendTest({ data: { templateId, eventId: crypto.randomUUID() } }),
-    onSuccess: result => setAviso(result.sent ? "E-mail de teste aceito para envio a guilermemarques610@gmail.com." : "Este destinatário está bloqueado para e-mails; o envio foi respeitado."),
+    onSuccess: result => {
+      setAviso(result.sent ? "E-mail de teste aceito para envio a guilermemarques610@gmail.com." : "Este destinatário está bloqueado para e-mails; o envio foi respeitado.");
+      void qc.invalidateQueries({ queryKey: ["admin", "email-sends"] });
+    },
     onError: (error: Error) => setAviso(error.message),
   });
 
@@ -236,19 +239,6 @@ function AdminEmails() {
     onError: (e: Error) => setAviso(e.message),
   });
 
-  const disparar = useMutation({
-    mutationFn: () => rodarFila({}),
-    onSuccess: (res) => {
-      setAviso(
-        res.falhas > 0
-          ? `${res.enviados} enviados, ${res.falhas} com problema: ${res.detalhes.join(" ")}`
-          : `${res.enviados} e-mail(s) enviado(s).`,
-      );
-      void qc.invalidateQueries({ queryKey: ["admin", "queue"] });
-    },
-    onError: (e: Error) => setAviso(e.message),
-  });
-
   return (
     <div className="space-y-8">
       <section>
@@ -263,7 +253,7 @@ function AdminEmails() {
       <div className="inline-flex flex-wrap gap-1 rounded-xl bg-muted p-1">
         {([
           ["modelos", "Modelos & preview"],
-          ["historico", `Histórico (${(queue.data ?? []).length})`],
+          ["historico", `Histórico (${(sends.data ?? []).length})`],
           ["rastreio", "Pedidos e rastreio"],
         ] as const).map(([k, l]) => (
           <button
@@ -325,57 +315,7 @@ function AdminEmails() {
       </section>
       )}
 
-      {aba === "historico" && (
-      <section>
-        <div className="flex items-center justify-between gap-3">
-          <h2 className="flex items-center gap-2 font-display text-lg font-bold"><Send className="size-4 text-brand" />Fila de envios</h2>
-          <button
-            type="button"
-            onClick={() => disparar.mutate()}
-            disabled={disparar.isPending}
-            className="rounded-lg bg-brand px-3 py-2 text-[12px] font-bold text-brand-foreground disabled:opacity-60"
-          >
-            {disparar.isPending ? "Enviando..." : "Enviar agora os vencidos"}
-          </button>
-        </div>
-        {(queue.data ?? []).length === 0 ? (
-          <p className="mt-3 rounded-xl border border-dashed border-border p-6 text-center text-[13px] text-muted-foreground">
-            Nada na fila. Assim que um pagamento for confirmado, as mensagens aparecem aqui.
-          </p>
-        ) : (
-          <div className="mt-3 overflow-hidden rounded-xl border border-border bg-background">
-            <table className="w-full text-left text-[12px]">
-              <thead className="bg-muted/60 text-[11px] uppercase text-muted-foreground">
-                <tr>
-                  <th className="px-3 py-2">Para</th>
-                  <th className="px-3 py-2">Assunto</th>
-                  <th className="px-3 py-2">Sai em</th>
-                  <th className="px-3 py-2">Situação</th>
-                </tr>
-              </thead>
-              <tbody>
-                {(queue.data ?? []).map((row) => (
-                  <tr key={row.id} className="border-t border-border">
-                    <td className="px-3 py-2">{row.to_email}</td>
-                    <td className="px-3 py-2">{row.subject}</td>
-                    <td className="px-3 py-2 tabular-nums">
-                      {new Date(row.send_at).toLocaleString("pt-BR")}
-                    </td>
-                    <td className="px-3 py-2">
-                      {row.status === "enviado" ? "Enviado" : row.error ? "Aguardando" : "Pendente"}
-                      {row.error && (
-                        <span className="block text-[11px] text-muted-foreground">{row.error}</span>
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </section>
-
-      )}
+      {aba === "historico" && <EmailHistory rows={sends.data ?? []} loading={sends.isLoading} />}
 
       {aba === "rastreio" && (
       <section>
@@ -399,6 +339,114 @@ function AdminEmails() {
       </section>
       )}
     </div>
+  );
+}
+
+const SP_DATE = new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+const fmtDate = (iso: string | null) => (iso ? SP_DATE.format(new Date(iso)) : "");
+const asRecord = (v: unknown): Record<string, unknown> => (v && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, unknown>) : {});
+
+function produtos(items: unknown) {
+  const list = Array.isArray(items) ? items.map(asRecord) : [];
+  return list
+    .filter((i) => typeof i["title"] === "string")
+    .map((i) => `${String(i["title"])}${Number(i["quantity"]) > 1 ? ` x${Number(i["quantity"])}` : ""}`)
+    .join(", ");
+}
+
+const STATUS_TONE: Record<string, string> = {
+  enviado: "bg-success/15 text-success",
+  enviando: "bg-muted text-muted-foreground",
+  bloqueado: "bg-muted text-foreground",
+  erro: "bg-destructive/10 text-destructive",
+  voltou: "bg-destructive/10 text-destructive",
+  reclamou: "bg-destructive/10 text-destructive",
+};
+
+function EmailHistory({ rows, loading }: { rows: SendRow[]; loading: boolean }) {
+  return (
+    <section className="space-y-2">
+      <div className="overflow-x-auto rounded-xl border border-border bg-background">
+        <table className="w-full min-w-[820px] text-left text-[12px]">
+          <thead className="bg-muted/60 text-[12px] font-bold text-foreground">
+            <tr>
+              <th className="px-3 py-3">Data</th>
+              <th className="px-3 py-3">Comprador</th>
+              <th className="px-3 py-3">Produto</th>
+              <th className="px-3 py-3">Venda</th>
+              <th className="px-3 py-3">Status</th>
+              <th className="px-3 py-3">Erro</th>
+              <th className="px-3 py-3">Aberturas</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.length === 0 && (
+              <tr>
+                <td colSpan={7} className="px-3 py-6 text-center text-[13px] text-muted-foreground">
+                  {loading ? "Carregando…" : "Nenhum envio registrado ainda."}
+                </td>
+              </tr>
+            )}
+            {rows.map((row) => {
+              const order = row.pix_orders;
+              const customer = asRecord(order?.customer);
+              const nome = typeof customer["nome"] === "string" ? customer["nome"] : "";
+              return (
+                <tr key={row.id} className="border-t border-border align-top" data-email-send>
+                  <td className="whitespace-nowrap px-3 py-3 tabular-nums">{fmtDate(row.created_at)}</td>
+                  <td className="px-3 py-3">
+                    <span className="block font-semibold">{row.is_test ? "Teste do modelo" : nome || "—"}</span>
+                    <span className="block text-[11px] text-muted-foreground">{row.recipient}</span>
+                  </td>
+                  <td className="px-3 py-3">{row.is_test ? "—" : produtos(order?.items) || "—"}</td>
+                  <td className="whitespace-nowrap px-3 py-3 tabular-nums">{order ? currency(Number(order.amount || 0)) : "—"}</td>
+                  <td className="px-3 py-3">
+                    <span className={`inline-block whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-bold ${STATUS_TONE[row.status] ?? "bg-muted"}`}>
+                      {EMAIL_STATUS_LABEL[row.status] ?? row.status}
+                    </span>
+                  </td>
+                  <td className="max-w-[220px] px-3 py-3 text-[11px] text-muted-foreground">{row.error || "—"}</td>
+                  <td className="px-3 py-3"><Abertura row={row} /></td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+      <p className="text-[11px] text-muted-foreground">
+        O olho fica verde quando a pessoa abre o e-mail ou toca em “Acompanhar meu pedido”. Se o e-mail dela bloquear imagens, a abertura só aparece quando ela tocar no botão.
+      </p>
+    </section>
+  );
+}
+
+function Abertura({ row }: { row: SendRow }) {
+  const e = emailEngagement(row);
+  if (e.kind === "nao_enviado") return <span className="text-muted-foreground">—</span>;
+  if (e.kind === "sem_dados")
+    return (
+      <span className="inline-flex items-center gap-1.5 text-muted-foreground" title="Enviado antes da contagem de aberturas começar">
+        <EyeOff aria-hidden className="size-4" /> Sem dados
+      </span>
+    );
+  if (e.kind === "nao_viu")
+    return (
+      <span className="inline-flex items-center gap-1.5 text-muted-foreground" data-aberto="nao">
+        <EyeOff aria-hidden className="size-4" /> Não viu
+      </span>
+    );
+  return (
+    <span className="block" data-aberto="sim">
+      <span className="inline-flex items-center gap-1.5 font-bold text-success">
+        <Eye aria-hidden className="size-4" /> Viu{e.opens > 1 ? ` · ${e.opens}x` : ""}
+      </span>
+      {e.lastAt && <span className="block text-[11px] text-muted-foreground">{fmtDate(e.lastAt)}</span>}
+      {e.clicked && (
+        <span className="mt-0.5 inline-flex items-center gap-1 text-[11px] text-muted-foreground">
+          <MousePointerClick aria-hidden className="size-3" /> Abriu o rastreio
+        </span>
+      )}
+    </span>
   );
 }
 
