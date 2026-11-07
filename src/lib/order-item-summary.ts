@@ -12,12 +12,12 @@ const SMALL_WORDS = /^(de|da|do|das|dos|e|em|para|com|a|o|as|os|até)$/i;
 
 /** Last resort for items outside the catalog: keep the first words of the name, without the marketing tail. */
 function shortFromTitle(title: string) {
-  const head = normalize(title).split("—")[0].split(" - ")[0].trim();
+  const head = (normalize(title).split("—")[0] ?? "").split(" - ")[0]?.trim() ?? "";
   return head
     .split(" ")
     .filter(Boolean)
     .slice(0, 3)
-    .map((word, i) => (i > 0 && SMALL_WORDS.test(word) ? word : word[0].toUpperCase() + word.slice(1)))
+    .map((word, i) => (i > 0 && SMALL_WORDS.test(word) ? word : word.charAt(0).toUpperCase() + word.slice(1)))
     .join(" ");
 }
 
