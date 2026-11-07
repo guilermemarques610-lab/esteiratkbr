@@ -182,6 +182,7 @@ function AdminOverview() {
   const funil = [
     { label: "Entraram na pré-sell", value: base, base, branch: false },
     { label: "Interagiram com a verificação", value: presell.started.size, base, branch: false },
+    { label: "Erraram o cupom", value: presell.couponErrors.size, base, branch: true, note: `${presell.couponRecovered.size} acertaram depois · ${presell.couponErrors.size - presell.couponRecovered.size} ainda não acertaram` },
     { label: "Concluíram a pré-sell", value: presell.completed.size, base, branch: false },
     { label: "Não concluíram a pré-sell", value: presell.abandoned.size, base, branch: true },
     { label: "Chegaram à oferta", value: presell.arrived.size, base, branch: false },
@@ -341,6 +342,7 @@ function AdminOverview() {
     VerificationContinue: "Avançaram na verificação",
     VerificationStarted: "Começaram a verificação",
     VerificationCompleted: "Concluíram a verificação",
+    VerificationCouponError: "Erraram o cupom",
     ViewContent: "Viram o produto",
     ClickButton: "Clicaram para comprar",
     FormStarted: "Começaram a preencher",
@@ -658,7 +660,7 @@ function AdminOverview() {
                       </div>
                       {i > 0 && (
                         <p className="mt-1 text-[11px] text-muted-foreground">
-                          {step.branch ? "Abandono após 30 minutos de inatividade" : perdeu > 0
+                          {"note" in step && step.note ? step.note : step.branch ? "Abandono após 30 minutos de inatividade" : perdeu > 0
                             ? `${perdeu} não chegaram a esta etapa`
                             : "Etapas independentes por visitante"}
                         </p>

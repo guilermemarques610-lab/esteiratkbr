@@ -14,10 +14,13 @@ export function presellJourney(sessions: Session[], events: Event[], now: number
   const started = new Set<string>();
   const completed = new Set<string>();
   const arrived = new Set<string>();
+  /** Visitors who submitted a wrong coupon at least once (submissions, not keystrokes). */
+  const couponErrors = new Set<string>();
   for (const entry of entries) {
     const sequence = events.filter(e => e.session_id === entry.session_id && e.created_at >= entry.created_at);
     const interaction = sequence.find(e => e.name === "VerificationStarted");
     const success = sequence.filter(e => ["VerificationCompleted", "VerificationContinue"].includes(e.name) && VERIFICATION_PATHS.includes(e.path ?? "")).sort((a,b) => a.created_at.localeCompare(b.created_at))[0];
+    if (sequence.some(e => e.name === "VerificationCouponError" && VERIFICATION_PATHS.includes(e.path ?? ""))) couponErrors.add(key(entry.session_id));
     if (interaction || success) started.add(key(entry.session_id));
     if (!success) continue;
     completed.add(key(entry.session_id));
@@ -27,5 +30,6 @@ export function presellJourney(sessions: Session[], events: Event[], now: number
     const session = sessions.find(s => s.session_id === e.session_id);
     return session && now - Date.parse(session.last_seen) >= SESSION_IDLE_MS;
   })));
-  return { entered, started, completed, abandoned, arrived };
+  const couponRecovered = new Set([...couponErrors].filter(visitor => completed.has(visitor)));
+  return { entered, started, completed, abandoned, arrived, couponErrors, couponRecovered };
 }
