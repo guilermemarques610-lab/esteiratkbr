@@ -27,6 +27,14 @@ test("a repeated visitor with an active attempt is not abandoned", () => {
   const rows = [{...session,last_seen:"2026-11-06T13:00:00Z"},{...session,session_id:"session-two"}];
   assert.equal(presellJourney(rows,[entry,{...entry,session_id:"session-two"}],now).abandoned.size,0);
 });
+test("a wrong coupon counts the visitor once, and a later valid coupon marks them as recovered", () => {
+  const root = { ...entry, path: "/" };
+  const failedOnly = presellJourney(sessions,[root,event("VerificationStarted","/"),event("VerificationCouponError","/")],now);
+  assert.equal(failedOnly.couponErrors.size,1); assert.equal(failedOnly.couponRecovered.size,0); assert.equal(failedOnly.completed.size,0);
+  const recovered = presellJourney(sessions,[root,event("VerificationCouponError","/"),event("VerificationCouponError","/"),event("VerificationCompleted","/")],now);
+  assert.equal(recovered.couponErrors.size,1); assert.equal(recovered.couponRecovered.size,1);
+  assert.equal(presellJourney(sessions,[root,event("VerificationCompleted","/")],now).couponErrors.size,0);
+});
 test("the site root is the verification gate and its offer page is /loja", () => {
   const root = { ...entry, path: "/" };
   const result = presellJourney(sessions,[root,event("VerificationCompleted","/"),event("OfferView","/loja")],now);
