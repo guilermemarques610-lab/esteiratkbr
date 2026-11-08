@@ -1,5 +1,5 @@
 import { providerBases, providerNames } from "./payment-providers";
-type Keys = { publicKey?: string; secretKey?: string; webhookSecret?: string };
+type Keys = { publicKey?: string | undefined; secretKey?: string | undefined; webhookSecret?: string | undefined };
 export function protectedConfig(provider: string, keys: Keys) {
   if (provider !== "freepay" && provider !== "hidefy") return null;
   if (!keys.secretKey || (provider === "freepay" && !keys.publicKey) || (provider === "hidefy" && !keys.webhookSecret)) return null;
