@@ -34,6 +34,8 @@ import { Route as AuthenticatedAdminPagamentosRouteImport } from './routes/_auth
 import { Route as LovableEmailEventsRouteImport } from './routes/lovable/email/events'
 import { Route as ApiPublicCronEmailsRouteImport } from './routes/api/public/cron/emails'
 import { Route as ApiPublicJobsVantraRetryRouteImport } from './routes/api/public/jobs/vantra-retry'
+import { Route as ApiPublicWebhooksFreepayRouteImport } from './routes/api/public/webhooks/freepay'
+import { Route as ApiPublicWebhooksHidefyRouteImport } from './routes/api/public/webhooks/hidefy'
 import { Route as ApiPublicWebhooksIronpayRouteImport } from './routes/api/public/webhooks/ironpay'
 import { Route as ApiPublicWebhooksKirvusRouteImport } from './routes/api/public/webhooks/kirvus'
 import { Route as ApiPublicWebhooksSpeedpagRouteImport } from './routes/api/public/webhooks/speedpag'
@@ -169,6 +171,17 @@ const ApiPublicJobsVantraRetryRoute =
     path: '/api/public/jobs/vantra-retry',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicWebhooksFreepayRoute =
+  ApiPublicWebhooksFreepayRouteImport.update({
+    id: '/api/public/webhooks/freepay',
+    path: '/api/public/webhooks/freepay',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicWebhooksHidefyRoute = ApiPublicWebhooksHidefyRouteImport.update({
+  id: '/api/public/webhooks/hidefy',
+  path: '/api/public/webhooks/hidefy',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicWebhooksIronpayRoute =
   ApiPublicWebhooksIronpayRouteImport.update({
     id: '/api/public/webhooks/ironpay',
@@ -229,6 +242,8 @@ export interface FileRoutesByFullPath {
   '/admin/': typeof AuthenticatedAdminIndexRoute
   '/api/public/cron/emails': typeof ApiPublicCronEmailsRoute
   '/api/public/jobs/vantra-retry': typeof ApiPublicJobsVantraRetryRoute
+  '/api/public/webhooks/freepay': typeof ApiPublicWebhooksFreepayRoute
+  '/api/public/webhooks/hidefy': typeof ApiPublicWebhooksHidefyRoute
   '/api/public/webhooks/ironpay': typeof ApiPublicWebhooksIronpayRoute
   '/api/public/webhooks/kirvus': typeof ApiPublicWebhooksKirvusRoute
   '/api/public/webhooks/speedpag': typeof ApiPublicWebhooksSpeedpagRoute
@@ -260,6 +275,8 @@ export interface FileRoutesByTo {
   '/admin': typeof AuthenticatedAdminIndexRoute
   '/api/public/cron/emails': typeof ApiPublicCronEmailsRoute
   '/api/public/jobs/vantra-retry': typeof ApiPublicJobsVantraRetryRoute
+  '/api/public/webhooks/freepay': typeof ApiPublicWebhooksFreepayRoute
+  '/api/public/webhooks/hidefy': typeof ApiPublicWebhooksHidefyRoute
   '/api/public/webhooks/ironpay': typeof ApiPublicWebhooksIronpayRoute
   '/api/public/webhooks/kirvus': typeof ApiPublicWebhooksKirvusRoute
   '/api/public/webhooks/speedpag': typeof ApiPublicWebhooksSpeedpagRoute
@@ -294,6 +311,8 @@ export interface FileRoutesById {
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
   '/api/public/cron/emails': typeof ApiPublicCronEmailsRoute
   '/api/public/jobs/vantra-retry': typeof ApiPublicJobsVantraRetryRoute
+  '/api/public/webhooks/freepay': typeof ApiPublicWebhooksFreepayRoute
+  '/api/public/webhooks/hidefy': typeof ApiPublicWebhooksHidefyRoute
   '/api/public/webhooks/ironpay': typeof ApiPublicWebhooksIronpayRoute
   '/api/public/webhooks/kirvus': typeof ApiPublicWebhooksKirvusRoute
   '/api/public/webhooks/speedpag': typeof ApiPublicWebhooksSpeedpagRoute
@@ -328,6 +347,8 @@ export interface FileRouteTypes {
     | '/admin/'
     | '/api/public/cron/emails'
     | '/api/public/jobs/vantra-retry'
+    | '/api/public/webhooks/freepay'
+    | '/api/public/webhooks/hidefy'
     | '/api/public/webhooks/ironpay'
     | '/api/public/webhooks/kirvus'
     | '/api/public/webhooks/speedpag'
@@ -359,6 +380,8 @@ export interface FileRouteTypes {
     | '/admin'
     | '/api/public/cron/emails'
     | '/api/public/jobs/vantra-retry'
+    | '/api/public/webhooks/freepay'
+    | '/api/public/webhooks/hidefy'
     | '/api/public/webhooks/ironpay'
     | '/api/public/webhooks/kirvus'
     | '/api/public/webhooks/speedpag'
@@ -392,6 +415,8 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/'
     | '/api/public/cron/emails'
     | '/api/public/jobs/vantra-retry'
+    | '/api/public/webhooks/freepay'
+    | '/api/public/webhooks/hidefy'
     | '/api/public/webhooks/ironpay'
     | '/api/public/webhooks/kirvus'
     | '/api/public/webhooks/speedpag'
@@ -420,6 +445,8 @@ export interface RootRouteChildren {
   LovableEmailEventsRoute: typeof LovableEmailEventsRoute
   ApiPublicCronEmailsRoute: typeof ApiPublicCronEmailsRoute
   ApiPublicJobsVantraRetryRoute: typeof ApiPublicJobsVantraRetryRoute
+  ApiPublicWebhooksFreepayRoute: typeof ApiPublicWebhooksFreepayRoute
+  ApiPublicWebhooksHidefyRoute: typeof ApiPublicWebhooksHidefyRoute
   ApiPublicWebhooksIronpayRoute: typeof ApiPublicWebhooksIronpayRoute
   ApiPublicWebhooksKirvusRoute: typeof ApiPublicWebhooksKirvusRoute
   ApiPublicWebhooksSpeedpagRoute: typeof ApiPublicWebhooksSpeedpagRoute
@@ -605,6 +632,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicJobsVantraRetryRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/webhooks/freepay': {
+      id: '/api/public/webhooks/freepay'
+      path: '/api/public/webhooks/freepay'
+      fullPath: '/api/public/webhooks/freepay'
+      preLoaderRoute: typeof ApiPublicWebhooksFreepayRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/webhooks/hidefy': {
+      id: '/api/public/webhooks/hidefy'
+      path: '/api/public/webhooks/hidefy'
+      fullPath: '/api/public/webhooks/hidefy'
+      preLoaderRoute: typeof ApiPublicWebhooksHidefyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/webhooks/ironpay': {
       id: '/api/public/webhooks/ironpay'
       path: '/api/public/webhooks/ironpay'
@@ -700,6 +741,8 @@ const rootRouteChildren: RootRouteChildren = {
   LovableEmailEventsRoute: LovableEmailEventsRoute,
   ApiPublicCronEmailsRoute: ApiPublicCronEmailsRoute,
   ApiPublicJobsVantraRetryRoute: ApiPublicJobsVantraRetryRoute,
+  ApiPublicWebhooksFreepayRoute: ApiPublicWebhooksFreepayRoute,
+  ApiPublicWebhooksHidefyRoute: ApiPublicWebhooksHidefyRoute,
   ApiPublicWebhooksIronpayRoute: ApiPublicWebhooksIronpayRoute,
   ApiPublicWebhooksKirvusRoute: ApiPublicWebhooksKirvusRoute,
   ApiPublicWebhooksSpeedpagRoute: ApiPublicWebhooksSpeedpagRoute,
