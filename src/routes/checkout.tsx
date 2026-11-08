@@ -362,7 +362,7 @@ export function CheckoutPage({ variant = "02" }: { variant?: "01" | "02" }) {
           if (postPurchaseDestination) {
             window.location.replace(campaignDestination(postPurchaseDestination, window.location.search));
           } else if (res.trackingReady && trackingToken.current) {
-            window.location.replace(`${campaignDestination("/rastreio02", window.location.search)}#pedido=${encodeURIComponent(orderId)}&acesso=${trackingToken.current}`);
+            window.location.replace(`${campaignDestination("/rastreio", window.location.search)}#pedido=${encodeURIComponent(orderId)}&acesso=${trackingToken.current}`);
           }
         }
       } catch {

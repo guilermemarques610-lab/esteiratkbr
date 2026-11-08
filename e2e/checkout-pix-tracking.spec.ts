@@ -145,7 +145,7 @@ test("Pix pendente e aprovado leva ao rastreio com os dados do pedido", async ({
   expect(page.url()).toContain("/checkout");
 
   // A segunda resposta simula a aprovação e o polling deve abrir o rastreio.
-  await expect(page).toHaveURL(url => url.pathname === "/rastreio02" && url.hash.includes(`pedido=${orderId}`), { timeout: 15_000 });
+  await expect(page).toHaveURL(url => url.pathname === "/rastreio" && url.hash.includes(`pedido=${orderId}`), { timeout: 15_000 });
   expect(paymentChecks).toBe(2);
   expect(new URL(page.url()).hash).toContain(`acesso=${createdTrackingToken}`);
 
