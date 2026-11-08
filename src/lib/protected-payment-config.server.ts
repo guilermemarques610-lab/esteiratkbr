@@ -1,21 +1,21 @@
 import { providerBases, providerNames } from "./payment-providers";
 type Keys = { publicKey?: string | undefined; secretKey?: string | undefined; webhookSecret?: string | undefined };
 export function protectedConfig(provider: string, keys: Keys) {
-  if (provider !== "freepay" && provider !== "hidefy") return null;
-  if (!keys.secretKey || (provider === "freepay" && !keys.publicKey) || (provider === "hidefy" && !keys.webhookSecret)) return null;
-  return { provider, name: providerNames[provider], api_url: providerBases[provider], public_key: provider === "freepay" ? keys.publicKey : null,
+  if (provider !== "freepay" && provider !== "hidefy" && provider !== "kirvus") return null;
+  if (!keys.secretKey || (provider !== "hidefy" && !keys.publicKey) || (provider === "hidefy" && !keys.webhookSecret)) return null;
+  return { provider, name: providerNames[provider], api_url: providerBases[provider], public_key: provider !== "hidefy" ? keys.publicKey : null,
     secret_key: keys.secretKey, provider_config: provider === "hidefy" ? { webhook_secret: keys.webhookSecret } : {},
     webhook_url: `https://esteiratkbr.lovable.app/api/public/webhooks/${provider}` };
 }
 export function getProtectedConfig(provider: string) {
-  return protectedConfig(provider, provider === "freepay" ? { publicKey: process.env['FREEPAY_PUBLIC_KEY'], secretKey: process.env['FREEPAY_SECRET_KEY'] }
+  return protectedConfig(provider, provider === "kirvus" ? { publicKey: process.env['KIRVUS_PUBLIC_KEY'], secretKey: process.env['KIRVUS_SECRET_KEY'] } : provider === "freepay" ? { publicKey: process.env['FREEPAY_PUBLIC_KEY'], secretKey: process.env['FREEPAY_SECRET_KEY'] }
     : { secretKey: process.env['HIDEFY_SECRET_KEY'], webhookSecret: process.env['HIDEFY_WEBHOOK_SECRET'] });
 }
 export async function ensureProtectedConfig(client: any, provider: string) {
-  if (provider !== "freepay" && provider !== "hidefy") return;
+  if (provider !== "freepay" && provider !== "hidefy" && provider !== "kirvus") return;
   const { data: row, error } = await client.from("payment_apis").select("id,public_key,secret_key,provider_config").eq("provider", provider).order("created_at", { ascending: false }).limit(1).maybeSingle();
   if (error) throw new Error("Não foi possível conferir as credenciais. Nenhuma alteração foi feita.");
-  if (row?.secret_key && (provider === "freepay" ? row.public_key : row.provider_config?.webhook_secret)) return;
+  if (row?.secret_key && (provider !== "hidefy" ? row.public_key : row.provider_config?.webhook_secret)) return;
   const config = getProtectedConfig(provider);
   if (!config) throw new Error("Cadastre todas as chaves da plataforma no formulário seguro.");
   const merged = { ...config, public_key: row?.public_key || config.public_key, secret_key: row?.secret_key || config.secret_key,
