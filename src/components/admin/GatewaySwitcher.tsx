@@ -3,7 +3,7 @@ import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { CheckCircle2, Zap } from "lucide-react";
 import { getPaymentSettings, selectPaymentProvider } from "@/lib/payment-settings.functions";
-import { paymentProviders, providerNames, type PaymentProvider } from "@/lib/payment-providers";
+import { selectableProviders as paymentProviders, providerNames, type PaymentProvider } from "@/lib/payment-providers";
 
 export function GatewaySwitcher() {
   const qc = useQueryClient();
