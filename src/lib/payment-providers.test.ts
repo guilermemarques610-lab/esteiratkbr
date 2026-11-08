@@ -17,8 +17,9 @@ describe("payment provider switching", () => {
       assert.deepEqual(body.cart.map(item => item.product_hash), products.map(p => `local-product-${p.id}`));
     }
   });
-  it("accepts Speed Pag and IronPay only", () => {
+  it("accepts every configured provider and rejects unknown names", () => {
     assert.equal(parseProvider("speedpag"), "speedpag"); assert.equal(parseProvider("ironpay"), "ironpay");
+    assert.equal(parseProvider("lulapay"), "lulapay");
     assert.throws(() => parseProvider("other"));
   });
   it("keeps old orders on their original provider", () => {

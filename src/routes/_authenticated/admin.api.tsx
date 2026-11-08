@@ -10,10 +10,10 @@ import { CheckCircle2, Circle, Radio, Save, ShieldCheck, Zap } from "lucide-reac
 export const Route = createFileRoute("/_authenticated/admin/api")({
   head: () => ({ meta: [
     { title: "API de pagamentos — Lar Achadinhos" },
-    { name: "description", content: "Configure Kirvus Pay, FreePay ou HideFy e escolha a plataforma de Pix da Lar Achadinhos." },
+    { name: "description", content: "Configure Kirvus Pay, FreePay, HideFy ou LulaPay e escolha a plataforma de Pix da Lar Achadinhos." },
     { name: "robots", content: "noindex" },
     { property: "og:title", content: "API de pagamentos — Lar Achadinhos" },
-    { property: "og:description", content: "Gerencie Kirvus Pay, FreePay e HideFy no painel da loja." },
+    { property: "og:description", content: "Gerencie Kirvus Pay, FreePay, HideFy e LulaPay no painel da loja." },
     { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
   ] }), component: PaymentSettings,
 });

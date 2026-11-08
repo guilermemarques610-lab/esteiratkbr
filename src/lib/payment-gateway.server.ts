@@ -4,6 +4,7 @@ import { getSpeedpagCredentials, speedpagCredentialsFromRow, createPixCharge, fi
 import { getIronpayCredentials, ironpayCredentialsFromRow, createIronpayCharge, findIronpayCharge, IronpayRequestError, IronpayResponseError } from "./ironpay.server";
 import { getKirvusCredentials, kirvusCredentialsFromRow, createKirvusCharge, findKirvusCharge, kirvusPayload, KirvusRequestError, KirvusResponseError } from "./kirvus.server";
 import { freepayCredentialsFromRow, getFreepayCredentials, createFreepayCharge, findFreepayCharge, freepayPayload, hidefyCredentialsFromRow, getHidefyCredentials, createHidefyCharge, findHidefyCharge, hidefyPayload, PixProviderRequestError, PixProviderResponseError } from "./freepay-hidefy.server";
+import { lulapayCredentialsFromRow, getLulapayCredentials, createLulapayCharge, findLulapayCharge, lulapayPayload } from "./lulapay.server";
 import { ironpayPayload } from "./ironpay-payload";
 import type { PixChargeInput } from "./speedpag.server";
 type AdminClient = Awaited<typeof import("@/integrations/supabase/client.server")>["supabaseAdmin"];

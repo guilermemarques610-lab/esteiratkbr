@@ -55,6 +55,6 @@ export function publicSiteUrl(raw: string | undefined): string {
 }
 
 /** Plataformas exibidas no painel para ativar; as antigas seguem só para conferir pedidos já criados. */
-export const selectableProviders: readonly PaymentProvider[] = ["kirvus", "freepay", "hidefy"];
+export const selectableProviders: readonly PaymentProvider[] = ["kirvus", "freepay", "hidefy", "lulapay"];
 /** FreePay/HideFy: consulta de conferência no máximo a cada 15 s por pedido (HideFy limita ~60/min por chave). */
 export const LOOKUP_INTERVAL_MS = 15_000;

@@ -254,7 +254,7 @@ export const consultarPagamentoPix = createServerFn({ method: "POST" })
         .select("id").maybeSingle();
       if (!claimed) return { status: order.status, paid: false };
     }
-    if (order.provider === "freepay" || order.provider === "hidefy") {
+    if (order.provider === "freepay" || order.provider === "hidefy" || order.provider === "lulapay") {
       // Shared per-key rate limits: one lookup per order every 15 s, claimed atomically.
       const stale = new Date(Date.now() - LOOKUP_INTERVAL_MS).toISOString();
       const { data: claimed } = await supabaseAdmin.from("pix_orders")
