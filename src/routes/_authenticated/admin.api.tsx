@@ -10,10 +10,10 @@ import { CheckCircle2, Circle, Radio, Save, ShieldCheck, Zap } from "lucide-reac
 export const Route = createFileRoute("/_authenticated/admin/api")({
   head: () => ({ meta: [
     { title: "API de pagamentos — Lar Achadinhos" },
-    { name: "description", content: "Configure Speed Pag, IronPay ou Kirvus Pay e escolha a plataforma de Pix da Lar Achadinhos." },
+    { name: "description", content: "Configure Kirvus Pay, FreePay ou HideFy e escolha a plataforma de Pix da Lar Achadinhos." },
     { name: "robots", content: "noindex" },
     { property: "og:title", content: "API de pagamentos — Lar Achadinhos" },
-    { property: "og:description", content: "Gerencie Speed Pag, IronPay e Kirvus Pay no painel da loja." },
+    { property: "og:description", content: "Gerencie Kirvus Pay, FreePay e HideFy no painel da loja." },
     { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
   ] }), component: PaymentSettings,
 });
@@ -24,7 +24,7 @@ function PaymentSettings() {
   const [publicKey, setPublicKey] = useState(""); const [secret, setSecret] = useState("");
   const [offers, setOffers] = useState<Record<string,string>>({});
   const [productHashes, setProductHashes] = useState<Record<string,string>>({});
-  const [webhookUrl, setWebhookUrl] = useState(""); const [notes, setNotes] = useState("");
+  const [webhookUrl, setWebhookUrl] = useState(""); const [webhookSecret, setWebhookSecret] = useState(""); const [notes, setNotes] = useState("");
   const [feedback, setFeedback] = useState<{ ok: boolean; mensagem: string } | null>(null);
   const getFn = useServerFn(getPaymentSettings); const saveFn = useServerFn(savePaymentSettings);
   const selectFn = useServerFn(selectPaymentProvider); const testFn = useServerFn(testPaymentProvider);
@@ -33,14 +33,14 @@ function PaymentSettings() {
   useEffect(() => {
     const data = config.data;
     if (!data) return;
-    setPublicKey(data.publicKey); setSecret(""); setOffers(data.mappings.offers ?? {});
+    setPublicKey(data.publicKey); setSecret(""); setWebhookSecret(""); setOffers(data.mappings.offers ?? {});
     setProductHashes(data.mappings.products ?? {}); setWebhookUrl(data.webhookUrl); setNotes(data.notes);
     setLoadedProvider(provider);
   }, [config.data, provider]);
   const refresh = () => void qc.invalidateQueries({ queryKey: ["admin", "payment-settings"] });
   const failed = (e: unknown) => setFeedback({ ok: false, mensagem: e instanceof Error ? e.message : "Não foi possível concluir a ação." });
-  const save = useMutation({ mutationFn: () => saveFn({ data: { provider, publicKey, secret, offers, products: productHashes, webhookUrl, notes } }),
-    onSuccess: () => { setSecret(""); setFeedback({ ok: true, mensagem: "Configuração salva. Credenciais protegidas." }); refresh(); }, onError: failed });
+  const save = useMutation({ mutationFn: () => saveFn({ data: { provider, publicKey, secret, offers, products: productHashes, webhookUrl, notes, webhookSecret } }),
+    onSuccess: () => { setSecret(""); setWebhookSecret(""); setFeedback({ ok: true, mensagem: "Configuração salva. Credenciais protegidas." }); refresh(); }, onError: failed });
   const activate = useMutation({ mutationFn: (enabled: boolean) => selectFn({ data: { provider, enabled } }),
     onSuccess: () => { setFeedback({ ok: true, mensagem: "Plataforma de pagamento atualizada." }); refresh(); }, onError: failed });
   const test = useMutation({ mutationFn: () => testFn({ data: { provider } }), onSuccess: setFeedback, onError: failed });
@@ -105,6 +105,14 @@ function PaymentSettings() {
           <p className="mt-2 text-sm text-muted-foreground">E-mail obrigatório. CPF/CNPJ opcional; a emissão depende da aceitação da IronPay.</p>
         </div>}
         {provider === "kirvus" && <p className="text-sm text-muted-foreground sm:col-span-2">Copie a chave pública e a chave secreta em Kirvus Pay → Painel → Gateway. A confirmação do pagamento chega pelo aviso abaixo; use o endereço do site publicado.</p>}
+        {provider === "freepay" && <p className="text-sm text-muted-foreground sm:col-span-2">Copie a chave pública e a chave secreta em FreePay → Credenciais API. O aviso de pagamento é enviado sozinho em cada Pix, com um código de segurança por pedido; não precisa cadastrar nada no painel da FreePay.</p>}
+        {provider === "hidefy" && <>
+          <label className="text-sm font-medium sm:col-span-2">Segredo do webhook (whsec_)
+            <input className={field} value={webhookSecret} onChange={e => setWebhookSecret(e.target.value)} type="password" maxLength={300} autoComplete="new-password"
+              placeholder={config.data?.hasWebhookSecret ? "Segredo salvo — deixe em branco para manter" : "whsec_..."}/>
+          </label>
+          <p className="text-sm text-muted-foreground sm:col-span-2">Na HideFy: API keys → copie a chave secreta (sk_live_ para vender de verdade). Depois em Webhooks → Novo endpoint, cole o endereço abaixo, marque charge.paid, charge.expired, charge.refunded e charge.failed, e copie o segredo whsec_ para o campo acima.</p>
+        </>}
         <div className="sm:col-span-2">
           <p className="flex items-center gap-2 text-sm font-semibold"><Radio className="size-4 text-brand"/>Aviso de pagamento</p>
           <code className="mt-2 block break-all text-xs text-muted-foreground">{webhook}</code>

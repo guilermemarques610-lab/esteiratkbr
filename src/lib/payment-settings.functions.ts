@@ -19,25 +19,28 @@ export const getPaymentSettings = createServerFn({ method: "POST" }).middleware(
     if (activeError) throw new Error("Não foi possível conferir a plataforma ativa.");
     return { configured: Boolean(row), activeProvider: active?.provider ?? null, enabled: Boolean(row?.enabled),
       publicKey: providersWithPublicKey.includes(data.provider) ? row?.public_key ?? "" : "",
-      hasSecret: Boolean(row?.secret_key || (data.provider === "ironpay" && process.env['IRONPAY_API_TOKEN']) || (data.provider === "kirvus" && process.env['KIRVUS_SECRET_KEY'])), mappings: (row?.provider_config ?? {}) as { offers?: Record<string,string>; products?: Record<string,string> },
+      hasWebhookSecret: Boolean((row?.provider_config as any)?.webhook_secret),
+      hasSecret: Boolean(row?.secret_key || (data.provider === "ironpay" && process.env['IRONPAY_API_TOKEN']) || (data.provider === "kirvus" && process.env['KIRVUS_SECRET_KEY'])), mappings: (({ webhook_secret: _w, ...rest }) => rest)((row?.provider_config ?? {}) as any) as { offers?: Record<string,string>; products?: Record<string,string> },
       webhookUrl: row?.webhook_url ?? "", notes: row?.notes ?? "" };
   });
 export const savePaymentSettings = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth])
   .inputValidator(providerInput.extend({ publicKey: z.string().max(500), secret: z.string().max(500),
     offers: z.record(z.string(), z.string().max(160)), products: z.record(z.string(), z.string().max(160)),
-    webhookUrl: z.union([z.literal(""), z.string().url().max(300)]), notes: z.string().max(300) }))
+    webhookUrl: z.union([z.literal(""), z.string().url().max(300)]), notes: z.string().max(300), webhookSecret: z.string().max(300).optional() }))
   .handler(async ({ data, context }) => {
     await admin(context);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data: existing, error: readError } = await supabaseAdmin.from("payment_apis").select("id,secret_key").eq("provider", data.provider)
+    const { data: existing, error: readError } = await supabaseAdmin.from("payment_apis").select("id,secret_key,provider_config").eq("provider", data.provider)
       .order("created_at", { ascending: false }).limit(1).maybeSingle();
     if (readError) throw new Error("Não foi possível conferir as credenciais salvas. Nenhuma alteração foi feita.");
     const secret = data.secret.trim() || existing?.secret_key || (data.provider === "ironpay" ? process.env['IRONPAY_API_TOKEN'] : data.provider === "kirvus" ? process.env['KIRVUS_SECRET_KEY'] : undefined);
     if (!secret) throw new Error(data.provider === "ironpay" ? "Informe o token da IronPay." : `Informe a chave secreta da ${providerNames[data.provider]}.`);
     if (providersWithPublicKey.includes(data.provider) && !data.publicKey.trim()) throw new Error(`Informe a chave pública da ${providerNames[data.provider]}.`);
+    const webhookSecret = data.webhookSecret?.trim() || String((existing?.provider_config as any)?.webhook_secret ?? "");
+    if (data.provider === "hidefy" && !webhookSecret) throw new Error("Informe o segredo do webhook da HideFy (começa com whsec_).");
     const row = { provider: data.provider, name: providerNames[data.provider], api_url: providerBases[data.provider],
       public_key: providersWithPublicKey.includes(data.provider) ? data.publicKey.trim() : null, secret_key: secret,
-      provider_config: { offers: data.offers, products: data.products }, webhook_url: data.webhookUrl || null,
+      provider_config: { offers: data.offers, products: data.products, ...(data.provider === "hidefy" ? { webhook_secret: webhookSecret } : {}) }, webhook_url: data.webhookUrl || null,
       notes: data.notes, updated_at: new Date().toISOString() };
     const result = existing ? await supabaseAdmin.from("payment_apis").update(row).eq("id", existing.id)
       : await supabaseAdmin.from("payment_apis").insert({ ...row, enabled: false, environment: "producao" });
@@ -69,6 +72,18 @@ export const testPaymentProvider = createServerFn({ method: "POST" }).middleware
         const creds = await getKirvusCredentials(supabaseAdmin, false);
         if (!creds) return { ok: false, mensagem: "Salve as chaves Kirvus antes de testar." };
         return await testKirvusConnection(creds);
+      }
+      if (data.provider === "freepay") {
+        const { getFreepayCredentials, testFreepayConnection } = await import("./freepay-hidefy.server");
+        const creds = await getFreepayCredentials(supabaseAdmin);
+        if (!creds) return { ok: false, mensagem: "Salve as chaves FreePay antes de testar." };
+        return await testFreepayConnection(creds);
+      }
+      if (data.provider === "hidefy") {
+        const { getHidefyCredentials, testHidefyConnection } = await import("./freepay-hidefy.server");
+        const creds = await getHidefyCredentials(supabaseAdmin);
+        if (!creds) return { ok: false, mensagem: "Salve a chave secreta e o segredo do webhook da HideFy antes de testar." };
+        return await testHidefyConnection(creds);
       }
       if (data.provider === "ironpay") {
         const { getIronpayCredentials, testIronpayConnection } = await import("./ironpay.server");

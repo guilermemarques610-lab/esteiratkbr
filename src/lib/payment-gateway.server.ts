@@ -3,6 +3,7 @@ import { parseProvider, providerForOrder } from "./payment-providers";
 import { getSpeedpagCredentials, speedpagCredentialsFromRow, createPixCharge, findPixCharge, SpeedpagRequestError, SpeedpagResponseError } from "./speedpag.server";
 import { getIronpayCredentials, ironpayCredentialsFromRow, createIronpayCharge, findIronpayCharge, IronpayRequestError, IronpayResponseError } from "./ironpay.server";
 import { getKirvusCredentials, kirvusCredentialsFromRow, createKirvusCharge, findKirvusCharge, kirvusPayload, KirvusRequestError, KirvusResponseError } from "./kirvus.server";
+import { freepayCredentialsFromRow, getFreepayCredentials, createFreepayCharge, findFreepayCharge, freepayPayload, hidefyCredentialsFromRow, getHidefyCredentials, createHidefyCharge, findHidefyCharge, hidefyPayload, PixProviderRequestError, PixProviderResponseError } from "./freepay-hidefy.server";
 import { ironpayPayload } from "./ironpay-payload";
 import type { PixChargeInput } from "./speedpag.server";
 type AdminClient = Awaited<typeof import("@/integrations/supabase/client.server")>["supabaseAdmin"];
@@ -37,6 +38,22 @@ export async function getPaymentGateway(client: AdminClient, orderProvider?: unk
       create: (input: GatewayInput): Promise<GatewayCharge> => createKirvusCharge(creds, customerInput(input)),
       find: (id: string) => findKirvusCharge(creds, id) };
   }
+  if (provider === "freepay") {
+    const creds = isOrder ? await getFreepayCredentials(client) : freepayCredentialsFromRow(activeRow);
+    if (!creds) return null;
+    return { provider, webhookUrl: creds.webhookUrl,
+      validate: (input: GatewayInput) => { freepayPayload({ ...customerInput(input), externalRef: "validation" }); },
+      create: (input: GatewayInput): Promise<GatewayCharge> => createFreepayCharge(creds, customerInput(input)),
+      find: (id: string) => findFreepayCharge(creds, id) };
+  }
+  if (provider === "hidefy") {
+    const creds = isOrder ? await getHidefyCredentials(client) : hidefyCredentialsFromRow(activeRow);
+    if (!creds) return null;
+    return { provider, webhookUrl: creds.webhookUrl,
+      validate: (input: GatewayInput) => { hidefyPayload({ ...customerInput(input), externalRef: "validation" }); },
+      create: (input: GatewayInput): Promise<GatewayCharge> => createHidefyCharge(creds, customerInput(input)),
+      find: (id: string) => findHidefyCharge(creds, id) };
+  }
   if (provider === "ironpay") {
     const creds = isOrder ? await getIronpayCredentials(client, false) : ironpayCredentialsFromRow(activeRow);
     if (!creds) return null;
@@ -51,8 +68,8 @@ export async function getPaymentGateway(client: AdminClient, orderProvider?: unk
     create: (input: GatewayInput): Promise<GatewayCharge> => createPixCharge(creds, customerInput(input)), find: (id: string) => findPixCharge(creds, id) };
 }
 export function paymentFailureStatus(error: unknown) {
-  return error instanceof IronpayRequestError || error instanceof SpeedpagRequestError || error instanceof KirvusRequestError ? error.status : null;
+  return error instanceof IronpayRequestError || error instanceof SpeedpagRequestError || error instanceof KirvusRequestError || error instanceof PixProviderRequestError ? error.status : null;
 }
 export function paymentFailureCategory(error: unknown) {
-  return error instanceof IronpayResponseError || error instanceof SpeedpagResponseError || error instanceof KirvusResponseError || error instanceof KirvusRequestError ? error.category : "provider_failure";
+  return error instanceof IronpayResponseError || error instanceof SpeedpagResponseError || error instanceof KirvusResponseError || error instanceof KirvusRequestError || error instanceof PixProviderRequestError || error instanceof PixProviderResponseError ? error.category : "provider_failure";
 }
