@@ -9,6 +9,8 @@
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
 
+- Analytics date bounds are shared and end-exclusive to prevent day overlap.
+
 - Scope confirmation-page theme overrides to its wrapper so matching a reference never changes storefront or admin styling.
 - Render the /rastreio map with the recovered local SVG visual and bounded react-zoom-pan-pinch controls, retaining lazy loading and shared seven-day progress; resolve city/UF through licensed offline coordinates after capability/payment verification, never substitute unknown destinations or persist simulated events, and use a fixed day-one clock only in the public preview. Local artwork avoids blocked external map tiles without changing checkout or other pages.
 - Scope tracking-reference tokens to its wrapper; labeled daily simulations use the original order creation timestamp and capability-protected city only after payment verification, never persist as shipment events; manual lookups display real records and demo timestamps stay fixed across reloads.
