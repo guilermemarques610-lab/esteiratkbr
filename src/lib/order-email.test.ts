@@ -2,7 +2,7 @@ import { it } from "node:test";
 import assert from "node:assert/strict";
 import { selectOrderEmailModel, orderEmailProps, type OrderEmailModel } from "./order-email-model";
 import { emailTrackingAccessMatches, emailTrackingToken } from "./email-tracking-access.server";
-import { sendPaidOrderEmail, sendPanelEmailTest } from "./order-email.server";
+import { resendPaidOrderEmail, sendPaidOrderEmail, sendPanelEmailTest } from "./order-email.server";
 
 const model: OrderEmailModel = { id: "model", name: "Novo modelo", enabled: true, is_default: false, product_id: null, delay_hours: 0,
   subject: "Pedido {{pedido}}", body: "{{nome}} comprou {{itens}} por {{valor}}, código {{rastreio}}", title: "Confirmado", highlight: "Olá {{nome}}",
@@ -47,13 +47,13 @@ it("admin test uses only the authorized recipient and public /rastreio without b
   });
   assert.equal(sends, 1);
 });
-function fakeAdmin(status: string, verified: string | null) {
+function fakeAdmin(status: string, verified: string | null, emailStatus: string | null = null) {
   const order = { id: "11111111-1111-4111-8111-111111111111", status, payment_verified_at: verified,
     tracking_access_hash: "a".repeat(64), customer: { nome: "Teste", email: "test@example.invalid" }, email: "test@example.invalid", amount: 79.9,
     items: [{ id: "front", title: "Esteira", quantity: 1 }], tracking_code: "LA123456789BR" };
   const admin = { from: (table: string) => {
-    const chain = { select: () => chain, eq: () => chain, maybeSingle: async () => ({ data: order, error: null }), order: async () => ({ data: [model], error: null }) };
-    assert.ok(["pix_orders", "email_templates"].includes(table));
+    const chain = { select: () => chain, eq: () => chain, maybeSingle: async () => ({ data: table === "order_email_sends" ? (emailStatus ? { status: emailStatus } : null) : order, error: null }), order: async () => ({ data: [model], error: null }) };
+    assert.ok(["pix_orders", "email_templates", "order_email_sends"].includes(table));
     return chain;
   } };
   return admin as unknown as Parameters<typeof sendPaidOrderEmail>[0];
@@ -85,7 +85,48 @@ it("verified payment sends to that buyer with the same idempotency key on retry"
   } finally {
     if (previous === undefined) delete process.env["LOVABLE_API_KEY"]; else process.env["LOVABLE_API_KEY"] = previous;
   }
-});it("logs the paid-order send and routes the button through the opening counter", async () => {
+});
+it("resending a failed email keeps the automatic key and cannot create a second accepted send", async () => {
+  const previous = process.env["LOVABLE_API_KEY"];
+  process.env["LOVABLE_API_KEY"] = "synthetic-test-secret";
+  try {
+    const keys: Array<string | undefined> = [];
+    const sender: Parameters<typeof sendPaidOrderEmail>[2] = async (_template, _to, options) => {
+      keys.push(options?.idempotencyKey);
+      return { sent: true };
+    };
+    const admin = fakeAdmin("pago", "2026-11-06T13:17:00Z", "erro");
+    await resendPaidOrderEmail(admin, "order", "event-one", sender);
+    await resendPaidOrderEmail(admin, "order", "event-two", sender);
+    assert.deepEqual(keys, [
+      "paid-order-confirmation-11111111-1111-4111-8111-111111111111",
+      "paid-order-confirmation-11111111-1111-4111-8111-111111111111",
+    ]);
+  } finally {
+    if (previous === undefined) delete process.env["LOVABLE_API_KEY"]; else process.env["LOVABLE_API_KEY"] = previous;
+  }
+});
+it("resending an accepted email uses a new key stable for that admin event", async () => {
+  const previous = process.env["LOVABLE_API_KEY"];
+  process.env["LOVABLE_API_KEY"] = "synthetic-test-secret";
+  try {
+    const keys: Array<string | undefined> = [];
+    const sender: Parameters<typeof sendPaidOrderEmail>[2] = async (_template, _to, options) => {
+      keys.push(options?.idempotencyKey);
+      return { sent: true };
+    };
+    const admin = fakeAdmin("pago", "2026-11-06T13:17:00Z", "enviado");
+    await resendPaidOrderEmail(admin, "order", "event-one", sender);
+    await resendPaidOrderEmail(admin, "order", "event-one", sender);
+    assert.deepEqual(keys, [
+      "paid-order-confirmation-resend-order-event-one",
+      "paid-order-confirmation-resend-order-event-one",
+    ]);
+  } finally {
+    if (previous === undefined) delete process.env["LOVABLE_API_KEY"]; else process.env["LOVABLE_API_KEY"] = previous;
+  }
+});
+it("logs the paid-order send and routes the button through the opening counter", async () => {
   const previous = process.env["LOVABLE_API_KEY"];
   process.env["LOVABLE_API_KEY"] = "synthetic-test-secret";
   const token = "c".repeat(64);

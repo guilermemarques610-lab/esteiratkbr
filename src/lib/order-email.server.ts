@@ -20,7 +20,12 @@ export function siteOrigin() {
   return "https://esteiratkbr.lovable.app";
 }
 
-export async function sendPaidOrderEmail(admin: AdminClient, orderId: string, send = sendTemplateEmail) {
+export async function sendPaidOrderEmail(
+  admin: AdminClient,
+  orderId: string,
+  send = sendTemplateEmail,
+  options: { idempotencyKey?: string | undefined } = {},
+) {
   const { data: order, error } = await admin.from("pix_orders")
     .select("id,status,payment_verified_at,tracking_access_hash,customer,email,amount,items,tracking_code")
     .eq("id", orderId).maybeSingle();
@@ -47,10 +52,19 @@ export async function sendPaidOrderEmail(admin: AdminClient, orderId: string, se
   const log = await openEmailLog(admin, { orderId: order.id, templateId: model.id, recipient, isTest: false });
   return sendLogged(admin, log, () => send("panel-order-confirmation", recipient, {
     templateData: withEngagement(orderEmailProps(model, fields), log),
-    idempotencyKey: `paid-order-confirmation-${order.id}`,
+    idempotencyKey: options.idempotencyKey ?? `paid-order-confirmation-${order.id}`,
     senderName: null,
     ...(model.reply_to ? { replyTo: model.reply_to } : {}),
   }));
+}
+
+/** A failed automatic send keeps its original key; only an already-accepted email needs a new resend key. */
+export async function resendPaidOrderEmail(admin: AdminClient, orderId: string, eventId: string, send = sendTemplateEmail) {
+  const { data: previous } = await admin.from("order_email_sends").select("status").eq("order_id", orderId).maybeSingle();
+  const alreadyAccepted = previous && ["enviado", "voltou", "reclamou", "bloqueado"].includes(previous.status);
+  return sendPaidOrderEmail(admin, orderId, send, {
+    idempotencyKey: alreadyAccepted ? `paid-order-confirmation-resend-${orderId}-${eventId}` : undefined,
+  });
 }
 
 export const privateTrackingLink = (origin: string, orderId: string, token: string) =>
