@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { validatePaymentItems, resolveShipping, paymentAmountMatches } from "./payment-validation";
 import { paymentCustomerErrors } from "./payment-customer";
 import { trackingTokenHash, trackingAccessMatches } from "./order-tracking";
-import { existingPixResult, kirvusMayCheck, KIRVUS_CHECK_INTERVAL_MS, publicSiteUrl } from "./payment-providers";
+import { existingPixResult, kirvusMayCheck, KIRVUS_CHECK_INTERVAL_MS, LOOKUP_INTERVAL_MS, publicSiteUrl } from "./payment-providers";
 import { purchaseMetadata, consolidatedVantraItems } from "./vantra-model";
 
 /**
@@ -194,6 +194,13 @@ export const criarCobrancaPix = createServerFn({ method: "POST" })
         : category === "invalid_callback" ? "O endereço de confirmação da Kirvus precisa ser corrigido pela loja."
         : category === "account_unavailable" ? "A conta da loja está indisponível na Kirvus. Entre em contato com a loja."
         : null : null;
+      const otherNotice = (gateway.provider === "freepay" || gateway.provider === "hidefy")
+        ? category === "invalid_document" ? "A plataforma recusou o CPF/CNPJ. Confira o documento informado."
+        : category === "invalid_phone" ? "A plataforma recusou o telefone. Confira o número com DDD."
+        : category === "rate_limited" ? "Muitos pedidos ao mesmo tempo. Aguarde alguns segundos e toque em Fazer pedido de novo."
+        : category === "acquirer_unavailable" ? "O banco do Pix está instável agora. Tente de novo em instantes."
+        : category === "amount_mismatch" ? "O valor do pedido não conferiu. Atualize a página e tente de novo."
+        : null : null;
       return {
         orderId: id,
         qrcode: null,
@@ -201,7 +208,7 @@ export const criarCobrancaPix = createServerFn({ method: "POST" })
         real: false,
         retryable: rejected,
         ...(fieldErrors ? { fieldErrors } : {}),
-        aviso: kirvusNotice ?? (gateway.provider === "speedpag" && status === 424
+        aviso: kirvusNotice ?? otherNotice ?? (gateway.provider === "speedpag" && status === 424
           ? "A Speed Pag respondeu com erro 424 ao emitir o Pix. A falha ocorreu no serviço de pagamento; a loja não trocará de plataforma automaticamente."
           : rejected ? "A plataforma recusou a emissão do Pix. Nenhum código de pagamento foi gerado. Entre em contato com a loja." : "A plataforma não confirmou a emissão do Pix. Aguarde; uma nova cobrança não será criada para esta tentativa."),
       };
@@ -241,6 +248,15 @@ export const consultarPagamentoPix = createServerFn({ method: "POST" })
       // Kirvus blocks polling; payment arrives by notification. Reconcile rarely and claim the slot atomically.
       if (!kirvusMayCheck(order.created_at, order.provider_checked_at)) return { status: order.status, paid: false };
       const stale = new Date(Date.now() - KIRVUS_CHECK_INTERVAL_MS).toISOString();
+      const { data: claimed } = await supabaseAdmin.from("pix_orders")
+        .update({ provider_checked_at: new Date().toISOString() })
+        .eq("id", order.id).or(`provider_checked_at.is.null,provider_checked_at.lt.${stale}`)
+        .select("id").maybeSingle();
+      if (!claimed) return { status: order.status, paid: false };
+    }
+    if (order.provider === "freepay" || order.provider === "hidefy") {
+      // Shared per-key rate limits: one lookup per order every 15 s, claimed atomically.
+      const stale = new Date(Date.now() - LOOKUP_INTERVAL_MS).toISOString();
       const { data: claimed } = await supabaseAdmin.from("pix_orders")
         .update({ provider_checked_at: new Date().toISOString() })
         .eq("id", order.id).or(`provider_checked_at.is.null,provider_checked_at.lt.${stale}`)

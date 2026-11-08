@@ -1,15 +1,17 @@
-export const paymentProviders = ["speedpag", "ironpay", "kirvus"] as const;
+export const paymentProviders = ["speedpag", "ironpay", "kirvus", "freepay", "hidefy"] as const;
 export type PaymentProvider = typeof paymentProviders[number];
-export const providerNames = { speedpag: "Speed Pag", ironpay: "IronPay", kirvus: "Kirvus Pay" };
+export const providerNames = { speedpag: "Speed Pag", ironpay: "IronPay", kirvus: "Kirvus Pay", freepay: "FreePay", hidefy: "HideFy" };
 export const providerBases = {
   speedpag: "https://api.speedpag.com.br/v1",
   ironpay: "https://api.ironpayapp.com.br/api/public/v1",
   kirvus: "https://app.kirvuspay.com.br/api/v1",
+  freepay: "https://api.freepaybrasil.com/v1",
+  hidefy: "https://app.hidefypagamentos.com/api/v1",
 };
 /** Plataformas que usam par de chaves (pública + secreta). */
-export const providersWithPublicKey: readonly PaymentProvider[] = ["speedpag", "kirvus"];
+export const providersWithPublicKey: readonly PaymentProvider[] = ["speedpag", "kirvus", "freepay"];
 export function parseProvider(value: unknown): PaymentProvider {
-  if (value === "speedpag" || value === "ironpay" || value === "kirvus") return value;
+  if (typeof value === "string" && (paymentProviders as readonly string[]).includes(value)) return value as PaymentProvider;
   throw new Error("Plataforma de pagamento inválida.");
 }
 export function providerForOrder(value: unknown): PaymentProvider {
@@ -52,4 +54,6 @@ export function publicSiteUrl(raw: string | undefined): string {
 }
 
 /** Plataformas exibidas no painel para ativar; as antigas seguem só para conferir pedidos já criados. */
-export const selectableProviders: readonly PaymentProvider[] = ["kirvus"];
+export const selectableProviders: readonly PaymentProvider[] = ["kirvus", "freepay", "hidefy"];
+/** FreePay/HideFy: consulta de conferência no máximo a cada 15 s por pedido (HideFy limita ~60/min por chave). */
+export const LOOKUP_INTERVAL_MS = 15_000;
