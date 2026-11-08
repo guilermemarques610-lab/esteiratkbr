@@ -4,11 +4,10 @@ import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { currency } from "@/data/products";
-import { markOrderPaid, saveTracking } from "@/lib/orders.functions";
-import { Eye, EyeOff, Mail, MousePointerClick, PackageCheck, Plus, RotateCcw, Send } from "lucide-react";
+import { Eye, EyeOff, Mail, MousePointerClick, Plus, RotateCcw, Send } from "lucide-react";
 import { EMAIL_STATUS_LABEL, emailEngagement, type EmailSendRow } from "@/lib/order-email-engagement";
 import { summarizeOrderItems } from "@/lib/order-item-summary";
-import { ShipmentEditor } from "@/components/admin/ShipmentEditor";
+import { EmailDomainPanel, type FailedSend } from "@/components/admin/EmailDomainPanel";
 import { resendOrderEmail, testActiveOrderEmail } from "@/lib/order-email.functions";
 import { Button } from "@/components/ui/button";
 
