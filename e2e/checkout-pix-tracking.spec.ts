@@ -140,7 +140,7 @@ test("Pix pendente e aprovado leva ao rastreio com os dados do pedido", async ({
   await page.getByRole("button", { name: "Fazer pedido", exact: true }).click();
 
   // A primeira resposta é pendente: o cliente deve permanecer no checkout.
-  await expect(page.getByRole("heading", { name: "Pedido gerado!", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Código do pagamento", exact: true })).toBeVisible();
   await expect.poll(() => paymentChecks).toBe(1);
   expect(page.url()).toContain("/checkout");
 
