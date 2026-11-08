@@ -9,10 +9,10 @@ import { PRESELL_COUPON } from "@/lib/presell-coupon";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Resgate de cupom — Lar Achadinhos" },
-      { name: "description", content: "Resgate seu desconto de 75% e veja a oferta exclusiva da esteira na Lar Achadinhos." },
-      { property: "og:title", content: "Resgate de cupom — Lar Achadinhos" },
-      { property: "og:description", content: "Resgate seu desconto de 75% e veja a oferta exclusiva da esteira na Lar Achadinhos." },
+      { title: "Casa & Conforto" },
+      { name: "description", content: "Artigos e utilidades para o seu lar." },
+      { property: "og:title", content: "Casa & Conforto" },
+      { property: "og:description", content: "Artigos e utilidades para o seu lar." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "robots", content: "noindex" },
