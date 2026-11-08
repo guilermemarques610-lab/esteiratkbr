@@ -115,7 +115,7 @@ test("Pix pendente e aprovado leva ao rastreio com os dados do pedido", async ({
   // Não envia eventos para TikTok, Clarity, CEP ou qualquer serviço externo.
   await page.route(/^https:\/\//, route => route.abort());
 
-  await page.goto("/rastreio02");
+  await page.goto("/rastreio");
   await page.evaluate(items => {
     window.localStorage.setItem("store-cart-catalog-v2", JSON.stringify(items.map(({ id, quantity }) => ({ id, quantity }))));
     window.sessionStorage.removeItem("store-direct-catalog-v2");
@@ -140,7 +140,7 @@ test("Pix pendente e aprovado leva ao rastreio com os dados do pedido", async ({
   await page.getByRole("button", { name: "Fazer pedido", exact: true }).click();
 
   // A primeira resposta é pendente: o cliente deve permanecer no checkout.
-  await expect(page.getByRole("heading", { name: "Pedido gerado!", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Código do pagamento", exact: true })).toBeVisible();
   await expect.poll(() => paymentChecks).toBe(1);
   expect(page.url()).toContain("/checkout");
 
@@ -152,10 +152,10 @@ test("Pix pendente e aprovado leva ao rastreio com os dados do pedido", async ({
   await expect(page.getByText("Seu pedido", { exact: true })).toBeVisible();
   await expect(page.getByText(`2x ${expectedItems[0].title}`, { exact: true })).toBeVisible();
   await expect(page.getByText(`1x ${expectedItems[1].title}`, { exact: true })).toBeVisible();
-  await expect(page.getByText("R$ 179,60", { exact: true })).toBeVisible();
-  await expect(page.getByText("R$ 77,90", { exact: true })).toBeVisible();
+  await expect(page.getByText(/R\$\s*179,60/)).toHaveCount(0);
+  await expect(page.getByText(/R\$\s*77,90/)).toHaveCount(0);
   await expect(page.getByText("Total pago: R$ 257,50", { exact: true })).toBeVisible();
-  await expect(page.locator("strong").filter({ hasText: new RegExp(`^${trackingCode}$`) })).toBeVisible();
+  await expect(page.getByText(new RegExp(`Código de rastreio:\\s*${trackingCode}`))).toBeVisible();
   await expect(page.getByText("LA123456789BR", { exact: true })).toHaveCount(0);
   await expect(page.getByText("Recife", { exact: true }).first()).toBeVisible();
   await expect(page.locator("time").first()).toHaveAttribute("datetime", "2026-11-06T03:40:00.000Z");
@@ -165,7 +165,7 @@ test("Pix pendente e aprovado leva ao rastreio com os dados do pedido", async ({
   expect(trackingRequests).toBe(1);
   expect(pageErrors).toEqual([]);
 
-  await page.screenshot({ path: testInfo.outputPath("rastreio02-pedido-aprovado.png") });
+  await page.screenshot({ path: testInfo.outputPath("rastreio-pedido-aprovado.png") });
 });
 
 test("mapa demonstrativo avança a cada 24h e mantém a etapa após reabrir", async ({ page }) => {

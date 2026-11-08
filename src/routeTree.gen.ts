@@ -23,7 +23,6 @@ import { Route as LojaRouteImport } from './routes/loja'
 import { Route as ObrigadoRouteImport } from './routes/obrigado'
 import { Route as ProdutoRouteImport } from './routes/produto'
 import { Route as RastreioRouteImport } from './routes/rastreio'
-import { Route as Rastreio02RouteImport } from './routes/rastreio02'
 import { Route as UpsellRouteImport } from './routes/upsell'
 import { Route as Upsell2RouteImport } from './routes/upsell2'
 import { Route as Verificacao02RouteImport } from './routes/verificacao02'
@@ -113,11 +112,6 @@ const ProdutoRoute = ProdutoRouteImport.update({
 const RastreioRoute = RastreioRouteImport.update({
   id: '/rastreio',
   path: '/rastreio',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const Rastreio02Route = Rastreio02RouteImport.update({
-  id: '/rastreio02',
-  path: '/rastreio02',
   getParentRoute: () => rootRouteImport,
 } as any)
 const UpsellRoute = UpsellRouteImport.update({
@@ -249,7 +243,6 @@ export interface FileRoutesByFullPath {
   '/obrigado': typeof ObrigadoRoute
   '/produto': typeof ProdutoRoute
   '/rastreio': typeof RastreioRoute
-  '/rastreio02': typeof Rastreio02Route
   '/upsell': typeof UpsellRoute
   '/upsell2': typeof Upsell2Route
   '/verificacao02': typeof Verificacao02Route
@@ -286,7 +279,6 @@ export interface FileRoutesByTo {
   '/obrigado': typeof ObrigadoRoute
   '/produto': typeof ProdutoRoute
   '/rastreio': typeof RastreioRoute
-  '/rastreio02': typeof Rastreio02Route
   '/upsell': typeof UpsellRoute
   '/upsell2': typeof Upsell2Route
   '/verificacao02': typeof Verificacao02Route
@@ -324,7 +316,6 @@ export interface FileRoutesById {
   '/obrigado': typeof ObrigadoRoute
   '/produto': typeof ProdutoRoute
   '/rastreio': typeof RastreioRoute
-  '/rastreio02': typeof Rastreio02Route
   '/upsell': typeof UpsellRoute
   '/upsell2': typeof Upsell2Route
   '/verificacao02': typeof Verificacao02Route
@@ -363,7 +354,6 @@ export interface FileRouteTypes {
     | '/obrigado'
     | '/produto'
     | '/rastreio'
-    | '/rastreio02'
     | '/upsell'
     | '/upsell2'
     | '/verificacao02'
@@ -400,7 +390,6 @@ export interface FileRouteTypes {
     | '/obrigado'
     | '/produto'
     | '/rastreio'
-    | '/rastreio02'
     | '/upsell'
     | '/upsell2'
     | '/verificacao02'
@@ -437,7 +426,6 @@ export interface FileRouteTypes {
     | '/obrigado'
     | '/produto'
     | '/rastreio'
-    | '/rastreio02'
     | '/upsell'
     | '/upsell2'
     | '/verificacao02'
@@ -476,7 +464,6 @@ export interface RootRouteChildren {
   ObrigadoRoute: typeof ObrigadoRoute
   ProdutoRoute: typeof ProdutoRoute
   RastreioRoute: typeof RastreioRoute
-  Rastreio02Route: typeof Rastreio02Route
   UpsellRoute: typeof UpsellRoute
   Upsell2Route: typeof Upsell2Route
   Verificacao02Route: typeof Verificacao02Route
@@ -592,13 +579,6 @@ declare module '@tanstack/react-router' {
       path: '/rastreio'
       fullPath: '/rastreio'
       preLoaderRoute: typeof RastreioRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/rastreio02': {
-      id: '/rastreio02'
-      path: '/rastreio02'
-      fullPath: '/rastreio02'
-      preLoaderRoute: typeof Rastreio02RouteImport
       parentRoute: typeof rootRouteImport
     }
     '/upsell': {
@@ -796,7 +776,6 @@ const rootRouteChildren: RootRouteChildren = {
   ObrigadoRoute: ObrigadoRoute,
   ProdutoRoute: ProdutoRoute,
   RastreioRoute: RastreioRoute,
-  Rastreio02Route: Rastreio02Route,
   UpsellRoute: UpsellRoute,
   Upsell2Route: Upsell2Route,
   Verificacao02Route: Verificacao02Route,

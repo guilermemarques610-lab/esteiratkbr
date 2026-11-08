@@ -555,25 +555,6 @@ textarea {
 
 [data-store-section] { scroll-margin-top: 100px; }
 
-/* Tracking reference stays independent of storefront and admin themes. */
-.tracking-reference {
-  --success: oklch(0.58 0.17 145);
-  --primary: oklch(0.57 0.22 27);
-  --primary-foreground: oklch(1 0 0);
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.22 0 0);
-  --muted: oklch(0.965 0 0);
-  --muted-foreground: oklch(0.48 0 0);
-  --border: oklch(0.88 0 0);
-  --input: var(--border);
-  --accent: var(--muted);
-  --accent-foreground: var(--foreground);
-  --ring: var(--foreground);
-  font-family: Arial, 'Segoe UI', sans-serif;
-  letter-spacing: 0;
-  color-scheme: light;
-}
-.tracking-reference .simulation-line { transition: transform 1s linear; }
 .tracking-demo-map .demo-map-marker { transition: left 1s linear, top 1s linear; }
 .tracking-demo-map {
   --map-street: oklch(0.79 0.009 100);
@@ -632,5 +613,4 @@ textarea {
   .tracking-animated-timeline .timeline-active-check::before { display: none; }
   .tracking-animated-timeline .timeline-next-stage { background-position: 0 50%; }
   .tracking-demo-map .demo-map-marker { transition: none; }
-  .tracking-reference .simulation-line { transition: none; }
 }
