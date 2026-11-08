@@ -9,9 +9,9 @@ import { PRESELL_COUPON } from "@/lib/presell-coupon";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Você ganhou um super desconto — Lar Achadinhos" },
+      { title: "Resgate de cupom — Lar Achadinhos" },
       { name: "description", content: "Resgate seu desconto de 75% e veja a oferta exclusiva da esteira na Lar Achadinhos." },
-      { property: "og:title", content: "Você ganhou um super desconto — Lar Achadinhos" },
+      { property: "og:title", content: "Resgate de cupom — Lar Achadinhos" },
       { property: "og:description", content: "Resgate seu desconto de 75% e veja a oferta exclusiva da esteira na Lar Achadinhos." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -50,12 +50,12 @@ function Index() {
               <Gift className="relative h-8 w-8 animate-bounce text-primary" strokeWidth={2.2} />
             </span>
             <p className="mx-auto mt-3 w-fit rounded-full bg-primary/10 px-3 py-1 text-[10px] font-extrabold uppercase tracking-[0.16em] text-primary">
-              Presente liberado
+              Promoção ilimitada
             </p>
             <h1 id="coupon-title" className="mt-3 text-[27px] font-extrabold leading-[1.08] tracking-tight">
-              Parabéns! Seu desconto
+              Ative seu cupom
               <br />
-              <span className="text-primary">de 75% foi liberado!</span>
+              <span className="text-primary">Cupom liberado</span>
             </h1>
             <p className="mx-auto mt-2 max-w-[19rem] text-[13px] leading-relaxed text-muted-foreground">
               Seu treino em casa pode custar muito menos. Toque abaixo para ver a oferta exclusiva da esteira.
@@ -69,7 +69,7 @@ function Index() {
               <div className="flex flex-1 flex-col text-left">
                 <span className="text-xl font-extrabold uppercase tracking-[0.06em] text-foreground">{PRESELL_COUPON}</span>
                 <span className="flex items-center gap-1 text-[11px] font-bold text-primary">
-                  <Check aria-hidden className="h-3.5 w-3.5" strokeWidth={3} /> Cupom aplicado
+                  <Check aria-hidden className="h-3.5 w-3.5" strokeWidth={3} /> Cupom liberado
                 </span>
               </div>
             </div>
