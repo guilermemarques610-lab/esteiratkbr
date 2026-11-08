@@ -148,6 +148,19 @@ export async function testLulapayConnection(creds: LulapayCredentials) {
   return { ok: true, mensagem: "Conexão LulaPay aprovada. A emissão do Pix será confirmada no primeiro pedido." };
 }
 
+/** Responde ao aviso imediatamente quando o host oferece extensão de vida da requisição. */
+export async function acknowledgeLulapayWebhook(request: Request, confirmation: Promise<Response>) {
+  const safeConfirmation = confirmation.catch(() => new Response("erro ao conferir", { status: 502 }));
+  const waitUntil = (request as Request & { waitUntil?: (promise: Promise<unknown>) => void }).waitUntil;
+  if (typeof waitUntil === "function") {
+    try {
+      waitUntil.call(request, safeConfirmation);
+      return new Response("ok");
+    } catch { /* Sem extensão, aguarda para nunca abandonar a confirmação. */ }
+  }
+  return safeConfirmation;
+}
+
 /** Confere X-Lulapay-Signature: sha256=<HMAC-SHA256 do corpo cru>, em tempo constante. */
 export async function verifyLulapaySignature(secret: string, header: string | null, raw: string) {
   const received = header?.startsWith("sha256=") ? header.slice(7).toLowerCase() : "";

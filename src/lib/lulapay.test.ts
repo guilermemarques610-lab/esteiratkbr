@@ -1,6 +1,6 @@
 import { it } from "node:test";
 import assert from "node:assert/strict";
-import { createLulapayCharge, findLulapayCharge, lulapayPayload, verifyLulapaySignature } from "./lulapay.server";
+import { acknowledgeLulapayWebhook, createLulapayCharge, findLulapayCharge, lulapayPayload, verifyLulapaySignature } from "./lulapay.server";
 
 const input = {
   amount: 97.4,
@@ -60,6 +60,20 @@ it("LulaPay lookup confirms only the documented paid status and BRL amount", asy
   await withFetch(async () => Response.json({ id: "ord_local1", status: "pending", currency: "BRL", amount: 97.4 }), async () => {
     assert.equal((await findLulapayCharge(creds, "ord_local1")).paid, false);
   });
+});
+
+it("LulaPay acknowledges immediately with a request lifetime extension and otherwise awaits", async () => {
+  let finish!: (response: Response) => void;
+  const confirmation = new Promise<Response>(resolve => { finish = resolve; });
+  const scheduled: Promise<unknown>[] = [];
+  const request = { waitUntil: (task: Promise<unknown>) => { scheduled.push(task); } } as unknown as Request;
+  const response = await acknowledgeLulapayWebhook(request, confirmation);
+  assert.equal(response.status, 200);
+  assert.equal(scheduled.length, 1);
+  finish(new Response("confirmed", { status: 202 }));
+  assert.equal(((await scheduled[0]) as Response).status, 202);
+  const direct = await acknowledgeLulapayWebhook(new Request("https://loja.example"), Promise.resolve(new Response("done", { status: 202 })));
+  assert.equal(direct.status, 202);
 });
 
 it("LulaPay signature accepts the exact raw body and rejects tampering", async () => {
