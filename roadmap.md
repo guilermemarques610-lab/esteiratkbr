@@ -1,7 +1,8 @@
 # Tarefas (08/11/2026)
 
 - [x] Informar o endereço publicado do webhook HideFy — endpoint responde no site publicado.
-- [ ] Cadastrar chaves FreePay/HideFy e testar cada integração — aguardando preenchimento seguro das credenciais.
+- [ ] Conectar as chaves já salvas às configurações e corrigir a troca FreePay/HideFy.
+- [ ] Testar conexão e emissão Pix de cada plataforma sem inserir pedidos ou conversões de teste no painel.
 
 - [x] Reenviar os 5 e-mails pagos pendentes — todos aceitos às 23:27 (evento "sent" confirmado); correção: reenvio de falha usa chave nova (API rejeita reuso de run falha com 409).
 - [x] Substituir a aba "Pedidos e rastreio" pelo painel "Domínio de envio" (remetente, saúde 7/30 dias, semáforo, risco de spam, recomendação de troca, alertas com reenvio). Modelos/Preview/Histórico intactos.
