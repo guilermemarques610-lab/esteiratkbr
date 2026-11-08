@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { ArrowRight, Check, Gift, RotateCcw, ShieldCheck, TicketPercent, Truck } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Check, Gift, RotateCcw, ShieldCheck, TicketPercent, Truck } from "lucide-react";
+import { Confetti, SlideToUnlock } from "@/components/presell/SlideToUnlock";
 import { logStoreEvent, prepareVerificationHandoff, useVerificationPresence } from "@/lib/analytics";
 import { verificationDestination } from "@/lib/verification-destination";
 import { PRESELL_COUPON } from "@/lib/presell-coupon";
@@ -21,9 +21,6 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
-const CTA =
-  "presell-cta presell-cta-live h-16 w-full whitespace-normal rounded-2xl bg-primary text-base font-extrabold uppercase tracking-wide text-primary-foreground transition hover:bg-primary/90 active:scale-[0.98]";
-
 function Index() {
   useVerificationPresence();
   const [done, setDone] = useState(false);
@@ -35,8 +32,9 @@ function Index() {
     void logStoreEvent("VerificationStarted");
     void logStoreEvent("VerificationCompleted");
     prepareVerificationHandoff();
-    // Same tab: TikTok's in-app browser often blocks or freezes new tabs.
-    window.location.assign(verificationDestination(window.location.search, window.location.hash));
+    const dest = verificationDestination(window.location.search, window.location.hash);
+    // Same tab (in-app browsers block new tabs); short pause lets the confetti play.
+    window.setTimeout(() => window.location.assign(dest), 850);
   }
 
   return (
@@ -75,22 +73,13 @@ function Index() {
                 </span>
               </div>
             </div>
-            <Button
-              type="button"
-              size="lg"
-              onClick={unlock}
-              disabled={done}
-              data-presell-cta
-              className={`mt-4 ${CTA}`}
-            >
-              {done ? (
-                "Abrindo sua oferta…"
-              ) : (
-                <span className="flex items-center gap-2">
-                  Resgatar desconto <ArrowRight className="h-5 w-5" />
-                </span>
-              )}
-            </Button>
+            <div className="mt-4">
+              <SlideToUnlock onUnlock={unlock} disabled={done} />
+            </div>
+            <p className="mt-2 text-center text-[11px] font-medium text-muted-foreground">
+              {done ? "Abrindo sua oferta…" : "Deslize o presente até o fim para resgatar"}
+            </p>
+            {done && <Confetti />}
           </section>
 
           <TrustRow />
