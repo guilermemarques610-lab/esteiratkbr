@@ -1,5 +1,7 @@
 # Tarefas (08/11/2026)
 
+- [ ] Adicionar Ontem após Últimas 2 horas na visão geral, com o dia completo de Brasília, testes de limites e conferência no painel autenticado.
+
 - [x] Corrigir os horários dos cinco pagamentos recuperados: paid_at atualizado com payedAt consultado na Kirvus (07/11 Brasília: 13:34:03, 14:29:20, 14:30:57, 15:33:24, 15:40:04), valores e status conferidos. Preservado payment_verified_at como momento da confirmação no site. Continuam 6 pagos ontem; Vantra 50, histórico de e-mail 9 e eventos de pagamento 10, sem duplicações.
 
 - [x] Conferir os períodos Hoje/2h/7d/30d após a meia-noite de São Paulo: painel autenticado e consultas reais coincidem. Hoje/2h = 0 visitantes, checkout, Pix e pagos; 10 acessos desde 23h classificados como bots, nenhum visitante elegível ativo. 7d = 1511 visitantes/184 checkouts/56 Pix/9 pagos/R$ 935,80; 30d = 1801/217/66/9/R$ 935,80. Quatro respostas 200, sem erro de página; 20 testes de período/identidade/jornada aprovados. Nenhuma alteração de contagem necessária neste diagnóstico.
