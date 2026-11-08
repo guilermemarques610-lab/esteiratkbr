@@ -47,7 +47,7 @@ function Index() {
           <section className="text-center">
             <span className="relative mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-primary/10 ring-1 ring-primary/20">
               <span aria-hidden className="absolute -inset-4 rounded-full bg-primary/20 blur-2xl" />
-              <Gift className="relative h-8 w-8 animate-bounce text-primary" strokeWidth={2.2} />
+              <Gift className="relative h-8 w-8 text-primary" strokeWidth={2.2} />
             </span>
             <p className="mx-auto mt-3 w-fit rounded-full bg-primary/10 px-3 py-1 text-[10px] font-extrabold uppercase tracking-[0.16em] text-primary">
               Promoção ilimitada
