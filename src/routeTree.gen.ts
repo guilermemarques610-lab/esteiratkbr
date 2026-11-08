@@ -40,6 +40,7 @@ import { Route as ApiPublicWebhooksFreepayRouteImport } from './routes/api/publi
 import { Route as ApiPublicWebhooksHidefyRouteImport } from './routes/api/public/webhooks/hidefy'
 import { Route as ApiPublicWebhooksIronpayRouteImport } from './routes/api/public/webhooks/ironpay'
 import { Route as ApiPublicWebhooksKirvusRouteImport } from './routes/api/public/webhooks/kirvus'
+import { Route as ApiPublicWebhooksLulapayRouteImport } from './routes/api/public/webhooks/lulapay'
 import { Route as ApiPublicWebhooksSpeedpagRouteImport } from './routes/api/public/webhooks/speedpag'
 import { Route as LovableEmailTransactionalPreviewRouteImport } from './routes/lovable/email/transactional/preview'
 import { Route as ApiPublicEmailClickTokenRouteImport } from './routes/api/public/email/click.$token'
@@ -205,6 +206,12 @@ const ApiPublicWebhooksKirvusRoute = ApiPublicWebhooksKirvusRouteImport.update({
   path: '/api/public/webhooks/kirvus',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicWebhooksLulapayRoute =
+  ApiPublicWebhooksLulapayRouteImport.update({
+    id: '/api/public/webhooks/lulapay',
+    path: '/api/public/webhooks/lulapay',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicWebhooksSpeedpagRoute =
   ApiPublicWebhooksSpeedpagRouteImport.update({
     id: '/api/public/webhooks/speedpag',
@@ -260,6 +267,7 @@ export interface FileRoutesByFullPath {
   '/api/public/webhooks/hidefy': typeof ApiPublicWebhooksHidefyRoute
   '/api/public/webhooks/ironpay': typeof ApiPublicWebhooksIronpayRoute
   '/api/public/webhooks/kirvus': typeof ApiPublicWebhooksKirvusRoute
+  '/api/public/webhooks/lulapay': typeof ApiPublicWebhooksLulapayRoute
   '/api/public/webhooks/speedpag': typeof ApiPublicWebhooksSpeedpagRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
   '/api/public/email/click/$token': typeof ApiPublicEmailClickTokenRoute
@@ -295,6 +303,7 @@ export interface FileRoutesByTo {
   '/api/public/webhooks/hidefy': typeof ApiPublicWebhooksHidefyRoute
   '/api/public/webhooks/ironpay': typeof ApiPublicWebhooksIronpayRoute
   '/api/public/webhooks/kirvus': typeof ApiPublicWebhooksKirvusRoute
+  '/api/public/webhooks/lulapay': typeof ApiPublicWebhooksLulapayRoute
   '/api/public/webhooks/speedpag': typeof ApiPublicWebhooksSpeedpagRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
   '/api/public/email/click/$token': typeof ApiPublicEmailClickTokenRoute
@@ -333,6 +342,7 @@ export interface FileRoutesById {
   '/api/public/webhooks/hidefy': typeof ApiPublicWebhooksHidefyRoute
   '/api/public/webhooks/ironpay': typeof ApiPublicWebhooksIronpayRoute
   '/api/public/webhooks/kirvus': typeof ApiPublicWebhooksKirvusRoute
+  '/api/public/webhooks/lulapay': typeof ApiPublicWebhooksLulapayRoute
   '/api/public/webhooks/speedpag': typeof ApiPublicWebhooksSpeedpagRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
   '/api/public/email/click/$token': typeof ApiPublicEmailClickTokenRoute
@@ -371,6 +381,7 @@ export interface FileRouteTypes {
     | '/api/public/webhooks/hidefy'
     | '/api/public/webhooks/ironpay'
     | '/api/public/webhooks/kirvus'
+    | '/api/public/webhooks/lulapay'
     | '/api/public/webhooks/speedpag'
     | '/lovable/email/transactional/preview'
     | '/api/public/email/click/$token'
@@ -406,6 +417,7 @@ export interface FileRouteTypes {
     | '/api/public/webhooks/hidefy'
     | '/api/public/webhooks/ironpay'
     | '/api/public/webhooks/kirvus'
+    | '/api/public/webhooks/lulapay'
     | '/api/public/webhooks/speedpag'
     | '/lovable/email/transactional/preview'
     | '/api/public/email/click/$token'
@@ -443,6 +455,7 @@ export interface FileRouteTypes {
     | '/api/public/webhooks/hidefy'
     | '/api/public/webhooks/ironpay'
     | '/api/public/webhooks/kirvus'
+    | '/api/public/webhooks/lulapay'
     | '/api/public/webhooks/speedpag'
     | '/lovable/email/transactional/preview'
     | '/api/public/email/click/$token'
@@ -475,6 +488,7 @@ export interface RootRouteChildren {
   ApiPublicWebhooksHidefyRoute: typeof ApiPublicWebhooksHidefyRoute
   ApiPublicWebhooksIronpayRoute: typeof ApiPublicWebhooksIronpayRoute
   ApiPublicWebhooksKirvusRoute: typeof ApiPublicWebhooksKirvusRoute
+  ApiPublicWebhooksLulapayRoute: typeof ApiPublicWebhooksLulapayRoute
   ApiPublicWebhooksSpeedpagRoute: typeof ApiPublicWebhooksSpeedpagRoute
   LovableEmailTransactionalPreviewRoute: typeof LovableEmailTransactionalPreviewRoute
   ApiPublicEmailClickTokenRoute: typeof ApiPublicEmailClickTokenRoute
@@ -700,6 +714,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicWebhooksKirvusRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/webhooks/lulapay': {
+      id: '/api/public/webhooks/lulapay'
+      path: '/api/public/webhooks/lulapay'
+      fullPath: '/api/public/webhooks/lulapay'
+      preLoaderRoute: typeof ApiPublicWebhooksLulapayRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/webhooks/speedpag': {
       id: '/api/public/webhooks/speedpag'
       path: '/api/public/webhooks/speedpag'
@@ -787,6 +808,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicWebhooksHidefyRoute: ApiPublicWebhooksHidefyRoute,
   ApiPublicWebhooksIronpayRoute: ApiPublicWebhooksIronpayRoute,
   ApiPublicWebhooksKirvusRoute: ApiPublicWebhooksKirvusRoute,
+  ApiPublicWebhooksLulapayRoute: ApiPublicWebhooksLulapayRoute,
   ApiPublicWebhooksSpeedpagRoute: ApiPublicWebhooksSpeedpagRoute,
   LovableEmailTransactionalPreviewRoute: LovableEmailTransactionalPreviewRoute,
   ApiPublicEmailClickTokenRoute: ApiPublicEmailClickTokenRoute,

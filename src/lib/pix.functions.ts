@@ -194,8 +194,9 @@ export const criarCobrancaPix = createServerFn({ method: "POST" })
         : category === "invalid_callback" ? "O endereço de confirmação da Kirvus precisa ser corrigido pela loja."
         : category === "account_unavailable" ? "A conta da loja está indisponível na Kirvus. Entre em contato com a loja."
         : null : null;
-      const otherNotice = (gateway.provider === "freepay" || gateway.provider === "hidefy")
+      const otherNotice = (gateway.provider === "freepay" || gateway.provider === "hidefy" || gateway.provider === "lulapay")
         ? category === "invalid_document" ? "A plataforma recusou o CPF/CNPJ. Confira o documento informado."
+        : category === "invalid_email" ? "A plataforma recusou o e-mail. Confira o endereço informado."
         : category === "invalid_phone" ? "A plataforma recusou o telefone. Confira o número com DDD."
         : category === "rate_limited" ? "Muitos pedidos ao mesmo tempo. Aguarde alguns segundos e toque em Fazer pedido de novo."
         : category === "acquirer_unavailable" ? "O banco do Pix está instável agora. Tente de novo em instantes."
@@ -254,7 +255,7 @@ export const consultarPagamentoPix = createServerFn({ method: "POST" })
         .select("id").maybeSingle();
       if (!claimed) return { status: order.status, paid: false };
     }
-    if (order.provider === "freepay" || order.provider === "hidefy") {
+    if (order.provider === "freepay" || order.provider === "hidefy" || order.provider === "lulapay") {
       // Shared per-key rate limits: one lookup per order every 15 s, claimed atomically.
       const stale = new Date(Date.now() - LOOKUP_INTERVAL_MS).toISOString();
       const { data: claimed } = await supabaseAdmin.from("pix_orders")

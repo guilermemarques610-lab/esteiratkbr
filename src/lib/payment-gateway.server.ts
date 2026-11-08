@@ -4,6 +4,7 @@ import { getSpeedpagCredentials, speedpagCredentialsFromRow, createPixCharge, fi
 import { getIronpayCredentials, ironpayCredentialsFromRow, createIronpayCharge, findIronpayCharge, IronpayRequestError, IronpayResponseError } from "./ironpay.server";
 import { getKirvusCredentials, kirvusCredentialsFromRow, createKirvusCharge, findKirvusCharge, kirvusPayload, KirvusRequestError, KirvusResponseError } from "./kirvus.server";
 import { freepayCredentialsFromRow, getFreepayCredentials, createFreepayCharge, findFreepayCharge, freepayPayload, hidefyCredentialsFromRow, getHidefyCredentials, createHidefyCharge, findHidefyCharge, hidefyPayload, PixProviderRequestError, PixProviderResponseError } from "./freepay-hidefy.server";
+import { lulapayCredentialsFromRow, getLulapayCredentials, createLulapayCharge, findLulapayCharge, lulapayPayload } from "./lulapay.server";
 import { ironpayPayload } from "./ironpay-payload";
 import type { PixChargeInput } from "./speedpag.server";
 type AdminClient = Awaited<typeof import("@/integrations/supabase/client.server")>["supabaseAdmin"];
@@ -53,6 +54,14 @@ export async function getPaymentGateway(client: AdminClient, orderProvider?: unk
       validate: (input: GatewayInput) => { hidefyPayload({ ...customerInput(input), externalRef: "validation" }); },
       create: (input: GatewayInput): Promise<GatewayCharge> => createHidefyCharge(creds, customerInput(input)),
       find: (id: string) => findHidefyCharge(creds, id) };
+  }
+  if (provider === "lulapay") {
+    const creds = isOrder ? await getLulapayCredentials(client) : lulapayCredentialsFromRow(activeRow);
+    if (!creds) return null;
+    return { provider, webhookUrl: creds.webhookUrl,
+      validate: (input: GatewayInput) => { lulapayPayload({ ...customerInput(input), externalRef: "validation" }); },
+      create: (input: GatewayInput): Promise<GatewayCharge> => createLulapayCharge(creds, customerInput(input)),
+      find: (id: string) => findLulapayCharge(creds, id) };
   }
   if (provider === "ironpay") {
     const creds = isOrder ? await getIronpayCredentials(client, false) : ironpayCredentialsFromRow(activeRow);

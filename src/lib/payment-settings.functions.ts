@@ -91,6 +91,12 @@ export const testPaymentProvider = createServerFn({ method: "POST" }).middleware
         if (!creds) return { ok: false, mensagem: "Salve a chave secreta e o segredo do webhook da HideFy antes de testar." };
         return await testHidefyConnection(creds);
       }
+      if (data.provider === "lulapay") {
+        const { getLulapayCredentials, testLulapayConnection } = await import("./lulapay.server");
+        const creds = await getLulapayCredentials(supabaseAdmin);
+        if (!creds) return { ok: false, mensagem: "Salve o token LulaPay antes de testar." };
+        return await testLulapayConnection(creds);
+      }
       if (data.provider === "ironpay") {
         const { getIronpayCredentials, testIronpayConnection } = await import("./ironpay.server");
         const creds = await getIronpayCredentials(supabaseAdmin, false);
