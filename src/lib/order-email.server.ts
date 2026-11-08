@@ -24,7 +24,7 @@ export async function sendPaidOrderEmail(
   admin: AdminClient,
   orderId: string,
   send = sendTemplateEmail,
-  options: { idempotencyKey?: string } = {},
+  options: { idempotencyKey?: string | undefined } = {},
 ) {
   const { data: order, error } = await admin.from("pix_orders")
     .select("id,status,payment_verified_at,tracking_access_hash,customer,email,amount,items,tracking_code")
