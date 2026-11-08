@@ -2,7 +2,7 @@
 
 - [x] Informar o endereço publicado do webhook HideFy — endpoint responde no site publicado.
 - [x] Conectar as chaves protegidas; conexões FreePay/HideFy/Kirvus aprovadas; troca FreePay → HideFy testada e Kirvus restaurada como ativa.
-- [ ] Emitir um Pix de cada plataforma sem inserir pedidos/conversões no painel — aguardando dados do próprio usuário para o pagador; não inventar CPF nem reutilizar comprador.
+- [ ] Emitir um Pix de cada plataforma sem inserir pedidos/conversões no painel — teste de R$ 79,90 em 08/11 com dados autorizados: Kirvus emitiu e consulta confirmou PENDING/R$ 79,90; FreePay recusou HTTP 400 (categoria genérica); HideFy retornou HTTP 502 (adquirente indisponível). Sem repetir POSTs, sem pagamento, sem gravações no painel. Bloqueado pelas recusas das duas plataformas; emissão não verifica confirmação de pagamento/conversão.
 
 - [x] Reenviar os 5 e-mails pagos pendentes — todos aceitos às 23:27 (evento "sent" confirmado); correção: reenvio de falha usa chave nova (API rejeita reuso de run falha com 409).
 - [x] Substituir a aba "Pedidos e rastreio" pelo painel "Domínio de envio" (remetente, saúde 7/30 dias, semáforo, risco de spam, recomendação de troca, alertas com reenvio). Modelos/Preview/Histórico intactos.
