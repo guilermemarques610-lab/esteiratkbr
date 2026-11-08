@@ -58,12 +58,14 @@ export async function sendPaidOrderEmail(
   }));
 }
 
-/** A failed automatic send keeps its original key; only an already-accepted email needs a new resend key. */
+/** Only an in-flight send keeps the automatic key (safe retry of an ambiguous attempt).
+ *  A failed run is final at the email API (409 run_failed on key reuse), so failures
+ *  and already-accepted sends get a fresh key per admin event. */
 export async function resendPaidOrderEmail(admin: AdminClient, orderId: string, eventId: string, send = sendTemplateEmail) {
   const { data: previous } = await admin.from("order_email_sends").select("status").eq("order_id", orderId).maybeSingle();
-  const alreadyAccepted = previous && ["enviado", "voltou", "reclamou", "bloqueado"].includes(previous.status);
+  const keepAutomaticKey = !previous || previous.status === "enviando";
   return sendPaidOrderEmail(admin, orderId, send, {
-    idempotencyKey: alreadyAccepted ? `paid-order-confirmation-resend-${orderId}-${eventId}` : undefined,
+    idempotencyKey: keepAutomaticKey ? undefined : `paid-order-confirmation-resend-${orderId}-${eventId}`,
   });
 }
 

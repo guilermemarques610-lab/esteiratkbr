@@ -4,11 +4,10 @@ import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { currency } from "@/data/products";
-import { markOrderPaid, saveTracking } from "@/lib/orders.functions";
-import { Eye, EyeOff, Mail, MousePointerClick, PackageCheck, Plus, RotateCcw, Send } from "lucide-react";
+import { Eye, EyeOff, Mail, MousePointerClick, Plus, RotateCcw, Send } from "lucide-react";
 import { EMAIL_STATUS_LABEL, emailEngagement, type EmailSendRow } from "@/lib/order-email-engagement";
 import { summarizeOrderItems } from "@/lib/order-item-summary";
-import { ShipmentEditor } from "@/components/admin/ShipmentEditor";
+import { EmailDomainPanel, type FailedSend } from "@/components/admin/EmailDomainPanel";
 import { resendOrderEmail, testActiveOrderEmail } from "@/lib/order-email.functions";
 import { Button } from "@/components/ui/button";
 
@@ -79,17 +78,6 @@ const EXEMPLO: Record<string, string> = {
 };
 const fill = (s: string) => Object.entries(EXEMPLO).reduce((acc, [k, v]) => acc.split(k).join(v), s ?? "");
 
-type OrderRow = {
-  id: string;
-  status: string;
-  amount: number;
-  created_at: string;
-  email: string | null;
-  tracking_code: string | null;
-  tracking_url: string | null;
-  customer: Record<string, unknown> | null;
-};
-
 type SendRow = EmailSendRow & {
   id: string;
   order_id: string | null;
@@ -125,20 +113,6 @@ function AdminEmails() {
     },
   });
 
-  const orders = useQuery({
-    queryKey: ["admin", "orders", "emails"],
-    refetchInterval: 15_000,
-    queryFn: async (): Promise<OrderRow[]> => {
-      const { data, error } = await supabase
-        .from("pix_orders")
-        .select("id, status, amount, created_at, email, tracking_code, tracking_url, customer")
-        .order("created_at", { ascending: false })
-        .limit(50);
-      if (error) throw error;
-      return (data ?? []) as OrderRow[];
-    },
-  });
-
   const sends = useQuery({
     queryKey: ["admin", "email-sends"],
     refetchInterval: 15_000,
@@ -153,7 +127,7 @@ function AdminEmails() {
     },
   });
 
-  const [aba, setAba] = useState<"modelos" | "historico" | "rastreio">("modelos");
+  const [aba, setAba] = useState<"modelos" | "historico" | "dominio">("modelos");
   const [selId, setSelId] = useState<string | null>(null);
   const lista = templates.data ?? [];
   const selecionado = lista.find((t) => t.id === selId) ?? lista[0] ?? null;
@@ -206,8 +180,6 @@ function AdminEmails() {
     onError: (e: Error) => setAviso(e.message),
   });
 
-  const marcarPago = useServerFn(markOrderPaid);
-  const gravarRastreio = useServerFn(saveTracking);
   const sendTest = useServerFn(testActiveOrderEmail);
   const testEmail = useMutation({
     mutationFn: (templateId: string) => sendTest({ data: { templateId, eventId: crypto.randomUUID() } }),
@@ -234,28 +206,16 @@ function AdminEmails() {
     onSettled: () => void qc.invalidateQueries({ queryKey: ["admin", "email-sends"] }),
   });
 
-  const pagar = useMutation({
-    mutationFn: (orderId: string) => marcarPago({ data: { orderId } }),
-    onSuccess: (res) => {
-      setAviso(
-        res.tiktok.sent
-          ? "Pedido marcado como pago e compra enviada ao TikTok."
-          : `Pedido marcado como pago. TikTok: ${res.tiktok.detail}`,
-      );
-      void qc.invalidateQueries({ queryKey: ["admin"] });
-    },
-    onError: (e: Error) => setAviso(e.message),
-  });
-
-  const rastrear = useMutation({
-    mutationFn: (v: { orderId: string; code: string; url: string }) =>
-      gravarRastreio({ data: v }),
-    onSuccess: () => {
-      setAviso("Rastreio salvo e aplicado nos e-mails que ainda vão sair.");
-      void qc.invalidateQueries({ queryKey: ["admin"] });
-    },
-    onError: (e: Error) => setAviso(e.message),
-  });
+  const failedSends: FailedSend[] = (sends.data ?? [])
+    .filter(row => !row.is_test && row.status === "erro" && row.order_id)
+    .map(row => {
+      const customer = asRecord(row.pix_orders?.customer);
+      return {
+        orderId: row.order_id!,
+        nome: typeof customer["nome"] === "string" ? customer["nome"] : "",
+        recipient: row.recipient,
+      };
+    });
 
   return (
     <div className="space-y-8">
@@ -272,7 +232,7 @@ function AdminEmails() {
         {([
           ["modelos", "Modelos & preview"],
           ["historico", `Histórico (${(sends.data ?? []).length})`],
-          ["rastreio", "Pedidos e rastreio"],
+          ["dominio", "Domínio de envio"],
         ] as const).map(([k, l]) => (
           <button
             key={k}
@@ -342,26 +302,13 @@ function AdminEmails() {
         />
       )}
 
-      {aba === "rastreio" && (
-      <section>
-        <h2 className="flex items-center gap-2 font-display text-lg font-bold"><PackageCheck className="size-4 text-brand" />Pedidos e rastreio</h2>
-        <div className="mt-3 space-y-3">
-          {(orders.data ?? []).map((order) => (
-            <OrderCard
-              key={order.id}
-              order={order}
-              onPay={() => pagar.mutate(order.id)}
-              onTrack={(code, url) => rastrear.mutate({ orderId: order.id, code, url })}
-              busy={pagar.isPending || rastrear.isPending}
-            />
-          ))}
-          {(orders.data ?? []).length === 0 && (
-            <p className="rounded-xl border border-dashed border-border p-6 text-center text-[13px] text-muted-foreground">
-              Nenhum pedido ainda.
-            </p>
-          )}
-        </div>
-      </section>
+      {aba === "dominio" && (
+        <EmailDomainPanel
+          failedSends={failedSends}
+          resendingOrderId={resendEmail.isPending ? resendEmail.variables?.orderId ?? null : null}
+          onResend={orderId => resendEmail.mutate({ orderId, eventId: crypto.randomUUID() })}
+          onOpenHistory={() => setAba("historico")}
+        />
       )}
     </div>
   );
@@ -648,49 +595,5 @@ function EmailPreview({ d, narrow }: { d: Template; narrow: boolean }) {
         Você recebeu este e-mail porque fez uma compra na Lar Achadinhos.
       </p>
     </div>
-  );
-}
-
-function OrderCard({
-  order,
-  onPay,
-  busy,
-}: {
-  order: OrderRow;
-  onPay: () => void;
-  onTrack: (code: string, url: string) => void;
-  busy: boolean;
-}) {
-  const nome = (order.customer?.["nome"] as string | undefined) ?? "Visitante";
-  const email = order.email ?? (order.customer?.["email"] as string | undefined) ?? "sem e-mail";
-
-  return (
-    <article className="admin-card p-5">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <p className="text-[13px] font-semibold">
-            {nome} · {currency(Number(order.amount || 0))}
-          </p>
-          <p className="text-[11px] text-muted-foreground">
-            {email} · {new Date(order.created_at).toLocaleString("pt-BR")}
-          </p>
-        </div>
-        {order.status === "pago" ? (
-          <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[11px] font-bold text-emerald-600">
-            Pago
-          </span>
-        ) : (
-          <button
-            type="button"
-            onClick={onPay}
-            disabled={busy}
-            className="rounded-lg bg-brand px-3 py-1.5 text-[12px] font-bold text-brand-foreground disabled:opacity-60"
-          >
-            Confirmar pagamento
-          </button>
-        )}
-      </div>
-      <ShipmentEditor orderId={order.id} />
-    </article>
   );
 }

@@ -86,7 +86,7 @@ it("verified payment sends to that buyer with the same idempotency key on retry"
     if (previous === undefined) delete process.env["LOVABLE_API_KEY"]; else process.env["LOVABLE_API_KEY"] = previous;
   }
 });
-it("resending a failed email keeps the automatic key and cannot create a second accepted send", async () => {
+it("resending a failed email uses a fresh key per event because the API rejects reuse of a failed run", async () => {
   const previous = process.env["LOVABLE_API_KEY"];
   process.env["LOVABLE_API_KEY"] = "synthetic-test-secret";
   try {
@@ -97,11 +97,29 @@ it("resending a failed email keeps the automatic key and cannot create a second 
     };
     const admin = fakeAdmin("pago", "2026-11-06T13:17:00Z", "erro");
     await resendPaidOrderEmail(admin, "order", "event-one", sender);
+    await resendPaidOrderEmail(admin, "order", "event-one", sender);
     await resendPaidOrderEmail(admin, "order", "event-two", sender);
     assert.deepEqual(keys, [
-      "paid-order-confirmation-11111111-1111-4111-8111-111111111111",
-      "paid-order-confirmation-11111111-1111-4111-8111-111111111111",
+      "paid-order-confirmation-resend-order-event-one",
+      "paid-order-confirmation-resend-order-event-one",
+      "paid-order-confirmation-resend-order-event-two",
     ]);
+  } finally {
+    if (previous === undefined) delete process.env["LOVABLE_API_KEY"]; else process.env["LOVABLE_API_KEY"] = previous;
+  }
+});
+it("resending an in-flight email keeps the automatic key so an ambiguous attempt never duplicates", async () => {
+  const previous = process.env["LOVABLE_API_KEY"];
+  process.env["LOVABLE_API_KEY"] = "synthetic-test-secret";
+  try {
+    const keys: Array<string | undefined> = [];
+    const sender: Parameters<typeof sendPaidOrderEmail>[2] = async (_template, _to, options) => {
+      keys.push(options?.idempotencyKey);
+      return { sent: true };
+    };
+    const admin = fakeAdmin("pago", "2026-11-06T13:17:00Z", "enviando");
+    await resendPaidOrderEmail(admin, "order", "event-one", sender);
+    assert.deepEqual(keys, ["paid-order-confirmation-11111111-1111-4111-8111-111111111111"]);
   } finally {
     if (previous === undefined) delete process.env["LOVABLE_API_KEY"]; else process.env["LOVABLE_API_KEY"] = previous;
   }
