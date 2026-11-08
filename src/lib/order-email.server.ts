@@ -58,6 +58,15 @@ export async function sendPaidOrderEmail(
   }));
 }
 
+/** A failed automatic send keeps its original key; only an already-accepted email needs a new resend key. */
+export async function resendPaidOrderEmail(admin: AdminClient, orderId: string, eventId: string, send = sendTemplateEmail) {
+  const { data: previous } = await admin.from("order_email_sends").select("status").eq("order_id", orderId).maybeSingle();
+  const alreadyAccepted = previous && ["enviado", "voltou", "reclamou", "bloqueado"].includes(previous.status);
+  return sendPaidOrderEmail(admin, orderId, send, {
+    idempotencyKey: alreadyAccepted ? `paid-order-confirmation-resend-${orderId}-${eventId}` : undefined,
+  });
+}
+
 export const privateTrackingLink = (origin: string, orderId: string, token: string) =>
   `${origin}/rastreio#pedido=${encodeURIComponent(orderId)}&acesso=${token}`;
 

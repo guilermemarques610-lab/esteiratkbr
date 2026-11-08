@@ -20,8 +20,6 @@ export const resendOrderEmail = createServerFn({ method: "POST" }).middleware([r
     const { data: isAdmin, error } = await context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" });
     if (error || isAdmin !== true) throw new Error("Acesso restrito ao administrador.");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { sendPaidOrderEmail } = await import("./order-email.server");
-    return sendPaidOrderEmail(supabaseAdmin, data.orderId, undefined, {
-      idempotencyKey: `paid-order-confirmation-resend-${data.orderId}-${data.eventId}`,
-    });
+    const { resendPaidOrderEmail } = await import("./order-email.server");
+    return resendPaidOrderEmail(supabaseAdmin, data.orderId, data.eventId);
   });
