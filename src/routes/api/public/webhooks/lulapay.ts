@@ -31,7 +31,8 @@ export const Route = createFileRoute("/api/public/webhooks/lulapay")({
       if (!order) return new Response("ok");
       // Mesmo com HMAC válido, status e valor são confirmados por consulta autenticada.
       const { confirmByLookup } = await import("@/lib/provider-webhook.server");
-      return confirmByLookup(supabaseAdmin, "lulapay", order);
+      const { acknowledgeLulapayWebhook } = await import("@/lib/lulapay.server");
+      return acknowledgeLulapayWebhook(request, confirmByLookup(supabaseAdmin, "lulapay", order));
     },
   } },
 });
