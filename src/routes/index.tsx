@@ -58,7 +58,7 @@ function Index() {
               <span className="text-primary">Cupom liberado</span>
             </h1>
             <p className="mx-auto mt-2 max-w-[19rem] text-[13px] leading-relaxed text-muted-foreground">
-              Seu treino em casa pode custar muito menos. Toque abaixo para ver a oferta exclusiva da esteira.
+              Seu treino em casa pode custar muito menos. Toque abaixo
             </p>
           </section>
 
