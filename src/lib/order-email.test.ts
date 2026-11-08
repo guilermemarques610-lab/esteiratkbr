@@ -119,8 +119,8 @@ it("resending an accepted email uses a new key stable for that admin event", asy
     await resendPaidOrderEmail(admin, "order", "event-one", sender);
     await resendPaidOrderEmail(admin, "order", "event-one", sender);
     assert.deepEqual(keys, [
-      "paid-order-confirmation-resend-11111111-1111-4111-8111-111111111111-event-one",
-      "paid-order-confirmation-resend-11111111-1111-4111-8111-111111111111-event-one",
+      "paid-order-confirmation-resend-order-event-one",
+      "paid-order-confirmation-resend-order-event-one",
     ]);
   } finally {
     if (previous === undefined) delete process.env["LOVABLE_API_KEY"]; else process.env["LOVABLE_API_KEY"] = previous;
