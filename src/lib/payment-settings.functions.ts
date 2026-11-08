@@ -17,10 +17,12 @@ export const getPaymentSettings = createServerFn({ method: "POST" }).middleware(
     if (error) throw new Error("Não foi possível ler a configuração.");
     const { data: active, error: activeError } = await supabaseAdmin.from("payment_apis").select("provider").eq("enabled", true).maybeSingle();
     if (activeError) throw new Error("Não foi possível conferir a plataforma ativa.");
-    return { configured: Boolean(row), activeProvider: active?.provider ?? null, enabled: Boolean(row?.enabled),
+    const { getProtectedConfig } = await import("./protected-payment-config.server");
+    const protectedKeys = getProtectedConfig(data.provider);
+    return { configured: Boolean(row || protectedKeys), activeProvider: active?.provider ?? null, enabled: Boolean(row?.enabled),
       publicKey: providersWithPublicKey.includes(data.provider) ? row?.public_key ?? "" : "",
-      hasWebhookSecret: Boolean((row?.provider_config as any)?.webhook_secret),
-      hasSecret: Boolean(row?.secret_key || (data.provider === "ironpay" && process.env['IRONPAY_API_TOKEN']) || (data.provider === "kirvus" && process.env['KIRVUS_SECRET_KEY'])), mappings: (({ webhook_secret: _w, ...rest }) => rest)((row?.provider_config ?? {}) as any) as { offers?: Record<string,string>; products?: Record<string,string> },
+      hasWebhookSecret: Boolean((row?.provider_config as any)?.webhook_secret || protectedKeys?.provider_config.webhook_secret),
+      hasSecret: Boolean(protectedKeys || row?.secret_key || (data.provider === "ironpay" && process.env['IRONPAY_API_TOKEN']) || (data.provider === "kirvus" && process.env['KIRVUS_SECRET_KEY'])), mappings: (({ webhook_secret: _w, ...rest }) => rest)((row?.provider_config ?? {}) as any) as { offers?: Record<string,string>; products?: Record<string,string> },
       webhookUrl: row?.webhook_url ?? "", notes: row?.notes ?? "" };
   });
 export const savePaymentSettings = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth])
@@ -51,6 +53,8 @@ export const selectPaymentProvider = createServerFn({ method: "POST" }).middlewa
   .inputValidator(providerInput.extend({ enabled: z.boolean() })).handler(async ({ data, context }) => {
     await admin(context);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { ensureProtectedConfig } = await import("./protected-payment-config.server");
+    if (data.enabled) await ensureProtectedConfig(supabaseAdmin, data.provider);
     if (data.enabled && data.provider === "ironpay") {
       const { data: row } = await supabaseAdmin.from("payment_apis").select("provider_config").eq("provider", "ironpay")
         .order("created_at", { ascending: false }).limit(1).maybeSingle();
@@ -66,6 +70,8 @@ export const testPaymentProvider = createServerFn({ method: "POST" }).middleware
   .inputValidator(providerInput).handler(async ({ data, context }) => {
     await admin(context);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { ensureProtectedConfig } = await import("./protected-payment-config.server");
+    await ensureProtectedConfig(supabaseAdmin, data.provider);
     try {
       if (data.provider === "kirvus") {
         const { getKirvusCredentials, testKirvusConnection } = await import("./kirvus.server");
