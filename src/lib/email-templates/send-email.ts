@@ -13,7 +13,7 @@ const SITE_NAME = "Lar Achadinhos"
 const SENDER_DOMAIN = "notify.suportiktkk.shop"
 // FROM_DOMAIN is the domain shown in the From: header (e.g., "example.com").
 // Can be the root domain when display_from_root is enabled — this is cosmetic only.
-const FROM_DOMAIN = "notify.suportiktkk.shop"
+const FROM_DOMAIN = "suportiktkk.shop"
 
 export type SendTemplateEmailResult =
   | { sent: true }
