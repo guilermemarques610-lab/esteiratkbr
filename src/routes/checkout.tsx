@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useSearch } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { currency, orderBumps, shippingOptions } from "@/data/products";
@@ -47,7 +47,7 @@ export const Route = createFileRoute("/checkout")({
       { name: "twitter:card", content: "summary" },
     ],
   }),
-  component: CheckoutPage,
+  component: () => <CheckoutPage variant="02" />,
 });
 
 /* ── Tipos ─────────────────────────────────────────────── */
@@ -231,9 +231,9 @@ function useCouponCountdown(seconds: number) {
 const ttkInput =
   "w-full border-0 border-b border-input bg-transparent py-2 text-[15px] outline-none transition-colors placeholder:text-muted-foreground/80 focus:border-brand";
 
-function CheckoutPage() {
+export function CheckoutPage({ variant = "02" }: { variant?: "01" | "02" }) {
   const { items, subtotal, count, setQuantity, removeItem, addItem, loaded: cartLoaded } = useCart();
-  const { origem } = Route.useSearch();
+  const { origem } = useSearch({ strict: false }) as { origem?: "oferta" };
   const [placedStage, setPlacedStage] = useState<Stage>("checkout");
   usePresence(placedStage);
   const coupon = useCouponCountdown(5 * 60 * 60);
@@ -649,6 +649,20 @@ function CheckoutPage() {
     if (digits.length <= 4) return saved?.telefone ?? "";
     return `(${digits.slice(0, 2)}) ${digits.slice(2, -4).replace(/\d/g, "*")}${digits.slice(-4)}`;
   })();
+
+  if (placed && variant === "02" && !pago) {
+    return (
+      <PixTikTokScreen
+        total={total}
+        pixCode={pixCode}
+        pixAviso={pixAviso}
+        copiado={pixCopiado}
+        onCopy={copiarPix}
+        orderId={orderId}
+        items={items}
+      />
+    );
+  }
 
   if (placed) {
     return (
@@ -1598,5 +1612,122 @@ function FieldLabel({ htmlFor, children }: { htmlFor: string; children: ReactNod
     <label htmlFor={htmlFor} className="mb-1 block text-[12px] font-semibold text-foreground">
       {children}
     </label>
+  );
+}
+
+/* ── Tela de Pix estilo TikTok Shop (checkout02) ───────────── */
+function PixTikTokScreen({
+  total, pixCode, pixAviso, copiado, onCopy, orderId, items,
+}: {
+  total: number; pixCode: string | null; pixAviso: string | null; copiado: boolean;
+  onCopy: () => void; orderId: string | null;
+  items: { id: string; title: string; quantity: number; price: number }[];
+}) {
+  const [deadline] = useState(() => Date.now() + 24 * 60 * 60 * 1000);
+  const [now, setNow] = useState(() => Date.now());
+  const [showOrder, setShowOrder] = useState(false);
+  useEffect(() => {
+    const t = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, []);
+  const left = Math.max(0, Math.floor((deadline - now) / 1000));
+  const pad = (n: number) => String(n).padStart(2, "0");
+  const timer = `${pad(Math.floor(left / 3600))}:${pad(Math.floor((left % 3600) / 60))}:${pad(left % 60)}`;
+  const prazo = new Date(deadline).toLocaleString("pt-BR", {
+    day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit",
+    timeZone: "America/Sao_Paulo",
+  }).replace(/ de (\d{4}),?/, " de $1,");
+
+  return (
+    <div className="relative min-h-screen bg-background text-foreground">
+      <div className="absolute inset-x-0 top-0 h-[360px]" style={{ background: "var(--tts-header-gradient)" }} />
+      <div className="relative mx-auto flex min-h-screen max-w-md flex-col px-4 pb-6">
+        <header className="relative flex h-14 items-center justify-center">
+          <Link to="/loja" aria-label="Voltar" className="absolute left-0 grid h-10 w-10 place-items-center">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M15 18l-6-6 6-6" /></svg>
+          </Link>
+          <h1 className="text-[17px] font-bold">Código do pagamento</h1>
+        </header>
+
+        <div className="mt-3 flex items-start justify-between gap-3">
+          <div>
+            <p className="text-[22px] font-extrabold leading-tight">Aguardando o pagamento</p>
+            <p className="text-[22px] font-extrabold leading-tight">{currency(total)}</p>
+          </div>
+          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-tts-clock text-background">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round"><path d="M12 6v6l4 3" /></svg>
+          </span>
+        </div>
+        <p className="mt-4 flex items-center gap-2 text-[14px] text-muted-foreground">
+          Vence em
+          <span className="inline-flex items-center gap-1 rounded bg-tts-timer px-1.5 py-0.5 text-[13px] font-semibold text-background">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm1 10.4l3 1.8-.8 1.3-3.7-2.2V7h1.5v5.4z" /></svg>
+            {timer}
+          </span>
+        </p>
+        <p className="mt-2 text-[14px] text-muted-foreground">
+          Prazo <span className="font-medium text-foreground">{prazo}</span>
+        </p>
+
+        <div className="mt-5 rounded-xl bg-background p-4 shadow-[0_2px_12px_rgba(0,0,0,.08)]">
+          <div className="flex items-center gap-3">
+            <span className="grid h-8 w-9 place-items-center rounded border border-border">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="var(--pix-logo)"><path d="M12 2l4.2 4.2-4.2 4.2-4.2-4.2zM2 12l4.2-4.2 4.2 4.2-4.2 4.2zm11.6 0l4.2-4.2L22 12l-4.2 4.2zM12 13.6l4.2 4.2L12 22l-4.2-4.2z" /></svg>
+            </span>
+            <span className="text-[15px] font-medium">Pix</span>
+          </div>
+          {pixCode ? (
+            <>
+              <p className="mt-5 truncate text-[22px] font-medium tracking-tight">{pixCode}</p>
+              <button
+                type="button"
+                onClick={onCopy}
+                className={`mt-5 flex w-full items-center justify-center gap-2 rounded-md py-2.5 text-[16px] font-medium ${
+                  copiado ? "bg-pix-copied text-pix-copied-foreground" : "bg-tts-pink text-background"
+                }`}
+              >
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="8" y="8" width="12" height="12" rx="2" /><path d="M16 8V6a2 2 0 00-2-2H6a2 2 0 00-2 2v8a2 2 0 002 2h2" /></svg>
+                {copiado ? "Copiado!" : "Copiar"}
+              </button>
+            </>
+          ) : (
+            <p className="mt-5 text-[13px] text-muted-foreground">{pixAviso ?? "Gerando o código Pix..."}</p>
+          )}
+        </div>
+        {pixCode && pixAviso && <p className="mt-3 text-[12px] text-muted-foreground">{pixAviso}</p>}
+
+        <p className="mt-5 text-[12px] leading-snug">
+          Para acessar esta página novamente, abra o link do pedido enviado por e-mail. A confirmação é automática — deixe esta tela aberta após pagar.
+        </p>
+
+        <h2 className="mt-10 text-[19px] font-extrabold">Como fazer pagamentos com Pix?</h2>
+        <p className="mt-2 text-[14px] leading-snug">
+          Copie o código de pagamento acima, selecione Pix no seu app de internet ou de banco e cole o código.
+        </p>
+
+        {showOrder && (
+          <div className="mt-6 rounded-xl border border-border p-4">
+            <p className="text-[13px] font-bold">Itens do pedido{orderId ? ` · ${orderId.slice(0, 8).toUpperCase()}` : ""}</p>
+            <ul className="mt-2 space-y-1">
+              {items.map((item) => (
+                <li key={item.id} className="flex justify-between gap-3 text-[12px]">
+                  <span className="min-w-0 flex-1 truncate text-muted-foreground">{item.title} × {item.quantity}</span>
+                  <span className="font-semibold">{currency(item.price * item.quantity)}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        <button
+          type="button"
+          onClick={() => setShowOrder((v) => !v)}
+          className="mt-auto w-full rounded-md bg-muted py-3 text-[16px] font-medium"
+          style={{ marginTop: showOrder ? "1.5rem" : undefined }}
+        >
+          {showOrder ? "Ocultar pedido" : "Ver pedido"}
+        </button>
+      </div>
+    </div>
   );
 }
