@@ -52,7 +52,7 @@ export async function sendPaidOrderEmail(
   const log = await openEmailLog(admin, { orderId: order.id, templateId: model.id, recipient, isTest: false });
   return sendLogged(admin, log, () => send("panel-order-confirmation", recipient, {
     templateData: withEngagement(orderEmailProps(model, fields), log),
-    idempotencyKey: `paid-order-confirmation-${order.id}`,
+    idempotencyKey: options.idempotencyKey ?? `paid-order-confirmation-${order.id}`,
     senderName: null,
     ...(model.reply_to ? { replyTo: model.reply_to } : {}),
   }));
