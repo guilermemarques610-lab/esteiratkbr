@@ -140,7 +140,7 @@ function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const lightweight = useRouterState({ select: (state) => ["/", "/verificar", "/auth"].includes(state.location.pathname) || state.location.pathname.startsWith("/admin") });
   const adminPage = useRouterState({ select: state => state.location.pathname.startsWith("/admin") || state.location.pathname === "/auth" });
-  const privateOrderPage = useRouterState({ select: state => ["/confirmacao", "/rastreio", "/rastreio02"].includes(state.location.pathname) });
+  const privateOrderPage = useRouterState({ select: state => ["/confirmacao", "/rastreio"].includes(state.location.pathname) });
 
   return (
     <QueryClientProvider client={queryClient}>

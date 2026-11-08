@@ -75,7 +75,7 @@ export function OrderTrackingPage({ confirmation = false }: { confirmation?: boo
   const trackingNow = example ? Date.parse(demoStart) : now;
   const day = (v: string) => new Date(v).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "short" });
   const time = (v: string) => new Date(v).toLocaleTimeString("pt-BR", { timeZone: "America/Sao_Paulo", hour: "2-digit", minute: "2-digit" });
-  // This map's seven-day schedule ends at 168h; rastreio02 keeps its existing schedule.
+  // This map's seven-day schedule ends at 168h.
   const simulated = order && trackingNow ? trackingSimulation(order.createdAt, null, trackingNow).map((e, i) => {
     const occurred_at = i === 6 ? new Date(Date.parse(order.createdAt) + 7 * 86400000).toISOString() : e.occurred_at;
     return { ...e, occurred_at, reached: trackingNow >= Date.parse(occurred_at), id: `demo-${i}`, status: i === 0 ? "realizado" : "simulation",

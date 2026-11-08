@@ -115,7 +115,7 @@ test("Pix pendente e aprovado leva ao rastreio com os dados do pedido", async ({
   // Não envia eventos para TikTok, Clarity, CEP ou qualquer serviço externo.
   await page.route(/^https:\/\//, route => route.abort());
 
-  await page.goto("/rastreio02");
+  await page.goto("/rastreio");
   await page.evaluate(items => {
     window.localStorage.setItem("store-cart-catalog-v2", JSON.stringify(items.map(({ id, quantity }) => ({ id, quantity }))));
     window.sessionStorage.removeItem("store-direct-catalog-v2");
@@ -165,7 +165,7 @@ test("Pix pendente e aprovado leva ao rastreio com os dados do pedido", async ({
   expect(trackingRequests).toBe(1);
   expect(pageErrors).toEqual([]);
 
-  await page.screenshot({ path: testInfo.outputPath("rastreio02-pedido-aprovado.png") });
+  await page.screenshot({ path: testInfo.outputPath("rastreio-pedido-aprovado.png") });
 });
 
 test("mapa demonstrativo avança a cada 24h e mantém a etapa após reabrir", async ({ page }) => {
