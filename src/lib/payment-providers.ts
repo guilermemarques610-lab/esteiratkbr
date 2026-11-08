@@ -50,3 +50,6 @@ export function publicSiteUrl(raw: string | undefined): string {
   } catch { /* fallback */ }
   return PUBLISHED_SITE;
 }
+
+/** Plataformas exibidas no painel para ativar; as antigas seguem só para conferir pedidos já criados. */
+export const selectableProviders: readonly PaymentProvider[] = ["kirvus"];

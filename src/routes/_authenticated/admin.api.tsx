@@ -3,7 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { getPaymentSettings, savePaymentSettings, selectPaymentProvider, testPaymentProvider } from "@/lib/payment-settings.functions";
-import { paymentProviders, providerNames, providerBases, parseProvider, providersWithPublicKey, type PaymentProvider } from "@/lib/payment-providers";
+import { selectableProviders, providerNames, providerBases, parseProvider, providersWithPublicKey, type PaymentProvider } from "@/lib/payment-providers";
 import { products } from "@/data/products";
 import { Button } from "@/components/ui/button";
 import { CheckCircle2, Circle, Radio, Save, ShieldCheck, Zap } from "lucide-react";
@@ -19,7 +19,7 @@ export const Route = createFileRoute("/_authenticated/admin/api")({
 });
 const field = "mt-1 w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground";
 function PaymentSettings() {
-  const [provider, setProvider] = useState<PaymentProvider>("speedpag");
+  const [provider, setProvider] = useState<PaymentProvider>("kirvus");
   const [loadedProvider, setLoadedProvider] = useState<PaymentProvider | null>(null);
   const [publicKey, setPublicKey] = useState(""); const [secret, setSecret] = useState("");
   const [offers, setOffers] = useState<Record<string,string>>({});
@@ -59,7 +59,7 @@ function PaymentSettings() {
       <div>
         <h2 className="text-sm font-semibold">Gateways</h2>
         <div role="group" aria-label="Plataforma" className="mt-3 grid gap-3 sm:grid-cols-3">
-          {paymentProviders.map(p => {
+          {selectableProviders.map(p => {
             const enabled = active === p;
             const StatusIcon = enabled ? CheckCircle2 : Circle;
             return <Button key={p} type="button" variant="outline" aria-pressed={provider === p}
