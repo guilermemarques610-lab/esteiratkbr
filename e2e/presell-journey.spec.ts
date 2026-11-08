@@ -17,7 +17,7 @@ test("pré-sell de 1 clique abre a oferta na mesma aba mantendo campanha e ident
   await page.goto("/?utm_source=instagram&utm_campaign=presell-test");
   await expect.poll(() => events.some(e => e.name === "VerificationView")).toBe(true);
   await expect(page.getByLabel(/cupom/i)).toHaveCount(0);
-  await expect.poll(async () => { if (page.url().includes("/produto")) return true; await page.locator("[data-presell-cta]").click().catch(() => {}); return page.url().includes("/produto"); }, { timeout: 10_000 }).toBe(true);
+  await expect.poll(async () => { if (page.url().includes("/produto")) return true; const knob = await page.locator("[data-presell-knob]").boundingBox().catch(() => null); const track = await page.locator("[data-presell-slider]").boundingBox().catch(() => null); if (knob && track) { await page.mouse.move(knob.x + knob.width / 2, knob.y + knob.height / 2); await page.mouse.down(); for (let s = 1; s <= 12; s++) await page.mouse.move(knob.x + knob.width / 2 + (track.width * s) / 12, knob.y + knob.height / 2); await page.mouse.up(); await page.waitForTimeout(1200); } return page.url().includes("/produto"); }, { timeout: 10_000 }).toBe(true);
   expect(context.pages()).toHaveLength(1);
   await expect.poll(() => events.some(e => e.name === "OfferView" && e.path === "/produto")).toBe(true);
   expect(events.filter(e => e.name === "VerificationCompleted")).toHaveLength(1);
