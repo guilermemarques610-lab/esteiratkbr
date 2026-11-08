@@ -1,12 +1,13 @@
-export const paymentProviders = ["speedpag", "ironpay", "kirvus", "freepay", "hidefy"] as const;
+export const paymentProviders = ["speedpag", "ironpay", "kirvus", "freepay", "hidefy", "lulapay"] as const;
 export type PaymentProvider = typeof paymentProviders[number];
-export const providerNames = { speedpag: "Speed Pag", ironpay: "IronPay", kirvus: "Kirvus Pay", freepay: "FreePay", hidefy: "HideFy" };
+export const providerNames = { speedpag: "Speed Pag", ironpay: "IronPay", kirvus: "Kirvus Pay", freepay: "FreePay", hidefy: "HideFy", lulapay: "LulaPay" };
 export const providerBases = {
   speedpag: "https://api.speedpag.com.br/v1",
   ironpay: "https://api.ironpayapp.com.br/api/public/v1",
   kirvus: "https://app.kirvuspay.com.br/api/v1",
   freepay: "https://api.freepaybrasil.com/v1",
   hidefy: "https://app.hidefypagamentos.com/api/v1",
+  lulapay: "https://lulapay.onrender.com",
 };
 /** Plataformas que usam par de chaves (pública + secreta). */
 export const providersWithPublicKey: readonly PaymentProvider[] = ["speedpag", "kirvus", "freepay"];
