@@ -1,5 +1,7 @@
 # Tarefas (08/11/2026)
 
+- [ ] Conferir e corrigir os períodos Hoje/2h/7d/30d da Visão geral após a meia-noite de São Paulo; comparar registros reais e verificar o painel autenticado.
+
 - [x] Informar o endereço publicado do webhook HideFy — endpoint responde no site publicado.
 - [x] Conectar as chaves protegidas; conexões FreePay/HideFy/Kirvus aprovadas; troca FreePay → HideFy testada e Kirvus restaurada como ativa.
 - [ ] Emitir um Pix de cada plataforma sem inserir pedidos/conversões no painel — teste de R$ 79,90 em 08/11 com dados autorizados: Kirvus emitiu e consulta confirmou PENDING/R$ 79,90; FreePay recusou HTTP 400 (categoria genérica); HideFy retornou HTTP 502 (adquirente indisponível). Sem repetir POSTs, sem pagamento, sem gravações no painel. Bloqueado pelas recusas das duas plataformas; emissão não verifica confirmação de pagamento/conversão.
