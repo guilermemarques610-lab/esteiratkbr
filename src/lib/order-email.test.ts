@@ -85,7 +85,27 @@ it("verified payment sends to that buyer with the same idempotency key on retry"
   } finally {
     if (previous === undefined) delete process.env["LOVABLE_API_KEY"]; else process.env["LOVABLE_API_KEY"] = previous;
   }
-});it("logs the paid-order send and routes the button through the opening counter", async () => {
+});
+it("an explicit resend reuses its event key but does not reuse the automatic send key", async () => {
+  const previous = process.env["LOVABLE_API_KEY"];
+  process.env["LOVABLE_API_KEY"] = "synthetic-test-secret";
+  try {
+    const keys: Array<string | undefined> = [];
+    const sender: Parameters<typeof sendPaidOrderEmail>[2] = async (_template, _to, options) => {
+      keys.push(options?.idempotencyKey);
+      return { sent: true };
+    };
+    const admin = fakeAdmin("pago", "2026-11-06T13:17:00Z");
+    const eventKey = "paid-order-confirmation-resend-order-one-event-one";
+    await sendPaidOrderEmail(admin, "order", sender, { idempotencyKey: eventKey });
+    await sendPaidOrderEmail(admin, "order", sender, { idempotencyKey: eventKey });
+    assert.deepEqual(keys, [eventKey, eventKey]);
+    assert.notEqual(keys[0], "paid-order-confirmation-11111111-1111-4111-8111-111111111111");
+  } finally {
+    if (previous === undefined) delete process.env["LOVABLE_API_KEY"]; else process.env["LOVABLE_API_KEY"] = previous;
+  }
+});
+it("logs the paid-order send and routes the button through the opening counter", async () => {
   const previous = process.env["LOVABLE_API_KEY"];
   process.env["LOVABLE_API_KEY"] = "synthetic-test-secret";
   const token = "c".repeat(64);
