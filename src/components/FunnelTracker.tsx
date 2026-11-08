@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { useRouterState } from "@tanstack/react-router";
 
-const FUNNEL_PATHS = new Set(["/", "/loja", "/verificar", "/produto", "/carrinho", "/checkout", "/checkout01", "/checkout02", "/upsell", "/upsell2", "/downsell", "/obrigado"]);
+const FUNNEL_PATHS = new Set(["/", "/verificacao02", "/loja", "/verificar", "/produto", "/carrinho", "/checkout", "/checkout01", "/checkout02", "/upsell", "/upsell2", "/downsell", "/obrigado"]);
 export function FunnelTracker() {
   const pathname = useRouterState({ select: state => state.location.pathname });
   const enabled = FUNNEL_PATHS.has(pathname);
