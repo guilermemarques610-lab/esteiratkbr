@@ -35,6 +35,7 @@
 - Give custom sheets dialog semantics with shared focus management so keyboard navigation stays inside the active sheet.
 - Count concurrent dialog scroll locks and restore focus without scrolling; gallery slides must be height-capped for short mobile viewports to keep the full product visible.
 - Select payment providers through an admin-authorized atomic RPC; reconcile existing orders with their recorded provider even after switching the active platform.
+- Connect securely entered FreePay/HideFy secrets to missing account configurations only inside admin-authorized actions; never expose secret values or activate a provider during connection tests.
 - Keep provider adapters server-only, validate IronPay offer/product mappings before charging, and never invent required customer identity or expose token-bearing URLs.
 - Give admin data short query freshness windows, preserving live polling and mutation invalidation, to reuse recent reads during navigation without weakening authorization.
 - IronPay may use its protected project token when no account-row credential exists; resolve it only inside server handlers and never send it to the browser.
