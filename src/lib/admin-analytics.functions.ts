@@ -1,23 +1,23 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { analyticsStart, ONLINE_WINDOW_MS, type AnalyticsPeriod } from "./analytics-rules";
+import { analyticsStart, analyticsEnd, ONLINE_WINDOW_MS, type AnalyticsPeriod } from "./analytics-rules";
 
 export const getAdminAnalytics = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: { period: AnalyticsPeriod }) => {
-    if (!["hoje", "2h", "7d", "30d"].includes(input.period)) throw new Error("Período inválido.");
+    if (!["hoje", "2h", "ontem", "7d", "30d"].includes(input.period)) throw new Error("Período inválido.");
     return input;
   }).handler(async ({ data, context }) => {
     const { data: admin, error: roleError } = await context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" });
     if (roleError || !admin) throw new Error("Acesso restrito.");
     const now = new Date();
     const since = analyticsStart(data.period, now).toISOString();
-    const until = now.toISOString();
+    const until = analyticsEnd(data.period, now).toISOString();
     const client = context.supabase;
     const loadSessions = async () => {
       const rows = [];
       for (let offset = 0; ; offset += 1000) {
-        const { data: page, error } = await client.from("analytics_sessions").select("*").gte("created_at", since).lte("created_at", until).eq("is_bot", false).eq("is_test", false).order("created_at", { ascending: false }).order("session_id").range(offset, offset + 999);
+        const { data: page, error } = await client.from("analytics_sessions").select("*").gte("created_at", since).lt("created_at", until).eq("is_bot", false).eq("is_test", false).order("created_at", { ascending: false }).order("session_id").range(offset, offset + 999);
         if (error) throw error;
         rows.push(...(page ?? []));
         if (!page || page.length < 1000) return rows;
@@ -26,7 +26,7 @@ export const getAdminAnalytics = createServerFn({ method: "POST" })
     const loadEvents = async () => {
       const rows = [];
       for (let offset = 0; ; offset += 1000) {
-        const { data: page, error } = await client.from("analytics_events").select("name,session_id,created_at,path,order_id,source").gte("created_at", since).lte("created_at", until).order("created_at", { ascending: false }).order("id").range(offset, offset + 999);
+        const { data: page, error } = await client.from("analytics_events").select("name,session_id,created_at,path,order_id,source").gte("created_at", since).lt("created_at", until).order("created_at", { ascending: false }).order("id").range(offset, offset + 999);
         if (error) throw error;
         rows.push(...(page ?? []));
         if (!page || page.length < 1000) return rows;
@@ -36,7 +36,7 @@ export const getAdminAnalytics = createServerFn({ method: "POST" })
       const rows = [];
       for (let offset = 0; ; offset += 1000) {
         // Payment receipts may belong to an older generated order. Include both windows.
-        const { data: page, error } = await client.from("pix_orders").select("id,session_id,status,amount,created_at,paid_at,items,customer,pix_qrcode,payment_creation_state,payment_verified_at").or(`and(created_at.gte.${since},created_at.lte.${until}),and(paid_at.gte.${since},paid_at.lte.${until})`).order("created_at", { ascending: false }).order("id").range(offset, offset + 999);
+        const { data: page, error } = await client.from("pix_orders").select("id,session_id,status,amount,created_at,paid_at,items,customer,pix_qrcode,payment_creation_state,payment_verified_at").or(`and(created_at.gte.${since},created_at.lt.${until}),and(paid_at.gte.${since},paid_at.lt.${until})`).order("created_at", { ascending: false }).order("id").range(offset, offset + 999);
         if (error) throw error;
         // Never return Pix codes to the analytics page, only proof that one is stored.
         rows.push(...(page ?? []).map(({ pix_qrcode, ...order }) => ({ ...order, has_pix: Boolean(pix_qrcode), customer: Object.fromEntries(Object.entries((order.customer ?? {}) as Record<string, unknown>).filter(([key,value]) => typeof value === "string" && (key === "nome" || /^(utm_|ttclid|src)/.test(key))).map(([key,value]) => [key,String(value)])) })));
@@ -68,6 +68,6 @@ export const getAdminAnalytics = createServerFn({ method: "POST" })
     }
     // Payment events outside the entry cohort still stay in the payment ledger, not visitor actions.
     const events = rawEvents.filter(e => valid.has(e.session_id));
-    const { count: excluded } = await client.from("analytics_sessions").select("session_id", { count: "exact", head: true }).gte("created_at", since).lte("created_at", until).or("is_bot.eq.true,is_test.eq.true");
+    const { count: excluded } = await client.from("analytics_sessions").select("session_id", { count: "exact", head: true }).gte("created_at", since).lt("created_at", until).or("is_bot.eq.true,is_test.eq.true");
     return { since, until, sessions, events, orders: orders.filter(o => !o.session_id || !excludedOrderSessions.has(o.session_id)), presence, excluded: excluded ?? 0 };
   });

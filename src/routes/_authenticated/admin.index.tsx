@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { getAdminAnalytics } from "@/lib/admin-analytics.functions";
-import { analyticsStart, trafficSource, JOURNEY_LABELS, type AnalyticsPeriod } from "@/lib/analytics-rules";
+import { analyticsStart, analyticsEnd, inAnalyticsWindow, trafficSource, JOURNEY_LABELS, type AnalyticsPeriod } from "@/lib/analytics-rules";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Activity, Banknote, Bot, CheckCircle2, Clock3, Eye, Globe, ReceiptText, ShoppingBag, Users } from "lucide-react";
@@ -84,6 +84,7 @@ const STAGES: { id: string; label: string; hint: string }[] = [
 const PERIODS = [
   { id: "hoje", label: "Hoje" },
   { id: "2h", label: "Últimas 2 horas" },
+  { id: "ontem", label: "Ontem" },
   { id: "7d", label: "Últimos 7 dias" },
   { id: "30d", label: "Últimos 30 dias" },
 ] as const;
@@ -125,6 +126,7 @@ function AdminOverview() {
     queryFn: () => fetchAnalytics({ data: { period: period as AnalyticsPeriod } }),
   });
   const since = report.data?.since ?? analyticsStart(period as AnalyticsPeriod).toISOString();
+  const until = report.data?.until ?? analyticsEnd(period as AnalyticsPeriod).toISOString();
   const admin = { isLoading: report.isLoading, data: !report.error };
   const sessions = { isLoading: report.isLoading, data: report.data?.sessions as unknown as SessionRow[] | undefined };
   const presence = { data: report.data?.presence as PresenceRow[] | undefined };
@@ -156,12 +158,11 @@ function AdminOverview() {
   const distinct = (rows: SessionRow[]) => new Set(rows.map(v => v.visitor_id ?? v.session_id)).size;
   const reached = (names: string[]) => new Set(acoes.filter(e => names.includes(e.name)).map(e => visitorKey(e.session_id)));
 
-  const inicio = new Date(since);
   const periodLabel = PERIODS.find((p) => p.id === period)?.label ?? "Hoje";
 
-  // Tudo abaixo respeita o período escolhido (Hoje / 2 / 7 / 30 dias)
-  const pedidosPeriodo = list.filter((o) => o.has_pix && ["ready", "legacy"].includes(o.payment_creation_state) && new Date(o.created_at) >= inicio);
-  const pagosPeriodo = list.filter((o) => o.status === "pago" && o.payment_verified_at && o.paid_at && new Date(o.paid_at) >= inicio);
+  // Generation and payment timestamps each respect both ends of the selected period.
+  const pedidosPeriodo = list.filter((o) => o.has_pix && ["ready", "legacy"].includes(o.payment_creation_state) && inAnalyticsWindow(o.created_at, since, until));
+  const pagosPeriodo = list.filter((o) => o.status === "pago" && o.payment_verified_at && o.paid_at && inAnalyticsWindow(o.paid_at, since, until));
   const pagosCoorte = pedidosPeriodo.filter(o => o.status === "pago" && o.payment_verified_at);
   const faturamentoPeriodo = pagosPeriodo.reduce((acc, o) => acc + Number(o.amount || 0), 0);
   const conversaoPeriodo = pedidosPeriodo.length

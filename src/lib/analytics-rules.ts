@@ -1,6 +1,6 @@
 import { visitDay } from "./visit-session";
 
-export type AnalyticsPeriod = "hoje" | "2h" | "7d" | "30d";
+export type AnalyticsPeriod = "hoje" | "2h" | "ontem" | "7d" | "30d";
 export const ONLINE_WINDOW_MS = 70_000;
 export const SESSION_IDLE_MS = 30 * 60_000;
 export function journeyEventKey(sessionId: string, name: string, path: string) {
@@ -9,7 +9,15 @@ export function journeyEventKey(sessionId: string, name: string, path: string) {
 export function analyticsStart(period: AnalyticsPeriod, now = new Date()): Date {
   if (period === "2h") return new Date(now.getTime() - 2 * 60 * 60_000);
   const midnight = new Date(`${visitDay(now)}T00:00:00-03:00`);
-  return new Date(midnight.getTime() - (period === "7d" ? 6 : period === "30d" ? 29 : 0) * 86400_000);
+  return new Date(midnight.getTime() - (period === "ontem" ? 1 : period === "7d" ? 6 : period === "30d" ? 29 : 0) * 86400_000);
+}
+/** Calendar periods include the start and exclude the next day's midnight. */
+export function analyticsEnd(period: AnalyticsPeriod, now = new Date()): Date {
+  return period === "ontem" ? analyticsStart("hoje", now) : now;
+}
+export function inAnalyticsWindow(value: string, since: string, until: string): boolean {
+  const timestamp = Date.parse(value);
+  return timestamp >= Date.parse(since) && timestamp < Date.parse(until);
 }
 export function trafficSource(v: { utm_source?: string | null; referrer?: string | null; ttclid?: string | null; attribution?: Record<string, string> }): string {
   const s = (v.utm_source ?? "").toLowerCase();
