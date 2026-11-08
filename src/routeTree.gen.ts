@@ -15,6 +15,8 @@ import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as CarrinhoRouteImport } from './routes/carrinho'
 import { Route as CheckoutRouteImport } from './routes/checkout'
+import { Route as Checkout01RouteImport } from './routes/checkout01'
+import { Route as Checkout02RouteImport } from './routes/checkout02'
 import { Route as ConfirmacaoRouteImport } from './routes/confirmacao'
 import { Route as DownsellRouteImport } from './routes/downsell'
 import { Route as LojaRouteImport } from './routes/loja'
@@ -70,6 +72,16 @@ const CarrinhoRoute = CarrinhoRouteImport.update({
 const CheckoutRoute = CheckoutRouteImport.update({
   id: '/checkout',
   path: '/checkout',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const Checkout01Route = Checkout01RouteImport.update({
+  id: '/checkout01',
+  path: '/checkout01',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const Checkout02Route = Checkout02RouteImport.update({
+  id: '/checkout02',
+  path: '/checkout02',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ConfirmacaoRoute = ConfirmacaoRouteImport.update({
@@ -223,6 +235,8 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/carrinho': typeof CarrinhoRoute
   '/checkout': typeof CheckoutRoute
+  '/checkout01': typeof Checkout01Route
+  '/checkout02': typeof Checkout02Route
   '/confirmacao': typeof ConfirmacaoRoute
   '/downsell': typeof DownsellRoute
   '/loja': typeof LojaRoute
@@ -257,6 +271,8 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/carrinho': typeof CarrinhoRoute
   '/checkout': typeof CheckoutRoute
+  '/checkout01': typeof Checkout01Route
+  '/checkout02': typeof Checkout02Route
   '/confirmacao': typeof ConfirmacaoRoute
   '/downsell': typeof DownsellRoute
   '/loja': typeof LojaRoute
@@ -292,6 +308,8 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/carrinho': typeof CarrinhoRoute
   '/checkout': typeof CheckoutRoute
+  '/checkout01': typeof Checkout01Route
+  '/checkout02': typeof Checkout02Route
   '/confirmacao': typeof ConfirmacaoRoute
   '/downsell': typeof DownsellRoute
   '/loja': typeof LojaRoute
@@ -328,6 +346,8 @@ export interface FileRouteTypes {
     | '/auth'
     | '/carrinho'
     | '/checkout'
+    | '/checkout01'
+    | '/checkout02'
     | '/confirmacao'
     | '/downsell'
     | '/loja'
@@ -362,6 +382,8 @@ export interface FileRouteTypes {
     | '/auth'
     | '/carrinho'
     | '/checkout'
+    | '/checkout01'
+    | '/checkout02'
     | '/confirmacao'
     | '/downsell'
     | '/loja'
@@ -396,6 +418,8 @@ export interface FileRouteTypes {
     | '/auth'
     | '/carrinho'
     | '/checkout'
+    | '/checkout01'
+    | '/checkout02'
     | '/confirmacao'
     | '/downsell'
     | '/loja'
@@ -432,6 +456,8 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   CarrinhoRoute: typeof CarrinhoRoute
   CheckoutRoute: typeof CheckoutRoute
+  Checkout01Route: typeof Checkout01Route
+  Checkout02Route: typeof Checkout02Route
   ConfirmacaoRoute: typeof ConfirmacaoRoute
   DownsellRoute: typeof DownsellRoute
   LojaRoute: typeof LojaRoute
@@ -497,6 +523,20 @@ declare module '@tanstack/react-router' {
       path: '/checkout'
       fullPath: '/checkout'
       preLoaderRoute: typeof CheckoutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/checkout01': {
+      id: '/checkout01'
+      path: '/checkout01'
+      fullPath: '/checkout01'
+      preLoaderRoute: typeof Checkout01RouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/checkout02': {
+      id: '/checkout02'
+      path: '/checkout02'
+      fullPath: '/checkout02'
+      preLoaderRoute: typeof Checkout02RouteImport
       parentRoute: typeof rootRouteImport
     }
     '/confirmacao': {
@@ -728,6 +768,8 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   CarrinhoRoute: CarrinhoRoute,
   CheckoutRoute: CheckoutRoute,
+  Checkout01Route: Checkout01Route,
+  Checkout02Route: Checkout02Route,
   ConfirmacaoRoute: ConfirmacaoRoute,
   DownsellRoute: DownsellRoute,
   LojaRoute: LojaRoute,
