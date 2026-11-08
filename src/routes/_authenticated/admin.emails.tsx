@@ -5,11 +5,11 @@ import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { currency } from "@/data/products";
 import { markOrderPaid, saveTracking } from "@/lib/orders.functions";
-import { Eye, EyeOff, Mail, MousePointerClick, PackageCheck, Plus, Send } from "lucide-react";
+import { Eye, EyeOff, Mail, MousePointerClick, PackageCheck, Plus, RotateCcw, Send } from "lucide-react";
 import { EMAIL_STATUS_LABEL, emailEngagement, type EmailSendRow } from "@/lib/order-email-engagement";
 import { summarizeOrderItems } from "@/lib/order-item-summary";
 import { ShipmentEditor } from "@/components/admin/ShipmentEditor";
-import { testActiveOrderEmail } from "@/lib/order-email.functions";
+import { resendOrderEmail, testActiveOrderEmail } from "@/lib/order-email.functions";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/_authenticated/admin/emails")({
@@ -92,6 +92,7 @@ type OrderRow = {
 
 type SendRow = EmailSendRow & {
   id: string;
+  order_id: string | null;
   recipient: string;
   is_test: boolean;
   error: string | null;
@@ -144,7 +145,7 @@ function AdminEmails() {
     queryFn: async (): Promise<SendRow[]> => {
       const { data, error } = await supabase
         .from("order_email_sends")
-        .select("id, recipient, is_test, status, error, tracking_enabled, created_at, open_count, first_opened_at, last_opened_at, click_count, first_clicked_at, pix_orders(amount, items, customer)")
+        .select("id, order_id, recipient, is_test, status, error, tracking_enabled, created_at, open_count, first_opened_at, last_opened_at, click_count, first_clicked_at, pix_orders(amount, items, customer)")
         .order("created_at", { ascending: false })
         .limit(100);
       if (error) throw error;
@@ -215,6 +216,22 @@ function AdminEmails() {
       void qc.invalidateQueries({ queryKey: ["admin", "email-sends"] });
     },
     onError: (error: Error) => setAviso(error.message),
+  });
+
+  const resend = useServerFn(resendOrderEmail);
+  const resendEmail = useMutation({
+    mutationFn: (input: { orderId: string; eventId: string }) => resend({ data: input }),
+    onSuccess: result => {
+      const messages: Record<string, string> = {
+        recipient_suppressed: "Não reenviado: este endereço está bloqueado para e-mails.",
+        payment_not_verified: "Não reenviado: o pagamento deste pedido ainda não está confirmado.",
+        missing_email: "Não reenviado: este pedido não tem e-mail cadastrado.",
+        no_active_immediate_model: "Não reenviado: ative um modelo imediato para este produto.",
+      };
+      setAviso(result.sent ? "E-mail reenviado para o comprador." : messages[result.reason ?? ""] ?? "O e-mail não foi reenviado.");
+    },
+    onError: (error: Error) => setAviso(`Não foi possível reenviar: ${error.message}`),
+    onSettled: () => void qc.invalidateQueries({ queryKey: ["admin", "email-sends"] }),
   });
 
   const pagar = useMutation({
@@ -316,7 +333,14 @@ function AdminEmails() {
       </section>
       )}
 
-      {aba === "historico" && <EmailHistory rows={sends.data ?? []} loading={sends.isLoading} />}
+      {aba === "historico" && (
+        <EmailHistory
+          rows={sends.data ?? []}
+          loading={sends.isLoading}
+          resendingOrderId={resendEmail.isPending ? resendEmail.variables?.orderId ?? null : null}
+          onResend={orderId => resendEmail.mutate({ orderId, eventId: crypto.randomUUID() })}
+        />
+      )}
 
       {aba === "rastreio" && (
       <section>
@@ -356,11 +380,16 @@ const STATUS_TONE: Record<string, string> = {
   reclamou: "bg-destructive/10 text-destructive",
 };
 
-function EmailHistory({ rows, loading }: { rows: SendRow[]; loading: boolean }) {
+function EmailHistory({ rows, loading, resendingOrderId, onResend }: {
+  rows: SendRow[];
+  loading: boolean;
+  resendingOrderId: string | null;
+  onResend: (orderId: string) => void;
+}) {
   return (
     <section className="space-y-2">
       <div className="overflow-x-auto rounded-xl border border-border bg-background">
-        <table className="w-full min-w-[820px] text-left text-[12px]">
+        <table className="w-full min-w-[940px] text-left text-[12px]">
           <thead className="bg-muted/60 text-[12px] font-bold text-foreground">
             <tr>
               <th className="px-3 py-3">Data</th>
@@ -370,12 +399,13 @@ function EmailHistory({ rows, loading }: { rows: SendRow[]; loading: boolean }) 
               <th className="px-3 py-3">Status</th>
               <th className="px-3 py-3">Erro</th>
               <th className="px-3 py-3">Aberturas</th>
+              <th className="px-3 py-3">Ações</th>
             </tr>
           </thead>
           <tbody>
             {rows.length === 0 && (
               <tr>
-                <td colSpan={7} className="px-3 py-6 text-center text-[13px] text-muted-foreground">
+                <td colSpan={8} className="px-3 py-6 text-center text-[13px] text-muted-foreground">
                   {loading ? "Carregando…" : "Nenhum envio registrado ainda."}
                 </td>
               </tr>
@@ -400,6 +430,22 @@ function EmailHistory({ rows, loading }: { rows: SendRow[]; loading: boolean }) 
                   </td>
                   <td className="max-w-[220px] px-3 py-3 text-[11px] text-muted-foreground">{row.error || "—"}</td>
                   <td className="whitespace-nowrap px-3 py-3"><Abertura row={row} /></td>
+                  <td className="px-3 py-3">
+                    {!row.is_test && row.order_id ? (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        className="h-8 gap-1.5 whitespace-nowrap px-2.5 text-[11px]"
+                        disabled={resendingOrderId !== null}
+                        aria-label={`Reenviar e-mail para ${nome || row.recipient}`}
+                        onClick={() => onResend(row.order_id!)}
+                      >
+                        <RotateCcw className="size-3.5" />
+                        {resendingOrderId === row.order_id ? "Reenviando…" : "Reenviar"}
+                      </Button>
+                    ) : "—"}
+                  </td>
                 </tr>
               );
             })}
