@@ -93,6 +93,9 @@
   --color-pix: var(--pix);
   --color-pix-foreground: var(--pix-foreground);
   --color-pix-copy: var(--pix-copy);
+  --color-tts-pink: var(--tts-pink);
+  --color-tts-clock: var(--tts-clock);
+  --color-tts-timer: var(--tts-timer);
   --color-pix-copy-foreground: var(--pix-copy-foreground);
   --color-pix-copied: var(--pix-copied);
   --color-pix-copied-foreground: var(--pix-copied-foreground);
@@ -182,6 +185,10 @@
   --pix-copied-foreground: #ffffff;
   --pix-text: #00796e;
   --pix-logo: #00b7a9;
+  --tts-pink: #fe2c55;
+  --tts-clock: #ff9500;
+  --tts-timer: #f0453a;
+  --tts-header-gradient: linear-gradient(120deg, #d9fbff 0%, #f6f8ff 50%, #ffe3ee 100%);
   --page: var(--muted);
   --toast: oklch(0.35 0 0);
   --toast-foreground: oklch(1 0 0);
