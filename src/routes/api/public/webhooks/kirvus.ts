@@ -27,10 +27,15 @@ export const Route = createFileRoute("/api/public/webhooks/kirvus")({
         // Token-less callbacks are untrusted hints. A database claim limits provider lookups.
         if (!kirvusMayCheck(new Date(0).toISOString(), order.provider_checked_at)) return new Response("aguarde", { status: 429 });
       }
-      const stale = new Date(Date.now() - 60_000).toISOString();
-      const { data: slot } = await supabaseAdmin.from("pix_orders").update({ provider_checked_at: new Date().toISOString() })
-        .eq("id",order.id).or(`provider_checked_at.is.null,provider_checked_at.lt.${stale}`).select("id").maybeSingle();
-      if (!slot) return new Response("aguarde", { status: 429 });
+      if (order.status === "pago") return new Response("ok");
+      // Authenticated (token-matched) notifications always get a lookup: buyers often pay
+      // seconds after the "created" callback, and throttling them silently lost paid orders.
+      if (!order.provider_webhook_token) {
+        const stale = new Date(Date.now() - 60_000).toISOString();
+        const { data: slot } = await supabaseAdmin.from("pix_orders").update({ provider_checked_at: new Date().toISOString() })
+          .eq("id",order.id).or(`provider_checked_at.is.null,provider_checked_at.lt.${stale}`).select("id").maybeSingle();
+        if (!slot) return new Response("aguarde", { status: 429 });
+      }
 
       const creds = await getKirvusCredentials(supabaseAdmin, false);
       if (!creds) return new Response("indisponível", { status: 503 });
