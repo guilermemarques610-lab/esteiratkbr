@@ -48,7 +48,7 @@ it("summarize splits 7-day and 30-day windows and tracks the last accepted send"
   const { d7, d30, lastSentAt } = summarizeEmailEvents([
     { timestamp: "2026-11-08T02:00:00Z", event_type: "sent" },
     { timestamp: "2026-11-05T02:00:00Z", event_type: "bounced" },
-    { timestamp: "2026-11-02T02:00:00Z", event_type: "sent" },
+    { timestamp: "2026-10-30T02:00:00Z", event_type: "sent" },
     { timestamp: "2026-10-15T02:00:00Z", event_type: "complained" },
     { timestamp: "2026-09-01T02:00:00Z", event_type: "sent" },
   ], now);
