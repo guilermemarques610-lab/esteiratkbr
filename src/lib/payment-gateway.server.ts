@@ -55,6 +55,14 @@ export async function getPaymentGateway(client: AdminClient, orderProvider?: unk
       create: (input: GatewayInput): Promise<GatewayCharge> => createHidefyCharge(creds, customerInput(input)),
       find: (id: string) => findHidefyCharge(creds, id) };
   }
+  if (provider === "lulapay") {
+    const creds = isOrder ? await getLulapayCredentials(client) : lulapayCredentialsFromRow(activeRow);
+    if (!creds) return null;
+    return { provider, webhookUrl: creds.webhookUrl,
+      validate: (input: GatewayInput) => { lulapayPayload({ ...customerInput(input), externalRef: "validation" }); },
+      create: (input: GatewayInput): Promise<GatewayCharge> => createLulapayCharge(creds, customerInput(input)),
+      find: (id: string) => findLulapayCharge(creds, id) };
+  }
   if (provider === "ironpay") {
     const creds = isOrder ? await getIronpayCredentials(client, false) : ironpayCredentialsFromRow(activeRow);
     if (!creds) return null;

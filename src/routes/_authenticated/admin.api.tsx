@@ -58,7 +58,7 @@ function PaymentSettings() {
     <section className="space-y-5 border-t border-border pt-5">
       <div>
         <h2 className="text-sm font-semibold">Gateways</h2>
-        <div role="group" aria-label="Plataforma" className="mt-3 grid gap-3 sm:grid-cols-3">
+        <div role="group" aria-label="Plataforma" className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {selectableProviders.map(p => {
             const enabled = active === p;
             const StatusIcon = enabled ? CheckCircle2 : Circle;
@@ -84,7 +84,7 @@ function PaymentSettings() {
         {providersWithPublicKey.includes(provider) && <label className="text-sm font-medium sm:col-span-2">Chave pública (public key)
           <input className={field} value={publicKey} onChange={e => setPublicKey(e.target.value)} maxLength={500} autoComplete="off" />
         </label>}
-        <label className="text-sm font-medium sm:col-span-2">{provider === "ironpay" ? "Token da API IronPay" : "Chave secreta (secret key)"}
+        <label className="text-sm font-medium sm:col-span-2">{provider === "ironpay" ? "Token da API IronPay" : provider === "lulapay" ? "Token da API LulaPay (gwk_...)" : "Chave secreta (secret key)"}
           <input className={field} value={secret} onChange={e => setSecret(e.target.value)} type="password" maxLength={500} autoComplete="new-password"
             placeholder={config.data?.hasSecret ? "Credencial salva — deixe em branco para manter" : "Informe a credencial"}/>
         </label>
@@ -106,6 +106,7 @@ function PaymentSettings() {
         </div>}
         {provider === "kirvus" && <p className="text-sm text-muted-foreground sm:col-span-2">Copie a chave pública e a chave secreta em Kirvus Pay → Painel → Gateway. A confirmação do pagamento chega pelo aviso abaixo; use o endereço do site publicado.</p>}
         {provider === "freepay" && <p className="text-sm text-muted-foreground sm:col-span-2">Copie a chave pública e a chave secreta em FreePay → Credenciais API. O aviso de pagamento é enviado sozinho em cada Pix, com um código de segurança por pedido; não precisa cadastrar nada no painel da FreePay.</p>}
+        {provider === "lulapay" && <p className="text-sm font-medium sm:col-span-2">Na LulaPay, abra API e gere o token gwk_. Cole acima e salve. Cada Pix já recebe automaticamente o endereço de aviso abaixo; o pagamento só é confirmado depois de uma consulta segura à LulaPay.</p>}
         {provider === "hidefy" && <>
           <label className="text-sm font-medium sm:col-span-2">Segredo do webhook (whsec_)
             <input className={field} value={webhookSecret} onChange={e => setWebhookSecret(e.target.value)} type="password" maxLength={300} autoComplete="new-password"
