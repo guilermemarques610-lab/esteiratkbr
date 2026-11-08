@@ -65,13 +65,13 @@ it("LulaPay lookup confirms only the documented paid status and BRL amount", asy
 it("LulaPay acknowledges immediately with a request lifetime extension and otherwise awaits", async () => {
   let finish!: (response: Response) => void;
   const confirmation = new Promise<Response>(resolve => { finish = resolve; });
-  let scheduled: Promise<unknown> | null = null;
-  const request = { waitUntil: (task: Promise<unknown>) => { scheduled = task; } } as unknown as Request;
+  const scheduled: Promise<unknown>[] = [];
+  const request = { waitUntil: (task: Promise<unknown>) => { scheduled.push(task); } } as unknown as Request;
   const response = await acknowledgeLulapayWebhook(request, confirmation);
   assert.equal(response.status, 200);
-  assert.ok(scheduled);
+  assert.equal(scheduled.length, 1);
   finish(new Response("confirmed", { status: 202 }));
-  assert.equal((await scheduled!).status, 202);
+  assert.equal(((await scheduled[0]) as Response).status, 202);
   const direct = await acknowledgeLulapayWebhook(new Request("https://loja.example"), Promise.resolve(new Response("done", { status: 202 })));
   assert.equal(direct.status, 202);
 });
