@@ -25,3 +25,4 @@
 - [x] Auditoria da visão geral: 412 visitantes/494 sessões (exato no banco), 20 Pix gerados, 6 pagos de 5 clientes, R$ 538,30, conversão 1,2% = 5/412, ticket R$ 89,72. Jornada = funil da pré-sell (por isso 34/17/4 vs 40/20/6 globais).
 - [x] Pente fino Vantra: 50/50 entregues, 0 pendentes; schedule de retry pausado por design (fila vazia); entrega imediata ~3s por venda.
 - [x] Publicado: loja no ar HTTP 200 e webhook Kirvus ativo (400 em payload inválido, como esperado). Produção agora tem: webhook sem trava de 60s, Vantra com redirect manual, reenvio com chave nova e painel Domínio de envio.
+- [x] Trocar o ícone de presente da barra de deslizar pela imagem enviada (caixa rosa com check) em todas as pré-sells; deslize testado até a loja.

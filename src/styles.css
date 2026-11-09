@@ -451,12 +451,14 @@ textarea {
 .presell-slider-knob {
   position: absolute; top: 4px; left: 4px; width: 56px; height: 56px; border-radius: 9999px; cursor: grab;
   display: flex; align-items: center; justify-content: center; touch-action: none;
-  background: var(--primary); color: var(--primary-foreground);
-  box-shadow: 0 6px 18px -4px color-mix(in oklab, var(--primary) 80%, transparent);
+  background: var(--background); color: var(--primary);
+  box-shadow: 0 6px 18px -4px color-mix(in oklab, var(--primary) 80%, transparent),
+    inset 0 0 0 1px color-mix(in oklab, var(--primary) 28%, transparent);
   animation: presell-knob-nudge 1.6s ease-in-out infinite;
 }
+.presell-slider-knob-icon { width: 34px; height: 34px; object-fit: contain; display: block; user-select: none; -webkit-user-drag: none; }
 .presell-slider-knob:active { cursor: grabbing; animation: none; }
-.presell-slider.is-done .presell-slider-knob { animation: none; background: var(--background); color: var(--primary); }
+.presell-slider.is-done .presell-slider-knob { animation: none; }
 @keyframes presell-shine { from { background-position: 200% 0; } to { background-position: -200% 0; } }
 @keyframes presell-knob-nudge { 0%, 60%, 100% { margin-left: 0; } 75% { margin-left: 12px; } }
 .presell-confetti {

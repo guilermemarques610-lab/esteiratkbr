@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
-import { ChevronsRight, Gift } from "lucide-react";
+import { ChevronsRight } from "lucide-react";
+import boxIcon from "@/assets/presell-box-icon.png";
 
 const KNOB = 56;
 const THRESHOLD = 0.9;
@@ -81,7 +82,7 @@ export function SlideToUnlock({
         className="presell-slider-knob"
         style={{ transform: `translateX(${x}px)`, transition: dragging ? "none" : "transform 300ms cubic-bezier(.2,.9,.3,1.2)" }}
       >
-        <Gift className="h-6 w-6" strokeWidth={2.4} />
+        <img src={boxIcon} alt="" aria-hidden draggable={false} className="presell-slider-knob-icon" />
       </div>
     </div>
   );
