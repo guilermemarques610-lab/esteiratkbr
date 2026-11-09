@@ -118,8 +118,8 @@ function Editor() {
         <aside className="rounded-lg border bg-background p-4">
           {!state ? <p className="text-sm text-muted-foreground">Carregando…</p> : tab === "loja" ? (
             <div className="space-y-3">
-              <Field label="Nome da loja" value={String(draft.storeName ?? "")} onChange={(v) => setField("storeName", v)} />
-              <Field label="Aviso no topo" value={String(draft.topNotice ?? "")} onChange={(v) => setField("topNotice", v)} />
+              <Field label="Nome da loja" value={String(draft["storeName"] ?? "")} onChange={(v) => setField("storeName", v)} />
+              <Field label="Aviso no topo" value={String(draft["topNotice"] ?? "")} onChange={(v) => setField("topNotice", v)} />
               <p className="text-xs text-muted-foreground">Tudo aqui fica só no rascunho. A loja no ar não muda até você publicar.</p>
             </div>
           ) : (

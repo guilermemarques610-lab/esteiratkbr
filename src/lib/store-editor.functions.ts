@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
-export type StoreContent = Record<string, unknown>;
+export type StoreContent = { [key: string]: string };
 
 async function assertAdmin(context: { supabase: any; userId: string }) {
   const { data, error } = await context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" });
@@ -42,7 +42,7 @@ export const saveStoreDraft = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     await assertAdmin(context);
     const { error } = await context.supabase.from("store_config")
-      .update({ content: data.content, updated_at: new Date().toISOString(), updated_by: context.userId })
+      .update({ content: data.content as never, updated_at: new Date().toISOString(), updated_by: context.userId })
       .eq("id", "draft");
     if (error) throw error;
     return { ok: true };
