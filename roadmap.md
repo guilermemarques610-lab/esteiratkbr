@@ -1,6 +1,6 @@
 # Tarefas (08/11/2026)
 
-- [ ] Implementar sandbox LulaPay somente com ambiente e dados oficiais de teste, sem cobranças reais nem dados de compradores — aguardando confirmação documental de suporte oficial.
+- [ ] Implementar sandbox LulaPay somente com ambiente e dados oficiais de teste, sem cobranças reais nem dados de compradores — bloqueado: documentação oficial não informa sandbox, credenciais de teste, dados oficiais de pagador nem garantia de ausência de cobrança real. Necessário obter essas informações da LulaPay; nenhum POST de cobrança executado.
 
 - [x] Adicionar Ontem após Últimas 2 horas na visão geral: dia anterior completo em Brasília, limites inclusivo/exclusivo compartilhados em consultas e totais. 20 testes aprovados, build OK, painel autenticado confere com registros: 412 visitantes, 40 checkouts, 20 Pix gerados, 6 pagos, R$ 538,30.
 
