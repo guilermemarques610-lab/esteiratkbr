@@ -34,6 +34,8 @@ export async function confirmOrderPaid(supabaseAdmin: AdminClient, orderId: stri
   await finishEmail(sendPaidOrderEmail(supabaseAdmin, orderId));
   const { deliverVantra } = await import("./vantra-delivery.server");
   await finishEmail(deliverVantra(supabaseAdmin, process.env['VANTRA_WEBHOOK_URL'], orderId));
+  const { notifyHidefyExternalSale } = await import("./hidefy-external-sale.server");
+  await finishEmail(notifyHidefyExternalSale(claimed, order));
 
   if (claimed) {
     const [{ notifyPushcut }, { finishNoncriticalTask }] = await Promise.all([
