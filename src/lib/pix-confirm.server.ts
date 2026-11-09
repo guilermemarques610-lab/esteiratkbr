@@ -21,7 +21,7 @@ export async function confirmOrderPaid(supabaseAdmin: AdminClient, orderId: stri
 
   const { data: order, error: orderError } = await supabaseAdmin
     .from("pix_orders")
-    .select("id, amount, items, customer, email, paid_at, created_at")
+    .select("id, amount, items, customer, email, paid_at, created_at, provider, charge_id")
     .eq("id", orderId)
     .maybeSingle();
   if (orderError) throw orderError;
