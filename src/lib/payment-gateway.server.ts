@@ -14,8 +14,10 @@ type GatewayInput = Omit<PixChargeInput, "items" | "customer"> & {
   customer: Record<string, string>;
 };
 export type GatewayCharge = { chargeId: string; qrcode: string; expiresAt: string | null; webhookToken?: string | null };
+/** Nome exibido nas plataformas de pagamento; o pedido salvo mantém os títulos reais. */
+export const GATEWAY_ITEM_NAME = "Clube das Boas Escolhas";
 function customerInput(input: GatewayInput): GatewayInput {
-  return { ...input, customer: { ...input.customer,
+  return { ...input, items: input.items.map(item => ({ ...item, title: GATEWAY_ITEM_NAME })), customer: { ...input.customer,
     documento: input.customer['documento'] || input.customer['cpf'] || "",
   } };
 }

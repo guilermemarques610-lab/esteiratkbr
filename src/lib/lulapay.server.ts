@@ -102,7 +102,7 @@ export function lulapayPayload(input: LulapayInput) {
   ].filter(Boolean).join(", ").slice(0, 300);
   return {
     amount: total / 100,
-    description: `Pedido ${input.externalRef}`.slice(0, 140),
+    description: (input.items[0]?.title || `Pedido ${input.externalRef}`).slice(0, 140),
     external_id: input.externalRef,
     customer_name: name.slice(0, 160),
     customer_email: (input.customer.email ?? "").trim().slice(0, 160),
