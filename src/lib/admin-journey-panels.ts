@@ -14,7 +14,11 @@ export type PanelVisitor = {
 /** Nome amigável do primeiro endereço aberto. */
 export function entryLabel(path: string | null | undefined): string {
   const p = (path ?? "").trim() || "/";
-  if (p === "/" || p === "/verificar") return "Pré-sell (cupom)";
+  // "/" já abrigou mais de uma pré-sell, então o rótulo dessa entrada é genérico.
+  if (p === "/" || p === "/verificar") return "Pré-sell";
+  if (p === "/verificacao01") return "Pré-sell (cupom)";
+  if (p === "/verificacao02") return "Pré-sell (cupom digitado)";
+  if (p === "/verificacao03") return "Pré-sell (estoque)";
   if (p.startsWith("/produto")) return "Página do produto (sem pré-sell)";
   if (p.startsWith("/loja")) return "Loja";
   if (p.startsWith("/checkout")) return "Checkout";

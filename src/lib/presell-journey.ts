@@ -4,7 +4,7 @@ type Session = { session_id: string; visitor_id: string | null; last_seen: strin
 type Event = { session_id: string; name: string; created_at: string; path: string | null };
 
 /** Only observed verification entrants belong to this cohort. */
-const VERIFICATION_PATHS = ["/", "/verificar"];
+const VERIFICATION_PATHS = ["/", "/verificar", "/verificacao01", "/verificacao02", "/verificacao03"];
 const OFFER_PATHS = ["/", "/loja", "/produto"];
 export function presellJourney(sessions: Session[], events: Event[], now: number) {
   const identities = new Map(sessions.map(s => [s.session_id, s.visitor_id ?? s.session_id]));

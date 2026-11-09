@@ -1,5 +1,7 @@
 # Tarefas (08/11/2026)
 
+- [x] Tornar a /verificacao03 (consulta de estoque) a pré-sell em uso: ela agora abre na home, no endereço por onde o anúncio chega, e continua em /verificacao03. A pré-sell antiga de cupom + deslize foi preservada em /verificacao01. 16 testes unitários + 2 e2e aprovados; arraste confirmado nas três páginas no preview, chegando a /produto com os parâmetros da campanha.
+
 - [ ] Implementar sandbox LulaPay somente com ambiente e dados oficiais de teste, sem cobranças reais nem dados de compradores — bloqueado: documentação oficial não informa sandbox, credenciais de teste, dados oficiais de pagador nem garantia de ausência de cobrança real. Necessário obter essas informações da LulaPay; nenhum POST de cobrança executado.
 
 - [x] Adicionar Ontem após Últimas 2 horas na visão geral: dia anterior completo em Brasília, limites inclusivo/exclusivo compartilhados em consultas e totais. 20 testes aprovados, build OK, painel autenticado confere com registros: 412 visitantes, 40 checkouts, 20 Pix gerados, 6 pagos, R$ 538,30.

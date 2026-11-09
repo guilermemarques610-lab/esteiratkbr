@@ -7,12 +7,18 @@ const v = (key: string, extra: Partial<PanelVisitor> = {}): PanelVisitor => ({
 });
 
 test("junta / e o link antigo /verificar como entrada pela pré-sell", () => {
-  assert.equal(entryLabel("/"), "Pré-sell (cupom)");
-  assert.equal(entryLabel("/verificar"), "Pré-sell (cupom)");
+  assert.equal(entryLabel("/"), "Pré-sell");
+  assert.equal(entryLabel("/verificar"), "Pré-sell");
   assert.deepEqual(
     entryCounts([v("a"), v("b", { entry_path: "/verificar" }), v("c", { entry_path: "/produto" })]),
-    [["Pré-sell (cupom)", 2], ["Página do produto (sem pré-sell)", 1]],
+    [["Pré-sell", 2], ["Página do produto (sem pré-sell)", 1]],
   );
+});
+
+test("cada pré-sell alternativa tem o próprio nome na entrada", () => {
+  assert.equal(entryLabel("/verificacao01"), "Pré-sell (cupom)");
+  assert.equal(entryLabel("/verificacao02"), "Pré-sell (cupom digitado)");
+  assert.equal(entryLabel("/verificacao03"), "Pré-sell (estoque)");
 });
 
 test("rolagem conta só quem chegou à página do produto", () => {
