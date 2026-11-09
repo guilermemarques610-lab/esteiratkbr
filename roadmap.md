@@ -1,5 +1,7 @@
 # Tarefas (08/11/2026)
 
+- [x] Enviar venda externa quando um Pix HideFy for confirmado como pago: POST para `https://stepup1.lovable.app/api/public/external-sale` com somente `charge_id`, `email` e `name`; ligado à confirmação atômica para não repetir em webhooks/consultas, sem envio para outras gateways ou cobranças pendentes. 18 testes aprovados; nenhum POST real de teste emitido.
+
 - [x] Gerar uma venda de teste na HideFy com os dados de pagador já autorizados, sem inserir pedido ou conversão no painel: Pix de R$ 1,00 emitido com nome STEPUP e consulta confirmou `pending`, valor R$ 1,00 e não pago; ID `78c6fc50-0023-4c9a-a82b-d7cacada12fd`.
 
 - [x] Enviar **STEPUP** como nome comercial de todos os produtos em todas as gateways, sem alterar os nomes reais na loja, no painel ou nos e-mails; payloads e 31 testes aprovados, build OK.

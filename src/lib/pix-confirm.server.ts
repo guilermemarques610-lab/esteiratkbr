@@ -21,7 +21,7 @@ export async function confirmOrderPaid(supabaseAdmin: AdminClient, orderId: stri
 
   const { data: order, error: orderError } = await supabaseAdmin
     .from("pix_orders")
-    .select("id, amount, items, customer, email, paid_at, created_at")
+    .select("id, amount, items, customer, email, paid_at, created_at, provider, charge_id")
     .eq("id", orderId)
     .maybeSingle();
   if (orderError) throw orderError;
@@ -34,6 +34,8 @@ export async function confirmOrderPaid(supabaseAdmin: AdminClient, orderId: stri
   await finishEmail(sendPaidOrderEmail(supabaseAdmin, orderId));
   const { deliverVantra } = await import("./vantra-delivery.server");
   await finishEmail(deliverVantra(supabaseAdmin, process.env['VANTRA_WEBHOOK_URL'], orderId));
+  const { notifyHidefyExternalSale } = await import("./hidefy-external-sale.server");
+  await finishEmail(notifyHidefyExternalSale(claimed, order));
 
   if (claimed) {
     const [{ notifyPushcut }, { finishNoncriticalTask }] = await Promise.all([
