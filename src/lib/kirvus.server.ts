@@ -129,7 +129,7 @@ export function kirvusPayload(input: KirvusInput) {
       document: digits(input.customer.documento),
     },
     products,
-    metadata: { provider: "Clube das Boas Escolhas", orderId: input.externalRef },
+    metadata: { provider: "STEPUP", orderId: input.externalRef },
     ...(input.postbackUrl ? { callbackUrl: input.postbackUrl } : {}),
   };
 }

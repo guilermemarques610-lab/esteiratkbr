@@ -102,7 +102,7 @@ export function freepayPayload(input: PixInput) {
       document: { type: doc.length > 11 ? "cnpj" : "cpf", number: doc }, phone: digits(input.customer.telefone),
     },
     items: lines, pix: { expires_in_days: 1 },
-    metadata: { provider_name: "Clube das Boas Escolhas", order_id: input.externalRef },
+    metadata: { provider_name: "STEPUP", order_id: input.externalRef },
   };
 }
 export async function createFreepayCharge(creds: FreepayCredentials, input: PixInput) {
