@@ -102,7 +102,7 @@ export function freepayPayload(input: PixInput) {
       document: { type: doc.length > 11 ? "cnpj" : "cpf", number: doc }, phone: digits(input.customer.telefone),
     },
     items: lines, pix: { expires_in_days: 1 },
-    metadata: { provider_name: "Lar Achadinhos", order_id: input.externalRef },
+    metadata: { provider_name: "Clube das Boas Escolhas", order_id: input.externalRef },
   };
 }
 export async function createFreepayCharge(creds: FreepayCredentials, input: PixInput) {
@@ -153,7 +153,7 @@ export function hidefyPayload(input: PixInput) {
     items: items.map(i => ({ id: i.id, name: i.title, quantity: i.quantity, unit_price_cents: i.unit })),
     ...(shipping > 0 ? { shipping_fee_cents: shipping } : {}),
     external_id: String(input.externalRef).slice(0, 120),
-    description: `Pedido ${String(input.externalRef).slice(0, 8)}`,
+    description: items[0]?.title || `Pedido ${String(input.externalRef).slice(0, 8)}`,
     customer: {
       name: (input.customer.nome || "Cliente").slice(0, 120), email: (input.customer.email ?? "").trim().slice(0, 160),
       phone: digits(input.customer.telefone).slice(0, 30), document: digits(input.customer.documento).slice(0, 20),
