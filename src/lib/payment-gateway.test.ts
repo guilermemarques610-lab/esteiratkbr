@@ -102,6 +102,7 @@ describe("payment configuration reads", () => {
             assert.equal(endpoint.searchParams.get("api_token"), "local-iron-token");
             assert.equal(new Headers(init?.headers).has("Authorization"), false);
             assert.equal(body.cart.length, 2);
+            assert.deepEqual(body.cart.map((item: { title: string }) => item.title), ["STEPUP", "STEPUP"]);
             assert.equal(body.cart[1].product_hash, "product-b");
             return Response.json({ hash: "iron-charge", pix: { pix_qr_code: "iron-pix" } });
           };
