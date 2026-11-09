@@ -40,3 +40,8 @@ test("the site root is the verification gate and its offer page is /loja", () =>
   const result = presellJourney(sessions,[root,event("VerificationCompleted","/"),event("OfferView","/loja")],now);
   assert.equal(result.entered.size,1); assert.equal(result.completed.size,1); assert.equal(result.arrived.size,1);
 });
+test("a visitor entering through /verificacao03 counts as a presell entrant", () => {
+  const stock = { ...entry, path: "/verificacao03" };
+  const result = presellJourney(sessions,[stock,{...stock,name:"VerificationCompleted",path:"/verificacao03"},event("OfferView","/produto")],now);
+  assert.equal(result.entered.size,1); assert.equal(result.completed.size,1); assert.equal(result.arrived.size,1);
+});
