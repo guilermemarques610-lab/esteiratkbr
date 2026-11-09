@@ -10,3 +10,6 @@
 - Admin lists show bought products by the catalog shortName (order-item-summary), never the full marketing title, so a snapshot with several items stays one readable line.
 - Resending a failed managed email needs a fresh idempotency key per admin event (the API returns 409 run_failed on key reuse); only in-flight sends keep the automatic key, and the domain-health panel aggregates managed delivery events without exposing recipients, judging senders under 50 attempts by absolute counts instead of rates.
 - Pix providers live in payment-providers + one server adapter each; webhooks confirm only after an authenticated provider lookup (FreePay via per-order URL token, HideFy via HMAC signature), and confirmOrderPaid's atomic claim makes repeated notifications harmless.
+- Keep provider adapters server-only, validate IronPay offer/product mappings before charging, and never invent required customer identity or expose token-bearing URLs.
+- IronPay may use its protected project token when no account-row credential exists; resolve it only inside server handlers and never send it to the browser.
+- Kirvus Pay blocks polling: confirm payment from its per-charge notification token plus one provider lookup, and throttle checkout reconciliation through the order's last-checked timestamp.
