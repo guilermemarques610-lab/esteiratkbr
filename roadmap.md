@@ -1,6 +1,6 @@
 # Tarefas (08/11/2026)
 
-- [ ] Gerar uma venda de teste na HideFy com os dados de pagador já autorizados, sem inserir pedido ou conversão no painel; consultar a cobrança e informar o resultado.
+- [x] Gerar uma venda de teste na HideFy com os dados de pagador já autorizados, sem inserir pedido ou conversão no painel: Pix de R$ 1,00 emitido com nome STEPUP e consulta confirmou `pending`, valor R$ 1,00 e não pago; ID `78c6fc50-0023-4c9a-a82b-d7cacada12fd`.
 
 - [x] Enviar **STEPUP** como nome comercial de todos os produtos em todas as gateways, sem alterar os nomes reais na loja, no painel ou nos e-mails; payloads e 31 testes aprovados, build OK.
 
