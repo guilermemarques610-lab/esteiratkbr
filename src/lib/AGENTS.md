@@ -13,3 +13,4 @@
 - Keep provider adapters server-only, validate IronPay offer/product mappings before charging, and never invent required customer identity or expose token-bearing URLs.
 - IronPay may use its protected project token when no account-row credential exists; resolve it only inside server handlers and never send it to the browser.
 - Kirvus Pay blocks polling: confirm payment from its per-charge notification token plus one provider lookup, and throttle checkout reconciliation through the order's last-checked timestamp.
+- The store editor keeps draft/published as two store_config rows with snapshots in store_config_versions; only explicit publish copies draft to published, so editing never touches the live store or payments.

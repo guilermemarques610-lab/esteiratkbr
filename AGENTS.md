@@ -60,4 +60,3 @@
 - Keep checkout-to-tracking E2E tests isolated by intercepting every server-function call and external request; use synthetic fixtures and never emit real charges, orders, payment confirmations, analytics or integration events.
 - Decode intercepted server-function ids as base64url of "file.ts#name" (falling back to the legacy JSON "export" form) so E2E mocks keep matching after the framework changes its id encoding; an unmatched id silently returns null and fakes a payment failure.
 - Keep images placed inside pointer-drag controls non-draggable (draggable={false} plus user-drag: none); a native image drag fires pointercancel and silently kills the drag gesture.
-- The store editor keeps draft and published content as two rows in store_config with snapshots in store_config_versions; only explicit publish copies draft to published, so editing never touches the live store or payment logic.
