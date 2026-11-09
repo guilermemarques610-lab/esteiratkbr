@@ -9,7 +9,13 @@ function vibrate(pattern: number | number[]) {
 }
 
 /** Requires a real, continuous drag gesture (trusted pointer events) to unlock. */
-export function SlideToUnlock({ onUnlock, disabled }: { onUnlock: () => void; disabled?: boolean }) {
+export function SlideToUnlock({
+  onUnlock,
+  disabled,
+  label = "Arraste para liberar",
+  doneLabel = "Desconto liberado!",
+  ariaLabel = "Arraste para liberar seu desconto",
+}: { onUnlock: () => void; disabled?: boolean; label?: string; doneLabel?: string; ariaLabel?: string }) {
   const trackRef = useRef<HTMLDivElement>(null);
   const start = useRef<{ x: number; id: number } | null>(null);
   const lastStep = useRef(0);
@@ -55,7 +61,7 @@ export function SlideToUnlock({ onUnlock, disabled }: { onUnlock: () => void; di
       ref={trackRef}
       data-presell-slider
       role="slider"
-      aria-label="Arraste para liberar seu desconto"
+      aria-label={ariaLabel}
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={Math.round(progress * 100)}
@@ -64,7 +70,7 @@ export function SlideToUnlock({ onUnlock, disabled }: { onUnlock: () => void; di
     >
       <div className="presell-slider-fill" style={{ width: x + KNOB + 4 }} />
       <span className="presell-slider-label" style={{ opacity: done ? 1 : 1 - progress * 1.3 }}>
-        {done ? "Desconto liberado!" : <>Arraste para liberar <ChevronsRight className="h-4 w-4" /></>}
+        {done ? doneLabel : <>{label} <ChevronsRight className="h-4 w-4" /></>}
       </span>
       <div
         data-presell-knob
