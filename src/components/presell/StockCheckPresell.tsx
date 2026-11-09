@@ -33,7 +33,7 @@ export function StockCheckPresell() {
               <Factory className="h-8 w-8 text-primary" strokeWidth={2.2} />
             </span>
             <p className="mx-auto mt-3 flex w-fit items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 text-[10px] font-extrabold uppercase tracking-[0.16em] text-primary">
-              <span aria-hidden className="h-1.5 w-1.5 animate-pulse rounded-full bg-primary" /> Condição de fábrica
+              <span aria-hidden className="h-1.5 w-1.5 animate-pulse rounded-full bg-success" /> Condição de fábrica
             </p>
             <h1 id="stock-title" className="mt-3 text-[25px] font-extrabold leading-[1.1] tracking-tight">
               Verificar disponibilidade para envio
