@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { getPaymentGateway } from "./payment-gateway.server";
+import { GATEWAY_ITEM_NAME, getPaymentGateway } from "./payment-gateway.server";
 import { speedpagCredentialsFromRow, getSpeedpagCredentials } from "./speedpag.server";
 import { ironpayCredentialsFromRow, getIronpayCredentials } from "./ironpay.server";
 import { existingPixResult } from "./payment-providers";
