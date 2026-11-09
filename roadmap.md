@@ -1,5 +1,7 @@
 # Tarefas (08/11/2026)
 
+- [ ] Gerar uma venda de teste na HideFy com os dados de pagador já autorizados, sem inserir pedido ou conversão no painel; consultar a cobrança e informar o resultado.
+
 - [x] Enviar **STEPUP** como nome comercial de todos os produtos em todas as gateways, sem alterar os nomes reais na loja, no painel ou nos e-mails; payloads e 31 testes aprovados, build OK.
 
 - [x] Tornar a /verificacao03 (consulta de estoque) a pré-sell em uso: ela agora abre na home, no endereço por onde o anúncio chega, e continua em /verificacao03. A pré-sell antiga de cupom + deslize foi preservada em /verificacao01. 16 testes unitários + 2 e2e aprovados; arraste confirmado nas três páginas no preview, chegando a /produto com os parâmetros da campanha.
