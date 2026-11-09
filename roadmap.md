@@ -26,3 +26,7 @@
 - [x] Pente fino Vantra: 50/50 entregues, 0 pendentes; schedule de retry pausado por design (fila vazia); entrega imediata ~3s por venda.
 - [x] Publicado: loja no ar HTTP 200 e webhook Kirvus ativo (400 em payload inválido, como esperado). Produção agora tem: webhook sem trava de 60s, Vantra com redirect manual, reenvio com chave nova e painel Domínio de envio.
 - [x] Trocar o ícone de presente da barra de deslizar pela imagem enviada (caixa rosa com check) em todas as pré-sells; deslize testado até a loja.
+- [x] Editor da loja — Etapa 1 (rascunho, publicação, histórico, abas)
+- [ ] Editor — Etapa 2 (loja e produtos)
+- [ ] Editor — Etapa 3 (carrinho e checkout)
+- [ ] Editor — Etapa 4 (prévia navegável e trava de publicação; loja no ar passa a ler a versão publicada)
