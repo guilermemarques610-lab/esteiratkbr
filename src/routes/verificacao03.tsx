@@ -68,7 +68,7 @@ function Verificacao03() {
               </div>
             </div>
             <div className="mt-4">
-              <SlideToUnlock onUnlock={unlock} disabled={done} />
+              <SlideToUnlock onUnlock={unlock} disabled={done} label="Consultar estoque" doneLabel="Disponível para envio!" ariaLabel="Arraste para consultar o estoque" />
             </div>
             <p className="mt-2 text-center text-[11px] font-medium text-muted-foreground">
               {done ? "Consultando disponibilidade…" : "Deslize até o fim para consultar o estoque"}
