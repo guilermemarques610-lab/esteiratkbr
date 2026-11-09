@@ -82,7 +82,7 @@ export function SlideToUnlock({
         className="presell-slider-knob"
         style={{ transform: `translateX(${x}px)`, transition: dragging ? "none" : "transform 300ms cubic-bezier(.2,.9,.3,1.2)" }}
       >
-        <img src={boxIcon} alt="" aria-hidden className="presell-slider-knob-icon" />
+        <img src={boxIcon} alt="" aria-hidden draggable={false} className="presell-slider-knob-icon" />
       </div>
     </div>
   );

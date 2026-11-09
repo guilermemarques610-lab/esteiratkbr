@@ -456,7 +456,7 @@ textarea {
     inset 0 0 0 1px color-mix(in oklab, var(--primary) 28%, transparent);
   animation: presell-knob-nudge 1.6s ease-in-out infinite;
 }
-.presell-slider-knob-icon { width: 34px; height: 34px; object-fit: contain; display: block; }
+.presell-slider-knob-icon { width: 34px; height: 34px; object-fit: contain; display: block; user-select: none; -webkit-user-drag: none; }
 .presell-slider-knob:active { cursor: grabbing; animation: none; }
 .presell-slider.is-done .presell-slider-knob { animation: none; }
 @keyframes presell-shine { from { background-position: 200% 0; } to { background-position: -200% 0; } }
