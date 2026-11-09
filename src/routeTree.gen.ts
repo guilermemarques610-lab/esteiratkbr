@@ -26,6 +26,7 @@ import { Route as RastreioRouteImport } from './routes/rastreio'
 import { Route as UpsellRouteImport } from './routes/upsell'
 import { Route as Upsell2RouteImport } from './routes/upsell2'
 import { Route as Verificacao02RouteImport } from './routes/verificacao02'
+import { Route as Verificacao03RouteImport } from './routes/verificacao03'
 import { Route as VerificarRouteImport } from './routes/verificar'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin.index'
@@ -128,6 +129,11 @@ const Upsell2Route = Upsell2RouteImport.update({
 const Verificacao02Route = Verificacao02RouteImport.update({
   id: '/verificacao02',
   path: '/verificacao02',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const Verificacao03Route = Verificacao03RouteImport.update({
+  id: '/verificacao03',
+  path: '/verificacao03',
   getParentRoute: () => rootRouteImport,
 } as any)
 const VerificarRoute = VerificarRouteImport.update({
@@ -253,6 +259,7 @@ export interface FileRoutesByFullPath {
   '/upsell': typeof UpsellRoute
   '/upsell2': typeof Upsell2Route
   '/verificacao02': typeof Verificacao02Route
+  '/verificacao03': typeof Verificacao03Route
   '/verificar': typeof VerificarRoute
   '/admin': typeof AuthenticatedAdminRouteWithChildren
   '/admin/api': typeof AuthenticatedAdminApiRoute
@@ -290,6 +297,7 @@ export interface FileRoutesByTo {
   '/upsell': typeof UpsellRoute
   '/upsell2': typeof Upsell2Route
   '/verificacao02': typeof Verificacao02Route
+  '/verificacao03': typeof Verificacao03Route
   '/verificar': typeof VerificarRoute
   '/admin/api': typeof AuthenticatedAdminApiRoute
   '/admin/catalogo': typeof AuthenticatedAdminCatalogoRoute
@@ -328,6 +336,7 @@ export interface FileRoutesById {
   '/upsell': typeof UpsellRoute
   '/upsell2': typeof Upsell2Route
   '/verificacao02': typeof Verificacao02Route
+  '/verificacao03': typeof Verificacao03Route
   '/verificar': typeof VerificarRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRouteWithChildren
   '/_authenticated/admin/api': typeof AuthenticatedAdminApiRoute
@@ -367,6 +376,7 @@ export interface FileRouteTypes {
     | '/upsell'
     | '/upsell2'
     | '/verificacao02'
+    | '/verificacao03'
     | '/verificar'
     | '/admin'
     | '/admin/api'
@@ -404,6 +414,7 @@ export interface FileRouteTypes {
     | '/upsell'
     | '/upsell2'
     | '/verificacao02'
+    | '/verificacao03'
     | '/verificar'
     | '/admin/api'
     | '/admin/catalogo'
@@ -441,6 +452,7 @@ export interface FileRouteTypes {
     | '/upsell'
     | '/upsell2'
     | '/verificacao02'
+    | '/verificacao03'
     | '/verificar'
     | '/_authenticated/admin'
     | '/_authenticated/admin/api'
@@ -480,6 +492,7 @@ export interface RootRouteChildren {
   UpsellRoute: typeof UpsellRoute
   Upsell2Route: typeof Upsell2Route
   Verificacao02Route: typeof Verificacao02Route
+  Verificacao03Route: typeof Verificacao03Route
   VerificarRoute: typeof VerificarRoute
   LovableEmailEventsRoute: typeof LovableEmailEventsRoute
   ApiPublicCronEmailsRoute: typeof ApiPublicCronEmailsRoute
@@ -614,6 +627,13 @@ declare module '@tanstack/react-router' {
       path: '/verificacao02'
       fullPath: '/verificacao02'
       preLoaderRoute: typeof Verificacao02RouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/verificacao03': {
+      id: '/verificacao03'
+      path: '/verificacao03'
+      fullPath: '/verificacao03'
+      preLoaderRoute: typeof Verificacao03RouteImport
       parentRoute: typeof rootRouteImport
     }
     '/verificar': {
@@ -800,6 +820,7 @@ const rootRouteChildren: RootRouteChildren = {
   UpsellRoute: UpsellRoute,
   Upsell2Route: Upsell2Route,
   Verificacao02Route: Verificacao02Route,
+  Verificacao03Route: Verificacao03Route,
   VerificarRoute: VerificarRoute,
   LovableEmailEventsRoute: LovableEmailEventsRoute,
   ApiPublicCronEmailsRoute: ApiPublicCronEmailsRoute,
