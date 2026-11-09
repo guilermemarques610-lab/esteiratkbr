@@ -1,0 +1,1 @@
+- Keep each presell variant as a shared component under src/components/presell with the root route picking the active one; register every presell path in VERIFICATION_PATHS, FUNNEL_PATHS and the lightweight route list, and label each variant by its own path in the admin panels.
