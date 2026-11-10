@@ -109,10 +109,6 @@ function ObrigadoPage() {
             </div>
           ) : null}
 
-          <p className="mt-4 text-[11px] text-muted-foreground">
-            Não viu no e-mail principal? Confira a caixa de spam ou de promoções.
-          </p>
-
           {trackingHash ? <Button asChild className="mt-5 h-auto w-full rounded-full bg-brand py-3.5 text-sm font-bold text-brand-foreground">
             <a href={`/rastreio#${trackingHash}`}><PackageSearch className="size-4" />Acompanhar meu pedido</a>
           </Button> : <Button disabled className="mt-5 h-auto w-full rounded-full py-3.5">
