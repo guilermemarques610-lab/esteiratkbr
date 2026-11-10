@@ -325,7 +325,7 @@ export function ProductPage({ product = getProduct(STORE_ENTRY_PRODUCT_ID) ?? de
           <Button variant="ghost" aria-label="Oficial · 100% autêntico · Devoluções gratuitas" onClick={() => setProtectionOpen(true)} className="absolute inset-0 h-full w-full rounded-none hover:bg-transparent" />
           <div className="pointer-events-none absolute inset-0">
             <span className="absolute left-[2.8%] top-[23%] flex h-[33%] w-[12.8%] items-center justify-center text-[12px] font-extrabold leading-none text-deal-badge-foreground">-{product.discountPercent}%</span>
-            <span className="absolute left-[22%] top-[23%] flex h-[33%] items-center gap-1 whitespace-nowrap text-[18px] font-bold leading-none text-deal-foreground">{currency(product.price)}<Ticket className="h-5 w-5" /></span>
+            <span data-editor-field="product-price" data-editor-product={product.id} data-editor-label="preço" className="absolute left-[22%] top-[23%] flex h-[33%] items-center gap-1 whitespace-nowrap text-[18px] font-bold leading-none text-deal-foreground">{currency(product.price)}<Ticket className="h-5 w-5" /></span>
             <span className="absolute left-[3.6%] top-[69%] text-[11px] leading-none text-deal-muted line-through">{currency(product.originalPrice)}</span>
           </div>
         </div>
@@ -762,6 +762,7 @@ export function ProductPage({ product = getProduct(STORE_ENTRY_PRODUCT_ID) ?? de
           </h2>
           <div className="relative mt-3 rounded-xl bg-muted/70 p-4">
             <div
+              data-editor-field="product-description" data-editor-product={product.id} data-editor-label="descrição do produto"
               className={`space-y-3 text-[13px] leading-relaxed ${descExpanded ? "" : "max-h-44 overflow-hidden"}`}
             >
               {product.description.map((p, i) => (
