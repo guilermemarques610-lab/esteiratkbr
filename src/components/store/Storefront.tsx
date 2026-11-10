@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { StoreLogo } from "./StoreLogo";
 import { OfficialTags } from "./OfficialTags";
 import { useCart } from "@/lib/cart";
+import { useEditorPreviewVersion } from "@/lib/editor-preview";
 import ticketImg from "@/assets/ticket.png";
 import cartPink from "@/assets/cart-pink.png";
 import tagEstrela from "@/assets/tag-loja.png";
@@ -46,6 +47,7 @@ function Rating({ product }: { product: Product }) {
 }
 
 export function Storefront() {
+  useEditorPreviewVersion();
   const product = products[0] ?? legacyProduct;
   const [query, setQuery] = useState("");
   const searchRef = useRef<HTMLInputElement>(null);
@@ -113,7 +115,7 @@ export function Storefront() {
             <div className="flex items-center gap-3">
               <StoreLogo />
               <div className="min-w-0 flex-1">
-                <p className="truncate text-lg font-bold leading-tight">{product.store.name}</p>
+                <p className="truncate text-lg font-bold leading-tight" data-editor-field="store-name" data-editor-label="nome da loja">{product.store.name}</p>
                 <p className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
                   <img src={tagEstrela} alt="" className="h-[15px] w-auto max-w-[70px]" /> Loja verificada
                 </p>
@@ -187,9 +189,9 @@ export function Storefront() {
             {visible.length === 0 && <p className="py-8 text-center text-sm text-muted-foreground">Nenhum produto encontrado.</p>}
             <div className={list ? "divide-y divide-border" : "grid grid-cols-2 gap-2 py-3"}>
               {visible.map((item) => <article key={item.id} className={list ? "flex gap-3 py-3" : "overflow-hidden rounded-lg border border-border bg-card"}>
-                <Link to={PRODUCT_PATH} search={(prev) => ({ ...prev, id: item.id })} className={list ? "shrink-0" : "block"}><img src={item.images[0]} alt={item.title} loading="lazy" className={list ? "h-28 w-28 rounded-lg object-contain" : "aspect-square w-full object-contain"} /></Link>
+                <Link to={PRODUCT_PATH} search={(prev) => ({ ...prev, id: item.id })} className={list ? "shrink-0" : "block"}><img src={item.images[0]} alt={item.title} loading="lazy" data-editor-field="product-image" data-editor-product={item.id} data-editor-label="foto do produto" className={list ? "h-28 w-28 rounded-lg object-contain" : "aspect-square w-full object-contain"} /></Link>
                 <div className={list ? "min-w-0 flex-1" : "p-2"}>
-                  <Link to={PRODUCT_PATH} search={(prev) => ({ ...prev, id: item.id })} className="line-clamp-2 text-sm font-semibold leading-snug"><OfficialTags />{item.title}</Link>
+                  <Link to={PRODUCT_PATH} search={(prev) => ({ ...prev, id: item.id })} className="line-clamp-2 text-sm font-semibold leading-snug" data-editor-field="product-title" data-editor-product={item.id} data-editor-label="título do produto"><OfficialTags />{item.title}</Link>
                   <PriceTags product={item} /><Rating product={item} />
                   <div className="mt-2 flex flex-wrap items-end justify-between gap-2"><div><p className="text-lg font-bold text-brand">{currency(item.price)}</p><p className="text-[11px] text-muted-foreground line-through">{currency(item.originalPrice)}</p></div>
                     <Button asChild size="sm" className="bg-brand text-brand-foreground"><Link to={PRODUCT_PATH} search={(prev) => ({ ...prev, id: item.id })}><Search className="h-4 w-4" /> Ver produto</Link></Button>

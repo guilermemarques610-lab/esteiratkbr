@@ -33,6 +33,7 @@ import {
 import { currency, getProduct, getStoreSuggestions, product as defaultProduct, type Product, type StoreProduct } from "@/data/products";
 import { useDialogFocus } from "@/lib/dialog-focus";
 import { useCart } from "@/lib/cart";
+import { useEditorPreviewVersion } from "@/lib/editor-preview";
 import { trackAddToCart, trackClickButton, trackInitiateCheckout } from "@/lib/tiktok";
 import ticketImg from "@/assets/ticket.png";
 import truckTeal from "@/assets/truck-teal.png";
@@ -78,6 +79,7 @@ function useCountdown(seconds: number) {
 }
 
 export function ProductPage({ product = getProduct(STORE_ENTRY_PRODUCT_ID) ?? defaultProduct, chooseOptions = false }: { product?: Product; chooseOptions?: boolean }) {
+  useEditorPreviewVersion();
   const hydrated = useHydrated();
   const { moreFromStore, recommendations } = getStoreSuggestions(product.id);
   const TABS = ["Visão geral", ...(product.creatorVideos.length ? ["Conteúdo de criadores"] : []), ...(product.reviews.length ? ["Opiniões"] : []), "Descrição"];
@@ -298,6 +300,7 @@ export function ProductPage({ product = getProduct(STORE_ENTRY_PRODUCT_ID) ?? de
                 <img
                   src={src}
                   alt={`${product.title} — ${selectedColor?.name ?? ""}`}
+                  data-editor-field="product-image" data-editor-product={product.id} data-editor-label="foto do produto"
                   className="h-full w-full object-contain"
                   width={1024}
                   height={1024}
@@ -346,7 +349,7 @@ export function ProductPage({ product = getProduct(STORE_ENTRY_PRODUCT_ID) ?? de
         {/* Title */}
         <section className="px-4 pb-2">
           <div className="flex items-start justify-between gap-3">
-            <h1 className="text-[15px] font-bold leading-snug">
+            <h1 className="text-[15px] font-bold leading-snug" data-editor-field="product-title" data-editor-product={product.id} data-editor-label="título do produto">
               <OfficialTags />
               {product.title}
             </h1>

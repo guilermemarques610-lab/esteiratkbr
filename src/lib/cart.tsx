@@ -39,6 +39,7 @@ interface CartContextValue {
   endDirectPurchase: () => void;
 }
 
+import { previewStorageKey } from "@/lib/editor-preview";
 const CartContext = createContext<CartContextValue | null>(null);
 const STORAGE_KEY = "store-cart-catalog-v2";
 const DIRECT_KEY = "store-direct-catalog-v2";
@@ -70,8 +71,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
     };
     let cart: CartItem[] | null = null;
     let dir: CartItem[] | null = null;
-    try { cart = read(window.localStorage, STORAGE_KEY); } catch { /* Storage access itself may be blocked. */ }
-    try { dir = read(window.sessionStorage, DIRECT_KEY); } catch { /* Keep purchase usable without storage. */ }
+    try { cart = read(window.localStorage, previewStorageKey(STORAGE_KEY)); } catch { /* Storage access itself may be blocked. */ }
+    try { dir = read(window.sessionStorage, previewStorageKey(DIRECT_KEY)); } catch { /* Keep purchase usable without storage. */ }
     if (cart) setItems(cart);
     if (dir) setDirect(dir);
     setLoaded(true);
@@ -79,12 +80,12 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!loaded) return;
-    try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(items)); } catch { /* Keep the in-memory cart when storage is blocked. */ }
+    try { window.localStorage.setItem(previewStorageKey(STORAGE_KEY), JSON.stringify(items)); } catch { /* Keep the in-memory cart when storage is blocked. */ }
   }, [items, loaded]);
 
   useEffect(() => {
     if (!loaded) return;
-    try { window.sessionStorage.setItem(DIRECT_KEY, JSON.stringify(direct)); } catch { /* Keep the in-memory purchase when storage is blocked. */ }
+    try { window.sessionStorage.setItem(previewStorageKey(DIRECT_KEY), JSON.stringify(direct)); } catch { /* Keep the in-memory purchase when storage is blocked. */ }
   }, [direct, loaded]);
 
   const directMode = direct.length > 0;
