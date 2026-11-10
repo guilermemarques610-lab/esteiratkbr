@@ -68,6 +68,9 @@ function ObrigadoPage() {
           <p className="mt-2 text-sm text-muted-foreground">
             Você recebe o <strong className="text-foreground">código de rastreio</strong> e todos os
             detalhes da compra por e-mail.
+            <strong className="mt-1 block text-foreground">
+              Confira seu e-mail e também a caixa de spam.
+            </strong>
           </p>
 
           {email ? (
@@ -105,10 +108,6 @@ function ObrigadoPage() {
               </p>
             </div>
           ) : null}
-
-          <p className="mt-4 text-[11px] text-muted-foreground">
-            Não viu no e-mail principal? Confira a caixa de spam ou de promoções.
-          </p>
 
           {trackingHash ? <Button asChild className="mt-5 h-auto w-full rounded-full bg-brand py-3.5 text-sm font-bold text-brand-foreground">
             <a href={`/rastreio#${trackingHash}`}><PackageSearch className="size-4" />Acompanhar meu pedido</a>
