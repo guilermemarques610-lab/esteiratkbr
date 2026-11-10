@@ -16,6 +16,18 @@ test.describe("galeria do produto", () => {
     await page.route(/^https:\/\//, (route) => route.abort());
     await page.goto("/produto");
     await page.waitForSelector('[aria-label^="Ampliar imagem"]');
+    // A página só reage a toques depois de hidratar; sem esperar, o clique se perde.
+    await expect
+      .poll(
+        () =>
+          page.evaluate(() =>
+            [document.documentElement, document.body, ...document.body.children].some((el) =>
+              Object.keys(el).some((k) => k.startsWith("__react")),
+            ),
+          ),
+        { timeout: 15_000 },
+      )
+      .toBe(true);
   });
 
   const gallery = (page: import("@playwright/test").Page) =>
