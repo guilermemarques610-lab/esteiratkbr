@@ -70,8 +70,8 @@ test.describe("galeria do produto", () => {
     await expect(page.getByRole("dialog", { name: "Imagem ampliada" })).toHaveCount(0);
   });
 
-  test("arrastar com o dedo depois da última foto não abre a foto em tela cheia", async ({ page }) => {
-    const client = await page.context.newCDPSession(page);
+  test("arrastar com o dedo depois da última foto não abre a foto em tela cheia", async ({ page, context }) => {
+    const client = await context.newCDPSession(page);
     await goToLastPhoto(page);
     const box = await gallery(page).boundingBox();
     if (!box) throw new Error("galeria não encontrada");
