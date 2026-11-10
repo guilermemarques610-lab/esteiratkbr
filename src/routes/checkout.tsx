@@ -1688,17 +1688,60 @@ function PixTikTokScreen({
           </div>
           {pixCode ? (
             <>
-              <p className="mt-5 truncate text-[22px] font-medium tracking-tight">{pixCode}</p>
+              <div className="mt-5 text-center">
+                <p className="text-[15px] font-semibold">Escaneie o QR Code para pagar</p>
+                <p className="mt-1 text-[12px] leading-snug text-muted-foreground">
+                  Abra o app do seu banco, escolha Pix e aponte a câmera para o código.
+                </p>
+                <div className="mx-auto mt-4 grid h-[236px] w-[236px] max-w-full place-items-center rounded-xl border border-border bg-background p-3">
+                  {pixImage ? (
+                    <img
+                      src={pixImage}
+                      alt="QR Code do Pix para pagar o pedido"
+                      className="h-full w-full object-contain"
+                    />
+                  ) : (
+                    <p className="text-[12px] text-muted-foreground" role="status">Gerando o QR Code...</p>
+                  )}
+                </div>
+              </div>
+
+              <div className="my-5 flex items-center gap-3" aria-hidden="true">
+                <span className="h-px flex-1 bg-border" />
+                <span className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">ou</span>
+                <span className="h-px flex-1 bg-border" />
+              </div>
+
+              <p className="text-center text-[13px] font-semibold">Prefere copiar e colar?</p>
               <button
                 type="button"
                 onClick={onCopy}
-                className={`mt-5 flex w-full items-center justify-center gap-2 rounded-md py-2.5 text-[16px] font-medium ${
-                  copiado ? "bg-pix-copied text-pix-copied-foreground" : "bg-tts-pink text-background"
+                className={`mt-3 flex w-full items-center justify-center gap-2 rounded-md py-3 text-[16px] font-semibold ${
+                  copiado ? "bg-pix-copied text-pix-copied-foreground" : "bg-pix-copy text-pix-copy-foreground"
                 }`}
               >
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="8" y="8" width="12" height="12" rx="2" /><path d="M16 8V6a2 2 0 00-2-2H6a2 2 0 00-2 2v8a2 2 0 002 2h2" /></svg>
-                {copiado ? "Copiado!" : "Copiar"}
+                {copiado ? "Código copiado!" : "Copiar código Pix"}
               </button>
+              <p className="mt-2 text-center text-[12px] leading-snug text-muted-foreground">
+                No banco, escolha <strong className="font-semibold text-foreground">Pix copia e cola</strong> e cole o código copiado.
+              </p>
+
+              <button
+                type="button"
+                onClick={() => setShowPixCode((value) => !value)}
+                aria-expanded={showPixCode}
+                aria-controls="pix-copy-code"
+                className="mx-auto mt-4 flex items-center gap-1.5 py-1 text-[12px] font-medium text-muted-foreground underline underline-offset-4"
+              >
+                {showPixCode ? "Ocultar código Pix" : "Ver código Pix"}
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className={showPixCode ? "rotate-180" : ""}><path d="m6 9 6 6 6-6" /></svg>
+              </button>
+              {showPixCode && (
+                <p id="pix-copy-code" className="mt-3 max-h-28 overflow-y-auto break-all rounded-lg bg-page p-3 text-left text-[11px] leading-relaxed text-muted-foreground select-text">
+                  {pixCode}
+                </p>
+              )}
             </>
           ) : (
             <p className="mt-5 text-[13px] text-muted-foreground">{pixAviso ?? "Gerando o código Pix..."}</p>
