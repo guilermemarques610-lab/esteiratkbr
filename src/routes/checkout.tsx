@@ -663,6 +663,7 @@ export function CheckoutPage({ variant = "02" }: { variant?: "01" | "02" }) {
       <PixTikTokScreen
         total={total}
         pixCode={pixCode}
+        pixImage={pixImage}
         pixAviso={pixAviso}
         copiado={pixCopiado}
         onCopy={copiarPix}
