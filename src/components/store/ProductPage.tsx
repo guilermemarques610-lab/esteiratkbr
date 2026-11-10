@@ -335,10 +335,10 @@ export function ProductPage({ product = getProduct(STORE_ENTRY_PRODUCT_ID) ?? de
                   decoding="async"
                   {...(i === 0 ? { fetchPriority: "high" as const } : {})}
                 />
-
-              </button>
+              </div>
             ))}
           </div>
+          <Button variant="ghost" size="icon" aria-label="Ampliar foto" onClick={() => openPhoto(currentGalleryPhoto(), galleryImages)} className="absolute right-2 top-2 rounded-full bg-background/80"><Search className="h-4 w-4" /></Button>
           <Button variant="ghost" size="icon" aria-label="Foto anterior" disabled={slide === 0} onClick={() => moveGallery(-1)} className="absolute left-2 top-1/2 -translate-y-1/2 rounded-full bg-background/80"><ChevronLeft /></Button>
           <Button variant="ghost" size="icon" aria-label="Próxima foto" disabled={slide === galleryImages.length + (hasMainVideo ? 1 : 0) - 1} onClick={() => moveGallery(1)} className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full bg-background/80"><ChevronRight /></Button>
           <span className="absolute bottom-3 right-3 rounded-full bg-foreground/60 px-2 py-0.5 text-[11px] text-background">
