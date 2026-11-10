@@ -124,9 +124,10 @@ test.describe("galeria do produto", () => {
     await expect(page.getByRole("dialog", { name: "Imagem ampliada" })).toHaveCount(0);
   });
 
-  test("tocar na foto não amplia mais", async ({ page }) => {
-    await page.locator('div[class*="snap-mandatory"] button, div[class*="snap-mandatory"] > *').first().click().catch(() => {});
-    await page.mouse.click(195, 250);
+  test("tocar na foto não amplia", async ({ page }) => {
+    const box = await gallery(page).boundingBox();
+    if (!box) throw new Error("galeria não encontrada");
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
     await expect(page.getByRole("dialog", { name: "Imagem ampliada" })).toHaveCount(0);
   });
 
