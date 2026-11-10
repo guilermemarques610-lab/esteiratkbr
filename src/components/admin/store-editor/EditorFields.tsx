@@ -166,7 +166,7 @@ function CouponFields({ coupon, index, onChange }: { coupon: EditorCoupon; index
 
 function ProductForm({ product, content, onChange }: { product: StoreEditorProduct; content: StoreContent; onChange: (patch: Partial<StoreEditorProduct>) => void }) {
   return <>
-    <Section title={`Editando: ${product.shortName ?? product.title}`} description={`Identificador comercial protegido: ${product.id}`}>
+    <Section title={`Editando: ${product.title}`} description={`Identificador comercial protegido: ${product.id}`}>
       <Field id="product-title" label="Nome do produto" value={product.title} onChange={(title) => onChange({ title })} />
       <ImageField id="product-image" label="Fotografia principal" value={product.images[0] ?? ""} onChange={(image) => onChange({ images: [image, ...product.images.slice(1)] })} />
       <TextArea id="product-gallery" label="Galeria (uma URL por linha)" value={product.images.join("\n")} onChange={(value) => onChange({ images: value.split("\n").map((item) => item.trim()).filter(Boolean) })} rows={4} />

@@ -1,4 +1,4 @@
-import { useMemo, useReducer, useState, type CSSProperties, type ReactNode } from "react";
+import { useReducer, useState, type CSSProperties, type Dispatch, type ReactNode } from "react";
 import { BadgeCheck, ChevronLeft, ImageIcon, Minus, Pencil, Plus, Search, ShieldCheck, ShoppingBag, Star, Trash2, Truck } from "lucide-react";
 import { currency } from "@/data/products";
 import { demoCartReducer, type StoreContent, type StoreEditorProduct } from "@/lib/store-editor-content";
