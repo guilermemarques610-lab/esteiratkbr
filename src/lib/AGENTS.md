@@ -14,3 +14,4 @@
 - IronPay may use its protected project token when no account-row credential exists; resolve it only inside server handlers and never send it to the browser.
 - Kirvus Pay blocks polling: confirm payment from its per-charge notification token plus one provider lookup, and throttle checkout reconciliation through the order's last-checked timestamp.
 - The store editor keeps draft/published as two store_config rows with snapshots in store_config_versions; only explicit publish copies draft to published, so editing never touches the live store or payments.
+- The editor preview is the real storefront routes in an iframe named by editor-preview; only inside it are drafts applied to that frame's catalog, trackers/server calls blocked and cart keys separated, so there is one store implementation and the live store is unaffected.
