@@ -17,6 +17,8 @@ import { ClarityTracker } from "../components/ClarityTracker";
 import { CanonicalHost, CANONICAL_URL, OWN_HOSTS } from "../components/CanonicalHost";
 import { NoZoom } from "../components/NoZoom";
 import { FunnelTracker } from "../components/FunnelTracker";
+import { installEditorPreview, isEditorPreview } from "../lib/editor-preview";
+import { useHydrated } from "@tanstack/react-router";
 const CartProvider = lazy(() => import("../lib/cart").then((module) => ({ default: module.CartProvider })));
 const ProductPage = lazy(() => import("../components/store/ProductPage").then((module) => ({ default: module.ProductPage })));
 
@@ -142,13 +144,20 @@ function RootComponent() {
   const adminPage = useRouterState({ select: state => state.location.pathname.startsWith("/admin") || state.location.pathname === "/auth" });
   const privateOrderPage = useRouterState({ select: state => ["/confirmacao", "/rastreio"].includes(state.location.pathname) });
 
+  const router = useRouter();
+  const hydrated = useHydrated();
+  const editorPreview = !hydrated || isEditorPreview();
+  useEffect(() => {
+    installEditorPreview((to, search) => { void router.navigate({ to, search: search ?? {} } as never); });
+  }, [router]);
+
   return (
     <QueryClientProvider client={queryClient}>
         <CanonicalHost />
         <NoZoom />
-        <FunnelTracker />
-        {!privateOrderPage && !adminPage && <Tracking />}
-        {!privateOrderPage && !adminPage && <ClarityTracker />}
+        {!editorPreview && <FunnelTracker />}
+        {!privateOrderPage && !adminPage && !editorPreview && <Tracking />}
+        {!privateOrderPage && !adminPage && !editorPreview && <ClarityTracker />}
         {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
         {lightweight || privateOrderPage ? <Outlet /> : <Suspense fallback={<div role="status" aria-label="Carregando loja" className="min-h-screen bg-background" />}><CartProvider><Outlet /></CartProvider></Suspense>}
     </QueryClientProvider>

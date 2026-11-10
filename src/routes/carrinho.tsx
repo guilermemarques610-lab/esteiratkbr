@@ -4,6 +4,7 @@ import { ChevronRight, Check, X } from "lucide-react";
 import { currency } from "@/data/products";
 import { useCart } from "@/lib/cart";
 import { usePresence } from "@/lib/analytics";
+import { useEditorPreviewVersion } from "@/lib/editor-preview";
 import { trackInitiateCheckout } from "@/lib/tiktok";
 import truckTeal from "@/assets/truck-teal.png";
 import ticketImg from "@/assets/ticket.png";
@@ -51,6 +52,7 @@ function Checkbox({ checked, onClick, label }: { checked: boolean; onClick: () =
 }
 
 function CartPage() {
+  useEditorPreviewVersion();
   usePresence("carrinho");
   const {
     cartItems: items,

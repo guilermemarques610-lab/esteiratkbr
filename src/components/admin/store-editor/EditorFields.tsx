@@ -9,7 +9,7 @@ import {
   type StoreContent,
   type StoreEditorProduct,
 } from "@/lib/store-editor-content";
-import type { EditorTab } from "./EditorPreview";
+import type { EditorTab } from "./StorePreviewFrame";
 
 const inputClass = "mt-1 w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-brand focus:ring-1 focus:ring-brand";
 

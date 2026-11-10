@@ -33,6 +33,7 @@ import {
 import { currency, getProduct, getStoreSuggestions, product as defaultProduct, type Product, type StoreProduct } from "@/data/products";
 import { useDialogFocus } from "@/lib/dialog-focus";
 import { useCart } from "@/lib/cart";
+import { useEditorPreviewVersion } from "@/lib/editor-preview";
 import { trackAddToCart, trackClickButton, trackInitiateCheckout } from "@/lib/tiktok";
 import ticketImg from "@/assets/ticket.png";
 import truckTeal from "@/assets/truck-teal.png";
@@ -78,6 +79,7 @@ function useCountdown(seconds: number) {
 }
 
 export function ProductPage({ product = getProduct(STORE_ENTRY_PRODUCT_ID) ?? defaultProduct, chooseOptions = false }: { product?: Product; chooseOptions?: boolean }) {
+  useEditorPreviewVersion();
   const hydrated = useHydrated();
   const { moreFromStore, recommendations } = getStoreSuggestions(product.id);
   const TABS = ["Visão geral", ...(product.creatorVideos.length ? ["Conteúdo de criadores"] : []), ...(product.reviews.length ? ["Opiniões"] : []), "Descrição"];
@@ -298,6 +300,7 @@ export function ProductPage({ product = getProduct(STORE_ENTRY_PRODUCT_ID) ?? de
                 <img
                   src={src}
                   alt={`${product.title} — ${selectedColor?.name ?? ""}`}
+                  data-editor-field="product-image" data-editor-product={product.id} data-editor-label="foto do produto"
                   className="h-full w-full object-contain"
                   width={1024}
                   height={1024}
@@ -322,7 +325,7 @@ export function ProductPage({ product = getProduct(STORE_ENTRY_PRODUCT_ID) ?? de
           <Button variant="ghost" aria-label="Oficial · 100% autêntico · Devoluções gratuitas" onClick={() => setProtectionOpen(true)} className="absolute inset-0 h-full w-full rounded-none hover:bg-transparent" />
           <div className="pointer-events-none absolute inset-0">
             <span className="absolute left-[2.8%] top-[23%] flex h-[33%] w-[12.8%] items-center justify-center text-[12px] font-extrabold leading-none text-deal-badge-foreground">-{product.discountPercent}%</span>
-            <span className="absolute left-[22%] top-[23%] flex h-[33%] items-center gap-1 whitespace-nowrap text-[18px] font-bold leading-none text-deal-foreground">{currency(product.price)}<Ticket className="h-5 w-5" /></span>
+            <span data-editor-field="product-price" data-editor-product={product.id} data-editor-label="preço" className="absolute left-[22%] top-[23%] flex h-[33%] items-center gap-1 whitespace-nowrap text-[18px] font-bold leading-none text-deal-foreground">{currency(product.price)}<Ticket className="h-5 w-5" /></span>
             <span className="absolute left-[3.6%] top-[69%] text-[11px] leading-none text-deal-muted line-through">{currency(product.originalPrice)}</span>
           </div>
         </div>
@@ -346,7 +349,7 @@ export function ProductPage({ product = getProduct(STORE_ENTRY_PRODUCT_ID) ?? de
         {/* Title */}
         <section className="px-4 pb-2">
           <div className="flex items-start justify-between gap-3">
-            <h1 className="text-[15px] font-bold leading-snug">
+            <h1 className="text-[15px] font-bold leading-snug" data-editor-field="product-title" data-editor-product={product.id} data-editor-label="título do produto">
               <OfficialTags />
               {product.title}
             </h1>
@@ -759,6 +762,7 @@ export function ProductPage({ product = getProduct(STORE_ENTRY_PRODUCT_ID) ?? de
           </h2>
           <div className="relative mt-3 rounded-xl bg-muted/70 p-4">
             <div
+              data-editor-field="product-description" data-editor-product={product.id} data-editor-label="descrição do produto"
               className={`space-y-3 text-[13px] leading-relaxed ${descExpanded ? "" : "max-h-44 overflow-hidden"}`}
             >
               {product.description.map((p, i) => (

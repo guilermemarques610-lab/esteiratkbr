@@ -5,7 +5,7 @@ import { Monitor, Pencil, Smartphone } from "lucide-react";
 import { authorizeCatalog } from "@/lib/catalog.functions";
 import { getStoreEditorState, saveStoreDraft, publishStoreDraft, restoreStoreVersion, type StoreContent } from "@/lib/store-editor.functions";
 import { createDefaultStoreContent } from "@/lib/store-editor-content";
-import { EditorPreview, type EditorTab, type EditorTarget } from "@/components/admin/store-editor/EditorPreview";
+import { StorePreviewFrame, type EditorTab, type EditorTarget } from "@/components/admin/store-editor/StorePreviewFrame";
 import { EditorFields } from "@/components/admin/store-editor/EditorFields";
 
 export const Route = createFileRoute("/_authenticated/admin/catalogo")({
@@ -75,10 +75,6 @@ function Editor() {
     }, 80);
   };
 
-  const navigatePreview = (nextTab: EditorTab, productId?: string) => {
-    if (productId) setSelectedProductId(productId);
-    setTab(nextTab);
-  };
 
   return (
     <div className="min-h-screen bg-muted/30">
@@ -131,7 +127,7 @@ function Editor() {
           </div>
         </aside>
         <section aria-label="Pré-visualização da loja" className={`overflow-hidden rounded-lg border border-border bg-background xl:sticky xl:top-24 xl:max-h-[calc(100vh-120px)] xl:overflow-y-auto ${mobileView === "editor" ? "hidden xl:block" : ""}`}>
-          <EditorPreview content={draft} tab={tab} selectedProductId={selectedProductId || draft.products[0]?.id || ""} editMode={editMode} device={preview} onEdit={focusEditor} onNavigate={navigatePreview} />
+          <StorePreviewFrame content={draft} tab={tab} selectedProductId={selectedProductId || draft.products[0]?.id || ""} editMode={editMode} device={preview} onEdit={focusEditor} />
         </section>
       </div>
     </div>

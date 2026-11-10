@@ -1,5 +1,6 @@
 import { createFileRoute, Link, useSearch } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
+import { isEditorPreview, useEditorPreviewVersion } from "@/lib/editor-preview";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { currency, orderBumps, shippingOptions } from "@/data/products";
 import { useCart } from "@/lib/cart";
@@ -232,6 +233,7 @@ const ttkInput =
   "w-full border-0 border-b border-input bg-transparent py-2 text-[15px] outline-none transition-colors placeholder:text-muted-foreground/80 focus:border-brand";
 
 export function CheckoutPage({ variant = "02" }: { variant?: "01" | "02" }) {
+  useEditorPreviewVersion();
   const { items, subtotal, count, setQuantity, removeItem, addItem, loaded: cartLoaded } = useCart();
   const { origem } = useSearch({ strict: false }) as { origem?: "oferta" };
   const [placedStage, setPlacedStage] = useState<Stage>("checkout");
@@ -586,6 +588,12 @@ export function CheckoutPage({ variant = "02" }: { variant?: "01" | "02" }) {
     };
     try {
       if (!trackingToken.current) trackingToken.current = Array.from(crypto.getRandomValues(new Uint8Array(32)), n => n.toString(16).padStart(2, "0")).join("");
+      if (isEditorPreview()) {
+        const message = "Prévia do editor: nenhum Pix, pedido ou cobrança é criado aqui.";
+        setPixAviso(message);
+        showToast(message);
+        return;
+      }
       const res = await gerarPix({ data: { ...pedido, trackingToken: trackingToken.current } });
       if (!res.orderId || !res.qrcode) {
         passo("Etapa:pix_falhou");
