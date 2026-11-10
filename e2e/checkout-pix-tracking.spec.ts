@@ -50,6 +50,7 @@ async function expectMarkerNear(page: Page, position: string | null) {
 }
 
 test("Pix pendente e aprovado leva ao rastreio com os dados do pedido", async ({ page }, testInfo) => {
+  await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
   let createdTrackingToken = "";
   let paymentChecks = 0;
   let trackingRequests = 0;
