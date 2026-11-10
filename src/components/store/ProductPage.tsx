@@ -268,6 +268,31 @@ export function ProductPage({ product = getProduct(STORE_ENTRY_PRODUCT_ID) ?? de
               const el = e.currentTarget;
               setSlide(Math.round(el.scrollLeft / el.clientWidth));
             }}
+            onPointerDownCapture={(e) => {
+              galleryGesture.current = { x: e.clientX, y: e.clientY, scrollLeft: galleryRef.current?.scrollLeft ?? 0, moved: false };
+            }}
+            onPointerMoveCapture={(e) => {
+              const g = galleryGesture.current;
+              if (!g || g.moved) return;
+              const scrolled = Math.abs((galleryRef.current?.scrollLeft ?? 0) - g.scrollLeft);
+              if (Math.hypot(e.clientX - g.x, e.clientY - g.y) > 10 || scrolled > 4) g.moved = true;
+            }}
+            onPointerUpCapture={(e) => {
+              const g = galleryGesture.current;
+              if (g && Math.hypot(e.clientX - g.x, e.clientY - g.y) > 10) g.moved = true;
+            }}
+            onPointerCancelCapture={() => {
+              const g = galleryGesture.current;
+              if (g) g.moved = true;
+            }}
+            onClickCapture={(e) => {
+              const g = galleryGesture.current;
+              galleryGesture.current = null;
+              if (g?.moved) {
+                e.preventDefault();
+                e.stopPropagation();
+              }
+            }}
           >
             {hasMainVideo && <button
               className="relative h-full w-full shrink-0 snap-center"
