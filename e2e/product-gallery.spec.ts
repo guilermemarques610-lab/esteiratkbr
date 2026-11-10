@@ -1,11 +1,14 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, type Page } from "@playwright/test";
 
 /**
- * A galeria do produto só abre a foto em tela cheia em um toque limpo.
- * Arrastar para trocar de foto — inclusive puxar além da última — nunca abre.
+ * A galeria do produto não abre a foto em tela cheia por toque na foto:
+ * arrastar, puxar depois da última foto ou segurar o dedo nunca ampliam.
+ * Quem quer ampliar usa o botão "Ampliar foto".
  */
 test.describe("galeria do produto", () => {
-  test.beforeEach(async ({ page }) => {
+  const gallery = (page: Page) => page.locator('div[class*="snap-mandatory"]').first();
+
+  async function openProduct(page: Page) {
     await page.route("**/_serverFn/*", (route) =>
       route.fulfill({
         status: 200,
@@ -15,8 +18,8 @@ test.describe("galeria do produto", () => {
     );
     await page.route(/^https:\/\//, (route) => route.abort());
     await page.goto("/produto");
-    await page.waitForSelector('[aria-label^="Ampliar imagem"]');
-    // A página só reage a toques depois de hidratar; sem esperar, o clique se perde.
+    await gallery(page).waitFor();
+    // A página só reage a gestos depois de hidratar; sem esperar, o teste mede nada.
     await expect
       .poll(
         () =>
@@ -28,12 +31,17 @@ test.describe("galeria do produto", () => {
         { timeout: 15_000 },
       )
       .toBe(true);
-  });
+  }
 
-  const gallery = (page: import("@playwright/test").Page) =>
-    page.locator('div[class*="snap-mandatory"]').first();
+  async function goToLastPhoto(page: Page) {
+    await page.evaluate(() => {
+      const el = document.querySelector('div[class*="snap-mandatory"]');
+      if (el) el.scrollLeft = el.scrollWidth;
+    });
+    await page.waitForTimeout(600);
+  }
 
-  async function dragAcross(page: import("@playwright/test").Page, dx: number) {
+  async function dragAcross(page: Page, dx: number) {
     const box = await gallery(page).boundingBox();
     if (!box) throw new Error("galeria não encontrada");
     const cy = box.y + box.height / 2;
@@ -47,13 +55,47 @@ test.describe("galeria do produto", () => {
     await page.waitForTimeout(400);
   }
 
-  async function goToLastPhoto(page: import("@playwright/test").Page) {
-    await page.evaluate(() => {
-      const el = document.querySelector('div[class*="snap-mandatory"]');
-      if (el) el.scrollLeft = el.scrollWidth;
-    });
+  async function touchGesture(
+    page: Page,
+    act: (send: (params: Record<string, unknown>) => Promise<void>, cx: number, cy: number) => Promise<void>,
+  ) {
+    const client = await page.context().newCDPSession(page);
+    const box = await gallery(page).boundingBox();
+    if (!box) throw new Error("galeria não encontrada");
+    const cx = box.x + box.width / 2;
+    const cy = box.y + box.height / 2;
+    const send = (params: Record<string, unknown>) => client.send("Input.dispatchTouchEvent", params as never);
+    await act(send, cx, cy);
     await page.waitForTimeout(600);
+    await client.detach();
   }
+
+  const swipeLeft = async (
+    send: (params: Record<string, unknown>) => Promise<void>,
+    cx: number,
+    cy: number,
+  ) => {
+    await send({ type: "touchStart", touchPoints: [{ x: cx, y: cy, id: 1 }] });
+    for (let step = 1; step <= 12; step += 1) {
+      await send({ type: "touchMove", touchPoints: [{ x: cx - (320 * step) / 12, y: cy, id: 1 }] });
+      await new Promise((r) => setTimeout(r, 16));
+    }
+    await send({ type: "touchEnd", touchPoints: [] });
+  };
+
+  const pressAndHold = async (
+    send: (params: Record<string, unknown>) => Promise<void>,
+    cx: number,
+    cy: number,
+  ) => {
+    await send({ type: "touchStart", touchPoints: [{ x: cx, y: cy, id: 1 }] });
+    await new Promise((r) => setTimeout(r, 700));
+    await send({ type: "touchEnd", touchPoints: [] });
+  };
+
+  test.beforeEach(async ({ page }) => {
+    await openProduct(page);
+  });
 
   test("arrastar a galeria não abre a foto em tela cheia", async ({ page }) => {
     await dragAcross(page, -320);
@@ -70,31 +112,26 @@ test.describe("galeria do produto", () => {
     await expect(page.getByRole("dialog", { name: "Imagem ampliada" })).toHaveCount(0);
   });
 
-  test("arrastar com o dedo depois da última foto não abre a foto em tela cheia", async ({ page, context }) => {
-    const client = await context.newCDPSession(page);
+  test("arrastar com o dedo depois da última foto não abre a foto em tela cheia", async ({ page }) => {
     await goToLastPhoto(page);
-    const box = await gallery(page).boundingBox();
-    if (!box) throw new Error("galeria não encontrada");
-    const cx = box.x + box.width / 2;
-    const cy = box.y + box.height / 2;
-    await client.send("Input.dispatchTouchEvent", {
-      type: "touchStart",
-      touchPoints: [{ x: cx, y: cy, id: 1 }],
-    });
-    for (let step = 1; step <= 12; step += 1) {
-      await client.send("Input.dispatchTouchEvent", {
-        type: "touchMove",
-        touchPoints: [{ x: cx - (320 * step) / 12, y: cy, id: 1 }],
-      });
-      await page.waitForTimeout(16);
-    }
-    await client.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
-    await page.waitForTimeout(500);
+    await touchGesture(page, swipeLeft);
     await expect(page.getByRole("dialog", { name: "Imagem ampliada" })).toHaveCount(0);
   });
 
-  test("tocar numa foto continua abrindo a visualização ampliada", async ({ page }) => {
-    await page.locator('[aria-label^="Ampliar imagem"]').first().click();
+  test("segurar o dedo na última foto não abre a foto em tela cheia", async ({ page }) => {
+    await goToLastPhoto(page);
+    await touchGesture(page, pressAndHold);
+    await expect(page.getByRole("dialog", { name: "Imagem ampliada" })).toHaveCount(0);
+  });
+
+  test("tocar na foto não amplia mais", async ({ page }) => {
+    await page.locator('div[class*="snap-mandatory"] button, div[class*="snap-mandatory"] > *').first().click().catch(() => {});
+    await page.mouse.click(195, 250);
+    await expect(page.getByRole("dialog", { name: "Imagem ampliada" })).toHaveCount(0);
+  });
+
+  test("o botão Ampliar foto abre e o Esc fecha a visualização ampliada", async ({ page }) => {
+    await page.getByRole("button", { name: "Ampliar foto" }).click();
     await expect(page.getByRole("dialog", { name: "Imagem ampliada" })).toHaveCount(1);
     await page.keyboard.press("Escape");
     await expect(page.getByRole("dialog", { name: "Imagem ampliada" })).toHaveCount(0);
