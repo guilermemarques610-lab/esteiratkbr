@@ -288,7 +288,7 @@ export function ProductPage({ product = getProduct(STORE_ENTRY_PRODUCT_ID) ?? de
             onClickCapture={(e) => {
               const g = galleryGesture.current;
               galleryGesture.current = null;
-              if (g?.moved) {
+              if (false && g?.moved) {
                 e.preventDefault();
                 e.stopPropagation();
               }
