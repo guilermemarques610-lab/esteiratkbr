@@ -1635,7 +1635,6 @@ function PixTikTokScreen({
   const [deadline] = useState(() => Date.now() + 24 * 60 * 60 * 1000);
   const [now, setNow] = useState(() => Date.now());
   const [showOrder, setShowOrder] = useState(false);
-  const [showPixCode, setShowPixCode] = useState(false);
   useEffect(() => {
     const t = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(t);
@@ -1693,7 +1692,7 @@ function PixTikTokScreen({
                 <p className="mt-1 text-[12px] leading-snug text-muted-foreground">
                   Abra o app do seu banco, escolha Pix e aponte a câmera para o código.
                 </p>
-                <div className="mx-auto mt-4 grid h-[236px] w-[236px] max-w-full place-items-center rounded-xl border border-border bg-background p-3">
+                <div className="mx-auto mt-4 grid h-[192px] w-[192px] max-w-full place-items-center rounded-xl border border-border bg-background p-2">
                   {pixImage ? (
                     <img
                       src={pixImage}
@@ -1713,6 +1712,9 @@ function PixTikTokScreen({
               </div>
 
               <p className="text-center text-[13px] font-semibold">Prefere copiar e colar?</p>
+              <p id="pix-copy-code" className="mt-3 max-h-24 overflow-y-auto break-all rounded-lg bg-page p-3 text-left text-[11px] leading-relaxed text-muted-foreground select-text">
+                {pixCode}
+              </p>
               <button
                 type="button"
                 onClick={onCopy}
@@ -1726,22 +1728,6 @@ function PixTikTokScreen({
               <p className="mt-2 text-center text-[12px] leading-snug text-muted-foreground">
                 No banco, escolha <strong className="font-semibold text-foreground">Pix copia e cola</strong> e cole o código copiado.
               </p>
-
-              <button
-                type="button"
-                onClick={() => setShowPixCode((value) => !value)}
-                aria-expanded={showPixCode}
-                aria-controls="pix-copy-code"
-                className="mx-auto mt-4 flex items-center gap-1.5 py-1 text-[12px] font-medium text-muted-foreground underline underline-offset-4"
-              >
-                {showPixCode ? "Ocultar código Pix" : "Ver código Pix"}
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className={showPixCode ? "rotate-180" : ""}><path d="m6 9 6 6 6-6" /></svg>
-              </button>
-              {showPixCode && (
-                <p id="pix-copy-code" className="mt-3 max-h-28 overflow-y-auto break-all rounded-lg bg-page p-3 text-left text-[11px] leading-relaxed text-muted-foreground select-text">
-                  {pixCode}
-                </p>
-              )}
             </>
           ) : (
             <p className="mt-5 text-[13px] text-muted-foreground">{pixAviso ?? "Gerando o código Pix..."}</p>

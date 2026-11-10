@@ -145,18 +145,15 @@ test("Pix pendente e aprovado leva ao rastreio com os dados do pedido", async ({
   await expect.poll(() => paymentChecks).toBe(1);
   expect(page.url()).toContain("/checkout");
 
-  // O QR fica em destaque e o código longo só aparece quando solicitado.
+  // O QR e o código completo ficam visíveis, com cópia idêntica à exibida.
   const fakePixCode = "PIX-FICTICIO-E2E-NAO-PAGAR";
   await expect(page.getByRole("img", { name: "QR Code do Pix para pagar o pedido" })).toBeVisible();
   await expect(page.getByRole("img", { name: "QR Code do Pix para pagar o pedido" })).toHaveAttribute("src", /^data:image\/png;base64,/);
-  await expect(page.getByText(fakePixCode, { exact: true })).toHaveCount(0);
+  await expect(page.locator("#pix-copy-code")).toHaveText(fakePixCode);
+  await expect(page.locator("#pix-copy-code")).toBeVisible();
   await page.getByRole("button", { name: "Copiar código Pix", exact: true }).click();
   await expect(page.getByRole("button", { name: "Código copiado!", exact: true })).toBeVisible();
   await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(fakePixCode);
-  await page.getByRole("button", { name: "Ver código Pix", exact: true }).click();
-  await expect(page.getByText(fakePixCode, { exact: true })).toBeVisible();
-  await page.getByRole("button", { name: "Ocultar código Pix", exact: true }).click();
-  await expect(page.getByText(fakePixCode, { exact: true })).toHaveCount(0);
   await page.screenshot({ path: testInfo.outputPath("checkout-pix-qrcode.png") });
 
   // A segunda resposta simula a aprovação e o polling deve abrir o rastreio.
