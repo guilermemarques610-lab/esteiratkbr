@@ -48,7 +48,7 @@ export function StorePreviewFrame({ content, tab, selectedProductId, editMode, d
       }
       if (data.type === "edit" && data.field) {
         const targetTab = FIELD_TABS[data.field] ?? "loja";
-        latest.current.onEdit({ tab: targetTab, fieldId: data.field, productId: data.productId, label: data.field });
+        latest.current.onEdit({ tab: targetTab, fieldId: data.field, label: data.field, ...(data.productId ? { productId: data.productId } : {}) });
       }
     };
     window.addEventListener("message", onMessage);
