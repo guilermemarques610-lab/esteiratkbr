@@ -123,6 +123,8 @@ export function ProductPage({ product = getProduct(STORE_ENTRY_PRODUCT_ID) ?? de
   const backDestination = previousProductDestination(location.search);
   const sectionRefs = useRef<Record<string, HTMLElement | null>>({});
   const galleryRef = useRef<HTMLDivElement | null>(null);
+  /** Gestos que arrastaram a galeria não podem abrir a foto em tela cheia. */
+  const galleryGesture = useRef<{ x: number; y: number; scrollLeft: number; moved: boolean } | null>(null);
   const addedTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const timer = useCountdown(10 * 60);
   useDialogFocus(sheetOpen || shareOpen || cartOpen || protectionOpen || videoOpen !== null || photoOpen !== null || reviewVideoOpen !== null);
