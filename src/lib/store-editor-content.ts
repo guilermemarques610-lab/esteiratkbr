@@ -173,7 +173,7 @@ export function createDefaultStoreContent(): StoreContent {
 }
 
 function normalizeProduct(value: unknown, base?: StoreEditorProduct): StoreEditorProduct {
-  const input = isRecord(value) ? value : {};
+  const input = (isRecord(value) ? value : {}) as any;
   const fallback = base ?? {
     id: text(input.id, `draft-${Date.now()}`), title: "Novo produto", images: [], description: "", price: 0,
     originalPrice: 0, discountPercent: 0, tags: [], category: "Outros", features: [], specs: [], rating: 5,
@@ -212,12 +212,12 @@ function normalizeProduct(value: unknown, base?: StoreEditorProduct): StoreEdito
 export function normalizeStoreContent(value: unknown): StoreContent {
   const defaults = createDefaultStoreContent();
   if (!isRecord(value)) return defaults;
-  const legacy = value;
-  const store = isRecord(value.store) ? value.store : {};
-  const productPage = isRecord(value.productPage) ? value.productPage : {};
-  const cart = isRecord(value.cart) ? value.cart : {};
-  const checkout = isRecord(value.checkout) ? value.checkout : {};
-  const storedProducts = Array.isArray(value.products) ? value.products : [];
+  const legacy = value as any;
+  const store = (isRecord(value["store"]) ? value["store"] : {}) as any;
+  const productPage = (isRecord(value["productPage"]) ? value["productPage"] : {}) as any;
+  const cart = (isRecord(value["cart"]) ? value["cart"] : {}) as any;
+  const checkout = (isRecord(value["checkout"]) ? value["checkout"] : {}) as any;
+  const storedProducts: any[] = Array.isArray(value["products"]) ? value["products"] : [];
   const used = new Set<string>();
   const products = defaults.products.map((base) => {
     const index = storedProducts.findIndex((item, i) => !used.has(String(i)) && isRecord(item) && item.id === base.id);
@@ -323,7 +323,9 @@ export function moveEditorProduct(content: StoreContent, id: string, direction: 
   const index = products.findIndex((item) => item.id === id);
   const destination = index + direction;
   if (index < 0 || destination < 0 || destination >= products.length) return content;
-  [products[index], products[destination]] = [products[destination], products[index]];
+  const current = products[index]!;
+  products[index] = products[destination]!;
+  products[destination] = current;
   return { ...content, products };
 }
 

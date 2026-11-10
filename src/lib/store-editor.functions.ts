@@ -64,7 +64,7 @@ export const publishStoreDraft = createServerFn({ method: "POST" })
     if (issues.length) throw new Error(`Publicação bloqueada: ${issues.join(" ")}`);
     const next = (published?.version ?? 0) + 1;
     const { error: versionError } = await sb.from("store_config_versions")
-      .insert({ version: next, content, note: "Publicação", created_by: context.userId });
+      .insert({ version: next, content: content as never, note: "Publicação", created_by: context.userId });
     if (versionError) throw versionError;
     const { error: publishError } = await sb.from("store_config")
       .update({ content: content as never, version: next, updated_at: new Date().toISOString(), updated_by: context.userId })
