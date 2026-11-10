@@ -181,9 +181,9 @@ function normalizeProduct(value: unknown, base?: StoreEditorProduct): StoreEdito
   };
   const originalPrice = Math.max(0, money(number(input.originalPrice, fallback.originalPrice)));
   const price = Math.max(0, money(number(input.price, fallback.price)));
-  const variations = Array.isArray(input.variations) ? input.variations.flatMap((item) => {
+  const variations = Array.isArray(input.variations) ? input.variations.flatMap((item: any) => {
     if (!isRecord(item)) return [];
-    return [{ name: text(item.name, "Variação"), image: text(item.image), images: strings(item.images) }];
+    return [{ name: text(item["name"], "Variação"), image: text(item["image"]), images: strings(item["images"]) }];
   }) : fallback.variations.map((item) => ({ ...item, images: [...item.images] }));
   return {
     id: fallback.id,
@@ -196,7 +196,7 @@ function normalizeProduct(value: unknown, base?: StoreEditorProduct): StoreEdito
     tags: strings(input.tags, fallback.tags),
     category: text(input.category, fallback.category),
     features: strings(input.features, fallback.features),
-    specs: Array.isArray(input.specs) ? input.specs.flatMap((item) => isRecord(item) ? [{ label: text(item.label), value: text(item.value) }] : []) : fallback.specs.map((item) => ({ ...item })),
+    specs: Array.isArray(input.specs) ? input.specs.flatMap((item: any) => isRecord(item) ? [{ label: text(item["label"]), value: text(item["value"]) }] : []) : fallback.specs.map((item) => ({ ...item })),
     rating: clamp(number(input.rating, fallback.rating), 0, 5),
     reviewsTotal: Math.max(0, Math.round(number(input.reviewsTotal, fallback.reviewsTotal))),
     reviewHighlights: strings(input.reviewHighlights, fallback.reviewHighlights),
@@ -220,20 +220,20 @@ export function normalizeStoreContent(value: unknown): StoreContent {
   const storedProducts: any[] = Array.isArray(value["products"]) ? value["products"] : [];
   const used = new Set<string>();
   const products = defaults.products.map((base) => {
-    const index = storedProducts.findIndex((item, i) => !used.has(String(i)) && isRecord(item) && item.id === base.id);
+    const index = storedProducts.findIndex((item, i) => !used.has(String(i)) && isRecord(item) && item["id"] === base.id);
     if (index < 0) return base;
     used.add(String(index));
     return normalizeProduct(storedProducts[index], base);
   });
   storedProducts.forEach((item, index) => {
-    if (used.has(String(index)) || !isRecord(item) || !text(item.id).startsWith("draft-")) return;
+    if (used.has(String(index)) || !isRecord(item) || !text(item["id"]).startsWith("draft-")) return;
     products.push(normalizeProduct(item));
   });
-  const banners = Array.isArray(store.banners) ? store.banners.flatMap((item, index) => isRecord(item) ? [{
-    id: text(item.id, `banner-${index}`), title: text(item.title), imageUrl: text(item.imageUrl), link: text(item.link),
+  const banners = Array.isArray(store.banners) ? store.banners.flatMap((item: any, index: number) => isRecord(item) ? [{
+    id: text(item["id"], `banner-${index}`), title: text(item["title"]), imageUrl: text(item["imageUrl"]), link: text(item["link"]),
   }] : []) : defaults.store.banners;
-  const coupons = Array.isArray(store.coupons) ? store.coupons.flatMap((item, index) => isRecord(item) ? [{
-    id: text(item.id, `coupon-${index}`), title: text(item.title), description: text(item.description), value: text(item.value),
+  const coupons = Array.isArray(store.coupons) ? store.coupons.flatMap((item: any, index: number) => isRecord(item) ? [{
+    id: text(item["id"], `coupon-${index}`), title: text(item["title"]), description: text(item["description"]), value: text(item["value"]),
   }] : []) : defaults.store.coupons;
   return {
     schemaVersion: 1,
