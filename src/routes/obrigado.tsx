@@ -68,6 +68,9 @@ function ObrigadoPage() {
           <p className="mt-2 text-sm text-muted-foreground">
             Você recebe o <strong className="text-foreground">código de rastreio</strong> e todos os
             detalhes da compra por e-mail.
+            <strong className="mt-1 block text-foreground">
+              Confira seu e-mail e também a caixa de spam.
+            </strong>
           </p>
 
           {email ? (
