@@ -146,7 +146,7 @@ function RootComponent() {
 
   const router = useRouter();
   const hydrated = useHydrated();
-  const editorPreview = hydrated && isEditorPreview();
+  const editorPreview = !hydrated || isEditorPreview();
   useEffect(() => {
     installEditorPreview((to, search) => { void router.navigate({ to, search: search ?? {} } as never); });
   }, [router]);
