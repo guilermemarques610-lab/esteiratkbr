@@ -1626,15 +1626,16 @@ function FieldLabel({ htmlFor, children }: { htmlFor: string; children: ReactNod
 
 /* ── Tela de Pix estilo TikTok Shop (checkout02) ───────────── */
 function PixTikTokScreen({
-  total, pixCode, pixAviso, copiado, onCopy, orderId, items,
+  total, pixCode, pixImage, pixAviso, copiado, onCopy, orderId, items,
 }: {
-  total: number; pixCode: string | null; pixAviso: string | null; copiado: boolean;
+  total: number; pixCode: string | null; pixImage: string | null; pixAviso: string | null; copiado: boolean;
   onCopy: () => void; orderId: string | null;
   items: { id: string; title: string; quantity: number; price: number }[];
 }) {
   const [deadline] = useState(() => Date.now() + 24 * 60 * 60 * 1000);
   const [now, setNow] = useState(() => Date.now());
   const [showOrder, setShowOrder] = useState(false);
+  const [showPixCode, setShowPixCode] = useState(false);
   useEffect(() => {
     const t = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(t);
