@@ -123,6 +123,8 @@ export function ProductPage({ product = getProduct(STORE_ENTRY_PRODUCT_ID) ?? de
   const backDestination = previousProductDestination(location.search);
   const sectionRefs = useRef<Record<string, HTMLElement | null>>({});
   const galleryRef = useRef<HTMLDivElement | null>(null);
+  /** Gestos que arrastaram a galeria não podem abrir a foto em tela cheia. */
+  const galleryGesture = useRef<{ x: number; y: number; scrollLeft: number; moved: boolean } | null>(null);
   const addedTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const timer = useCountdown(10 * 60);
   useDialogFocus(sheetOpen || shareOpen || cartOpen || protectionOpen || videoOpen !== null || photoOpen !== null || reviewVideoOpen !== null);
@@ -178,6 +180,11 @@ export function ProductPage({ product = getProduct(STORE_ENTRY_PRODUCT_ID) ?? de
     galleryRef.current?.scrollTo({ left: next * galleryRef.current.clientWidth, behavior: "smooth" });
   };
   const openPhoto = (src: string, images: string[]) => { setPhotoImages(images); setPhotoOpen(src); };
+  /** Foto hoje visível na galeria, pulando o slide do vídeo. */
+  const currentGalleryPhoto = () => {
+    const photoIndex = Math.max(0, Math.min(galleryImages.length - 1, slide - (hasMainVideo ? 1 : 0)));
+    return galleryImages[photoIndex] ?? galleryImages[0] ?? "";
+  };
   const movePhoto = (direction: number) => {
     if (!photoOpen || !photoImages.length) return;
     const index = photoImages.indexOf(photoOpen);
@@ -266,6 +273,31 @@ export function ProductPage({ product = getProduct(STORE_ENTRY_PRODUCT_ID) ?? de
               const el = e.currentTarget;
               setSlide(Math.round(el.scrollLeft / el.clientWidth));
             }}
+            onPointerDownCapture={(e) => {
+              galleryGesture.current = { x: e.clientX, y: e.clientY, scrollLeft: galleryRef.current?.scrollLeft ?? 0, moved: false };
+            }}
+            onPointerMoveCapture={(e) => {
+              const g = galleryGesture.current;
+              if (!g || g.moved) return;
+              const scrolled = Math.abs((galleryRef.current?.scrollLeft ?? 0) - g.scrollLeft);
+              if (Math.hypot(e.clientX - g.x, e.clientY - g.y) > 10 || scrolled > 4) g.moved = true;
+            }}
+            onPointerUpCapture={(e) => {
+              const g = galleryGesture.current;
+              if (g && Math.hypot(e.clientX - g.x, e.clientY - g.y) > 10) g.moved = true;
+            }}
+            onPointerCancelCapture={() => {
+              const g = galleryGesture.current;
+              if (g) g.moved = true;
+            }}
+            onClickCapture={(e) => {
+              const g = galleryGesture.current;
+              galleryGesture.current = null;
+              if (g?.moved) {
+                e.preventDefault();
+                e.stopPropagation();
+              }
+            }}
           >
             {hasMainVideo && <button
               className="relative h-full w-full shrink-0 snap-center"
@@ -291,12 +323,7 @@ export function ProductPage({ product = getProduct(STORE_ENTRY_PRODUCT_ID) ?? de
               </span>
             </button>}
             {galleryImages.map((src, i) => (
-              <button
-                key={src}
-                className="h-full w-full shrink-0 snap-center"
-                onClick={() => openPhoto(src, galleryImages)}
-                aria-label={`Ampliar imagem ${i + 1}`}
-              >
+              <div key={src} className="h-full w-full shrink-0 snap-center">
                 <img
                   src={src}
                   alt={`${product.title} — ${selectedColor?.name ?? ""}`}
@@ -308,10 +335,10 @@ export function ProductPage({ product = getProduct(STORE_ENTRY_PRODUCT_ID) ?? de
                   decoding="async"
                   {...(i === 0 ? { fetchPriority: "high" as const } : {})}
                 />
-
-              </button>
+              </div>
             ))}
           </div>
+          <Button variant="ghost" size="icon" aria-label="Ampliar foto" onClick={() => openPhoto(currentGalleryPhoto(), galleryImages)} className="absolute right-2 top-2 rounded-full bg-background/80"><Search className="h-4 w-4" /></Button>
           <Button variant="ghost" size="icon" aria-label="Foto anterior" disabled={slide === 0} onClick={() => moveGallery(-1)} className="absolute left-2 top-1/2 -translate-y-1/2 rounded-full bg-background/80"><ChevronLeft /></Button>
           <Button variant="ghost" size="icon" aria-label="Próxima foto" disabled={slide === galleryImages.length + (hasMainVideo ? 1 : 0) - 1} onClick={() => moveGallery(1)} className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full bg-background/80"><ChevronRight /></Button>
           <span className="absolute bottom-3 right-3 rounded-full bg-foreground/60 px-2 py-0.5 text-[11px] text-background">

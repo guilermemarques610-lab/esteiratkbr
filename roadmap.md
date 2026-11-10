@@ -32,3 +32,5 @@
 - [x] Correção completa do editor visual: cinco abas funcionais com dados reais, prévia ao vivo e edição pelo lápis, produtos/imagens/preços/cores/cupons, carrinho isolado, checkout fictício sem chamadas, persistência do rascunho e trava comercial de publicação. Oito testes do documento aprovados no navegador, seis testes de regras aprovados, loja publicada intacta e dados temporários restaurados.
 - [x] Prévia do editor usa a loja original (loja, produto, carrinho, checkout) recebendo o rascunho, isolada de compras e rastreadores
 - [ ] Editor — loja no ar passa a ler a versão publicada (etapa separada; não iniciada nesta correção)
+
+- [x] Galeria do produto: arrastar, puxar além da última foto ou segurar o dedo nunca abre a imagem em tela cheia; ampliação passa a ser pelo botão "Ampliar foto" (6 testes e2e).
