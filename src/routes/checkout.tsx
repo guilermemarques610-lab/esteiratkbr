@@ -1635,7 +1635,6 @@ function PixTikTokScreen({
   const [deadline] = useState(() => Date.now() + 24 * 60 * 60 * 1000);
   const [now, setNow] = useState(() => Date.now());
   const [showOrder, setShowOrder] = useState(false);
-  const [showPixCode, setShowPixCode] = useState(false);
   useEffect(() => {
     const t = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(t);
