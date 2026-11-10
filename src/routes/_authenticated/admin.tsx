@@ -137,7 +137,7 @@ function AdminLayout() {
           </div>
           <div className="hidden items-center gap-2 text-[11px] text-muted-foreground sm:flex"><BarChart3 className="size-4" /> Operação em tempo real</div>
         </header>
-        <main className="mx-auto max-w-[1500px] px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+        <main className={pathname === "/admin/catalogo" ? "mx-auto max-w-[1800px] px-3 py-4 sm:px-4 lg:px-5" : "mx-auto max-w-[1500px] px-4 py-6 sm:px-6 lg:px-8 lg:py-8"}>
           <Outlet />
         </main>
       </div>
