@@ -180,6 +180,11 @@ export function ProductPage({ product = getProduct(STORE_ENTRY_PRODUCT_ID) ?? de
     galleryRef.current?.scrollTo({ left: next * galleryRef.current.clientWidth, behavior: "smooth" });
   };
   const openPhoto = (src: string, images: string[]) => { setPhotoImages(images); setPhotoOpen(src); };
+  /** Foto hoje visível na galeria, pulando o slide do vídeo. */
+  const currentGalleryPhoto = () => {
+    const photoIndex = Math.max(0, Math.min(galleryImages.length - 1, slide - (hasMainVideo ? 1 : 0)));
+    return galleryImages[photoIndex] ?? galleryImages[0] ?? "";
+  };
   const movePhoto = (direction: number) => {
     if (!photoOpen || !photoImages.length) return;
     const index = photoImages.indexOf(photoOpen);
@@ -288,7 +293,7 @@ export function ProductPage({ product = getProduct(STORE_ENTRY_PRODUCT_ID) ?? de
             onClickCapture={(e) => {
               const g = galleryGesture.current;
               galleryGesture.current = null;
-              if (false && g?.moved) {
+              if (g?.moved) {
                 e.preventDefault();
                 e.stopPropagation();
               }
@@ -318,12 +323,7 @@ export function ProductPage({ product = getProduct(STORE_ENTRY_PRODUCT_ID) ?? de
               </span>
             </button>}
             {galleryImages.map((src, i) => (
-              <button
-                key={src}
-                className="h-full w-full shrink-0 snap-center"
-                onClick={() => openPhoto(src, galleryImages)}
-                aria-label={`Ampliar imagem ${i + 1}`}
-              >
+              <div key={src} className="h-full w-full shrink-0 snap-center">
                 <img
                   src={src}
                   alt={`${product.title} — ${selectedColor?.name ?? ""}`}
