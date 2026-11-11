@@ -5,7 +5,7 @@ function functionName(route: Route) {
   const id = new URL(route.request().url()).pathname.split("/").pop() ?? "";
   try { const decoded=Buffer.from(id,"base64url").toString("utf8"); const split=decoded.lastIndexOf("#"); return split>=0?decoded.slice(split+1):(JSON.parse(decoded) as {export:string}).export; } catch {return id;}
 }
-test("tracker atrasado, checkout único, ID exato e campanha nas ofertas sem Purchase do navegador", async ({ context, page }) => {
+test("tracker atrasado, checkout único, ID exato e campanha preservada até Obrigado sem Purchase do navegador", async ({ context, page }) => {
   const calls: { kind:string; value:unknown }[]=[];
   await context.exposeBinding("captureVantra",(_,kind:string,value:unknown)=>{calls.push({kind,value});});
   await context.route(/^https:\/\//,r=>r.abort());
@@ -35,12 +35,12 @@ test("tracker atrasado, checkout único, ID exato e campanha nas ofertas sem Pur
   await page.reload();
   await page.waitForFunction(() => document.body.innerText.includes("O cupom expira em 04:59"));
   await page.getByRole("button",{name:"Fazer pedido",exact:true}).click();
-  await expect(page).toHaveURL(url=>url.pathname==="/upsell");
+  await expect(page).toHaveURL(url=>url.pathname==="/obrigado");
   await expect.poll(()=>calls.filter(c=>c.kind==="link").length).toBe(1);
   expect(calls.find(c=>c.kind==="link")?.value).toEqual({transaction_id:transaction});
   expect(new URL(page.url()).searchParams.get("utm_campaign")).toBe("teste_vantra");
   expect(new URL(page.url()).searchParams.get("other")).toBe("keep");
-  await page.getByRole("button",{name:"SIM! Quero completar minha academia"}).click();
-  await page.waitForTimeout(1500);
+  await expect(page.getByRole("heading",{name:"Pedido confirmado!"})).toBeVisible();
+  await expect(page.getByRole("link",{name:"Acompanhar meu pedido"})).toHaveAttribute("href",/^\/rastreio#pedido=22222222-2222-4222-8222-222222222222&acesso=[a-f0-9]{64}$/);
   expect(calls.filter(c=>c.kind==="track")).toHaveLength(1);
 });

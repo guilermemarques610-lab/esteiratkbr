@@ -14,6 +14,6 @@ export function getPostPurchaseDestination(items: readonly { id: string }[]): Po
   const ids = new Set(items.map(item => item.id));
   if (ids.has(UPSELL_BIKE_ID) || ids.has(DOWNSELL_BIKE_ID)) return "/upsell2";
   if (ids.has(UPSELL_OFFER_ID) || ids.has(DOWNSELL_BOX_ID) || ids.has(DOWNSELL_JBL_ID) || ids.has(DOWNSELL_JBL_FINAL_ID)) return "/obrigado";
-  if (items.some(item => item.id.startsWith("ref-20455")) && !items.some(item => item.id.startsWith("upsell-") || item.id.startsWith("downsell-"))) return "/upsell";
+  if (items.some(item => item.id.startsWith("ref-20455")) && !items.some(item => item.id.startsWith("upsell-") || item.id.startsWith("downsell-"))) return "/obrigado";
   return null;
 }

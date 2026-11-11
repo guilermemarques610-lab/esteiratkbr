@@ -10,8 +10,8 @@ import {
   UPSELL_OFFER_ID,
 } from "@/data/products";
 
-it("Front da esteira segue para Up1", () => {
-  assert.equal(getPostPurchaseDestination([{ id: "ref-20455-0" }]), "/upsell");
+it("Front da esteira vai direto para Obrigado, sem upsell", () => {
+  assert.equal(getPostPurchaseDestination([{ id: "ref-20455-0" }]), "/obrigado");
 });
 
 it("Up1 aceito ou seu pop-up segue para Up2", () => {
