@@ -1,4 +1,4 @@
-import { createFileRoute, Link, useHydrated } from "@tanstack/react-router";
+import { createFileRoute, useHydrated } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { currency } from "@/data/products";
 import { useCart } from "@/lib/cart";
@@ -7,7 +7,7 @@ import { paidOrderTrackingHash, readLastOrder, readPaidOrders, type LastOrder } 
 import { logStoreEvent } from "@/lib/analytics";
 import { StoreLogo } from "@/components/store/StoreLogo";
 import { Button } from "@/components/ui/button";
-import { ArrowRight, PackageSearch, Sparkles } from "lucide-react";
+import { PackageSearch } from "lucide-react";
 
 export const Route = createFileRoute("/obrigado")({
   head: () => ({
@@ -47,6 +47,7 @@ function ObrigadoPage() {
 
   const total = order?.total ?? subtotal;
   const boughtItems = order?.items ?? items;
+  const trackingHash = paidOrderTrackingHash(order);
 
   return (
     <div className="min-h-screen bg-page px-4 py-8">
@@ -108,20 +109,11 @@ function ObrigadoPage() {
             </div>
           ) : null}
 
-          <div className="mt-6 border-t border-border pt-5">
-            <p className="flex items-center justify-center gap-1.5 text-xs font-bold uppercase text-brand">
-              <Sparkles className="size-4 shrink-0" aria-hidden="true" /> Oferta especial pós-compra
-            </p>
-            <h2 className="mt-2 text-xl font-extrabold leading-snug text-foreground">
-              Sua compra está confirmada. Sua próxima oferta está aqui!
-            </h2>
-            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-              Preparamos ofertas imperdíveis pra você. <strong className="text-foreground">Confira agora, antes de sair desta página!</strong>
-            </p>
-          <Button asChild className="mt-4 min-h-14 h-auto w-full whitespace-normal rounded-full bg-brand px-4 py-4 text-base font-extrabold text-brand-foreground shadow-md transition-transform hover:-translate-y-0.5 motion-reduce:transform-none">
-            <Link to="/upsell" search={previous => previous}><span>Quero ver minha oferta agora!</span><ArrowRight className="size-5 shrink-0" /></Link>
-          </Button>
-          </div>
+          {trackingHash ? (
+            <Button asChild className="mt-6 h-12 w-full rounded-full bg-brand text-brand-foreground font-bold">
+              <a href={`/rastreio#${trackingHash}`}><PackageSearch className="size-4 shrink-0" />Acompanhar meu pedido</a>
+            </Button>
+          ) : null}
           {paidOrders.filter(previous => previous.id !== order?.id && paidOrderTrackingHash(previous)).map(previous => {
             const hash = paidOrderTrackingHash(previous);
             if (!hash) return null;

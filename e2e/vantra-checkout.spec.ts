@@ -19,7 +19,7 @@ test("tracker atrasado, checkout único, ID exato e campanha preservada até Obr
       const input=(fromJSON(route.request().postDataJSON()) as {data:{campaignParams:Record<string,string>}}).data;
       expect(input.campaignParams["utm_campaign"]).toBe("teste_vantra");
       expect(input.campaignParams["ttclid"]).toBe("TESTE_123");
-      result={orderId:"22222222-2222-4222-8222-222222222222",transactionId:transaction,qrcode:"PIX-TESTE-ISOLADO-NAO-PAGAR",expiresAt:null,real:false,aviso:null};
+      result={orderId:"22222222-2222-4222-8222-222222222222",transactionId:transaction,trackingToken:"a".repeat(64),qrcode:"PIX-TESTE-ISOLADO-NAO-PAGAR",expiresAt:null,real:false,aviso:null};
     }
     if(name.startsWith("consultarPagamentoPix"))result={status:"pago",paid:true,trackingReady:true};
     await route.fulfill({contentType:"application/json",body:JSON.stringify({result,context:{}})});
@@ -41,13 +41,16 @@ test("tracker atrasado, checkout único, ID exato e campanha preservada até Obr
   expect(new URL(page.url()).searchParams.get("utm_campaign")).toBe("teste_vantra");
   expect(new URL(page.url()).searchParams.get("other")).toBe("keep");
   await expect(page.getByRole("heading",{name:"Pedido confirmado!"})).toBeVisible();
-  const offersLink = page.getByRole("link", { name: "Quero ver minha oferta agora!" });
-  const offersHref = await offersLink.getAttribute("href");
-  expect(offersHref).toBeTruthy();
-  const offersUrl = new URL(offersHref ?? "", page.url());
-  expect(offersUrl.pathname).toBe("/upsell");
-  expect(offersUrl.searchParams.get("utm_campaign")).toBe("teste_vantra");
+  const trackingLink = page.getByRole("link", { name: "Acompanhar meu pedido", exact: true });
+  const trackingHref = await trackingLink.getAttribute("href");
+  const trackingUrl = new URL(trackingHref ?? "", page.url());
+  expect(trackingUrl.pathname).toBe("/rastreio");
+  const trackingParams = new URLSearchParams(trackingUrl.hash.slice(1));
+  expect(trackingParams.get("pedido")).toBe("22222222-2222-4222-8222-222222222222");
+  const savedToken = await page.evaluate(() => JSON.parse(sessionStorage.getItem("lar-last-order-v1") ?? "{}").trackingToken);
+  expect(savedToken).toMatch(/^[a-f0-9]{64}$/);
+  expect(trackingParams.get("acesso")).toBe(savedToken);
   expect(calls.filter(c=>c.kind==="track")).toHaveLength(1);
-  await offersLink.click();
-  await expect(page).toHaveURL(url => url.pathname === "/upsell");
+  await trackingLink.click();
+  await expect(page).toHaveURL(url => url.pathname === "/rastreio");
 });
