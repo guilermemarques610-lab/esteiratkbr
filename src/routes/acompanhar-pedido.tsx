@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { StoreLogo } from "@/components/store/StoreLogo";
 import { findSavedTrackingOrders } from "@/lib/tracking-recovery";
-import { paidOrderTrackingHash, readPaidOrders, type LastOrder } from "@/lib/last-order";
+import { paidOrderTrackingHash, readTrackingRecoveryOrders, type LastOrder } from "@/lib/last-order";
 import { requestTrackingRecovery } from "@/lib/tracking-recovery.functions";
 
 export const Route = createFileRoute("/acompanhar-pedido")({
@@ -42,7 +42,7 @@ function TrackingRecoveryPage() {
     event.preventDefault();
     if (pending) return;
     setError("");
-    const matches = findSavedTrackingOrders(readPaidOrders(), email);
+    const matches = findSavedTrackingOrders(readTrackingRecoveryOrders(), email);
     if (!matches.length) {
       setOrders([]);
       setError("Não encontramos uma compra com esse e-mail salva neste navegador. Abra o link de rastreio do e-mail de confirmação ou volte à aba em que fez a compra.");

@@ -13,8 +13,10 @@ export interface LastOrder {
 
 const key = "lar-last-order-v1";
 const historyKey = "lar-paid-orders-v1";
+const trackingCandidateKey = "lar-tracking-candidate-v1";
 let fallback: LastOrder | null = null;
 let historyFallback: LastOrder[] = [];
+let trackingCandidateFallback: LastOrder | null = null;
 
 type OrderStorage = Pick<Storage, "getItem" | "setItem">;
 
@@ -51,14 +53,37 @@ export function readLastOrder(storage?: OrderStorage): LastOrder | null {
   return fallback ? { ...fallback } : null;
 }
 
+/** Keeps the generated Pix in this tab; the server still requires verified payment before opening it. */
+export function saveTrackingCandidate(order: LastOrder, storage?: OrderStorage): void {
+  trackingCandidateFallback = { ...order };
+  try {
+    const target = storage ?? (typeof window === "undefined" ? null : window.sessionStorage);
+    target?.setItem(trackingCandidateKey, JSON.stringify(order));
+  } catch {
+    /* The in-memory candidate covers blocked storage during this navigation. */
+  }
+}
+
+export function readTrackingCandidate(storage?: OrderStorage): LastOrder | null {
+  try {
+    const target = storage ?? (typeof window === "undefined" ? null : window.sessionStorage);
+    if (target) return parseLastOrder(target.getItem(trackingCandidateKey));
+  } catch {
+    /* Fall back to the in-memory candidate. */
+  }
+  return trackingCandidateFallback ? { ...trackingCandidateFallback } : null;
+}
+
 export function saveLastOrder(order: LastOrder, storage?: OrderStorage): void {
   const history = readPaidOrders(storage).filter(previous => previous.id !== order.id);
   historyFallback = [...history, { ...order }];
   fallback = { ...order };
+  if (trackingCandidateFallback?.id === order.id) trackingCandidateFallback = null;
   try {
     const target = storage ?? (typeof window === "undefined" ? null : window.sessionStorage);
     target?.setItem(key, JSON.stringify(order));
     target?.setItem(historyKey, JSON.stringify(historyFallback));
+    if (readTrackingCandidate(target ?? undefined)?.id === order.id) target?.setItem(trackingCandidateKey, "");
   } catch {
     /* Keep the in-memory order when session storage is unavailable. */
   }
@@ -84,6 +109,12 @@ export function readPaidOrders(storage?: OrderStorage): LastOrder[] {
     /* Aba sem storage continua funcionando sem expor o acesso na URL do funil. */
   }
   return historyFallback.map(order => ({ ...order }));
+}
+
+export function readTrackingRecoveryOrders(storage?: OrderStorage): LastOrder[] {
+  const paid = readPaidOrders(storage);
+  const candidate = readTrackingCandidate(storage);
+  return candidate && !paid.some(order => order.id === candidate.id) ? [...paid, candidate] : paid;
 }
 
 export function paidOrderTrackingHash(order: LastOrder | null): string | null {

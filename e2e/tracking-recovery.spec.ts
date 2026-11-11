@@ -3,7 +3,7 @@ import { fromJSON } from "seroval";
 
 const id = "22222222-2222-4222-8222-222222222222";
 const token = "a".repeat(64);
-test("email da compra salva abre rastreio privado sem enviar email", async ({ context, page }) => {
+test("Pix gerado na aba abre rastreio depois da confirmação do pagamento, sem enviar email", async ({ context, page }) => {
   const calls: string[] = [];
   await context.route(/^https:\/\//, route => route.abort());
   await context.route("**/_serverFn/*", async route => {
@@ -22,7 +22,7 @@ test("email da compra salva abre rastreio privado sem enviar email", async ({ co
   });
   await page.goto("/acompanhar-pedido");
   await page.waitForLoadState("networkidle");
-  await page.evaluate(({ id, token }) => sessionStorage.setItem("lar-last-order-v1", JSON.stringify({ id, total: 79.9, email: "buyer@example.invalid", trackingToken: token })), { id, token });
+  await page.evaluate(({ id, token }) => sessionStorage.setItem("lar-tracking-candidate-v1", JSON.stringify({ id, total: 79.9, email: "buyer@example.invalid", trackingToken: token })), { id, token });
   await page.getByLabel("E-mail da compra").fill("other@example.invalid");
   await page.getByRole("button", { name: "Acompanhar meu pedido" }).click();
   await expect(page.getByRole("alert")).toBeVisible();

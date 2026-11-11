@@ -20,7 +20,7 @@ import { StoreLogo } from "@/components/store/StoreLogo";
 import { paymentCustomerErrors } from "@/lib/payment-customer";
 import { useDialogFocus } from "@/lib/dialog-focus";
 import { readCheckoutAddress, saveCheckoutAddress } from "@/lib/checkout-address";
-import { saveLastOrder, readPaidOrders } from "@/lib/last-order";
+import { saveLastOrder, saveTrackingCandidate, readPaidOrders } from "@/lib/last-order";
 import { getPostPurchaseDestination } from "@/lib/post-purchase-flow";
 import { copyTextToClipboard } from "@/lib/clipboard";
 import { initiateVantraCheckout, linkVantraOrder } from "@/lib/vantra";
@@ -612,6 +612,14 @@ export function CheckoutPage({ variant = "02" }: { variant?: "01" | "02" }) {
       window.__lovableEvents?.track?.("project.pix_generated", {});
       setOrderId(res.orderId);
       transactionId.current = res.transactionId ?? null;
+      saveTrackingCandidate({
+        id: res.orderId,
+        total,
+        email: form.email || saved?.email || "",
+        ...(trackingToken.current ? { trackingToken: trackingToken.current } : {}),
+        ...(res.transactionId ? { transactionId: res.transactionId } : {}),
+        items: tracked,
+      });
       if (res.transactionId) linkVantraOrder(res.transactionId);
       setPixCode(res.qrcode);
       setPixAviso(res.aviso);
