@@ -79,6 +79,12 @@ function withEngagement<T extends { trackingUrl: string }>(props: T, log: EmailL
   return { ...props, trackingUrl: props.trackingUrl ? emailClickUrl(origin, log.token) : "", openPixelUrl: emailOpenPixelUrl(origin, log.token) };
 }
 
+/** Tests open public tracking directly; only real orders need the private-link redirect. */
+function withTestEngagement<T extends { trackingUrl: string }>(props: T, log: EmailLogEntry | null) {
+  if (!log) return props;
+  return { ...props, openPixelUrl: emailOpenPixelUrl(siteOrigin(), log.token) };
+}
+
 async function sendLogged<R extends { sent: boolean }>(admin: AdminClient, log: EmailLogEntry | null, run: () => Promise<R>) {
   try {
     const result = await run();
@@ -96,7 +102,7 @@ export async function sendPanelEmailTest(admin: AdminClient, templateId: string,
   const model = data as OrderEmailModel;
   const log = await openEmailLog(admin, { orderId: null, templateId: model.id, recipient, isTest: true });
   return sendLogged(admin, log, () => send("panel-order-confirmation", recipient, {
-    templateData: withEngagement(orderEmailProps(model, { nome: "Guilherme", pedido: "TESTE", valor: "R$ 0,00 (teste)", itens: "Produto de teste — nenhuma compra realizada", rastreio: "não emitido — teste de e-mail", link_rastreio: `${siteOrigin()}/rastreio` }, true), log),
+    templateData: withTestEngagement(orderEmailProps(model, { nome: "Guilherme", pedido: "TESTE", valor: "R$ 0,00 (teste)", itens: "Produto de teste — nenhuma compra realizada", rastreio: "não emitido — teste de e-mail", link_rastreio: `${siteOrigin()}/rastreio` }, true), log),
     idempotencyKey: `panel-email-test-${eventId}`,
     senderName: null,
     ...(model.reply_to ? { replyTo: model.reply_to } : {}),
