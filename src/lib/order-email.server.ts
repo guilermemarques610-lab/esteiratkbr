@@ -102,7 +102,7 @@ export async function sendPanelEmailTest(admin: AdminClient, templateId: string,
   const model = data as OrderEmailModel;
   const log = await openEmailLog(admin, { orderId: null, templateId: model.id, recipient, isTest: true });
   return sendLogged(admin, log, () => send("panel-order-confirmation", recipient, {
-    templateData: withEngagement(orderEmailProps(model, { nome: "Guilherme", pedido: "TESTE", valor: "R$ 0,00 (teste)", itens: "Produto de teste — nenhuma compra realizada", rastreio: "não emitido — teste de e-mail", link_rastreio: `${siteOrigin()}/rastreio` }, true), log),
+    templateData: withTestEngagement(orderEmailProps(model, { nome: "Guilherme", pedido: "TESTE", valor: "R$ 0,00 (teste)", itens: "Produto de teste — nenhuma compra realizada", rastreio: "não emitido — teste de e-mail", link_rastreio: `${siteOrigin()}/rastreio` }, true), log),
     idempotencyKey: `panel-email-test-${eventId}`,
     senderName: null,
     ...(model.reply_to ? { replyTo: model.reply_to } : {}),

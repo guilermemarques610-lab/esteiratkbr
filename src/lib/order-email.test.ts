@@ -34,7 +34,11 @@ it("manual tests are restricted to the signed-in account email", () => {
 });
 it("admin test uses only the authorized recipient and public /rastreio without buyer access", async () => {
   const admin = { from: () => {
-    const chain = { select: () => chain, eq: () => chain, maybeSingle: async () => ({ data: model, error: null }) };
+    const chain = {
+      select: () => chain, eq: () => chain, maybeSingle: async () => ({ data: model, error: null }),
+      insert: () => chain, single: async () => ({ data: { id: "test-log", open_token: "c".repeat(64) }, error: null }),
+      update: () => chain, in: () => chain, then: (resolve: (value: unknown) => void) => resolve({ error: null }),
+    };
     return chain;
   } } as unknown as Parameters<typeof sendPanelEmailTest>[0];
   let sends = 0;
