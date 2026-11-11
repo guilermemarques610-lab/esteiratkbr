@@ -31,7 +31,7 @@ test("email da compra salva abre rastreio privado sem enviar email", async ({ co
   await page.getByRole("button", { name: "Acompanhar meu pedido" }).click();
   await expect(page).toHaveURL(url => url.pathname === "/rastreio" && new URLSearchParams(url.hash.slice(1)).get("pedido") === id);
   await expect(page.getByRole("heading", { name: "Rastrear pacote" })).toBeAttached();
-  await expect(page.getByText("R$ 79,90", { exact: false }).first()).toBeVisible();
+  await expect(page.getByText("São Paulo", { exact: true }).first()).toBeVisible();
   expect(calls.some(name => name.startsWith("getCustomerTracking"))).toBe(true);
   expect(calls.every(name => name.startsWith("getCustomerTracking") || name.startsWith("requestTrackingRecovery"))).toBe(true);
 });
