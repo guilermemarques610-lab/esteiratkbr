@@ -83,7 +83,7 @@ export function saveLastOrder(order: LastOrder, storage?: OrderStorage): void {
     const target = storage ?? (typeof window === "undefined" ? null : window.sessionStorage);
     target?.setItem(key, JSON.stringify(order));
     target?.setItem(historyKey, JSON.stringify(historyFallback));
-    if (readTrackingCandidate(target)?.id === order.id) target?.setItem(trackingCandidateKey, "");
+    if (readTrackingCandidate(target ?? undefined)?.id === order.id) target?.setItem(trackingCandidateKey, "");
   } catch {
     /* Keep the in-memory order when session storage is unavailable. */
   }
