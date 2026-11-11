@@ -7,7 +7,7 @@ import { paidOrderTrackingHash, readLastOrder, readPaidOrders, type LastOrder } 
 import { logStoreEvent } from "@/lib/analytics";
 import { StoreLogo } from "@/components/store/StoreLogo";
 import { Button } from "@/components/ui/button";
-import { ArrowRight, PackageSearch } from "lucide-react";
+import { ArrowRight, PackageSearch, Sparkles } from "lucide-react";
 
 export const Route = createFileRoute("/obrigado")({
   head: () => ({
@@ -108,12 +108,20 @@ function ObrigadoPage() {
             </div>
           ) : null}
 
-          <p className="mt-5 text-sm font-semibold text-foreground">
-            Preparamos ofertas imperdíveis pra você. Que tal dar uma olhada?
-          </p>
-          <Button asChild className="mt-3 h-auto w-full rounded-full bg-brand py-3.5 text-sm font-bold text-brand-foreground">
-            <Link to="/upsell" search={previous => previous}>Ver ofertas<ArrowRight className="size-4" /></Link>
+          <div className="mt-6 border-t border-border pt-5">
+            <p className="flex items-center justify-center gap-1.5 text-xs font-bold uppercase text-brand">
+              <Sparkles className="size-4 shrink-0" aria-hidden="true" /> Oferta especial pós-compra
+            </p>
+            <h2 className="mt-2 text-xl font-extrabold leading-snug text-foreground">
+              Sua compra está confirmada. Sua próxima oferta está aqui!
+            </h2>
+            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+              Preparamos ofertas imperdíveis pra você. <strong className="text-foreground">Confira agora, antes de sair desta página!</strong>
+            </p>
+          <Button asChild className="mt-4 min-h-14 h-auto w-full whitespace-normal rounded-full bg-brand px-4 py-4 text-base font-extrabold text-brand-foreground shadow-md transition-transform hover:-translate-y-0.5 motion-reduce:transform-none">
+            <Link to="/upsell" search={previous => previous}><span>Quero ver minha oferta agora!</span><ArrowRight className="size-5 shrink-0" /></Link>
           </Button>
+          </div>
           {paidOrders.filter(previous => previous.id !== order?.id && paidOrderTrackingHash(previous)).map(previous => {
             const hash = paidOrderTrackingHash(previous);
             if (!hash) return null;
