@@ -35,12 +35,11 @@ test("tracker atrasado, checkout único, ID exato e campanha nas ofertas sem Pur
   await page.reload();
   await page.waitForFunction(() => document.body.innerText.includes("O cupom expira em 04:59"));
   await page.getByRole("button",{name:"Fazer pedido",exact:true}).click();
-  await expect(page).toHaveURL(url=>url.pathname==="/upsell");
+  await expect(page).toHaveURL(url=>url.pathname==="/obrigado");
   await expect.poll(()=>calls.filter(c=>c.kind==="link").length).toBe(1);
   expect(calls.find(c=>c.kind==="link")?.value).toEqual({transaction_id:transaction});
   expect(new URL(page.url()).searchParams.get("utm_campaign")).toBe("teste_vantra");
   expect(new URL(page.url()).searchParams.get("other")).toBe("keep");
-  await page.getByRole("button",{name:"SIM! Quero completar minha academia"}).click();
-  await page.waitForTimeout(1500);
+  await expect(page.getByRole("heading",{name:"Pedido confirmado!"})).toBeVisible();
   expect(calls.filter(c=>c.kind==="track")).toHaveLength(1);
 });
