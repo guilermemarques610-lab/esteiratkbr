@@ -14,6 +14,7 @@ test("consulta por email não expõe pedidos, envia solicitação e permite tent
     await route.fulfill({ contentType: "application/json", body: JSON.stringify({ result: { message: "Se houver uma compra com pagamento confirmado nesse e-mail, você receberá os links de acompanhamento. Confira seu e-mail e a caixa de spam." }, context: {} }) });
   });
   await page.goto("/acompanhar-pedido");
+  await page.waitForLoadState("networkidle");
   await expect(page.getByRole("heading", { name: "Onde está meu pedido?" })).toBeVisible();
   await page.getByLabel("E-mail da compra").fill("buyer@example.invalid");
   await page.getByRole("button", { name: "Receber link de rastreio" }).click();

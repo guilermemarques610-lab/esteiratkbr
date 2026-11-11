@@ -24,7 +24,7 @@ it("restricts recovery to the exact buyer email", () => {
 });
 function mockAdmin(rows: typeof order[]) {
   const query: any = { select: () => query, eq: () => query, not: () => query, ilike: () => query, order: () => query, range: async () => ({ data: rows, error: null }) };
-  return { from: () => query } as Parameters<typeof sendTrackingRecovery>[0];
+  return { from: () => query } as unknown as Parameters<typeof sendTrackingRecovery>[0];
 }
 it("sends one fixed recovery email and deduplicates orders found in both email fields", async () => {
   const calls: any[] = [];
