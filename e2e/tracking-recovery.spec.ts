@@ -3,7 +3,7 @@ import { fromJSON } from "seroval";
 
 const id = "22222222-2222-4222-8222-222222222222";
 const token = "a".repeat(64);
-test("email da compra salva abre rastreio privado sem enviar email", async ({ context, page }) => {
+test("Pix gerado na aba abre rastreio depois da confirmação do pagamento, sem enviar email", async ({ context, page }) => {
   const calls: string[] = [];
   await context.route(/^https:\/\//, route => route.abort());
   await context.route("**/_serverFn/*", async route => {

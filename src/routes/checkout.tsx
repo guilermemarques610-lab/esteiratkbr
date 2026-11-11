@@ -20,7 +20,7 @@ import { StoreLogo } from "@/components/store/StoreLogo";
 import { paymentCustomerErrors } from "@/lib/payment-customer";
 import { useDialogFocus } from "@/lib/dialog-focus";
 import { readCheckoutAddress, saveCheckoutAddress } from "@/lib/checkout-address";
-import { saveLastOrder, readPaidOrders } from "@/lib/last-order";
+import { saveLastOrder, saveTrackingCandidate, readPaidOrders } from "@/lib/last-order";
 import { getPostPurchaseDestination } from "@/lib/post-purchase-flow";
 import { copyTextToClipboard } from "@/lib/clipboard";
 import { initiateVantraCheckout, linkVantraOrder } from "@/lib/vantra";

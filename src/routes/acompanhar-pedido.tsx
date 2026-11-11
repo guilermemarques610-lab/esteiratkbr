@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { StoreLogo } from "@/components/store/StoreLogo";
 import { findSavedTrackingOrders } from "@/lib/tracking-recovery";
-import { paidOrderTrackingHash, readPaidOrders, type LastOrder } from "@/lib/last-order";
+import { paidOrderTrackingHash, readTrackingRecoveryOrders, type LastOrder } from "@/lib/last-order";
 import { requestTrackingRecovery } from "@/lib/tracking-recovery.functions";
 
 export const Route = createFileRoute("/acompanhar-pedido")({

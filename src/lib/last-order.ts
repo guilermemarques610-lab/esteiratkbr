@@ -13,8 +13,10 @@ export interface LastOrder {
 
 const key = "lar-last-order-v1";
 const historyKey = "lar-paid-orders-v1";
+const trackingCandidateKey = "lar-tracking-candidate-v1";
 let fallback: LastOrder | null = null;
 let historyFallback: LastOrder[] = [];
+let trackingCandidateFallback: LastOrder | null = null;
 
 type OrderStorage = Pick<Storage, "getItem" | "setItem">;
 
