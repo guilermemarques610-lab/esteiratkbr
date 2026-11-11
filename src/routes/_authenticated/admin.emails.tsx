@@ -100,6 +100,17 @@ const CAMPOS = [
 function AdminEmails() {
   const qc = useQueryClient();
   const [aviso, setAviso] = useState<string | null>(null);
+  const [manualRecipient, setManualRecipient] = useState<string | null>(null);
+
+  const accountEmail = useQuery({
+    queryKey: ["admin", "account-email"],
+    staleTime: 60_000,
+    queryFn: async () => {
+      const { data, error } = await supabase.auth.getUser();
+      if (error) throw error;
+      return data.user?.email ?? "";
+    },
+  });
 
   const templates = useQuery({
     queryKey: ["admin", "templates"],
