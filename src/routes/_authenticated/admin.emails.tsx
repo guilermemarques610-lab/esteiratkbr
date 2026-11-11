@@ -536,6 +536,34 @@ function TemplateEditor({
               onChange={(e) => set("delay_hours", Number(e.target.value))}
             />
           </Campo>
+          <Campo label="Enviar teste manual para o e-mail da sua conta" full>
+            <div className="flex flex-col gap-2 sm:flex-row">
+              <input
+                type="email"
+                required
+                maxLength={255}
+                className={inputCls}
+                value={testRecipient}
+                onChange={(event) => onTestRecipientChange(event.target.value)}
+                placeholder="seu-email@exemplo.com"
+                aria-label="E-mail da sua conta para o teste manual"
+              />
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="shrink-0 gap-1.5"
+                disabled={!d.enabled || !testRecipient.trim() || manualTesting}
+                onClick={onManualTest}
+              >
+                <Send className="size-3.5" />
+                {manualTesting ? "Enviando…" : "Enviar teste"}
+              </Button>
+            </div>
+            <span className="mt-1 block text-[11px] font-normal text-muted-foreground">
+              Usa este modelo ativo já salvo, com dados de teste e sem consultar compras. Por segurança, o endereço precisa ser o da sua conta conectada.
+            </span>
+          </Campo>
         </div>
         <div className="flex flex-wrap gap-5 text-[12px]">
           <label className="flex items-center gap-2">
