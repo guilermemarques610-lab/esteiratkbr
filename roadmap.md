@@ -1,5 +1,7 @@
 # Tarefas (08/11/2026)
 
+- [ ] Após a aprovação da compra principal da esteira, abrir /obrigado diretamente, sem passar pelo upsell; preservar campanha, pedido salvo e acesso individual ao rastreio.
+
 - [x] Checkout 02: QR Code reduzido, código Pix completo visível logo abaixo e botão de copiar em seguida; botão vermelho/verde e cópia idêntica validados em e2e isolado, sem cobrança real.
 
 - [x] Enviar venda externa quando um Pix HideFy for confirmado como pago: POST para `https://stepup1.lovable.app/api/public/external-sale` com somente `charge_id`, `email` e `name`; ligado à confirmação atômica para não repetir em webhooks/consultas, sem envio para outras gateways ou cobranças pendentes. 18 testes aprovados; nenhum POST real de teste emitido.
