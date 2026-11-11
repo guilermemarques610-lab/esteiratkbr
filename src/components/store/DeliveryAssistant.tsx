@@ -48,13 +48,13 @@ export function DeliveryAssistant({ orderId, token, context }: { orderId: string
         {msgs.length === 1 && <div className="flex flex-wrap gap-2">{QUICK.map(q => <button key={q} type="button" onClick={() => void send(q)} className="rounded-full border border-border px-3 py-1.5 text-xs">{q}</button>)}</div>}
         {refund === "confirm" && <div className="rounded-xl border border-destructive/40 bg-destructive/5 p-3">
           <p className="flex items-center gap-2 font-bold"><AlertTriangle className="size-4 text-destructive" />Confirmar pedido de reembolso?</p>
-          <p className="mt-2">Ao solicitar o reembolso, o envio do seu pedido é cancelado. <strong>O valor só será concluído na sua conta depois de até 30 dias (1 mês).</strong></p>
+          <p className="mt-2">Deseja prosseguir com o pedido de reembolso? O cancelamento e a devolução do valor dependem da análise do atendimento e da confirmação do pagamento.</p>
           <div className="mt-3 flex gap-2">
             <Button size="sm" variant="destructive" onClick={() => setRefund("done")}>Sim, quero o reembolso</Button>
             <Button size="sm" variant="outline" onClick={() => setRefund("idle")}>Voltar</Button>
           </div>
         </div>}
-        {refund === "done" && <p className="rounded-xl bg-muted p-3">Solicitação de reembolso recebida. Lembrando: o valor será concluído na sua conta em até 30 dias (1 mês).</p>}
+        {refund === "done" && <p className="rounded-xl bg-muted p-3">Você confirmou que deseja pedir o reembolso. A solicitação ainda não foi enviada ao atendimento e nenhum cancelamento foi realizado.</p>}
         <div ref={end} />
       </div>
       <form className="flex gap-2 border-t border-border p-3" onSubmit={e => { e.preventDefault(); void send(text); }}>
@@ -62,8 +62,8 @@ export function DeliveryAssistant({ orderId, token, context }: { orderId: string
           className="min-w-0 flex-1 rounded-full border border-input bg-background px-4 py-2 text-sm" />
         <Button type="submit" size="icon" disabled={busy || !text.trim()} aria-label="Enviar"><Send className="size-4" /></Button>
       </form>
-      {refund === "idle" && <button type="button" onClick={() => setRefund("confirm")} className="flex items-center justify-center gap-1.5 pb-3 text-xs text-muted-foreground underline">
-        <RotateCcw className="size-3" />Pedir reembolso</button>}
+      {refund === "idle" && <Button type="button" variant="link" onClick={() => setRefund("confirm")} className="mb-1 gap-1.5 text-sm font-bold text-foreground underline">
+        <RotateCcw className="size-4" />Pedir reembolso</Button>}
     </div>}
   </>;
 }
