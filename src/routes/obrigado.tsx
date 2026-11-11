@@ -109,11 +109,9 @@ function ObrigadoPage() {
             </div>
           ) : null}
 
-          {trackingHash ? (
-            <Button asChild className="mt-6 h-12 w-full rounded-full bg-brand text-brand-foreground font-bold">
-              <a href={`/rastreio#${trackingHash}`}><PackageSearch className="size-4 shrink-0" />Acompanhar meu pedido</a>
-            </Button>
-          ) : null}
+          <Button asChild className="mt-6 h-12 w-full rounded-full bg-brand text-brand-foreground font-bold">
+            <a href={trackingHash ? `/rastreio#${trackingHash}` : "/rastreio"}><PackageSearch className="size-4 shrink-0" />Acompanhar meu pedido</a>
+          </Button>
           {paidOrders.filter(previous => previous.id !== order?.id && paidOrderTrackingHash(previous)).map(previous => {
             const hash = paidOrderTrackingHash(previous);
             if (!hash) return null;
