@@ -193,9 +193,11 @@ function AdminEmails() {
 
   const sendTest = useServerFn(testActiveOrderEmail);
   const testEmail = useMutation({
-    mutationFn: (templateId: string) => sendTest({ data: { templateId, eventId: crypto.randomUUID() } }),
+    mutationFn: (input: { templateId: string; recipient: string }) => sendTest({
+      data: { ...input, eventId: crypto.randomUUID() },
+    }),
     onSuccess: result => {
-      setAviso(result.sent ? "E-mail de teste aceito para envio a guilermemarques610@gmail.com." : "Este destinatário está bloqueado para e-mails; o envio foi respeitado.");
+      setAviso(result.sent ? "E-mail de teste aceito para envio ao endereço da sua conta." : "Este destinatário está bloqueado para e-mails; o envio foi respeitado.");
       void qc.invalidateQueries({ queryKey: ["admin", "email-sends"] });
     },
     onError: (error: Error) => setAviso(error.message),
