@@ -616,7 +616,7 @@ export function CheckoutPage({ variant = "02" }: { variant?: "01" | "02" }) {
         id: res.orderId,
         total,
         email: form.email || saved?.email || "",
-        trackingToken: trackingToken.current,
+        ...(trackingToken.current ? { trackingToken: trackingToken.current } : {}),
         ...(res.transactionId ? { transactionId: res.transactionId } : {}),
         items: tracked,
       });
