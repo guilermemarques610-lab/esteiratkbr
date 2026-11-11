@@ -41,6 +41,13 @@ test("tracker atrasado, checkout único, ID exato e campanha preservada até Obr
   expect(new URL(page.url()).searchParams.get("utm_campaign")).toBe("teste_vantra");
   expect(new URL(page.url()).searchParams.get("other")).toBe("keep");
   await expect(page.getByRole("heading",{name:"Pedido confirmado!"})).toBeVisible();
-  await expect(page.getByRole("link",{name:"Acompanhar meu pedido"})).toHaveAttribute("href",/^\/rastreio#pedido=22222222-2222-4222-8222-222222222222&acesso=[a-f0-9]{64}$/);
+  const offersLink = page.getByRole("link", { name: "Ver ofertas" });
+  const offersHref = await offersLink.getAttribute("href");
+  expect(offersHref).toBeTruthy();
+  const offersUrl = new URL(offersHref ?? "", page.url());
+  expect(offersUrl.pathname).toBe("/upsell");
+  expect(offersUrl.searchParams.get("utm_campaign")).toBe("teste_vantra");
   expect(calls.filter(c=>c.kind==="track")).toHaveLength(1);
+  await offersLink.click();
+  await expect(page).toHaveURL(url => url.pathname === "/upsell");
 });
