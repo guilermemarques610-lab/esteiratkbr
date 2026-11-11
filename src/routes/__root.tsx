@@ -142,7 +142,7 @@ function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const lightweight = useRouterState({ select: (state) => ["/", "/verificar", "/auth"].includes(state.location.pathname) || state.location.pathname.startsWith("/verificacao") || state.location.pathname.startsWith("/admin") });
   const adminPage = useRouterState({ select: state => state.location.pathname.startsWith("/admin") || state.location.pathname === "/auth" });
-  const privateOrderPage = useRouterState({ select: state => ["/confirmacao", "/rastreio"].includes(state.location.pathname) });
+  const privateOrderPage = useRouterState({ select: state => ["/confirmacao", "/rastreio", "/acompanhar-pedido"].includes(state.location.pathname) });
 
   const router = useRouter();
   const hydrated = useHydrated();
@@ -155,7 +155,7 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
         <CanonicalHost />
         <NoZoom />
-        {!editorPreview && <FunnelTracker />}
+        {!privateOrderPage && !editorPreview && <FunnelTracker />}
         {!privateOrderPage && !adminPage && !editorPreview && <Tracking />}
         {!privateOrderPage && !adminPage && !editorPreview && <ClarityTracker />}
         {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
