@@ -7,7 +7,7 @@ import { paidOrderTrackingHash, readLastOrder, readPaidOrders, type LastOrder } 
 import { logStoreEvent } from "@/lib/analytics";
 import { StoreLogo } from "@/components/store/StoreLogo";
 import { Button } from "@/components/ui/button";
-import { PackageSearch } from "lucide-react";
+import { ArrowRight, PackageSearch } from "lucide-react";
 
 export const Route = createFileRoute("/obrigado")({
   head: () => ({
@@ -32,7 +32,7 @@ export const Route = createFileRoute("/obrigado")({
 
 function ObrigadoPage() {
   const hydrated = useHydrated();
-  const { items, subtotal, loaded } = useCart();
+  const { items, subtotal } = useCart();
   const [order, setOrder] = useState<LastOrder | null>(null);
   const [email, setEmail] = useState("");
   const [paidOrders, setPaidOrders] = useState<LastOrder[]>([]);
@@ -47,7 +47,6 @@ function ObrigadoPage() {
 
   const total = order?.total ?? subtotal;
   const boughtItems = order?.items ?? items;
-  const trackingHash = paidOrderTrackingHash(order);
 
   return (
     <div className="min-h-screen bg-page px-4 py-8">
@@ -109,11 +108,12 @@ function ObrigadoPage() {
             </div>
           ) : null}
 
-          {trackingHash ? <Button asChild className="mt-5 h-auto w-full rounded-full bg-brand py-3.5 text-sm font-bold text-brand-foreground">
-            <a href={`/rastreio#${trackingHash}`}><PackageSearch className="size-4" />Acompanhar meu pedido</a>
-          </Button> : <Button disabled className="mt-5 h-auto w-full rounded-full py-3.5">
-            {hydrated && !loaded ? "Carregando…" : "Acompanhar meu pedido"}
-          </Button>}
+          <p className="mt-5 text-sm font-semibold text-foreground">
+            Preparamos ofertas imperdíveis pra você. Que tal dar uma olhada?
+          </p>
+          <Button asChild className="mt-3 h-auto w-full rounded-full bg-brand py-3.5 text-sm font-bold text-brand-foreground">
+            <Link to="/upsell" search={previous => previous}>Ver ofertas<ArrowRight className="size-4" /></Link>
+          </Button>
           {paidOrders.filter(previous => previous.id !== order?.id && paidOrderTrackingHash(previous)).map(previous => {
             const hash = paidOrderTrackingHash(previous);
             if (!hash) return null;
