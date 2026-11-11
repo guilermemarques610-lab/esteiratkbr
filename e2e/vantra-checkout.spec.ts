@@ -5,7 +5,7 @@ function functionName(route: Route) {
   const id = new URL(route.request().url()).pathname.split("/").pop() ?? "";
   try { const decoded=Buffer.from(id,"base64url").toString("utf8"); const split=decoded.lastIndexOf("#"); return split>=0?decoded.slice(split+1):(JSON.parse(decoded) as {export:string}).export; } catch {return id;}
 }
-test("tracker atrasado, checkout único, ID exato e campanha nas ofertas sem Purchase do navegador", async ({ context, page }) => {
+test("tracker atrasado, checkout único, ID exato e campanha preservada até Obrigado sem Purchase do navegador", async ({ context, page }) => {
   const calls: { kind:string; value:unknown }[]=[];
   await context.exposeBinding("captureVantra",(_,kind:string,value:unknown)=>{calls.push({kind,value});});
   await context.route(/^https:\/\//,r=>r.abort());
