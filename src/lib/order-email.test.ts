@@ -1,6 +1,6 @@
 import { it } from "node:test";
 import assert from "node:assert/strict";
-import { selectOrderEmailModel, orderEmailProps, type OrderEmailModel } from "./order-email-model";
+import { selectOrderEmailModel, orderEmailProps, ownTestRecipient, type OrderEmailModel } from "./order-email-model";
 import { emailTrackingAccessMatches, emailTrackingToken } from "./email-tracking-access.server";
 import { resendPaidOrderEmail, sendPaidOrderEmail, sendPanelEmailTest } from "./order-email.server";
 
