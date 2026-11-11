@@ -50,30 +50,30 @@ const TEMPLATE_COLS =
 
 const NOVO: Omit<Template, "id" | "position"> = {
   name: "Novo modelo",
-  subject: "Seu pedido {{pedido}} foi confirmado",
-  body: "Obrigado pela sua compra!\n\nRecebemos o pagamento do seu pedido ({{itens}}) no valor de {{valor}}.\n\nAssim que for enviado, você recebe o código de rastreio: {{rastreio}}.",
+  subject: "Pedido postado",
+  body: "Olá {{nome}}, Boa notícia! Seu pedido foi postado e já está a caminho.",
   delay_hours: 0,
   enabled: false,
   product_id: null,
   sender_name: "Lar Achadinhos",
   sender_email: null,
   reply_to: null,
-  title: "Pagamento confirmado!",
-  highlight: "Oi {{nome}}, seu pedido já está sendo preparado.",
-  button_text: "Acompanhar meu pedido",
-  accent_color: "#f26522",
+  title: "Pedido postado",
+  highlight: "",
+  button_text: "Rastrear Pedido",
+  accent_color: "#ef4444",
   button_url: "",
   alt_link_text: "",
-  signature: "Atendimento Lar Achadinhos",
+  signature: "Obrigado pela sua compra!",
   is_default: false,
 };
 
 const EXEMPLO: Record<string, string> = {
-  "{{nome}}": "Maria",
+  "{{nome}}": "João Silva",
   "{{pedido}}": "a1b2c3d4",
   "{{valor}}": "R$ 105,40",
   "{{itens}}": "Esteira elétrica x1",
-  "{{rastreio}}": "BR123456789BR",
+  "{{rastreio}}": "TRACK-AB12-CD34",
   "{{link_rastreio}}": "https://rastreio.exemplo.com",
 };
 const fill = (s: string) => Object.entries(EXEMPLO).reduce((acc, [k, v]) => acc.split(k).join(v), s ?? "");
@@ -563,37 +563,48 @@ function TemplateEditor({
   );
 }
 
-/* Prévia do e-mail: cores fixas de propósito, porque o e-mail real sempre tem fundo branco. */
+/* Prévia fiel ao e-mail transacional, inclusive no cartão e no código de rastreio. */
 function EmailPreview({ d, narrow }: { d: Template; narrow: boolean }) {
   return (
     <div className="rounded-lg p-4" style={{ background: "#f4f4f5" }}>
-      <div className="mx-auto" style={{ maxWidth: narrow ? 340 : 560, background: "#ffffff", color: "#18181b", fontFamily: "Arial, sans-serif" }}>
-        <div style={{ padding: 24 }}>
-          {d.title && <h2 style={{ fontSize: 20, fontWeight: 700, margin: "0 0 10px" }}>{fill(d.title)}</h2>}
-          {d.highlight && <p style={{ fontSize: 14, fontWeight: 700, margin: "0 0 16px" }}>{fill(d.highlight)}</p>}
-          {fill(d.body).split(/\n{2,}/).map((p, i) => (
-            <p key={i} style={{ fontSize: 14, lineHeight: 1.6, margin: "0 0 12px", whiteSpace: "pre-line" }}>{p}</p>
-          ))}
-          {d.button_text && (
-            <div style={{ marginTop: 20, background: d.accent_color, color: "#ffffff", textAlign: "center", padding: "12px 16px", borderRadius: 4, fontWeight: 700, fontSize: 14 }}>
+      <div
+        className="mx-auto"
+        style={{
+          maxWidth: narrow ? 340 : 480,
+          background: "#ffffff",
+          borderRadius: 16,
+          boxShadow: "0 8px 24px rgba(24, 24, 27, 0.08)",
+          color: "#18181b",
+          fontFamily: "Arial, sans-serif",
+          padding: narrow ? "28px 24px 24px" : "36px 32px 24px",
+        }}
+      >
+        {d.title && <h2 style={{ fontSize: 22, lineHeight: "28px", fontWeight: 700, margin: "0 0 16px" }}>{fill(d.title)}</h2>}
+        {d.highlight && <p style={{ color: "#3f3f46", fontSize: 14, fontWeight: 700, lineHeight: "22px", margin: "0 0 12px" }}>{fill(d.highlight)}</p>}
+        {fill(d.body).split(/\n{2,}/).filter(Boolean).map((p, i) => (
+          <p key={i} style={{ color: "#52525b", fontSize: 14, lineHeight: "22px", margin: "0 0 16px", whiteSpace: "pre-line" }}>{p}</p>
+        ))}
+        <p style={{ display: "inline-block", background: "#f4f4f5", borderRadius: 6, color: "#71717a", fontSize: 10, letterSpacing: "0.3px", lineHeight: "14px", margin: 0, padding: "5px 8px" }}>
+          {fill("{{rastreio}}")}
+        </p>
+        {d.button_text && (
+          <div style={{ padding: "28px 0 20px", textAlign: "center" }}>
+            <span style={{ display: "inline-block", background: d.accent_color, color: "#ffffff", padding: "10px 20px", borderRadius: 8, fontWeight: 700, fontSize: 13, lineHeight: "18px" }}>
               {fill(d.button_text)}
-            </div>
-          )}
-          {d.alt_link_text && (
-            <p style={{ fontSize: 12, color: "#71717a", marginTop: 12 }}>
-              {fill(d.alt_link_text)} <span style={{ color: d.accent_color }}>{fill(d.button_url) || "link"}</span>
-            </p>
-          )}
-        </div>
+            </span>
+          </div>
+        )}
+        {d.alt_link_text && (
+          <p style={{ fontSize: 12, color: "#71717a", margin: "0 0 16px", textAlign: "center" }}>
+            {fill(d.alt_link_text)} <span style={{ color: d.accent_color }}>{fill(d.button_url) || "link"}</span>
+          </p>
+        )}
         {d.signature && (
-          <div style={{ borderTop: "1px solid #e4e4e7", padding: "16px 24px", fontSize: 12, color: "#52525b", whiteSpace: "pre-line" }}>
+          <div style={{ borderTop: "1px solid #e4e4e7", paddingTop: 20, fontSize: 11, lineHeight: "16px", textAlign: "center", color: "#a1a1aa", whiteSpace: "pre-line" }}>
             {fill(d.signature)}
           </div>
         )}
       </div>
-      <p className="mx-auto mt-3 text-center" style={{ maxWidth: 420, fontSize: 11, color: "#a1a1aa" }}>
-        Você recebeu este e-mail porque fez uma compra na Lar Achadinhos.
-      </p>
     </div>
   );
 }

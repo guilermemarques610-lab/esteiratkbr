@@ -82,6 +82,7 @@ it("verified payment sends to that buyer with the same idempotency key on retry"
     assert.equal(calls[0]?.key, "paid-order-confirmation-11111111-1111-4111-8111-111111111111");
     assert.equal(calls[0]?.key, calls[1]?.key);
     assert.match(String(calls[0]?.props?.["trackingUrl"]), /\/rastreio#pedido=11111111-1111-4111-8111-111111111111&acesso=[a-f0-9]{64}$/);
+    assert.equal(calls[0]?.props?.["trackingCode"], "LA123456789BR");
   } finally {
     if (previous === undefined) delete process.env["LOVABLE_API_KEY"]; else process.env["LOVABLE_API_KEY"] = previous;
   }
