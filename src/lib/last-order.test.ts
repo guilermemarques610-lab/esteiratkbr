@@ -20,6 +20,19 @@ it("keeps the order during navigation even when storage is blocked", () => {
   assert.deepEqual(readLastOrder(storage), { id: "xyz-9", total: 49.9, email: "" });
 });
 
+it("keeps a generated Pix for recovery without treating it as a paid order", () => {
+  const values = new Map<string, string>();
+  const storage = { getItem: (key: string) => values.get(key) ?? null, setItem: (key: string, value: string) => { values.set(key, value); } };
+  const candidate = { id: "pix-1", total: 89.9, email: "buyer@example.invalid", trackingToken: "a".repeat(64) };
+  saveTrackingCandidate(candidate, storage);
+  assert.deepEqual(readPaidOrders(storage), []);
+  assert.deepEqual(readLastOrder(storage), null);
+  assert.deepEqual(readTrackingRecoveryOrders(storage), [candidate]);
+  saveLastOrder(candidate, storage);
+  assert.deepEqual(readPaidOrders(storage), [candidate]);
+  assert.deepEqual(readTrackingRecoveryOrders(storage), [candidate]);
+});
+
 it("rejects corrupt or incomplete saved orders", () => {
   assert.equal(parseLastOrder('{"id":"abc"}'), null);
   assert.equal(parseLastOrder('{"id":"abc","total":"79,90","email":""}'), null);

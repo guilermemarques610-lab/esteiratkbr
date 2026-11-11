@@ -111,6 +111,12 @@ export function readPaidOrders(storage?: OrderStorage): LastOrder[] {
   return historyFallback.map(order => ({ ...order }));
 }
 
+export function readTrackingRecoveryOrders(storage?: OrderStorage): LastOrder[] {
+  const paid = readPaidOrders(storage);
+  const candidate = readTrackingCandidate(storage);
+  return candidate && !paid.some(order => order.id === candidate.id) ? [...paid, candidate] : paid;
+}
+
 export function paidOrderTrackingHash(order: LastOrder | null): string | null {
   if (!order?.trackingToken || !/^[a-f0-9]{64}$/.test(order.trackingToken)) return null;
   return `pedido=${encodeURIComponent(order.id)}&acesso=${order.trackingToken}`;
