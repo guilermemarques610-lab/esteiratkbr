@@ -50,6 +50,7 @@ it("admin test uses only the authorized recipient and public /rastreio without b
     assert.equal(url.protocol, "https:");
     assert.equal(url.pathname, "/rastreio");
     assert.equal(url.hash, "");
+    assert.match(String(options?.templateData?.["openPixelUrl"]), /\/api\/public\/email\/open\/[a-f0-9]{64}$/);
     assert.equal(options?.senderName, null);
     assert.equal(options?.templateData?.["test"], true);
     return { sent: true };
