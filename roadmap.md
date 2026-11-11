@@ -1,6 +1,6 @@
 # Tarefas (08/11/2026)
 
-- [ ] Corrigir /acompanhar-pedido: conferir e-mail da compra salva na aba e abrir /rastreio diretamente, sem enviar e-mail; validar pagamento e acesso no servidor. Em outro aparelho, manter o link privado já recebido, pois apenas o e-mail não autentica o comprador.
+- [x] Corrigir /acompanhar-pedido: e-mail da compra salva na aba abre /rastreio diretamente, sem enviar e-mail; pagamento, acesso e e-mail conferidos no servidor. 11 testes unitários e 2 e2e isolados passaram. Outro aparelho usa o link privado já recebido.
 - [x] Pedido de acesso em qualquer aparelho apenas pelo e-mail analisado: não remover a proteção que impede terceiros de consultar dados pessoais; manter link privado existente para outro aparelho.
 
 - [x] Após a aprovação da compra principal da esteira, abrir /obrigado diretamente, sem passar pelo upsell; campanha, pedido salvo e botão individual de rastreio validados em teste isolado, sem cobrança real.
