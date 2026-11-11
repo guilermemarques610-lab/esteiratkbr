@@ -5,6 +5,13 @@ export interface OrderEmailModel {
   alt_link_text: string; sender_name: string; reply_to: string | null;
 }
 
+export function ownTestRecipient(accountEmail: string | null | undefined, recipient: string) {
+  const own = accountEmail?.trim().toLowerCase() || "";
+  const requested = recipient.trim().toLowerCase();
+  if (!own || requested !== own) throw new Error("O teste só pode ser enviado para o e-mail da sua conta conectada.");
+  return own;
+}
+
 export function selectOrderEmailModel(models: OrderEmailModel[], ids: string[]) {
   const active = models.filter(model => model.enabled && model.delay_hours === 0 && (!model.product_id || ids.includes(model.product_id)));
   return active.find(model => model.product_id && ids.includes(model.product_id)) ?? active.find(model => model.is_default) ?? active[0] ?? null;

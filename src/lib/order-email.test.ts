@@ -1,6 +1,6 @@
 import { it } from "node:test";
 import assert from "node:assert/strict";
-import { selectOrderEmailModel, orderEmailProps, type OrderEmailModel } from "./order-email-model";
+import { selectOrderEmailModel, orderEmailProps, ownTestRecipient, type OrderEmailModel } from "./order-email-model";
 import { emailTrackingAccessMatches, emailTrackingToken } from "./email-tracking-access.server";
 import { resendPaidOrderEmail, sendPaidOrderEmail, sendPanelEmailTest } from "./order-email.server";
 
@@ -27,16 +27,21 @@ it("email access belongs to one order and revoking its hash revokes email access
   assert.equal(await emailTrackingAccessMatches(token, "order-one", null, secret), false);
   assert.equal(await emailTrackingAccessMatches(token, "order-one", "b".repeat(64), secret), false);
 });
+it("manual tests are restricted to the signed-in account email", () => {
+  assert.equal(ownTestRecipient("Admin@Example.invalid", " admin@example.invalid "), "admin@example.invalid");
+  assert.throws(() => ownTestRecipient("admin@example.invalid", "buyer@example.invalid"), /sua conta conectada/);
+  assert.throws(() => ownTestRecipient(null, "admin@example.invalid"), /sua conta conectada/);
+});
 it("admin test uses only the authorized recipient and public /rastreio without buyer access", async () => {
   const admin = { from: () => {
     const chain = { select: () => chain, eq: () => chain, maybeSingle: async () => ({ data: model, error: null }) };
     return chain;
   } } as unknown as Parameters<typeof sendPanelEmailTest>[0];
   let sends = 0;
-  await sendPanelEmailTest(admin, "model", "test-event", async (template, to, options) => {
+  await sendPanelEmailTest(admin, "model", "test-event", "admin@example.invalid", async (template, to, options) => {
     sends++;
     assert.equal(template, "panel-order-confirmation");
-    assert.equal(to, "guilermemarques610@gmail.com");
+    assert.equal(to, "admin@example.invalid");
     const url = new URL(String(options?.templateData?.["trackingUrl"]));
     assert.equal(url.protocol, "https:");
     assert.equal(url.pathname, "/rastreio");

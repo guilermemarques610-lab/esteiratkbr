@@ -100,6 +100,17 @@ const CAMPOS = [
 function AdminEmails() {
   const qc = useQueryClient();
   const [aviso, setAviso] = useState<string | null>(null);
+  const [manualRecipient, setManualRecipient] = useState<string | null>(null);
+
+  const accountEmail = useQuery({
+    queryKey: ["admin", "account-email"],
+    staleTime: 60_000,
+    queryFn: async () => {
+      const { data, error } = await supabase.auth.getUser();
+      if (error) throw error;
+      return data.user?.email ?? "";
+    },
+  });
 
   const templates = useQuery({
     queryKey: ["admin", "templates"],
@@ -182,9 +193,11 @@ function AdminEmails() {
 
   const sendTest = useServerFn(testActiveOrderEmail);
   const testEmail = useMutation({
-    mutationFn: (templateId: string) => sendTest({ data: { templateId, eventId: crypto.randomUUID() } }),
+    mutationFn: (input: { templateId: string; recipient: string }) => sendTest({
+      data: { ...input, eventId: crypto.randomUUID() },
+    }),
     onSuccess: result => {
-      setAviso(result.sent ? "E-mail de teste aceito para envio a guilermemarques610@gmail.com." : "Este destinatário está bloqueado para e-mails; o envio foi respeitado.");
+      setAviso(result.sent ? "E-mail de teste aceito para envio ao endereço da sua conta." : "Este destinatário está bloqueado para e-mails; o envio foi respeitado.");
       void qc.invalidateQueries({ queryKey: ["admin", "email-sends"] });
     },
     onError: (error: Error) => setAviso(error.message),
@@ -248,8 +261,8 @@ function AdminEmails() {
       {aba === "modelos" && (
       <section className="space-y-3">
         <div className="flex flex-wrap items-center gap-2">
-          <Button variant="outline" size="sm" disabled={!selecionado?.enabled || testEmail.isPending}
-            onClick={() => { if (selecionado) testEmail.mutate(selecionado.id); }}><Send className="size-3.5" />{testEmail.isPending ? "Enviando teste…" : "Enviar teste do modelo"}</Button>
+          <Button variant="outline" size="sm" disabled={!selecionado?.enabled || !accountEmail.data || testEmail.isPending}
+            onClick={() => { if (selecionado && accountEmail.data) testEmail.mutate({ templateId: selecionado.id, recipient: accountEmail.data }); }}><Send className="size-3.5" />{testEmail.isPending ? "Enviando teste…" : "Enviar teste do modelo"}</Button>
           <button
             type="button"
             onClick={() => criarTemplate.mutate()}
@@ -284,6 +297,13 @@ function AdminEmails() {
               if (confirm("Excluir este modelo?")) excluirTemplate.mutate(selecionado.id);
             }}
             saving={salvarTemplate.isPending}
+            testRecipient={manualRecipient ?? accountEmail.data ?? ""}
+            onTestRecipientChange={setManualRecipient}
+            onManualTest={() => {
+              const recipient = (manualRecipient ?? accountEmail.data ?? "").trim();
+              if (selecionado && recipient) testEmail.mutate({ templateId: selecionado.id, recipient });
+            }}
+            manualTesting={testEmail.isPending}
           />
         ) : (
           <p className="rounded-xl border border-dashed border-border p-6 text-center text-[13px] text-muted-foreground">
@@ -452,11 +472,19 @@ function TemplateEditor({
   onSave,
   onDelete,
   saving,
+  testRecipient,
+  onTestRecipientChange,
+  onManualTest,
+  manualTesting,
 }: {
   template: Template;
   onSave: (t: Template) => void;
   onDelete: () => void;
   saving: boolean;
+  testRecipient: string;
+  onTestRecipientChange: (recipient: string) => void;
+  onManualTest: () => void;
+  manualTesting: boolean;
 }) {
   const [d, setD] = useState(template);
   const [device, setDevice] = useState<"pc" | "cel">("pc");
@@ -507,6 +535,34 @@ function TemplateEditor({
               value={d.delay_hours}
               onChange={(e) => set("delay_hours", Number(e.target.value))}
             />
+          </Campo>
+          <Campo label="Enviar teste manual para o e-mail da sua conta" full>
+            <div className="flex flex-col gap-2 sm:flex-row">
+              <input
+                type="email"
+                required
+                maxLength={255}
+                className={inputCls}
+                value={testRecipient}
+                onChange={(event) => onTestRecipientChange(event.target.value)}
+                placeholder="seu-email@exemplo.com"
+                aria-label="E-mail da sua conta para o teste manual"
+              />
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="shrink-0 gap-1.5"
+                disabled={!d.enabled || !testRecipient.trim() || manualTesting}
+                onClick={onManualTest}
+              >
+                <Send className="size-3.5" />
+                {manualTesting ? "Enviando…" : "Enviar teste"}
+              </Button>
+            </div>
+            <span className="mt-1 block text-[11px] font-normal text-muted-foreground">
+              Usa este modelo ativo já salvo, com dados de teste e sem consultar compras. Por segurança, o endereço precisa ser o da sua conta conectada.
+            </span>
           </Campo>
         </div>
         <div className="flex flex-wrap gap-5 text-[12px]">
