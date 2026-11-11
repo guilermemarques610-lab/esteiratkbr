@@ -79,6 +79,12 @@ function withEngagement<T extends { trackingUrl: string }>(props: T, log: EmailL
   return { ...props, trackingUrl: props.trackingUrl ? emailClickUrl(origin, log.token) : "", openPixelUrl: emailOpenPixelUrl(origin, log.token) };
 }
 
+/** Tests open public tracking directly; only real orders need the private-link redirect. */
+function withTestEngagement<T extends { trackingUrl: string }>(props: T, log: EmailLogEntry | null) {
+  if (!log) return props;
+  return { ...props, openPixelUrl: emailOpenPixelUrl(siteOrigin(), log.token) };
+}
+
 async function sendLogged<R extends { sent: boolean }>(admin: AdminClient, log: EmailLogEntry | null, run: () => Promise<R>) {
   try {
     const result = await run();

@@ -645,9 +645,14 @@ function EmailPreview({ d, narrow }: { d: Template; narrow: boolean }) {
         </p>
         {d.button_text && (
           <div style={{ padding: "28px 0 20px", textAlign: "center" }}>
-            <span style={{ display: "inline-block", background: d.accent_color, color: "#ffffff", padding: "10px 20px", borderRadius: 8, fontWeight: 700, fontSize: 13, lineHeight: "18px" }}>
+            <a
+              href="/rastreio"
+              target="_blank"
+              rel="noreferrer"
+              style={{ display: "inline-block", background: d.accent_color, color: "#ffffff", padding: "10px 20px", borderRadius: 8, fontWeight: 700, fontSize: 13, lineHeight: "18px", textDecoration: "none" }}
+            >
               {fill(d.button_text)}
-            </span>
+            </a>
           </div>
         )}
         {d.alt_link_text && (
