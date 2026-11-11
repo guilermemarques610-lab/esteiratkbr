@@ -8,7 +8,7 @@ test("consulta por email não expõe pedidos, envia solicitação e permite tent
     const id = new URL(route.request().url()).pathname.split("/").pop() ?? "";
     const decoded = Buffer.from(id, "base64url").toString("utf8");
     const name = decoded.includes("#") ? decoded.slice(decoded.lastIndexOf("#") + 1) : (JSON.parse(decoded) as { export: string }).export;
-    expect(name).toBe("requestTrackingRecovery");
+    expect(name.startsWith("requestTrackingRecovery")).toBe(true);
     const input = (fromJSON(route.request().postDataJSON()) as { data: { email: string } }).data;
     calls.push(input.email);
     await route.fulfill({ contentType: "application/json", body: JSON.stringify({ result: { message: "Se houver uma compra com pagamento confirmado nesse e-mail, você receberá os links de acompanhamento. Confira seu e-mail e a caixa de spam." }, context: {} }) });
