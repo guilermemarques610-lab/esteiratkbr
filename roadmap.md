@@ -1,6 +1,6 @@
 # Tarefas (08/11/2026)
 
-- [x] Criar /acompanhar-pedido com consulta por e-mail e entrega privada de links dos pedidos pagos, sem revelar dados a terceiros; 7 testes de regras e 1 teste de navegador aprovados, celular/computador conferidos com envios simulados. Nenhum e-mail real enviado no teste.
+- [ ] Corrigir /acompanhar-pedido: conferir e-mail da compra salva na aba e abrir /rastreio diretamente, sem enviar e-mail; validar pagamento e acesso no servidor. Em outro aparelho, manter o link privado já recebido, pois apenas o e-mail não autentica o comprador.
 
 - [x] Após a aprovação da compra principal da esteira, abrir /obrigado diretamente, sem passar pelo upsell; campanha, pedido salvo e botão individual de rastreio validados em teste isolado, sem cobrança real.
 
