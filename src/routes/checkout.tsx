@@ -612,6 +612,14 @@ export function CheckoutPage({ variant = "02" }: { variant?: "01" | "02" }) {
       window.__lovableEvents?.track?.("project.pix_generated", {});
       setOrderId(res.orderId);
       transactionId.current = res.transactionId ?? null;
+      saveTrackingCandidate({
+        id: res.orderId,
+        total,
+        email: form.email || saved?.email || "",
+        trackingToken: trackingToken.current,
+        ...(res.transactionId ? { transactionId: res.transactionId } : {}),
+        items: tracked,
+      });
       if (res.transactionId) linkVantraOrder(res.transactionId);
       setPixCode(res.qrcode);
       setPixAviso(res.aviso);

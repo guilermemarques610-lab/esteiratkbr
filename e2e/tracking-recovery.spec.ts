@@ -22,7 +22,7 @@ test("Pix gerado na aba abre rastreio depois da confirmação do pagamento, sem 
   });
   await page.goto("/acompanhar-pedido");
   await page.waitForLoadState("networkidle");
-  await page.evaluate(({ id, token }) => sessionStorage.setItem("lar-last-order-v1", JSON.stringify({ id, total: 79.9, email: "buyer@example.invalid", trackingToken: token })), { id, token });
+  await page.evaluate(({ id, token }) => sessionStorage.setItem("lar-tracking-candidate-v1", JSON.stringify({ id, total: 79.9, email: "buyer@example.invalid", trackingToken: token })), { id, token });
   await page.getByLabel("E-mail da compra").fill("other@example.invalid");
   await page.getByRole("button", { name: "Acompanhar meu pedido" }).click();
   await expect(page.getByRole("alert")).toBeVisible();

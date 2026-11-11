@@ -42,7 +42,7 @@ function TrackingRecoveryPage() {
     event.preventDefault();
     if (pending) return;
     setError("");
-    const matches = findSavedTrackingOrders(readPaidOrders(), email);
+    const matches = findSavedTrackingOrders(readTrackingRecoveryOrders(), email);
     if (!matches.length) {
       setOrders([]);
       setError("Não encontramos uma compra com esse e-mail salva neste navegador. Abra o link de rastreio do e-mail de confirmação ou volte à aba em que fez a compra.");

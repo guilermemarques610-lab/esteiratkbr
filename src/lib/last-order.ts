@@ -53,6 +53,27 @@ export function readLastOrder(storage?: OrderStorage): LastOrder | null {
   return fallback ? { ...fallback } : null;
 }
 
+/** Keeps the generated Pix in this tab; the server still requires verified payment before opening it. */
+export function saveTrackingCandidate(order: LastOrder, storage?: OrderStorage): void {
+  trackingCandidateFallback = { ...order };
+  try {
+    const target = storage ?? (typeof window === "undefined" ? null : window.sessionStorage);
+    target?.setItem(trackingCandidateKey, JSON.stringify(order));
+  } catch {
+    /* The in-memory candidate covers blocked storage during this navigation. */
+  }
+}
+
+export function readTrackingCandidate(storage?: OrderStorage): LastOrder | null {
+  try {
+    const target = storage ?? (typeof window === "undefined" ? null : window.sessionStorage);
+    if (target) return parseLastOrder(target.getItem(trackingCandidateKey));
+  } catch {
+    /* Fall back to the in-memory candidate. */
+  }
+  return trackingCandidateFallback ? { ...trackingCandidateFallback } : null;
+}
+
 export function saveLastOrder(order: LastOrder, storage?: OrderStorage): void {
   const history = readPaidOrders(storage).filter(previous => previous.id !== order.id);
   historyFallback = [...history, { ...order }];

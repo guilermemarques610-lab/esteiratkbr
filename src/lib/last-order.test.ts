@@ -1,6 +1,6 @@
 import { it } from "node:test";
 import assert from "node:assert/strict";
-import { paidOrderTrackingHash, parseLastOrder, readLastOrder, readPaidOrders, saveLastOrder } from "./last-order";
+import { paidOrderTrackingHash, parseLastOrder, readLastOrder, readPaidOrders, readTrackingRecoveryOrders, saveLastOrder, saveTrackingCandidate } from "./last-order";
 
 it("saves and restores the paid order for the thank-you page", () => {
   const values = new Map<string, string>();
