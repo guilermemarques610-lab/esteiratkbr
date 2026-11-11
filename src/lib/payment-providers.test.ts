@@ -64,11 +64,11 @@ describe("payment provider switching", () => {
     const items = validatePaymentItems(ids.map(id => ({ id: `${id}-0`, quantity: 1 })));
     const mappings = { offers: Object.fromEntries(ids.map(id => [id, `offer-${id}`])), products: Object.fromEntries(ids.map(id => [id, `product-${id}`])) };
     for (const shipping of shippingOptions) {
-      const body = ironpayPayload({ amount: 300.56 + shipping.preco, items, customer: { nome: "Teste local", email: "local@example.com", cpf: "52998224725", telefone: "11987654321" } }, mappings);
+      const body = ironpayPayload({ amount: 310.56 + shipping.preco, items, customer: { nome: "Teste local", email: "local@example.com", cpf: "52998224725", telefone: "11987654321" } }, mappings);
       assert.equal(body.cart.length, 4);
       assert.equal(body.offer_hash, "offer-ref-20455");
-      assert.equal(body.cart.reduce((total, item) => total + item.price * item.quantity, 0), 30056);
-      assert.equal(body.amount, 30056 + Math.round(shipping.preco * 100));
+      assert.equal(body.cart.reduce((total, item) => total + item.price * item.quantity, 0), 31056);
+      assert.equal(body.amount, 31056 + Math.round(shipping.preco * 100));
       assert.deepEqual(body.cart.map(item => item.product_hash), ids.map(id => `product-${id}`));
     }
   });
