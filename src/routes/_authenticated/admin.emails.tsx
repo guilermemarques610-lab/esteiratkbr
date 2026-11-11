@@ -261,8 +261,8 @@ function AdminEmails() {
       {aba === "modelos" && (
       <section className="space-y-3">
         <div className="flex flex-wrap items-center gap-2">
-          <Button variant="outline" size="sm" disabled={!selecionado?.enabled || testEmail.isPending}
-            onClick={() => { if (selecionado) testEmail.mutate(selecionado.id); }}><Send className="size-3.5" />{testEmail.isPending ? "Enviando teste…" : "Enviar teste do modelo"}</Button>
+          <Button variant="outline" size="sm" disabled={!selecionado?.enabled || !accountEmail.data || testEmail.isPending}
+            onClick={() => { if (selecionado && accountEmail.data) testEmail.mutate({ templateId: selecionado.id, recipient: accountEmail.data }); }}><Send className="size-3.5" />{testEmail.isPending ? "Enviando teste…" : "Enviar teste do modelo"}</Button>
           <button
             type="button"
             onClick={() => criarTemplate.mutate()}
@@ -297,6 +297,13 @@ function AdminEmails() {
               if (confirm("Excluir este modelo?")) excluirTemplate.mutate(selecionado.id);
             }}
             saving={salvarTemplate.isPending}
+            testRecipient={manualRecipient ?? accountEmail.data ?? ""}
+            onTestRecipientChange={setManualRecipient}
+            onManualTest={() => {
+              const recipient = (manualRecipient ?? accountEmail.data ?? "").trim();
+              if (selecionado && recipient) testEmail.mutate({ templateId: selecionado.id, recipient });
+            }}
+            manualTesting={testEmail.isPending}
           />
         ) : (
           <p className="rounded-xl border border-dashed border-border p-6 text-center text-[13px] text-muted-foreground">
@@ -465,11 +472,19 @@ function TemplateEditor({
   onSave,
   onDelete,
   saving,
+  testRecipient,
+  onTestRecipientChange,
+  onManualTest,
+  manualTesting,
 }: {
   template: Template;
   onSave: (t: Template) => void;
   onDelete: () => void;
   saving: boolean;
+  testRecipient: string;
+  onTestRecipientChange: (recipient: string) => void;
+  onManualTest: () => void;
+  manualTesting: boolean;
 }) {
   const [d, setD] = useState(template);
   const [device, setDevice] = useState<"pc" | "cel">("pc");
