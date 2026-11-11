@@ -9,6 +9,7 @@ import { trackingSimulation } from "@/lib/tracking-simulation";
 import { demoMapProgress, demoStart, demoDestination, type DemoStop } from "@/lib/tracking-demo-map";
 const TrackingDemoMap = lazy(() => import("./TrackingDemoMap"));
 import { copyTextToClipboard } from "@/lib/clipboard";
+import { DeliveryAssistant } from "./DeliveryAssistant";
 
 type TrackEvent = { id: string; status: string; description: string; occurred_at: string; city: string | null; region: string | null; proof_url: string | null };
 type TrackItem = { id: string; title: string; quantity: number; price: number; image: string | null };
@@ -83,6 +84,7 @@ export function OrderTrackingPage({ confirmation = false }: { confirmation?: boo
       city: order.destination ? demoMapProgress(order.createdAt, Date.parse(occurred_at), order.destination).city : order.city, proof_url: null };
   }) : [];
   const visible = simulated;
+  const accessToken = typeof window === "undefined" ? "" : new URLSearchParams(window.location.hash.slice(1)).get("acesso") ?? "";
 
   const header = (overlay: boolean) => <header className={overlay ? "absolute inset-x-0 top-0 z-10 flex items-center justify-between p-4" : "sticky top-0 z-10 flex h-14 items-center justify-between border-b border-border bg-background px-3"}>
     <Button asChild variant="ghost" size="icon" className={overlay ? "rounded-full bg-background shadow" : ""}><Link to="/loja" aria-label="Voltar à loja"><ChevronLeft className="size-6" /></Link></Button>
@@ -156,5 +158,13 @@ export function OrderTrackingPage({ confirmation = false }: { confirmation?: boo
         <p className="mt-4 border-t border-border pt-3 text-right text-sm font-bold">Total pago: {brl(orderTotal)}</p>
       </section>}
     </div>
+    <DeliveryAssistant orderId={order.id} token={accessToken} context={[
+      `Pedido ${order.id.slice(0, 8).toUpperCase()}, comprado em ${day(order.createdAt)}.`,
+      `Destino: ${[order.city, order.region].filter(Boolean).join(" - ") || "não informado"}.`,
+      `Transportadora: ${order.carrier || "Envio padrão"}. Código: ${order.code || "em preparação"}.`,
+      order.estimatedAt ? `Previsão: ${order.estimatedAt}.` : "",
+      `Itens: ${orderItems.map(i => `${i.quantity}x ${i.title}`).join(", ") || "não informado"}.`,
+      "Etapas (7 dias):", ...visible.map(e => `- ${day(e.occurred_at)} ${time(e.occurred_at)} Dia ${e.simulationDay}: ${e.description}${e.reached ? " (concluída)" : " (prevista)"}`),
+    ].filter(Boolean).join("\n").slice(0, 2900)} />
   </main>;
 }
