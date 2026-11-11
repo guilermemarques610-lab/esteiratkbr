@@ -2,7 +2,6 @@ import type { ComponentType } from 'react'
 import { template as orderConfirmationTemplate } from './order-confirmation'
 import { template as trackingUpdateTemplate } from './tracking-update'
 import { template as panelOrderConfirmationTemplate } from './panel-order-confirmation'
-import { template as trackingRecoveryTemplate } from './tracking-recovery'
 
 export interface TemplateEntry {
   component: ComponentType<any>
@@ -25,5 +24,4 @@ export const TEMPLATES: Record<string, TemplateEntry> = {
   'order-confirmation': orderConfirmationTemplate,
   'tracking-update': trackingUpdateTemplate,
   'panel-order-confirmation': panelOrderConfirmationTemplate,
-  'tracking-recovery': trackingRecoveryTemplate,
 }
