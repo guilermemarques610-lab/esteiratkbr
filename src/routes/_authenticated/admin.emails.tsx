@@ -50,30 +50,30 @@ const TEMPLATE_COLS =
 
 const NOVO: Omit<Template, "id" | "position"> = {
   name: "Novo modelo",
-  subject: "Seu pedido {{pedido}} foi confirmado",
-  body: "Obrigado pela sua compra!\n\nRecebemos o pagamento do seu pedido ({{itens}}) no valor de {{valor}}.\n\nAssim que for enviado, você recebe o código de rastreio: {{rastreio}}.",
+  subject: "Pedido postado",
+  body: "Olá {{nome}}, Boa notícia! Seu pedido foi postado e já está a caminho.",
   delay_hours: 0,
   enabled: false,
   product_id: null,
   sender_name: "Lar Achadinhos",
   sender_email: null,
   reply_to: null,
-  title: "Pagamento confirmado!",
-  highlight: "Oi {{nome}}, seu pedido já está sendo preparado.",
-  button_text: "Acompanhar meu pedido",
-  accent_color: "#f26522",
+  title: "Pedido postado",
+  highlight: "",
+  button_text: "Rastrear Pedido",
+  accent_color: "#ef4444",
   button_url: "",
   alt_link_text: "",
-  signature: "Atendimento Lar Achadinhos",
+  signature: "Obrigado pela sua compra!",
   is_default: false,
 };
 
 const EXEMPLO: Record<string, string> = {
-  "{{nome}}": "Maria",
+  "{{nome}}": "João Silva",
   "{{pedido}}": "a1b2c3d4",
   "{{valor}}": "R$ 105,40",
   "{{itens}}": "Esteira elétrica x1",
-  "{{rastreio}}": "BR123456789BR",
+  "{{rastreio}}": "TRACK-AB12-CD34",
   "{{link_rastreio}}": "https://rastreio.exemplo.com",
 };
 const fill = (s: string) => Object.entries(EXEMPLO).reduce((acc, [k, v]) => acc.split(k).join(v), s ?? "");

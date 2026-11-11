@@ -18,7 +18,8 @@ export function orderEmailProps(model: OrderEmailModel, fields: Record<string, s
   return {
     subject: `${test ? "[TESTE] " : ""}${fillOrderEmail(model.subject, fields)}`,
     title: fillOrderEmail(model.title, fields), highlight: fillOrderEmail(model.highlight, fields),
-    body: fillOrderEmail(model.body, fields), buttonText: fillOrderEmail(model.button_text, fields),
+    body: fillOrderEmail(model.body, fields), trackingCode: fields["rastreio"] || "",
+    buttonText: fillOrderEmail(model.button_text, fields),
     // A saved generic/external URL must never replace this customer's private link.
     trackingUrl: fields["link_rastreio"] || "", signature: fillOrderEmail(model.signature, fields),
     altLinkText: fillOrderEmail(model.alt_link_text, fields), senderName: model.sender_name || "Lar Achadinhos",
