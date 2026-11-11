@@ -10,7 +10,7 @@ it("does not select another buyer's order", () => {
   assert.deepEqual(findSavedTrackingOrders([order], "other@example.invalid"), []);
 });
 it("does not unlock purchases without a saved private access", () => {
-  assert.deepEqual(findSavedTrackingOrders([{ ...order, trackingToken: undefined }], order.email), []);
+  assert.deepEqual(findSavedTrackingOrders([{ id: order.id, total: order.total, email: order.email }], order.email), []);
 });
 it("does not unlock purchases on another device without saved orders", () => {
   assert.deepEqual(findSavedTrackingOrders([], order.email), []);
