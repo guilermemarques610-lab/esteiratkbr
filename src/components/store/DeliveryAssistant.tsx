@@ -62,8 +62,8 @@ export function DeliveryAssistant({ orderId, token, context }: { orderId: string
           className="min-w-0 flex-1 rounded-full border border-input bg-background px-4 py-2 text-sm" />
         <Button type="submit" size="icon" disabled={busy || !text.trim()} aria-label="Enviar"><Send className="size-4" /></Button>
       </form>
-      {refund === "idle" && <Button type="button" variant="link" onClick={() => setRefund("confirm")} className="mb-1 gap-1.5 text-sm font-bold text-foreground underline">
-        <RotateCcw className="size-4" />Pedir reembolso</Button>}
+      {refund === "idle" && <Button type="button" variant="link" onClick={() => setRefund("confirm")} className="h-auto gap-1.5 px-0 pt-0 pb-3 text-xs font-bold text-foreground underline [&_svg]:size-3">
+        <RotateCcw />Pedir reembolso</Button>}
     </div>}
   </>;
 }
