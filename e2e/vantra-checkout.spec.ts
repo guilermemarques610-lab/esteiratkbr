@@ -47,7 +47,9 @@ test("tracker atrasado, checkout único, ID exato e campanha preservada até Obr
   expect(trackingUrl.pathname).toBe("/rastreio");
   const trackingParams = new URLSearchParams(trackingUrl.hash.slice(1));
   expect(trackingParams.get("pedido")).toBe("22222222-2222-4222-8222-222222222222");
-  expect(trackingParams.get("acesso")).toBe("a".repeat(64));
+  const savedToken = await page.evaluate(() => JSON.parse(sessionStorage.getItem("lar-last-order-v1") ?? "{}").trackingToken);
+  expect(savedToken).toMatch(/^[a-f0-9]{64}$/);
+  expect(trackingParams.get("acesso")).toBe(savedToken);
   expect(calls.filter(c=>c.kind==="track")).toHaveLength(1);
   await trackingLink.click();
   await expect(page).toHaveURL(url => url.pathname === "/rastreio");
