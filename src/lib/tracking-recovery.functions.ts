@@ -1,15 +1,16 @@
 import { createServerFn } from "@tanstack/react-start";
-import { recoveryEmailSchema, recoveryMessage } from "./tracking-recovery";
+import { z } from "zod";
+import { recoveryEmailSchema } from "./tracking-recovery";
+import { hasVerifiedPayment, trackingAccessMatches } from "./order-tracking";
 
 export const requestTrackingRecovery = createServerFn({ method: "POST" })
-  .inputValidator(input => recoveryEmailSchema.parse(input))
+  .inputValidator(input => recoveryEmailSchema.extend({ orderId: z.string().uuid(), token: z.string().regex(/^[a-f0-9]{64}$/) }).parse(input))
   .handler(async ({ data }) => {
-    const secret = process.env["LOVABLE_API_KEY"];
-    if (!secret) throw new Error("A consulta está indisponível. Tente novamente mais tarde.");
-    // Email possession is verified by delivery: no order data or capability is returned to the caller.
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { sendTrackingRecovery } = await import("./tracking-recovery.server");
-    try { await sendTrackingRecovery(supabaseAdmin, data.email, secret); }
-    catch { /* Identical response prevents revealing which addresses have bought. */ }
-    return { message: recoveryMessage };
+    const { data: order, error } = await supabaseAdmin.from("pix_orders")
+      .select("id,email,customer,status,payment_verified_at,tracking_access_hash").eq("id", data.orderId).maybeSingle();
+    if (error || !order || !hasVerifiedPayment(order) || !await trackingAccessMatches(data.token, order.tracking_access_hash)) return { allowed: false };
+    const customer = order.customer && typeof order.customer === "object" && !Array.isArray(order.customer) ? order.customer : {};
+    const email = order.email || (typeof customer["email"] === "string" ? customer["email"] : "");
+    return { allowed: email.trim().toLowerCase() === data.email };
   });
