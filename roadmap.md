@@ -1,5 +1,7 @@
 # Tarefas (08/11/2026)
 
+- [x] Corrigir /acompanhar-pedido: busca central por e-mail normalizado somente entre pagamentos verificados, sem armazenamento local; pedidos antigos incluídos, múltiplas compras separadas, acesso HMAC revogável e limite real de 5 tentativas/e-mail/hora + 40/IP/hora sem salvar dados brutos. Novos pedidos sempre recebem hash no servidor. 93/93 pedidos pagos recuperáveis e com código; Ana encontrada em sessão limpa com LA925440148BR/Nova Lima-MG, e-mail inexistente e duas compras reais separadas validados; 27 testes unitários, 4 e2e, typecheck e build OK.
+
 - [x] Corrigir /acompanhar-pedido: e-mail da compra salva na aba abre /rastreio diretamente, sem enviar e-mail; pagamento, acesso e e-mail conferidos no servidor. 11 testes unitários e 2 e2e isolados passaram. Outro aparelho usa o link privado já recebido.
 - [x] Pedido de acesso em qualquer aparelho apenas pelo e-mail analisado: não remover a proteção que impede terceiros de consultar dados pessoais; manter link privado existente para outro aparelho.
 

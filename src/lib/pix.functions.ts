@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { validatePaymentItems, resolveShipping, paymentAmountMatches } from "./payment-validation";
 import { paymentCustomerErrors } from "./payment-customer";
-import { trackingTokenHash, trackingAccessMatches } from "./order-tracking";
+import { trackingAccessHashForOrder, trackingAccessMatches } from "./order-tracking";
 import { existingPixResult, kirvusMayCheck, KIRVUS_CHECK_INTERVAL_MS, LOOKUP_INTERVAL_MS, publicSiteUrl } from "./payment-providers";
 import { purchaseMetadata, consolidatedVantraItems } from "./vantra-model";
 
@@ -113,7 +113,7 @@ export const criarCobrancaPix = createServerFn({ method: "POST" })
       vantra_enabled: true, purchase_role: metadata.role, offer_index: metadata.offerIndex ?? null,
       parent_transaction_id: parentTransactionId, campaign_params: data.campaignParams,
       vantra_items: consolidatedVantraItems(data.items, data.shippingFee),
-      tracking_access_hash: data.trackingToken ? await trackingTokenHash(data.trackingToken) : null,
+      tracking_access_hash: await trackingAccessHashForOrder(data.trackingToken),
     }).select("id").single();
     if (error?.code === "23505") {
       const { data: existing } = await supabaseAdmin.from("pix_orders").select("id, provider, charge_id, pix_qrcode, pix_expires_at, payment_creation_state").eq("payment_attempt_key", key).maybeSingle();

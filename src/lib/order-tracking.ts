@@ -21,3 +21,9 @@ export async function trackingTokenHash(token: string) {
 export async function trackingAccessMatches(token: string, hash: string | null) {
   return /^[a-f0-9]{64}$/.test(token) && Boolean(hash) && await trackingTokenHash(token) === hash;
 }
+
+/** Existing checkout tokens stay valid; otherwise only a random hash is stored so server-side email recovery still works. */
+export async function trackingAccessHashForOrder(token?: string | null) {
+  const source = token && /^[a-f0-9]{64}$/.test(token) ? token : Array.from(crypto.getRandomValues(new Uint8Array(32)), n => n.toString(16).padStart(2, "0")).join("");
+  return trackingTokenHash(source);
+}

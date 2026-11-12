@@ -662,6 +662,27 @@ export type Database = {
         }
         Relationships: []
       }
+      tracking_lookup_limits: {
+        Row: {
+          attempts: number
+          key: string
+          updated_at: string
+          window_start: string
+        }
+        Insert: {
+          attempts?: number
+          key: string
+          updated_at?: string
+          window_start: string
+        }
+        Update: {
+          attempts?: number
+          key?: string
+          updated_at?: string
+          window_start?: string
+        }
+        Relationships: []
+      }
       tracking_settings: {
         Row: {
           id: string
@@ -790,6 +811,10 @@ export type Database = {
           isSetofReturn: true
         }
       }
+      consume_tracking_lookup: {
+        Args: { _email_hash: string; _ip_hash: string }
+        Returns: boolean
+      }
       create_pix_order: {
         Args: {
           _amount: number
@@ -801,6 +826,16 @@ export type Database = {
         Returns: string
       }
       enqueue_order_emails: { Args: { _order_id: string }; Returns: number }
+      find_paid_tracking_orders: {
+        Args: { _email: string }
+        Returns: {
+          amount: number
+          created_at: string
+          id: string
+          items: Json
+          tracking_access_hash: string
+        }[]
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
