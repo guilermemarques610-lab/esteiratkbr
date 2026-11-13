@@ -29,6 +29,8 @@ interface CartContextValue {
   cartItems: CartItem[];
   cartCount: number;
   addItem: (item: Omit<CartItem, "quantity">, quantity?: number) => void;
+  /** Adiciona um order bump à compra ativa, inclusive no fluxo de compra direta. */
+  addOrderItem: (item: Omit<CartItem, "quantity">, quantity?: number) => void;
   removeItem: (id: string) => void;
   setQuantity: (id: string, quantity: number) => void;
   retainItems: (ids: string[]) => void;
@@ -108,6 +110,23 @@ export function CartProvider({ children }: { children: ReactNode }) {
     [],
   );
 
+  const addOrderItem = useCallback(
+    (item: Omit<CartItem, "quantity">, quantity = 1) => {
+      const canonical = getCatalogItem(item.id);
+      if (!canonical) return;
+      setActive((prev) => {
+        const existing = prev.find((i) => i.id === item.id);
+        if (existing) {
+          return prev.map((i) =>
+            i.id === item.id ? { ...i, quantity: normalizeQuantity(i.quantity + quantity) } : i,
+          );
+        }
+        return [...prev, { id: canonical.id, title: canonical.title, image: canonical.image, price: canonical.price, originalPrice: canonical.originalPrice, quantity: normalizeQuantity(quantity) }];
+      });
+    },
+    [setActive],
+  );
+
   const removeItem = useCallback(
     (id: string) => setActive((prev) => prev.filter((i) => i.id !== id)),
     [setActive],
@@ -158,6 +177,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       cartItems: items,
       cartCount,
       addItem,
+      addOrderItem,
       removeItem,
       setQuantity,
       retainItems,
@@ -171,6 +191,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
     directMode,
     items,
     addItem,
+    addOrderItem,
     removeItem,
     setQuantity,
     retainItems,

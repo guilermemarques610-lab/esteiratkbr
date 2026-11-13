@@ -2,7 +2,8 @@ import { createFileRoute, Link, useSearch } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { isEditorPreview, useEditorPreviewVersion } from "@/lib/editor-preview";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { currency, orderBumps, shippingOptions } from "@/data/products";
+import { Check, Plus } from "lucide-react";
+import { currency, orderBumpsForItems, shippingOptions } from "@/data/products";
 import { useCart } from "@/lib/cart";
 import { getSessionId, logStoreEvent, usePresence, type Stage } from "@/lib/analytics";
 import { criarCobrancaPix, consultarPagamentoPix } from "@/lib/pix.functions";
@@ -85,8 +86,6 @@ const SHIPPING_OPTIONS = shippingOptions;
 
 /* Frete grátis vem pré-selecionado para o cliente ver o preço oficial. */
 const DEFAULT_SHIPPING = "2";
-
-const CHECKOUT_OFFERS = orderBumps;
 
 /* Dados reais exigidos pela plataforma são validados antes da cobrança. */
 const REQUIRED_FIELDS: FieldId[] = [
@@ -234,7 +233,7 @@ const ttkInput =
 
 export function CheckoutPage({ variant = "02" }: { variant?: "01" | "02" }) {
   useEditorPreviewVersion();
-  const { items, subtotal, count, setQuantity, removeItem, addItem, loaded: cartLoaded } = useCart();
+  const { items, subtotal, count, setQuantity, removeItem, addOrderItem, loaded: cartLoaded } = useCart();
   const { origem } = useSearch({ strict: false }) as { origem?: "oferta" };
   const [placedStage, setPlacedStage] = useState<Stage>("checkout");
   usePresence(placedStage);
@@ -269,9 +268,6 @@ export function CheckoutPage({ variant = "02" }: { variant?: "01" | "02" }) {
   const [pixAviso, setPixAviso] = useState<string | null>(null);
   const [pixCopiado, setPixCopiado] = useState(false);
   const [pago, setPago] = useState(false);
-  const [offerQuantities, setOfferQuantities] = useState<Record<string, number>>(() =>
-    Object.fromEntries(CHECKOUT_OFFERS.map((offer) => [offer.id, 1])),
-  );
   const lastCep = useRef("");
   const currentCep = useRef("");
   const paymentAttempt = useRef<string | null>(null);
@@ -406,6 +402,7 @@ export function CheckoutPage({ variant = "02" }: { variant?: "01" | "02" }) {
   const shippingCost = shippingOption ? shippingOption.preco : 0;
   const total = subtotal + shippingCost;
   const itemsLabel = `${count} ${count === 1 ? "item" : "itens"}`;
+  const checkoutOffers = useMemo(() => orderBumpsForItems(items), [items]);
 
   const setField = (id: FieldId, value: string) => {
     if (value.trim()) { passo("FormStarted"); passo(`Campo:${id}`); }
@@ -1080,54 +1077,42 @@ export function CheckoutPage({ variant = "02" }: { variant?: "01" | "02" }) {
               </div>
              </section>
 
-           {CHECKOUT_OFFERS.length > 0 && <section className="mt-2 bg-background px-4 py-4">
-             <h3 className="mb-3 text-center text-sm font-semibold">
-               Acho que você vai gostar destas ofertas ;)
-             </h3>
-             <div className="space-y-3">
-               {CHECKOUT_OFFERS.map((offer) => {
-                 const quantity = offerQuantities[offer.id] ?? 1;
-                 const inCart = items.some((item) => item.id === offer.id);
-                 return (
-                   <article key={offer.id} className="rounded-lg border border-dashed border-border p-3">
-                     <div className="flex gap-3">
-                       <img src={offer.image} alt={offer.title} className="h-16 w-16 shrink-0 rounded bg-muted object-cover" />
-                       <div className="min-w-0 flex-1">
-                         <p className="line-clamp-2 text-sm font-semibold leading-snug">{offer.title}</p>
-                         <p className="mt-1 text-xs text-muted-foreground line-through">{currency(offer.originalPrice)}</p>
-                         <p className="text-sm font-bold">
-                           {currency(offer.price)} <span className="font-medium text-success">({currency(offer.originalPrice - offer.price)} OFF)</span>
-                         </p>
-                         <div className="mt-2 flex items-center justify-between">
-                           <div className="flex h-8 items-center overflow-hidden rounded-lg bg-muted">
-                             <button className="h-8 w-8" aria-label={`Diminuir ${offer.title}`} onClick={() => setOfferQuantities((current) => ({ ...current, [offer.id]: Math.max(1, quantity - 1) }))}>-</button>
-                             <span className="grid h-8 w-8 place-items-center text-xs">{quantity}</span>
-                             <button className="h-8 w-8" aria-label={`Aumentar ${offer.title}`} onClick={() => setOfferQuantities((current) => ({ ...current, [offer.id]: quantity + 1 }))}>+</button>
-                           </div>
-                           <span className="text-[11px] text-muted-foreground">{inCart ? "No carrinho" : "Nenhum no carrinho"}</span>
-                         </div>
-                       </div>
-                     </div>
-                     {inCart ? (
-                       <button
-                         className="mt-2.5 w-full rounded-md border border-border py-2.5 text-sm font-semibold"
-                         onClick={() => removeItem(offer.id)}
-                       >
-                         Remover item
-                       </button>
-                     ) : (
-                       <button
-                         className="mt-2.5 w-full rounded-md bg-success py-2.5 text-sm font-semibold text-brand-foreground"
-                         onClick={() => addItem({ id: offer.id, title: offer.title, image: offer.image, price: offer.price, originalPrice: offer.originalPrice }, quantity)}
-                       >
-                         Adicionar item
-                       </button>
-                     )}
-                   </article>
-                 );
-               })}
-             </div>
-           </section>}
+          {checkoutOffers.length > 0 && <section className="mt-2 bg-background px-4 py-4">
+            <h2 className="mb-3 text-center text-sm font-semibold">Acho que você vai gostar destas ofertas ;)</h2>
+            <div className="space-y-3">
+              {checkoutOffers.map((offer) => {
+                const inCart = items.some((item) => item.id === offer.id);
+                const discountPercent = Math.max(0, Math.round((1 - offer.price / offer.originalPrice) * 100));
+                return (
+                  <article key={offer.id} className={`rounded-lg border border-dashed p-3 ${inCart ? "border-brand" : "border-border"}`}>
+                    <div className="flex gap-3">
+                      <img src={offer.image} alt={offer.title} className="h-16 w-16 shrink-0 rounded bg-muted object-contain" />
+                      <div className="min-w-0 flex-1">
+                        <h3 className="text-sm font-semibold leading-snug">{offer.title}</h3>
+                        <p className="mt-1 text-xs text-muted-foreground line-through">{currency(offer.originalPrice)}</p>
+                        <p className="mt-0.5 text-sm font-bold">
+                          {currency(offer.price)} <span className="font-medium text-success">({discountPercent}% OFF)</span>
+                        </p>
+                        <p className="mt-2 text-[11px] text-muted-foreground">
+                          {inCart ? "Adicionado ao pedido" : `Você economiza ${currency(offer.originalPrice - offer.price)}`}
+                        </p>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      aria-pressed={inCart}
+                      onClick={() => inCart
+                        ? removeItem(offer.id)
+                        : addOrderItem({ id: offer.id, title: offer.title, image: offer.image, price: offer.price, originalPrice: offer.originalPrice })}
+                      className={`mt-2.5 flex w-full items-center justify-center gap-1.5 rounded-md py-2.5 text-sm font-semibold ${inCart ? "border border-border bg-background" : "bg-success text-success-foreground"}`}
+                    >
+                      {inCart ? <><Check className="h-4 w-4" />Remover item</> : <><Plus className="h-4 w-4" />Adicionar item</>}
+                    </button>
+                  </article>
+                );
+              })}
+            </div>
+          </section>}
 
           {/* PAGAMENTO */}
           <section className="mt-2 bg-background p-4">
