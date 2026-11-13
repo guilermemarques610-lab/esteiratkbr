@@ -41,3 +41,4 @@
 - [ ] Editor — loja no ar passa a ler a versão publicada (etapa separada; não iniciada nesta correção)
 
 - [x] Galeria do produto: arrastar, puxar além da última foto ou segurar o dedo nunca abre a imagem em tela cheia; ampliação passa a ser pelo botão "Ampliar foto" (6 testes e2e).
+- [x] HideFy instável; gateway trocada para Kirvus
