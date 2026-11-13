@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { ChevronRight, Check, X } from "lucide-react";
+import { ChevronRight, Check, ShieldCheck, X } from "lucide-react";
 import { currency } from "@/data/products";
 import { useCart } from "@/lib/cart";
 import { usePresence } from "@/lib/analytics";
@@ -146,11 +146,11 @@ function CartPage() {
                 </div>
 
                 <div className="flex items-start gap-2.5 border-t border-muted px-3.5 py-2.5">
-                  <img
+                  {item.image ? <img
                     src={item.image}
                     alt={item.title}
                     className="h-20 w-20 min-w-20 rounded-lg bg-muted object-contain"
-                  />
+                  /> : <span className="grid h-20 w-20 min-w-20 place-items-center rounded-lg bg-muted"><ShieldCheck className="size-9 text-brand" aria-label="Garantia estendida" /></span>}
                   <div className="flex min-w-0 flex-1 flex-col gap-[3px]">
                     <div className="flex items-start justify-between gap-1.5">
                       <span className="line-clamp-2 text-[13px] font-medium leading-snug">
@@ -168,13 +168,15 @@ function CartPage() {
                       <span className="text-[18px] font-extrabold leading-none text-brand">
                         {currency(item.price)}
                       </span>
-                      <img src={ticketImg} alt="" className="h-3.5 w-3.5 object-contain" />
-                      <span className="text-[11px] text-muted-foreground line-through">
-                        {currency(item.originalPrice)}
-                      </span>
-                      <span className="rounded-[3px] bg-brand px-1.5 py-px text-[10px] font-bold text-brand-foreground">
-                        -{Math.round((1 - item.price / item.originalPrice) * 100)}%
-                      </span>
+                      {item.originalPrice > item.price && <>
+                        <img src={ticketImg} alt="" className="h-3.5 w-3.5 object-contain" />
+                        <span className="text-[11px] text-muted-foreground line-through">
+                          {currency(item.originalPrice)}
+                        </span>
+                        <span className="rounded-[3px] bg-brand px-1.5 py-px text-[10px] font-bold text-brand-foreground">
+                          -{Math.round((1 - item.price / item.originalPrice) * 100)}%
+                        </span>
+                      </>}
                     </div>
                     <div className="mt-1.5 flex items-center self-end overflow-hidden rounded-lg border border-border">
                       <button

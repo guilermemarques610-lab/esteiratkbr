@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { ArrowRight, Check, CheckCircle2, ChevronLeft, ChevronDown, ChevronUp, CircleHelp, Copy, LocateFixed, MapPin } from "lucide-react";
+import { ArrowRight, Check, CheckCircle2, ChevronLeft, ChevronDown, ChevronUp, CircleHelp, Copy, LocateFixed, MapPin, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { getCustomerTracking } from "@/lib/order-tracking.functions";
 import { shipmentLabels } from "@/lib/order-tracking";
@@ -151,7 +151,7 @@ export function OrderTrackingPage({ confirmation = false }: { confirmation?: boo
           {orderItems.map((item, i) => <li key={`${item.id || item.title}-${i}`} className="mt-3 flex items-center gap-3">
             {item.image
               ? <img src={item.image} alt={item.title} loading="lazy" referrerPolicy="no-referrer" className="size-16 shrink-0 rounded-md border border-border bg-muted object-cover" />
-              : <span className="grid size-16 shrink-0 place-items-center rounded-md border border-border bg-muted text-center text-[10px] text-muted-foreground">Sem foto</span>}
+              : <span className="grid size-16 shrink-0 place-items-center rounded-md border border-border bg-muted text-brand"><ShieldCheck className="size-8" aria-label="Garantia estendida" /></span>}
             <p className="min-w-0 flex-1 text-sm leading-5">{item.quantity}x {item.title}</p>
           </li>)}
         </ul>

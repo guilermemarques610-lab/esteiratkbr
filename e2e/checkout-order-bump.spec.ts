@@ -70,6 +70,16 @@ test("compra direta da esteira adiciona e remove order bump no total", async ({ 
   await expect(page.locator("footer")).toContainText("R$ 89,90");
   await expect(bicycle.getByRole("button", { name: "Adicionar item", exact: true })).toBeVisible();
 
+  const warranty = offers.locator("article").filter({ hasText: "Garantia estendida de 12 meses" });
+  await expect(warranty).toContainText("R$ 19,90");
+  await expect(warranty).not.toContainText("% OFF");
+  await warranty.evaluate(element => element.scrollIntoView({ block: "center" }));
+  await warranty.screenshot({ path: testInfo.outputPath("garantia-estendida.png") });
+  await warranty.getByRole("button", { name: "Adicionar item", exact: true }).click();
+  await expect(page.locator("footer")).toContainText("R$ 109,80");
+  await warranty.getByRole("button", { name: "Remover item", exact: true }).click();
+  await expect(page.locator("footer")).toContainText("R$ 89,90");
+
   await bicycle.getByRole("button", { name: "Adicionar item", exact: true }).click();
   await page.getByRole("button", { name: "Fazer pedido", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Código do pagamento", exact: true })).toBeVisible();

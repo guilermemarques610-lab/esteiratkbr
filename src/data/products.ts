@@ -65,7 +65,7 @@ export interface Product {
   reviewsSourceStoreTotal?: number;
   id: string; title: string; images: string[]; discountPercent: number; price: number; originalPrice: number; couponText: string; bonusText: string; rating: number; ratingCount: number; soldCount: number; deliveryDate: string; shippingFee: number; freeShipping: boolean; variations: Variation[]; offers: { title: string; description: string; tone: "mint" | "pink" }[]; creatorVideos: CreatorVideo[]; reviewsTotal: number; reviewsAverage: number; reviewsWithMedia: string; reviewsBreakdown: { stars: number; count: string }[]; reviews: Review[]; store: { name: string; storeReviews: string; soldCount: string; responseRate: string; onTimeRate: string; avatarColor: string; logo?: string; }; moreFromStore: StoreProduct[]; description: string[]; specs: { label: string; value: string }[]; differentials: string[]; warranty: string[]; recommendations: StoreProduct[];
 }
-export interface OrderBump { id: string; productId: string; title: string; price: number; originalPrice: number; image: string; }
+export interface OrderBump { id: string; productId: string; title: string; price: number; originalPrice: number; image: string; kind?: "warranty"; }
 export interface ComboOption { id: string; title: string; subtitle: string; price: number; originalPrice: number; image: string; }
 export const currency = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
@@ -184,20 +184,31 @@ export const product: Product = {
 };
 
 // Produtos com mais pedidos pagos depois da esteira; preço e imagem vêm do catálogo.
-const bestSellingBumpProducts = ["ref-20450", "ref-20452", "ref-20449", "ref-20451"];
-export const orderBumps: OrderBump[] = bestSellingBumpProducts.flatMap((productId) => {
-  const item = referenceProducts.find((product) => product.id === productId);
-  const image = item?.variations[0]?.image ?? item?.images[0];
-  if (!item || !image) return [];
-  return [{
-    id: `order-bump-${productId}`,
-    productId,
-    title: item.shortName ?? item.title,
-    price: item.price,
-    originalPrice: item.originalPrice,
-    image,
-  }];
-});
+const bestSellingBumpProducts = ["ref-20450", "ref-20452", "ref-20449"];
+export const orderBumps: OrderBump[] = [
+  ...bestSellingBumpProducts.flatMap((productId) => {
+    const item = referenceProducts.find((product) => product.id === productId);
+    const image = item?.variations[0]?.image ?? item?.images[0];
+    if (!item || !image) return [];
+    return [{
+      id: `order-bump-${productId}`,
+      productId,
+      title: item.shortName ?? item.title,
+      price: item.price,
+      originalPrice: item.originalPrice,
+      image,
+    }];
+  }),
+  {
+    id: "order-bump-garantia-estendida-12-meses",
+    productId: "garantia-estendida-12-meses",
+    title: "Garantia estendida de 12 meses",
+    price: 19.9,
+    originalPrice: 19.9,
+    image: "",
+    kind: "warranty",
+  },
+];
 
 /** Oculta o bump quando o mesmo produto já é o item principal do checkout. */
 export function orderBumpsForItems(items: readonly { id: string }[]) {

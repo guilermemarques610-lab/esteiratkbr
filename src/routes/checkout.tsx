@@ -2,7 +2,7 @@ import { createFileRoute, Link, useSearch } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { isEditorPreview, useEditorPreviewVersion } from "@/lib/editor-preview";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { Check, Plus } from "lucide-react";
+import { Check, Plus, ShieldCheck } from "lucide-react";
 import { currency, orderBumpsForItems, shippingOptions } from "@/data/products";
 import { useCart } from "@/lib/cart";
 import { getSessionId, logStoreEvent, usePresence, type Stage } from "@/lib/analytics";
@@ -877,13 +877,13 @@ export function CheckoutPage({ variant = "02" }: { variant?: "01" | "02" }) {
                 return (
                   <div key={item.id} className="border-b border-muted px-4 py-3.5">
                     <div className="flex gap-3">
-                      <div className="h-20 w-20 shrink-0 overflow-hidden rounded-[10px] bg-muted">
-                        <img
+                      <div className="grid h-20 w-20 shrink-0 place-items-center overflow-hidden rounded-[10px] bg-muted">
+                        {item.image ? <img
                           src={item.image}
                           alt={item.title}
                           className="h-full w-full object-cover"
                           loading="lazy"
-                        />
+                        /> : <ShieldCheck className="size-9 text-brand" aria-label="Garantia estendida" />}
                       </div>
                       <div className="min-w-0 flex-1">
                         <div className="flex items-start justify-between gap-2">
@@ -1086,15 +1086,17 @@ export function CheckoutPage({ variant = "02" }: { variant?: "01" | "02" }) {
                 return (
                   <article key={offer.id} className={`rounded-lg border border-dashed p-3 ${inCart ? "border-brand" : "border-border"}`}>
                     <div className="flex gap-3">
-                      <img src={offer.image} alt={offer.title} className="h-16 w-16 shrink-0 rounded bg-muted object-contain" />
+                      {offer.kind === "warranty"
+                        ? <span className="grid h-16 w-16 shrink-0 place-items-center rounded bg-brand-soft text-brand"><ShieldCheck className="size-9" /></span>
+                        : <img src={offer.image} alt={offer.title} className="h-16 w-16 shrink-0 rounded bg-muted object-contain" />}
                       <div className="min-w-0 flex-1">
                         <h3 className="text-sm font-semibold leading-snug">{offer.title}</h3>
-                        <p className="mt-1 text-xs text-muted-foreground line-through">{currency(offer.originalPrice)}</p>
+                        {discountPercent > 0 && <p className="mt-1 text-xs text-muted-foreground line-through">{currency(offer.originalPrice)}</p>}
                         <p className="mt-0.5 text-sm font-bold">
-                          {currency(offer.price)} <span className="font-medium text-success">({discountPercent}% OFF)</span>
+                          {currency(offer.price)} {discountPercent > 0 && <span className="font-medium text-success">({discountPercent}% OFF)</span>}
                         </p>
                         <p className="mt-2 text-[11px] text-muted-foreground">
-                          {inCart ? "Adicionado ao pedido" : `Você economiza ${currency(offer.originalPrice - offer.price)}`}
+                          {inCart ? "Adicionado ao pedido" : offer.kind === "warranty" ? "Garantia adicional para sua compra" : `Você economiza ${currency(offer.originalPrice - offer.price)}`}
                         </p>
                       </div>
                     </div>
@@ -1104,7 +1106,7 @@ export function CheckoutPage({ variant = "02" }: { variant?: "01" | "02" }) {
                       onClick={() => inCart
                         ? removeItem(offer.id)
                         : addOrderItem({ id: offer.id, title: offer.title, image: offer.image, price: offer.price, originalPrice: offer.originalPrice })}
-                      className={`mt-2.5 flex w-full items-center justify-center gap-1.5 rounded-md py-2.5 text-sm font-semibold ${inCart ? "border border-border bg-background" : "bg-success text-success-foreground"}`}
+                      className={`mt-2.5 flex w-full items-center justify-center gap-1.5 rounded-md py-2.5 text-sm font-semibold ${inCart ? "border border-border bg-background" : "bg-brand text-brand-foreground"}`}
                     >
                       {inCart ? <><Check className="h-4 w-4" />Remover item</> : <><Plus className="h-4 w-4" />Adicionar item</>}
                     </button>
