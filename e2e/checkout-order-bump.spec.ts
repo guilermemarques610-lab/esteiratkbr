@@ -49,13 +49,12 @@ test("compra direta da esteira adiciona e remove order bump no total", async ({ 
   await page.goto("/checkout");
 
   const offers = page.getByRole("heading", { name: "Acho que você vai gostar destas ofertas ;)", exact: true }).locator("..");
-  await expect(offers.locator("article")).toHaveCount(4);
+  await expect(offers.getByRole("button")).toHaveCount(4);
   await expect(page.locator("footer")).toContainText("R$ 89,90");
 
-  const bicycle = offers.locator("article").filter({ hasText: "Bicicleta spinning" });
-  await bicycle.getByRole("button", { name: "Adicionar item", exact: true }).click();
-  await expect(bicycle.getByRole("button", { name: "Remover item", exact: true })).toBeVisible();
-  await expect(bicycle).toContainText("Adicionado ao pedido");
+  const bicycle = offers.getByRole("button", { name: /Bicicleta spinning/ });
+  await bicycle.click();
+  await expect(bicycle).toHaveAttribute("aria-pressed", "true");
   await expect(page.locator("footer")).toContainText("R$ 167,80");
   await expect.poll(() => page.evaluate(() => {
     const items = JSON.parse(window.sessionStorage.getItem("store-direct-catalog-v2") ?? "[]") as { id: string; quantity: number }[];
@@ -66,21 +65,21 @@ test("compra direta da esteira adiciona e remove order bump no total", async ({ 
   ]);
 
   await page.screenshot({ path: testInfo.outputPath("checkout-order-bump-adicionado.png") });
-  await bicycle.getByRole("button", { name: "Remover item", exact: true }).click();
+  await bicycle.click();
   await expect(page.locator("footer")).toContainText("R$ 89,90");
-  await expect(bicycle.getByRole("button", { name: "Adicionar item", exact: true })).toBeVisible();
+  await expect(bicycle).toHaveAttribute("aria-pressed", "false");
 
-  const warranty = offers.locator("article").filter({ hasText: "Garantia estendida de 12 meses" });
+  const warranty = offers.getByRole("button", { name: /Garantia estendida de 12 meses/ });
   await expect(warranty).toContainText("R$ 19,90");
   await expect(warranty).not.toContainText("% OFF");
   await warranty.evaluate(element => element.scrollIntoView({ block: "center" }));
   await warranty.screenshot({ path: testInfo.outputPath("garantia-estendida.png") });
-  await warranty.getByRole("button", { name: "Adicionar item", exact: true }).click();
+  await warranty.click();
   await expect(page.locator("footer")).toContainText("R$ 109,80");
-  await warranty.getByRole("button", { name: "Remover item", exact: true }).click();
+  await warranty.click();
   await expect(page.locator("footer")).toContainText("R$ 89,90");
 
-  await bicycle.getByRole("button", { name: "Adicionar item", exact: true }).click();
+  await bicycle.click();
   await page.getByRole("button", { name: "Fazer pedido", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Código do pagamento", exact: true })).toBeVisible();
   expect(paymentInput.amount).toBe(167.8);
