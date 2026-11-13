@@ -168,7 +168,8 @@ export const criarCobrancaPix = createServerFn({ method: "POST" })
       ]);
       await finishNoncriticalTask((background) => notifyPushcut("gerado", { amount: data.amount }, background ? 3000 : 500));
       const { deliverVantra } = await import("./vantra-delivery.server");
-      await finishNoncriticalTask(deliverVantra(supabaseAdmin, process.env['VANTRA_WEBHOOK_URL'], id));
+      // Without a background lifetime the outbox retry delivers it; never hold the Pix screen for Vantra.
+      await finishNoncriticalTask(async (background) => { if (background) await deliverVantra(supabaseAdmin, process.env['VANTRA_WEBHOOK_URL'], id); });
 
       return {
         orderId: id,
