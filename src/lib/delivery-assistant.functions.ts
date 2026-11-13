@@ -11,8 +11,10 @@ const schema = z.object({
 export const askDeliveryAssistant = createServerFn({ method: "POST" })
   .inputValidator(input => schema.parse(input))
   .handler(async ({ data }) => {
-    const isDemo = data.orderId === "exemplo-0000";
-    if (!isDemo) {
+    if (data.orderId === "exemplo-0000") {
+      return { answer: null, error: "O assistente fica disponível no link privado do seu pedido." };
+    }
+    {
       const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
       const { trackingAccessMatches } = await import("./order-tracking");
       const { emailTrackingAccessMatches } = await import("./email-tracking-access.server");

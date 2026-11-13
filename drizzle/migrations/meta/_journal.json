@@ -113,6 +113,13 @@
       "when": 1794501318578,
       "tag": "0015_central_tracking_email_lookup",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1794592402186,
+      "tag": "0016_harden_has_role_and_email_enqueue",
+      "breakpoints": true
     }
   ]
 }
