@@ -42,3 +42,5 @@
 
 - [x] Galeria do produto: arrastar, puxar além da última foto ou segurar o dedo nunca abre a imagem em tela cheia; ampliação passa a ser pelo botão "Ampliar foto" (6 testes e2e).
 - [x] HideFy instável; gateway trocada para Kirvus
+- [x] Colocar a arte enviada na garantia estendida e deixá-la em primeiro na lista de ofertas do checkout; ordem, imagem e total validados em 236 testes unitários e 1 e2e.
+- [x] Bicicleta spinning com o mesmo preço da esteira: R$ 89,90, riscado R$ 625,00 e 86% OFF; catálogo, testes e rascunho do editor sincronizados.

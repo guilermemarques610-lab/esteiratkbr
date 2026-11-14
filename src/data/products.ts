@@ -1,4 +1,5 @@
 import { referenceProducts } from "./reference-products";
+import garantiaEstendidaImg from "@/assets/garantia-estendida-12-meses.webp.asset.json";
 import review1Photo1 from "@/assets/cooktop/reviews/review-1-1.webp.asset.json";
 import review1Photo2 from "@/assets/cooktop/reviews/review-1-2.webp.asset.json";
 import review1Photo3 from "@/assets/cooktop/reviews/review-1-3.webp.asset.json";
@@ -186,6 +187,15 @@ export const product: Product = {
 // Produtos com mais pedidos pagos depois da esteira; preço e imagem vêm do catálogo.
 const bestSellingBumpProducts = ["ref-20450", "ref-20452", "ref-20449"];
 export const orderBumps: OrderBump[] = [
+  {
+    id: "order-bump-garantia-estendida-12-meses",
+    productId: "garantia-estendida-12-meses",
+    title: "Garantia estendida de 12 meses",
+    price: 19.9,
+    originalPrice: 19.9,
+    image: garantiaEstendidaImg.url,
+    kind: "warranty",
+  },
   ...bestSellingBumpProducts.flatMap((productId) => {
     const item = referenceProducts.find((product) => product.id === productId);
     const image = item?.variations[0]?.image ?? item?.images[0];
@@ -199,15 +209,6 @@ export const orderBumps: OrderBump[] = [
       image,
     }];
   }),
-  {
-    id: "order-bump-garantia-estendida-12-meses",
-    productId: "garantia-estendida-12-meses",
-    title: "Garantia estendida de 12 meses",
-    price: 19.9,
-    originalPrice: 19.9,
-    image: "",
-    kind: "warranty",
-  },
 ];
 
 /** Oculta o bump quando o mesmo produto já é o item principal do checkout. */

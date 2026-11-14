@@ -45,7 +45,7 @@ it("bicicleta custa R$ 79,90 na oferta e R$ 59,90 no pop-up de recusa", () => {
   const items = validatePaymentItems([{ id: UPSELL_BIKE_ID, quantity: 1 }, { id: DOWNSELL_BIKE_ID, quantity: 1 }]);
   assert.equal(items[0]?.price, 79.9);
   assert.equal(items[1]?.price, 59.9);
-  assert.equal(getCatalogItem("ref-20450-0")?.price, 77.9);
+  assert.equal(getCatalogItem("ref-20450-0")?.price, 89.9);
 });
 
 it("PartyBox custa R$ 69,90 na oferta e R$ 49,90 no pop-up de recusa", () => {

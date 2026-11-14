@@ -55,7 +55,7 @@ test("compra direta da esteira adiciona e remove order bump no total", async ({ 
   const bicycle = offers.getByRole("button", { name: /Bicicleta spinning/ });
   await bicycle.click();
   await expect(bicycle).toHaveAttribute("aria-pressed", "true");
-  await expect(page.locator("footer")).toContainText("R$ 167,80");
+  await expect(page.locator("footer")).toContainText("R$ 179,80");
   await expect.poll(() => page.evaluate(() => {
     const items = JSON.parse(window.sessionStorage.getItem("store-direct-catalog-v2") ?? "[]") as { id: string; quantity: number }[];
     return items.map(({ id, quantity }) => ({ id, quantity }));
@@ -82,10 +82,10 @@ test("compra direta da esteira adiciona e remove order bump no total", async ({ 
   await bicycle.click();
   await page.getByRole("button", { name: "Fazer pedido", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Código do pagamento", exact: true })).toBeVisible();
-  expect(paymentInput.amount).toBe(167.8);
+  expect(paymentInput.amount).toBe(179.8);
   expect(paymentInput.items).toEqual([
     { id: "ref-20455-0", title: "Esteira Elétrica Ergométrica Ginástica Corrida Dobrável — 120V", price: 89.9, quantity: 1 },
-    { id: "order-bump-ref-20450", title: "Bicicleta spinning", price: 77.9, quantity: 1 },
+    { id: "order-bump-ref-20450", title: "Bicicleta spinning", price: 89.9, quantity: 1 },
   ]);
   expect(paymentInput.shippingFee).toBe(0);
 });

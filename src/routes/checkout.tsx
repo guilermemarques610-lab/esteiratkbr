@@ -1090,23 +1090,28 @@ export function CheckoutPage({ variant = "02" }: { variant?: "01" | "02" }) {
                   onClick={() => inCart
                     ? removeItem(offer.id)
                     : addOrderItem({ id: offer.id, title: offer.title, image: offer.image, price: offer.price, originalPrice: offer.originalPrice })}
-                  className={`flex w-full items-start gap-3 rounded-lg border p-3 text-left ${inCart ? "border-brand bg-brand-soft" : "border-border bg-background"}`}
+                  className={`w-full overflow-hidden rounded-lg border text-left ${inCart ? "border-brand bg-brand-soft" : "border-border bg-background"}`}
                 >
-                  <span className={`mt-1 flex h-5 w-5 shrink-0 items-center justify-center rounded border-2 ${inCart ? "border-brand bg-brand" : "border-muted-foreground"}`} aria-hidden="true">
-                    {inCart && <Check className="size-3.5 text-brand-foreground" strokeWidth={3} />}
-                  </span>
-                  {offer.kind === "warranty"
-                    ? <span className="grid h-16 w-16 shrink-0 place-items-center rounded bg-brand-soft text-brand"><ShieldCheck className="size-9" /></span>
-                    : <img src={offer.image} alt={offer.title} className="h-16 w-16 shrink-0 rounded object-contain" />}
-                  <span className="min-w-0 flex-1">
-                    {discountPercent > 0 && <span className="mb-1 flex justify-end"><span className="rounded bg-brand px-2 py-0.5 text-[10px] font-bold text-brand-foreground">{discountPercent}% OFF</span></span>}
-                    <span className="block text-xs font-medium leading-tight text-foreground">{offer.title}</span>
-                    <span className="mt-1 block">
-                      {discountPercent > 0 && <span className="text-xs text-muted-foreground line-through">De {currency(offer.originalPrice)}</span>}
-                      <span className="ml-1 text-sm font-bold text-brand">Por {currency(offer.price)}</span>
+                  {offer.kind === "warranty" && offer.image && (
+                    <img src={offer.image} alt="" draggable={false} className="w-full select-none" />
+                  )}
+                  <span className="flex items-start gap-3 p-3">
+                    <span className={`mt-1 flex h-5 w-5 shrink-0 items-center justify-center rounded border-2 ${inCart ? "border-brand bg-brand" : "border-muted-foreground"}`} aria-hidden="true">
+                      {inCart && <Check className="size-3.5 text-brand-foreground" strokeWidth={3} />}
                     </span>
-                    <span className={`mt-0.5 block text-[10px] ${offer.kind === "warranty" ? "text-muted-foreground" : "text-success"}`}>
-                      {offer.kind === "warranty" ? "Garantia adicional para sua compra" : `Você economiza ${currency(offer.originalPrice - offer.price)}`}
+                    {offer.kind === "warranty"
+                      ? null
+                      : <img src={offer.image} alt={offer.title} className="h-16 w-16 shrink-0 rounded object-contain" draggable={false} />}
+                    <span className="min-w-0 flex-1">
+                      {discountPercent > 0 && <span className="mb-1 flex justify-end"><span className="rounded bg-brand px-2 py-0.5 text-[10px] font-bold text-brand-foreground">{discountPercent}% OFF</span></span>}
+                      <span className="block text-xs font-medium leading-tight text-foreground">{offer.title}</span>
+                      <span className="mt-1 block">
+                        {discountPercent > 0 && <span className="text-xs text-muted-foreground line-through">De {currency(offer.originalPrice)}</span>}
+                        <span className="ml-1 text-sm font-bold text-brand">Por {currency(offer.price)}</span>
+                      </span>
+                      <span className={`mt-0.5 block text-[10px] ${offer.kind === "warranty" ? "text-muted-foreground" : "text-success"}`}>
+                        {offer.kind === "warranty" ? "Garantia adicional para sua compra" : `Você economiza ${currency(offer.originalPrice - offer.price)}`}
+                      </span>
                     </span>
                   </span>
                 </button>
