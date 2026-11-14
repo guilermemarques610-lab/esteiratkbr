@@ -70,7 +70,7 @@ export async function getPaymentGateway(client: AdminClient, orderProvider?: unk
     const creds = isOrder ? await getParadiseCredentials(client) : paradiseCredentialsFromRow(activeRow);
     if (!creds) return null;
     return { provider, webhookUrl: creds.webhookUrl,
-      validate: (input: GatewayInput) => { paradisePayload({ ...customerInput(input), externalRef: "validation" }); },
+      validate: (input: GatewayInput) => { paradisePayload({ ...customerInput(input), externalRef: "validation" }, creds.productHashes); },
       create: (input: GatewayInput): Promise<GatewayCharge> => createParadiseCharge(creds, customerInput(input)),
       find: (id: string) => findParadiseCharge(creds, id) };
   }

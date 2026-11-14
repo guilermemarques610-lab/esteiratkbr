@@ -19,3 +19,11 @@ describe("Paradise payload", () => {
     assert.throws(() => paradisePayload({ ...base, amount: 99 }));
   });
 });
+
+describe("Paradise productHash", () => {
+  it("sends the mapped product hash instead of api_externa", () => {
+    const body: any = paradisePayload({ ...base, externalRef: "r1" } as any, { [(base as any).items[0].id]: "prod_abc" });
+    assert.equal(body.productHash, "prod_abc");
+    assert.equal(body.source, undefined);
+  });
+});

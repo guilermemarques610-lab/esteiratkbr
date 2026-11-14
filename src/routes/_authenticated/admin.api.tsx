@@ -107,6 +107,15 @@ function PaymentSettings() {
         {provider === "kirvus" && <p className="text-sm text-muted-foreground sm:col-span-2">Copie a chave pública e a chave secreta em Kirvus Pay → Painel → Gateway. A confirmação do pagamento chega pelo aviso abaixo; use o endereço do site publicado.</p>}
         {provider === "freepay" && <p className="text-sm text-muted-foreground sm:col-span-2">Copie a chave pública e a chave secreta em FreePay → Credenciais API. O aviso de pagamento é enviado sozinho em cada Pix, com um código de segurança por pedido; não precisa cadastrar nada no painel da FreePay.</p>}
         {provider === "lulapay" && <p className="text-sm font-medium sm:col-span-2">Na LulaPay, abra API e gere o token gwk_. Cole acima e salve. Cada Pix já recebe automaticamente o endereço de aviso abaixo; o pagamento só é confirmado depois de uma consulta segura à LulaPay.</p>}
+        {provider === "paradise" && <div className="sm:col-span-2">
+          <h3 className="font-semibold">Código do produto na Paradise (productHash)</h3>
+          <p className="text-sm text-muted-foreground">Copie o hash nos detalhes de cada produto no painel da Paradise.</p>
+          <div className="mt-3 divide-y divide-border">
+            {products.map(p => <label key={p.id} className="block py-3 text-xs text-muted-foreground">{p.title}
+              <input aria-label={`Produto Paradise ${p.id}`} className={field} value={productHashes[p.id] ?? ""} onChange={e => setProductHashes({ ...productHashes, [p.id]: e.target.value.trim() })} maxLength={160} placeholder="prod_..."/>
+            </label>)}
+          </div>
+        </div>}
         {provider === "paradise" && <p className="text-sm font-medium sm:col-span-2">Na Paradise, abra Configurações e API e copie a Chave Secreta. Cole acima e salve. Cada Pix já leva o endereço de aviso abaixo; se quiser, cadastre o mesmo endereço como Webhook no portal. O pagamento só é confirmado depois de uma consulta segura à Paradise.</p>}
         {provider === "hidefy" && <>
           <label className="text-sm font-medium sm:col-span-2">Segredo do webhook (whsec_)

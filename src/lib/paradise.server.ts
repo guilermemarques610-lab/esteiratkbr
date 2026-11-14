@@ -9,7 +9,7 @@ import { PixProviderRequestError, PixProviderResponseError, type ProviderCategor
  */
 type AdminClient = Awaited<typeof import("@/integrations/supabase/client.server")>["supabaseAdmin"];
 
-export type ParadiseCredentials = { secretKey: string; webhookUrl: string | null };
+export type ParadiseCredentials = { secretKey: string; webhookUrl: string | null; productHashes?: Record<string, string> };
 export type ParadiseInput = {
   amount: number;
   items: { id: string; title: string; price: number; quantity: number }[];
@@ -27,15 +27,17 @@ const cents = (value: number) => Math.round(Number(value) * 100);
 const digits = (value?: string) => (value ?? "").replace(/\D/g, "");
 
 export function paradiseCredentialsFromRow(row: {
-  provider?: string | null; secret_key: string | null; webhook_url: string | null;
+  provider?: string | null; secret_key: string | null; webhook_url: string | null; provider_config?: unknown;
 } | null): ParadiseCredentials | null {
   if (!row || row.provider !== "paradise" || !row.secret_key?.trim()) return null;
-  return { secretKey: row.secret_key.trim(), webhookUrl: row.webhook_url || null };
+  const products = (row.provider_config as any)?.products;
+  return { secretKey: row.secret_key.trim(), webhookUrl: row.webhook_url || null,
+    productHashes: products && typeof products === "object" ? products : {} };
 }
 
 export async function getParadiseCredentials(client: AdminClient) {
   const { data, error } = await client.from("payment_apis")
-    .select("provider,secret_key,webhook_url").eq("provider", "paradise")
+    .select("provider,secret_key,webhook_url,provider_config").eq("provider", "paradise")
     .order("created_at", { ascending: false }).limit(1).maybeSingle();
   if (error) throw new Error("Não foi possível ler as credenciais Paradise.");
   return paradiseCredentialsFromRow(data);
@@ -82,7 +84,12 @@ async function request(creds: ParadiseCredentials, path: string, init: { method:
   }
 }
 
-export function paradisePayload(input: ParadiseInput) {
+export function paradiseProductHash(id: string | undefined, hashes: Record<string, string> = {}) {
+  if (!id) return "";
+  return (hashes[id] ?? hashes[id.replace(/-\d+$/, "")] ?? "").trim();
+}
+
+export function paradisePayload(input: ParadiseInput, hashes: Record<string, string> = {}) {
   requirePaymentCustomer({ email: input.customer.email ?? "", documento: input.customer.documento ?? "" });
   if (!input.externalRef) throw new Error("Pedido sem identificador.");
   const name = (input.customer.nome ?? "").trim();
@@ -93,12 +100,13 @@ export function paradisePayload(input: ParadiseInput) {
     + cents(input.shippingFee ?? 0);
   if (total !== cents(input.amount) || total < 100 || total > 300000) throw new Error("Valor do pedido inválido.");
   const c = input.customer;
+  const productHash = paradiseProductHash(input.items[0]?.id, hashes);
   const hasAddress = Boolean(c.endereco && c.cidade && c.estado && c.cep);
   return {
     amount: total,
     description: (input.items[0]?.title || `Pedido ${input.externalRef}`).slice(0, 140),
     reference: input.externalRef,
-    source: "api_externa",
+    ...(productHash ? { productHash } : { source: "api_externa" }),
     ...(input.postbackUrl ? { postback_url: input.postbackUrl } : {}),
     customer: {
       name: name.slice(0, 160),
@@ -115,7 +123,7 @@ export function paradisePayload(input: ParadiseInput) {
 }
 
 export async function createParadiseCharge(creds: ParadiseCredentials, input: ParadiseInput) {
-  const body = paradisePayload(input);
+  const body = paradisePayload(input, creds.productHashes);
   const raw: any = await request(creds, "/api/v1/transaction", { method: "POST", body });
   const id = raw?.transaction_id != null ? String(raw.transaction_id).trim() : "";
   const code = typeof raw?.qr_code === "string" ? raw.qr_code.trim() : "";
