@@ -54,7 +54,6 @@ export function PixPaymentHelp({ orderId, token }: { orderId: string | null; tok
         <Button type="button" disabled={!file || busy || !token || !orderId} onClick={() => void send()} className="mt-3 w-full bg-pix-receipt-action text-pix-receipt-action-foreground hover:bg-pix-receipt-action/90">{busy ? "Enviando..." : "Enviar comprovante"}</Button>
       </>}
       {error && <p role="alert" className="mt-2 text-[12px] text-destructive">{error}</p>}
-      <p className="mt-3 text-[11px] leading-relaxed">O envio do comprovante não confirma o pagamento. A confirmação depende da verificação da plataforma de pagamento.</p>
     </section>
   </div>;
 }
