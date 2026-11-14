@@ -1732,10 +1732,6 @@ function PixTikTokScreen({
         </div>
         {pixCode && pixAviso && <p className="mt-3 text-[12px] text-muted-foreground">{pixAviso}</p>}
 
-        <p className="mt-5 text-[12px] leading-snug">
-          Para acessar esta página novamente, abra o link do pedido enviado por e-mail. A confirmação é automática — deixe esta tela aberta após pagar.
-        </p>
-
         {pixCode && <PixPaymentHelp orderId={orderId} token={trackingToken} />}
 
         {showOrder && (
