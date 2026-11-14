@@ -1092,16 +1092,11 @@ export function CheckoutPage({ variant = "02" }: { variant?: "01" | "02" }) {
                     : addOrderItem({ id: offer.id, title: offer.title, image: offer.image, price: offer.price, originalPrice: offer.originalPrice })}
                   className={`w-full overflow-hidden rounded-lg border text-left ${inCart ? "border-brand bg-brand-soft" : "border-border bg-background"}`}
                 >
-                  {offer.kind === "warranty" && offer.image && (
-                    <img src={offer.image} alt="" draggable={false} className="w-full select-none" />
-                  )}
                   <span className="flex items-start gap-3 p-3">
                     <span className={`mt-1 flex h-5 w-5 shrink-0 items-center justify-center rounded border-2 ${inCart ? "border-brand bg-brand" : "border-muted-foreground"}`} aria-hidden="true">
                       {inCart && <Check className="size-3.5 text-brand-foreground" strokeWidth={3} />}
                     </span>
-                    {offer.kind === "warranty"
-                      ? null
-                      : <img src={offer.image} alt={offer.title} className="h-16 w-16 shrink-0 rounded object-contain" draggable={false} />}
+                    <img src={offer.image} alt={offer.title} className="h-16 w-16 shrink-0 rounded object-contain" draggable={false} />
                     <span className="min-w-0 flex-1">
                       {discountPercent > 0 && <span className="mb-1 flex justify-end"><span className="rounded bg-brand px-2 py-0.5 text-[10px] font-bold text-brand-foreground">{discountPercent}% OFF</span></span>}
                       <span className="block text-xs font-medium leading-tight text-foreground">{offer.title}</span>
