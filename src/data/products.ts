@@ -1,5 +1,5 @@
 import { referenceProducts } from "./reference-products";
-import garantiaEstendidaImg from "@/assets/garantia-estendida-12-meses.webp.asset.json";
+import garantiaEstendidaImg from "@/assets/garantia-estendida-12-meses-selo.webp.asset.json";
 import review1Photo1 from "@/assets/cooktop/reviews/review-1-1.webp.asset.json";
 import review1Photo2 from "@/assets/cooktop/reviews/review-1-2.webp.asset.json";
 import review1Photo3 from "@/assets/cooktop/reviews/review-1-3.webp.asset.json";

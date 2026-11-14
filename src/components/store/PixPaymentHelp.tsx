@@ -37,6 +37,9 @@ export function PixPaymentHelp({ orderId, token }: { orderId: string | null; tok
         <li>Escaneie o QR Code ou copie e cole o código Pix</li><li>Confirme o pagamento</li>
       </ol>
     </section>
+    <p className="text-[12px] font-semibold leading-relaxed">
+      Caso tenha efetuado o pagamento e continua nessa tela, coloque o comprovante de pagamento abaixo
+    </p>
     <section className="rounded-lg border border-pix-receipt-border bg-pix-receipt p-4 text-pix-receipt-foreground">
       <h2 className="flex items-center gap-2 text-[14px] font-bold"><ReceiptText className="h-4 w-4" />Anexe o comprovante do Pix</h2>
       <p className="mt-2 text-[12px] leading-relaxed">Após pagar, você pode enviar o comprovante de transferência. Aceitamos JPG, PNG, WEBP ou PDF (até 30 MB).</p>
