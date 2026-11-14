@@ -58,5 +58,9 @@ export function PixPaymentHelp({ orderId, token }: { orderId: string | null; tok
       </>}
       {error && <p role="alert" className="mt-2 text-[12px] text-destructive">{error}</p>}
     </section>
+    <aside className="rounded-lg bg-pix-help p-4 text-[12px] leading-relaxed text-pix-help-foreground">
+      <p>Aviso: Alguns bancos podem exibir alertas de segurança ao pagar via Pix para novos recebedores. Essa é uma medida preventiva e não indica problema na transação.</p>
+      <p className="mt-2">Não ignore um alerta de possível golpe: confira o valor e o destinatário. Em caso de dúvida, não conclua o pagamento e consulte seu banco.</p>
+    </aside>
   </div>;
 }
