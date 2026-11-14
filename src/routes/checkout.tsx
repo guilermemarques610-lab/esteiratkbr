@@ -1622,7 +1622,7 @@ function FieldLabel({ htmlFor, children }: { htmlFor: string; children: ReactNod
 
 /* ── Tela de Pix estilo TikTok Shop (checkout02) ───────────── */
 function PixTikTokScreen({
-  total, pixCode, pixImage, pixAviso, copiado, onCopy, orderId, trackingToken, items,
+  total, pixCode, pixImage, pixAviso, copiado, onCopy, orderId, trackingToken,
 }: {
   total: number; pixCode: string | null; pixImage: string | null; pixAviso: string | null; copiado: boolean;
   onCopy: () => void; orderId: string | null;
@@ -1631,7 +1631,6 @@ function PixTikTokScreen({
 }) {
   const [deadline] = useState(() => Date.now() + 24 * 60 * 60 * 1000);
   const [now, setNow] = useState(() => Date.now());
-  const [showOrder, setShowOrder] = useState(false);
   useEffect(() => {
     const t = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(t);
@@ -1734,28 +1733,6 @@ function PixTikTokScreen({
 
         {pixCode && <PixPaymentHelp orderId={orderId} token={trackingToken} />}
 
-        {showOrder && (
-          <div className="mt-6 rounded-xl border border-border p-4">
-            <p className="text-[13px] font-bold">Itens do pedido{orderId ? ` · ${orderId.slice(0, 8).toUpperCase()}` : ""}</p>
-            <ul className="mt-2 space-y-1">
-              {items.map((item) => (
-                <li key={item.id} className="flex justify-between gap-3 text-[12px]">
-                  <span className="min-w-0 flex-1 truncate text-muted-foreground">{item.title} × {item.quantity}</span>
-                  <span className="font-semibold">{currency(item.price * item.quantity)}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
-
-        <button
-          type="button"
-          onClick={() => setShowOrder((v) => !v)}
-          className="mt-auto w-full rounded-md bg-muted py-3 text-[16px] font-medium"
-          style={{ marginTop: showOrder ? "1.5rem" : undefined }}
-        >
-          {showOrder ? "Ocultar pedido" : "Ver pedido"}
-        </button>
       </div>
     </div>
   );
