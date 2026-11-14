@@ -101,6 +101,13 @@
   --color-pix-copied-foreground: var(--pix-copied-foreground);
   --color-pix-text: var(--pix-text);
   --color-pix-logo: var(--pix-logo);
+  --color-pix-help: var(--pix-help);
+  --color-pix-help-foreground: var(--pix-help-foreground);
+  --color-pix-receipt: var(--pix-receipt);
+  --color-pix-receipt-border: var(--pix-receipt-border);
+  --color-pix-receipt-foreground: var(--pix-receipt-foreground);
+  --color-pix-receipt-action: var(--pix-receipt-action);
+  --color-pix-receipt-action-foreground: var(--pix-receipt-action-foreground);
   --color-page: var(--page);
   --color-toast: var(--toast);
   --color-toast-foreground: var(--toast-foreground);
@@ -185,6 +192,13 @@
   --pix-copied-foreground: #ffffff;
   --pix-text: #00796e;
   --pix-logo: #00b7a9;
+  --pix-help: oklch(0.965 0.018 270);
+  --pix-help-foreground: oklch(0.43 0.2 270);
+  --pix-receipt: oklch(0.985 0.023 95);
+  --pix-receipt-border: oklch(0.85 0.12 88);
+  --pix-receipt-foreground: oklch(0.41 0.1 55);
+  --pix-receipt-action: oklch(0.53 0.13 55);
+  --pix-receipt-action-foreground: oklch(1 0 0);
   --tts-pink: #fe2c55;
   --tts-clock: #ff9500;
   --tts-timer: #f0453a;

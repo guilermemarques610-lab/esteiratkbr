@@ -5,9 +5,9 @@ const orderId = "11111111-1111-4111-8111-111111111111";
 const trackingCode = "LA987654321BR";
 const expectedItems = [
   { id: "ref-20449", title: "Patinete elétrico dobrável para adultos, pedal tripulado, compras ao ar livre, viagem", quantity: 2, price: 89.8 },
-  { id: "ref-20450", title: "Bicicleta Spinning Ergométrica Para Exercícios Com Monitor Profissional Sport Suporta até 120kg", quantity: 1, price: 77.9 },
+  { id: "ref-20450", title: "Bicicleta Spinning Ergométrica Para Exercícios Com Monitor Profissional Sport Suporta até 120kg", quantity: 1, price: 89.9 },
 ];
-const expectedTotal = 257.5;
+const expectedTotal = 269.5;
 const productPhoto = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Crect width='80' height='80' fill='%23ddd'/%3E%3C/svg%3E";
 
 function functionName(route: Route): string {
@@ -166,7 +166,7 @@ test("Pix pendente e aprovado leva ao rastreio com os dados do pedido", async ({
   await expect(page.getByText(`1x ${expectedItems[1].title}`, { exact: true })).toBeVisible();
   await expect(page.getByText(/R\$\s*179,60/)).toHaveCount(0);
   await expect(page.getByText(/R\$\s*77,90/)).toHaveCount(0);
-  await expect(page.getByText("Total pago: R$ 257,50", { exact: true })).toBeVisible();
+  await expect(page.getByText("Total pago: R$ 269,50", { exact: true })).toBeVisible();
   await expect(page.getByText(new RegExp(`Código de rastreio:\\s*${trackingCode}`))).toBeVisible();
   await expect(page.getByText("LA123456789BR", { exact: true })).toHaveCount(0);
   await expect(page.getByText("Recife", { exact: true }).first()).toBeVisible();

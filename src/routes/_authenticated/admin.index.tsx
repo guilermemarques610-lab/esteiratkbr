@@ -10,6 +10,7 @@ import { Activity, Banknote, Bot, CheckCircle2, Clock3, Eye, Globe, ReceiptText,
 import { supabase } from "@/integrations/supabase/client";
 import { currency } from "@/data/products";
 import { GatewaySwitcher } from "@/components/admin/GatewaySwitcher";
+import { PaymentReceiptLink } from "@/components/admin/PaymentReceiptLink";
 import { presellJourney } from "@/lib/presell-journey";
 import { checkoutOutcomes, entryCounts, scrollBands, type PanelVisitor } from "@/lib/admin-journey-panels";
 
@@ -800,6 +801,7 @@ function AdminOverview() {
                   <th className="px-3 py-2">Cliente</th>
                   <th className="px-3 py-2">Valor</th>
                   <th className="px-3 py-2">Situação</th>
+                  <th className="px-3 py-2">Comprovante</th>
                 </tr>
               </thead>
               <tbody>
@@ -821,6 +823,7 @@ function AdminOverview() {
                         {order.status === "pago" && order.payment_verified_at ? "Pago confirmado" : order.status === "pago" ? "Pago histórico sem verificação" : order.status === "gerado" ? "Pix gerado" : order.status}
                       </span>
                     </td>
+                    <td className="px-3 py-2"><PaymentReceiptLink orderId={order.id} /></td>
                   </tr>
                 ))}
               </tbody>

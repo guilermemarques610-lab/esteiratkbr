@@ -16,3 +16,4 @@
 - The store editor keeps draft/published as two store_config rows with snapshots in store_config_versions; only explicit publish copies draft to published, so editing never touches the live store or payments.
 - The editor preview is the real storefront routes in an iframe named by editor-preview; only inside it are drafts applied to that frame's catalog, trackers/server calls blocked and cart keys separated, so there is one store implementation and the live store is unaffected.
 - Pix responses never wait on Vantra delivery inline; without a background lifetime the outbox retry delivers it, so the QR code appears as soon as the provider answers.
+- Payment receipts use a private bucket and one capability-authorized reservation per order; validate size, MIME and signature, never approve payment from an attachment.

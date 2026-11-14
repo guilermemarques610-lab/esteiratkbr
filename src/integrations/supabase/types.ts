@@ -449,6 +449,44 @@ export type Database = {
           },
         ]
       }
+      payment_receipts: {
+        Row: {
+          created_at: string
+          id: string
+          mime_type: string
+          order_id: string
+          size_bytes: number
+          status: string
+          storage_path: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          mime_type: string
+          order_id: string
+          size_bytes: number
+          status?: string
+          storage_path: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          mime_type?: string
+          order_id?: string
+          size_bytes?: number
+          status?: string
+          storage_path?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payment_receipts_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: true
+            referencedRelation: "pix_orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       pix_orders: {
         Row: {
           amount: number

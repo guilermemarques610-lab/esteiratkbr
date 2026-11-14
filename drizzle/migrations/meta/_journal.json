@@ -120,6 +120,13 @@
       "when": 1794592402186,
       "tag": "0016_harden_has_role_and_email_enqueue",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1794623296998,
+      "tag": "0017_payment_receipts",
+      "breakpoints": true
     }
   ]
 }

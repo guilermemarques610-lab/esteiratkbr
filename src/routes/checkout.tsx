@@ -16,6 +16,7 @@ import {
 import ticketImg from "@/assets/ticket.png";
 import tagLoja from "@/assets/tag-loja.png";
 import { Button } from "@/components/ui/button";
+import { PixPaymentHelp } from "@/components/store/PixPaymentHelp";
 import { StoreInfoDialog } from "@/components/store/StoreInfoDialog";
 import { StoreLogo } from "@/components/store/StoreLogo";
 import { paymentCustomerErrors } from "@/lib/payment-customer";
@@ -673,6 +674,7 @@ export function CheckoutPage({ variant = "02" }: { variant?: "01" | "02" }) {
         copiado={pixCopiado}
         onCopy={copiarPix}
         orderId={orderId}
+        trackingToken={trackingToken.current}
         items={items}
       />
     );
@@ -749,6 +751,7 @@ export function CheckoutPage({ variant = "02" }: { variant?: "01" | "02" }) {
               {pixAviso}
             </p>
           )}
+          {!pago && pixCode && <PixPaymentHelp orderId={orderId} token={trackingToken.current} />}
 
           <div className="mt-5 rounded-xl border border-dashed border-border p-4 text-left">
             <p className="text-[13px] font-bold">Itens do pedido</p>
@@ -1619,10 +1622,11 @@ function FieldLabel({ htmlFor, children }: { htmlFor: string; children: ReactNod
 
 /* ── Tela de Pix estilo TikTok Shop (checkout02) ───────────── */
 function PixTikTokScreen({
-  total, pixCode, pixImage, pixAviso, copiado, onCopy, orderId, items,
+  total, pixCode, pixImage, pixAviso, copiado, onCopy, orderId, trackingToken, items,
 }: {
   total: number; pixCode: string | null; pixImage: string | null; pixAviso: string | null; copiado: boolean;
   onCopy: () => void; orderId: string | null;
+  trackingToken: string | null;
   items: { id: string; title: string; quantity: number; price: number }[];
 }) {
   const [deadline] = useState(() => Date.now() + 24 * 60 * 60 * 1000);
@@ -1732,10 +1736,7 @@ function PixTikTokScreen({
           Para acessar esta página novamente, abra o link do pedido enviado por e-mail. A confirmação é automática — deixe esta tela aberta após pagar.
         </p>
 
-        <h2 className="mt-10 text-[19px] font-extrabold">Como fazer pagamentos com Pix?</h2>
-        <p className="mt-2 text-[14px] leading-snug">
-          Copie o código de pagamento acima, selecione Pix no seu app de internet ou de banco e cole o código.
-        </p>
+        {pixCode && <PixPaymentHelp orderId={orderId} token={trackingToken} />}
 
         {showOrder && (
           <div className="mt-6 rounded-xl border border-border p-4">
