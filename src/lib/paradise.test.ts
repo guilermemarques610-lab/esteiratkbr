@@ -12,7 +12,7 @@ describe("Paradise payload", () => {
   it("sends the total in cents and skips product hash validation", () => {
     const p = paradisePayload(base);
     assert.equal(p.amount, 10980);
-    assert.equal(p.source, "api_externa");
+    assert.equal((p as any).source, "api_externa");
     assert.equal(p.reference, "ped-1");
   });
   it("rejects a total that differs from the items", () => {
