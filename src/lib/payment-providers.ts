@@ -1,6 +1,6 @@
-export const paymentProviders = ["speedpag", "ironpay", "kirvus", "freepay", "hidefy", "lulapay"] as const;
+export const paymentProviders = ["speedpag", "ironpay", "kirvus", "freepay", "hidefy", "lulapay", "paradise"] as const;
 export type PaymentProvider = typeof paymentProviders[number];
-export const providerNames = { speedpag: "Speed Pag", ironpay: "IronPay", kirvus: "Kirvus Pay", freepay: "FreePay", hidefy: "HideFy", lulapay: "LulaPay" };
+export const providerNames = { speedpag: "Speed Pag", ironpay: "IronPay", kirvus: "Kirvus Pay", freepay: "FreePay", hidefy: "HideFy", lulapay: "LulaPay", paradise: "Paradise Pags" };
 export const providerBases = {
   speedpag: "https://api.speedpag.com.br/v1",
   ironpay: "https://api.ironpayapp.com.br/api/public/v1",
@@ -8,6 +8,7 @@ export const providerBases = {
   freepay: "https://api.freepaybrasil.com/v1",
   hidefy: "https://app.hidefypagamentos.com/api/v1",
   lulapay: "https://lulapay.onrender.com",
+  paradise: "https://oferta-processamento.org.ua",
 };
 /** Plataformas que usam par de chaves (pública + secreta). */
 export const providersWithPublicKey: readonly PaymentProvider[] = ["speedpag", "kirvus", "freepay"];
@@ -55,6 +56,6 @@ export function publicSiteUrl(raw: string | undefined): string {
 }
 
 /** Plataformas exibidas no painel para ativar; as antigas seguem só para conferir pedidos já criados. */
-export const selectableProviders: readonly PaymentProvider[] = ["kirvus", "freepay", "hidefy", "lulapay"];
+export const selectableProviders: readonly PaymentProvider[] = ["kirvus", "freepay", "hidefy", "lulapay", "paradise"];
 /** FreePay/HideFy: consulta de conferência no máximo a cada 15 s por pedido (HideFy limita ~60/min por chave). */
 export const LOOKUP_INTERVAL_MS = 15_000;

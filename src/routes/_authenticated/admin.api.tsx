@@ -84,7 +84,7 @@ function PaymentSettings() {
         {providersWithPublicKey.includes(provider) && <label className="text-sm font-medium sm:col-span-2">Chave pública (public key)
           <input className={field} value={publicKey} onChange={e => setPublicKey(e.target.value)} maxLength={500} autoComplete="off" />
         </label>}
-        <label className="text-sm font-medium sm:col-span-2">{provider === "ironpay" ? "Token da API IronPay" : provider === "lulapay" ? "Token da API LulaPay (gwk_...)" : "Chave secreta (secret key)"}
+        <label className="text-sm font-medium sm:col-span-2">{provider === "ironpay" ? "Token da API IronPay" : provider === "lulapay" ? "Token da API LulaPay (gwk_...)" : provider === "paradise" ? "Chave secreta Paradise (paradise_...)" : "Chave secreta (secret key)"}
           <input className={field} value={secret} onChange={e => setSecret(e.target.value)} type="password" maxLength={500} autoComplete="new-password"
             placeholder={config.data?.hasSecret ? "Credencial salva — deixe em branco para manter" : "Informe a credencial"}/>
         </label>
@@ -107,6 +107,7 @@ function PaymentSettings() {
         {provider === "kirvus" && <p className="text-sm text-muted-foreground sm:col-span-2">Copie a chave pública e a chave secreta em Kirvus Pay → Painel → Gateway. A confirmação do pagamento chega pelo aviso abaixo; use o endereço do site publicado.</p>}
         {provider === "freepay" && <p className="text-sm text-muted-foreground sm:col-span-2">Copie a chave pública e a chave secreta em FreePay → Credenciais API. O aviso de pagamento é enviado sozinho em cada Pix, com um código de segurança por pedido; não precisa cadastrar nada no painel da FreePay.</p>}
         {provider === "lulapay" && <p className="text-sm font-medium sm:col-span-2">Na LulaPay, abra API e gere o token gwk_. Cole acima e salve. Cada Pix já recebe automaticamente o endereço de aviso abaixo; o pagamento só é confirmado depois de uma consulta segura à LulaPay.</p>}
+        {provider === "paradise" && <p className="text-sm font-medium sm:col-span-2">Na Paradise, abra Configurações e API e copie a Chave Secreta. Cole acima e salve. Cada Pix já leva o endereço de aviso abaixo; se quiser, cadastre o mesmo endereço como Webhook no portal. O pagamento só é confirmado depois de uma consulta segura à Paradise.</p>}
         {provider === "hidefy" && <>
           <label className="text-sm font-medium sm:col-span-2">Segredo do webhook (whsec_)
             <input className={field} value={webhookSecret} onChange={e => setWebhookSecret(e.target.value)} type="password" maxLength={300} autoComplete="new-password"

@@ -2,7 +2,7 @@ type AdminClient = Awaited<typeof import("@/integrations/supabase/client.server"
 import { paymentAmountMatches } from "./payment-validation";
 
 /** Confirma um pedido somente após consulta autenticada na plataforma (status + valor em centavos). */
-export async function confirmByLookup(admin: AdminClient, provider: "freepay" | "hidefy" | "lulapay", order: { id: string; amount: number | string; status: string; charge_id: string | null }) {
+export async function confirmByLookup(admin: AdminClient, provider: "freepay" | "hidefy" | "lulapay" | "paradise", order: { id: string; amount: number | string; status: string; charge_id: string | null }) {
   if (order.status === "pago" || !order.charge_id) return new Response("ok");
   const { getPaymentGateway } = await import("./payment-gateway.server");
   const { observePayment } = await import("./payment-observation.server");

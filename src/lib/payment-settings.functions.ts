@@ -35,7 +35,7 @@ export const savePaymentSettings = createServerFn({ method: "POST" }).middleware
     const { data: existing, error: readError } = await supabaseAdmin.from("payment_apis").select("id,secret_key,provider_config").eq("provider", data.provider)
       .order("created_at", { ascending: false }).limit(1).maybeSingle();
     if (readError) throw new Error("Não foi possível conferir as credenciais salvas. Nenhuma alteração foi feita.");
-    const secret = data.secret.trim() || existing?.secret_key || (data.provider === "ironpay" ? process.env['IRONPAY_API_TOKEN'] : data.provider === "kirvus" ? process.env['KIRVUS_SECRET_KEY'] : data.provider === "lulapay" ? process.env['LULAPAY_SECRET_KEY'] : undefined);
+    const secret = data.secret.trim() || existing?.secret_key || (data.provider === "ironpay" ? process.env['IRONPAY_API_TOKEN'] : data.provider === "kirvus" ? process.env['KIRVUS_SECRET_KEY'] : data.provider === "lulapay" ? process.env['LULAPAY_SECRET_KEY'] : data.provider === "paradise" ? process.env['PARADISE_SECRET_KEY'] : undefined);
     if (!secret) throw new Error(data.provider === "ironpay" ? "Informe o token da IronPay." : `Informe a chave secreta da ${providerNames[data.provider]}.`);
     if (providersWithPublicKey.includes(data.provider) && !data.publicKey.trim()) throw new Error(`Informe a chave pública da ${providerNames[data.provider]}.`);
     const webhookSecret = data.webhookSecret?.trim() || String((existing?.provider_config as any)?.webhook_secret ?? "");
@@ -96,6 +96,12 @@ export const testPaymentProvider = createServerFn({ method: "POST" }).middleware
         const creds = await getLulapayCredentials(supabaseAdmin);
         if (!creds) return { ok: false, mensagem: "Salve o token LulaPay antes de testar." };
         return await testLulapayConnection(creds);
+      }
+      if (data.provider === "paradise") {
+        const { getParadiseCredentials, testParadiseConnection } = await import("./paradise.server");
+        const creds = await getParadiseCredentials(supabaseAdmin);
+        if (!creds) return { ok: false, mensagem: "Salve a chave secreta Paradise antes de testar." };
+        return await testParadiseConnection(creds);
       }
       if (data.provider === "ironpay") {
         const { getIronpayCredentials, testIronpayConnection } = await import("./ironpay.server");
