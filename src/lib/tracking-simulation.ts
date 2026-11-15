@@ -6,7 +6,9 @@ const stages = [
   "Chegou às instalações da transportadora",
   "Em trânsito",
   "Chegou à unidade de distribuição e saiu para entrega",
-  "Pedido entregue",
+  "Tentativa de entrega não efetuada. Entrega prevista para o próximo dia útil.",
+  "Tentativa de entrega não efetuada. Entrega prevista para o próximo dia útil.",
+  "Entrega efetuada para o seu vizinho \"Emerson de Souza Lima\"",
 ];
 
 export function trackingSimulation(paidAt: string, city: string | null, now: number) {

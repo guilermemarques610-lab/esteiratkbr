@@ -22,7 +22,7 @@ describe("identified daily tracking simulation", () => {
   it("stops after the final demonstration stage", () => {
     assert.equal(trackingSimulation(paidAt, "Recife", start + 6 * 86400000 - 1).filter(e => e.reached).length, 6);
     assert.equal(trackingSimulation(paidAt, "Recife", start + 6 * 86400000).filter(e => e.reached).length, 7);
-    assert.equal(trackingSimulation(paidAt, "Recife", start + 30 * 86400000).filter(e => e.reached).length, 7);
+    assert.equal(trackingSimulation(paidAt, "Recife", start + 30 * 86400000).filter(e => e.reached).length, 9);
   });
   it("fills half a segment after twelve hours and reaches its next check at 24h", () => {
     assert.equal(trackingSimulation(paidAt, null, start + 12 * 3600000)[0]?.segmentProgress, 0.5);

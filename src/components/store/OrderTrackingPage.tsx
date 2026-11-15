@@ -78,7 +78,7 @@ export function OrderTrackingPage({ confirmation = false }: { confirmation?: boo
   const time = (v: string) => new Date(v).toLocaleTimeString("pt-BR", { timeZone: "America/Sao_Paulo", hour: "2-digit", minute: "2-digit" });
   // This map's seven-day schedule ends at 168h.
   const simulated = order && trackingNow ? trackingSimulation(order.createdAt, null, trackingNow).map((e, i) => {
-    const occurred_at = i === 6 ? new Date(Date.parse(order.createdAt) + 7 * 86400000).toISOString() : e.occurred_at;
+    const occurred_at = i >= 6 ? new Date(Date.parse(order.createdAt) + (i + 1) * 86400000).toISOString() : e.occurred_at;
     return { ...e, occurred_at, reached: trackingNow >= Date.parse(occurred_at), id: `demo-${i}`, status: i === 0 ? "realizado" : "simulation",
       simulationDay: i + 1,
       city: order.destination ? demoMapProgress(order.createdAt, Date.parse(occurred_at), order.destination).city : order.city, proof_url: null };
