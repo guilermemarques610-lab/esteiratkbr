@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { validatePaymentItems, resolveShipping, paymentAmountMatches } from "./payment-validation";
 import { paymentCustomerErrors } from "./payment-customer";
 import { trackingAccessHashForOrder, trackingAccessMatches } from "./order-tracking";
+import { nextRotationGateway, shouldRotatePixProvider } from "./pix-rotation";
 import { existingPixResult, kirvusMayCheck, KIRVUS_CHECK_INTERVAL_MS, LOOKUP_INTERVAL_MS, publicSiteUrl } from "./payment-providers";
 import { purchaseMetadata, consolidatedVantraItems } from "./vantra-model";
 
@@ -83,7 +84,7 @@ export const criarCobrancaPix = createServerFn({ method: "POST" })
     };
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { getPaymentGateway, paymentFailureStatus, paymentFailureCategory } = await import("@/lib/payment-gateway.server");
-    const gateway = await getPaymentGateway(supabaseAdmin);
+    let gateway = await getPaymentGateway(supabaseAdmin);
     if (!gateway) {
       return {
         orderId: null,
@@ -127,6 +128,11 @@ export const criarCobrancaPix = createServerFn({ method: "POST" })
     const id = created.id;
 
     const site = publicSiteUrl(process.env['PUBLIC_SITE_URL']);
+    const tried = new Set<string>();
+    // eslint-disable-next-line no-constant-condition
+    while (true) {
+    if (!gateway) throw new Error("Plataforma de pagamento indisponível.");
+    tried.add(gateway.provider);
     try {
       const charge = await gateway.create({
         amount: data.amount,
@@ -184,6 +190,17 @@ export const criarCobrancaPix = createServerFn({ method: "POST" })
       const rejected = status !== null && status >= 400 && status < 500;
       const category = paymentFailureCategory(error);
       console.warn("Pix creation failed", { provider: gateway.provider, status, category });
+      // Rodízio: só troca de plataforma quando a falha confirma que nenhuma cobrança foi criada.
+      if (shouldRotatePixProvider(status, category)) {
+        const next = await nextRotationGateway(tried, (p) => getPaymentGateway(supabaseAdmin, p), {
+          amount: data.amount, shippingFee: data.shippingFee, items: data.items, customer: data.customer,
+        });
+        if (next) {
+          const { error: switchError } = await supabaseAdmin.from("pix_orders")
+            .update({ provider: next.provider, payment_creation_state: "creating" }).eq("id", id);
+          if (!switchError) { console.warn("Pix provider rotation", { from: gateway.provider, to: next.provider }); gateway = next; continue; }
+        }
+      }
       await supabaseAdmin.from("pix_orders").update({ payment_creation_state: rejected ? "rejected" : "unknown" }).eq("id", id);
       const fieldErrors = gateway.provider === "kirvus" && rejected
         ? category === "invalid_document" ? { cpf: "A Kirvus recusou o CPF/CNPJ. Confira o documento informado." }
@@ -214,6 +231,7 @@ export const criarCobrancaPix = createServerFn({ method: "POST" })
           ? "A Speed Pag respondeu com erro 424 ao emitir o Pix. A falha ocorreu no serviço de pagamento; a loja não trocará de plataforma automaticamente."
           : rejected ? "A plataforma recusou a emissão do Pix. Nenhum código de pagamento foi gerado. Entre em contato com a loja." : "A plataforma não confirmou a emissão do Pix. Aguarde; uma nova cobrança não será criada para esta tentativa."),
       };
+    }
     }
   });
 
