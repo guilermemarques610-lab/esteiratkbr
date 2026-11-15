@@ -45,3 +45,4 @@
 - [x] HideFy instável; gateway trocada para Kirvus
 - [x] Colocar a arte enviada na garantia estendida e deixá-la em primeiro na lista de ofertas do checkout; ordem, imagem e total validados em 236 testes unitários e 1 e2e.
 - [x] Bicicleta spinning com o mesmo preço da esteira: R$ 89,90, riscado R$ 625,00 e 86% OFF; catálogo, testes e rascunho do editor sincronizados.
+- [x] Corrigir a informação sobre pagamentos e comprovantes: hoje (14/11 em São Paulo) há 21 aprovados, todos verificados; 215 é o acumulado de pedidos marcados como pagos desde 04/11, não o total diário. Nenhum comprovante anexado.
