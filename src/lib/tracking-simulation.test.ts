@@ -45,7 +45,10 @@ describe("identified daily tracking simulation", () => {
   it("dia 8 avisa reenvio e dia 16 entrega ao vizinho", () => {
     const e = trackingSimulation("2026-01-01T12:00:00.000Z", null, Date.parse("2026-02-01T00:00:00.000Z"));
     assert.equal(e[6]?.description.startsWith("Tentativa de entrega"), true);
-    assert.equal(e[7]?.description.startsWith("Houve um problema com a carga"), true);
+    assert.equal(
+      e[7]?.description,
+      "Houve um problema com a carga. Sua mercadoria foi danificada. Já entramos em contato com a loja e seu produto será reenviado.",
+    );
     assert.equal(e[14]?.description.startsWith("Tentativa de entrega"), true);
     assert.equal(e[15]?.description.includes("Emerson de Souza Lima"), true);
   });

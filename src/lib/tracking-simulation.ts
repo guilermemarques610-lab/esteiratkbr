@@ -11,7 +11,7 @@ const cycle = [
 // Dias 1-7, problema no dia 8, reenvio nos dias 9-15 e entrega no dia 16.
 const stages = [
   ...cycle,
-  "Houve um problema com a carga, a loja estará reenviando novamente o seu produto.",
+  "Houve um problema com a carga. Sua mercadoria foi danificada. Já entramos em contato com a loja e seu produto será reenviado.",
   ...cycle,
   "Entrega efetuada para o seu vizinho \"Emerson de Souza Lima\"",
 ];
