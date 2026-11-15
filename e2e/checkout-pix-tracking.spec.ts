@@ -200,7 +200,7 @@ test("mapa demonstrativo avança a cada 24h e mantém a etapa após reabrir", as
   await page.clock.setSystemTime(new Date("2026-11-10T06:20:00Z"));
   await page.clock.runFor(1000);
   await expect(page.getByRole("status")).toHaveText("Taubaté - SP · Percurso concluído");
-  await expect(page.getByText("Dia 9: Entrega efetuada para o seu vizinho "Emerson de Souza Lima".", { exact: true })).toBeVisible();
+  await expect(page.getByText("Dia 16: Entrega efetuada para o seu vizinho "Emerson de Souza Lima".", { exact: true })).toBeVisible();
   await expect(page.locator("ol .bg-pix")).toHaveCount(7);
   await expect(page.locator("ol p", { hasText: /^Dia \d+:/ })).toHaveCount(7);
 });

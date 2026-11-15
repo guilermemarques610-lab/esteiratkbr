@@ -1,5 +1,5 @@
 export const SIMULATION_DAY_MS = 24 * 60 * 60 * 1000;
-const stages = [
+const cycle = [
   "Pedido realizado",
   "Pedido embalado e pronto para retirada",
   "Pedido enviado",
@@ -7,7 +7,12 @@ const stages = [
   "Em trânsito",
   "Chegou à unidade de distribuição e saiu para entrega",
   "Tentativa de entrega não efetuada. Entrega prevista para o próximo dia útil.",
-  "Tentativa de entrega não efetuada. Entrega prevista para o próximo dia útil.",
+];
+// Dias 1-7, problema no dia 8, reenvio nos dias 9-15 e entrega no dia 16.
+const stages = [
+  ...cycle,
+  "Houve um problema com a carga, a loja estará reenviando novamente o seu produto.",
+  ...cycle,
   "Entrega efetuada para o seu vizinho \"Emerson de Souza Lima\"",
 ];
 

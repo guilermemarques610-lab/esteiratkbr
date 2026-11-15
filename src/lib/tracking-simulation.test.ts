@@ -22,7 +22,7 @@ describe("identified daily tracking simulation", () => {
   it("stops after the final demonstration stage", () => {
     assert.equal(trackingSimulation(paidAt, "Recife", start + 6 * 86400000 - 1).filter(e => e.reached).length, 6);
     assert.equal(trackingSimulation(paidAt, "Recife", start + 6 * 86400000).filter(e => e.reached).length, 7);
-    assert.equal(trackingSimulation(paidAt, "Recife", start + 30 * 86400000).filter(e => e.reached).length, 9);
+    assert.equal(trackingSimulation(paidAt, "Recife", start + 30 * 86400000).filter(e => e.reached).length, 16);
   });
   it("fills half a segment after twelve hours and reaches its next check at 24h", () => {
     assert.equal(trackingSimulation(paidAt, null, start + 12 * 3600000)[0]?.segmentProgress, 0.5);
@@ -40,5 +40,13 @@ describe("identified daily tracking simulation", () => {
     const now = start + 3.5 * 86400000;
     assert.deepEqual(trackingSimulation(paidAt, "Recife", now), trackingSimulation(paidAt, "Recife", now));
     assert.equal(trackingSimulation(paidAt, "Recife", now)[3]?.segmentProgress, 0.5);
+  });
+
+  it("dia 8 avisa reenvio e dia 16 entrega ao vizinho", () => {
+    const e = trackingSimulation("2026-01-01T12:00:00.000Z", null, Date.parse("2026-02-01T00:00:00.000Z"));
+    assert.equal(e[6]?.description.startsWith("Tentativa de entrega"), true);
+    assert.equal(e[7]?.description.startsWith("Houve um problema com a carga"), true);
+    assert.equal(e[14]?.description.startsWith("Tentativa de entrega"), true);
+    assert.equal(e[15]?.description.includes("Emerson de Souza Lima"), true);
   });
 });
