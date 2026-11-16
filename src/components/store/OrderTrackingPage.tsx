@@ -5,7 +5,7 @@ import { ArrowRight, Check, CheckCircle2, ChevronLeft, ChevronDown, ChevronUp, C
 import { Button } from "@/components/ui/button";
 import { getCustomerTracking } from "@/lib/order-tracking.functions";
 import { shipmentLabels } from "@/lib/order-tracking";
-import { trackingSimulation } from "@/lib/tracking-simulation";
+import { trackingSimulation, visibleTrackingStages } from "@/lib/tracking-simulation";
 import { demoMapProgress, demoStart, demoDestination, type DemoStop } from "@/lib/tracking-demo-map";
 const TrackingDemoMap = lazy(() => import("./TrackingDemoMap"));
 import { copyTextToClipboard } from "@/lib/clipboard";
@@ -83,7 +83,7 @@ export function OrderTrackingPage({ confirmation = false }: { confirmation?: boo
       simulationDay: i + 1,
       city: order.destination ? demoMapProgress(order.createdAt, Date.parse(occurred_at), order.destination).city : order.city, proof_url: null };
   }) : [];
-  const visible = simulated;
+  const visible = visibleTrackingStages(simulated);
   const accessToken = typeof window === "undefined" ? "" : new URLSearchParams(window.location.hash.slice(1)).get("acesso") ?? "";
 
   const header = (overlay: boolean) => <header className={overlay ? "absolute inset-x-0 top-0 z-10 flex items-center justify-between p-4" : "sticky top-0 z-10 flex h-14 items-center justify-between border-b border-border bg-background px-3"}>
@@ -124,7 +124,7 @@ export function OrderTrackingPage({ confirmation = false }: { confirmation?: boo
         <ol className="tracking-animated-timeline">
           {visible.map((e, i) => {
             const showDay = i === 0 || day(e.occurred_at) !== day(visible[i - 1]?.occurred_at ?? e.occurred_at);
-            const active = e.reached && visible[i + 1]?.reached === false;
+            const active = e.reached;
             return <li key={e.id} className="grid grid-cols-[60px_22px_1fr] gap-2">
               <time dateTime={e.occurred_at} className="text-xs leading-5 text-muted-foreground">{showDay && <span className="block">{day(e.occurred_at)}</span>}{time(e.occurred_at)}</time>
               <div className="flex flex-col items-center">
@@ -164,7 +164,7 @@ export function OrderTrackingPage({ confirmation = false }: { confirmation?: boo
       `Transportadora: ${order.carrier || "Envio padrão"}. Código: ${order.code || "em preparação"}.`,
       order.estimatedAt ? `Previsão: ${order.estimatedAt}.` : "",
       `Itens: ${orderItems.map(i => `${i.quantity}x ${i.title}`).join(", ") || "não informado"}.`,
-      "Etapas (7 dias):", ...visible.map(e => `- ${day(e.occurred_at)} ${time(e.occurred_at)} Dia ${e.simulationDay}: ${e.description}${e.reached ? " (concluída)" : " (prevista)"}`),
+      "Etapa atual:", ...visible.map(e => `- ${day(e.occurred_at)} ${time(e.occurred_at)} Dia ${e.simulationDay}: ${e.description}`),
     ].filter(Boolean).join("\n").slice(0, 2900)} />
   </main>;
 }

@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { trackingSimulation, SIMULATION_DAY_MS, simulationDate } from "./tracking-simulation";
+import { trackingSimulation, SIMULATION_DAY_MS, simulationDate, visibleTrackingStages } from "./tracking-simulation";
 
 const paidAt = "2026-11-06T04:00:00Z";
 const start = Date.parse(paidAt);
@@ -51,5 +51,13 @@ describe("identified daily tracking simulation", () => {
     );
     assert.equal(e[14]?.description.startsWith("Tentativa de entrega"), true);
     assert.equal(e[15]?.description.includes("Emerson de Souza Lima"), true);
+  });
+
+  it("mostra somente a etapa atual, sem histórico ou dias futuros", () => {
+    const events = trackingSimulation(paidAt, "Recife", start + 7 * SIMULATION_DAY_MS);
+    const visible = visibleTrackingStages(events);
+    assert.equal(events.filter(event => event.reached).length, 8);
+    assert.equal(visible.length, 1);
+    assert.equal(visible[0]?.description, "Houve um problema com a carga. Sua mercadoria foi danificada. Já entramos em contato com a loja e seu produto será reenviado.");
   });
 });

@@ -30,6 +30,12 @@ export function trackingSimulation(paidAt: string, city: string | null, now: num
   }));
 }
 
+export function visibleTrackingStages<T extends { reached: boolean }>(events: T[]) {
+  const reached = events.filter(event => event.reached);
+  const current = reached[reached.length - 1];
+  return current ? [current] : [];
+}
+
 export function simulationDate(timestamp: string) {
   return new Date(timestamp).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "short" });
 }
