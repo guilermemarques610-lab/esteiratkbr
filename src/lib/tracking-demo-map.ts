@@ -3,7 +3,7 @@ import { SIMULATION_DAY_MS } from "./tracking-simulation";
 export type DemoStop = { city: string; region: string; latitude: number; longitude: number };
 export const demoOrigin: DemoStop = { city: "Guarulhos", region: "SP", latitude: -23.4538, longitude: -46.5333 };
 export const demoDestination: DemoStop = { city: "Campinas", region: "SP", latitude: -22.9053, longitude: -47.0659 };
-export const demoStart = "2026-11-03T06:20:00Z";
+export const demoStart = "2026-11-03T11:20:00Z"; // 08:20 de 3/nov em Brasília
 export const DEMO_ROUTE_DAYS = 7;
 
 // Municipality-center coordinates anchor an illustrative route, never a road/GPS location.

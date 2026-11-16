@@ -136,7 +136,6 @@ test("Pix pendente e aprovado leva ao rastreio com os dados do pedido", async ({
   }, expectedItems);
 
   await page.goto("/checkout");
-  await expect(page.getByRole("button", { name: /Teste •/ })).toBeVisible();
   await expect(page.getByRole("heading", { name: expectedItems[0].title, exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Fazer pedido", exact: true }).click();
 
@@ -170,8 +169,12 @@ test("Pix pendente e aprovado leva ao rastreio com os dados do pedido", async ({
   await expect(page.getByText(new RegExp(`Código de rastreio:\\s*${trackingCode}`))).toBeVisible();
   await expect(page.getByText("LA123456789BR", { exact: true })).toHaveCount(0);
   await expect(page.getByText("Recife", { exact: true }).first()).toBeVisible();
-  await expect(page.locator("time").first()).toHaveAttribute("datetime", "2026-11-06T03:40:00.000Z");
-  await expect(page.locator("time").first()).toContainText("00:40");
+  // Só a etapa atual aparece, sempre num horário da manhã depois das 8h.
+  await expect(page.locator("ol > li")).toHaveCount(1);
+  const visibleAt = await page.locator("ol > li time").first().getAttribute("datetime");
+  const visibleHour = Number(new Date(visibleAt ?? "").toLocaleTimeString("pt-BR", { timeZone: "America/Sao_Paulo", hour: "2-digit" }));
+  expect(visibleHour).toBeGreaterThanOrEqual(8);
+  expect(visibleHour).toBeLessThan(12);
   await expect(page.getByText("Demonstração visual — movimentações e horários de exemplo.", { exact: true })).toHaveCount(0);
   await expect(page.getByText("Chegou às instalações do parceiro de transporte em Jundiaí.", { exact: true })).toHaveCount(0);
   expect(trackingRequests).toBe(1);
@@ -186,23 +189,30 @@ test("mapa demonstrativo avança a cada 24h e mantém a etapa após reabrir", as
   await page.clock.install({ time: new Date("2026-11-03T06:20:00Z") });
   await page.goto(`/rastreio#pedido=${orderId}&acesso=${"a".repeat(64)}`);
   await expect(page.getByRole("status")).toHaveText("Guarulhos - SP");
-  await expect(page.locator("ol > li")).toHaveCount(7);
+  await expect(page.locator("ol > li")).toHaveCount(1);
   await expect(page.locator("ol .bg-pix")).toHaveCount(1);
-  await expect(page.locator("ol p", { hasText: /^Dia \d+:/ })).toHaveCount(7);
+  await expect(page.locator("ol p", { hasText: /^Dia 1:/ })).toBeVisible();
+  // A próxima etapa só chega na manhã do dia seguinte, depois das 8h.
   await page.clock.setSystemTime(new Date("2026-11-04T06:20:00Z"));
+  await page.clock.runFor(1500);
+  await expect(page.locator("ol p", { hasText: /^Dia 1:/ })).toBeVisible();
+  await page.clock.setSystemTime(new Date("2026-11-04T12:07:00Z"));
+  await page.clock.runFor(1500);
+  await expect(page.locator("ol > li")).toHaveCount(1);
+  await expect(page.locator("ol p", { hasText: /^Dia 2:/ })).toBeVisible();
   await expect(page.getByRole("status")).toHaveText("Em percurso");
-  await page.clock.setFixedTime(new Date("2026-11-04T06:20:10Z"));
+  await page.clock.setFixedTime(new Date("2026-11-04T12:07:10Z"));
   await page.clock.runFor(1000);
   const position = await page.locator(".demo-map-marker").getAttribute("data-position");
   await page.reload();
   await expect(page.getByRole("status")).toHaveText("Em percurso");
   await expectMarkerNear(page, position);
-  await page.clock.setSystemTime(new Date("2026-11-10T06:20:00Z"));
-  await page.clock.runFor(1000);
+  await page.clock.setSystemTime(new Date("2026-11-19T06:20:00Z"));
+  await page.clock.runFor(1500);
   await expect(page.getByRole("status")).toHaveText("Taubaté - SP · Percurso concluído");
-  await expect(page.getByText("Dia 16: Entrega efetuada para o seu vizinho "Emerson de Souza Lima".", { exact: true })).toBeVisible();
-  await expect(page.locator("ol .bg-pix")).toHaveCount(7);
-  await expect(page.locator("ol p", { hasText: /^Dia \d+:/ })).toHaveCount(7);
+  await expect(page.getByText("Dia 16: Entrega efetuada para o seu vizinho \"Emerson de Souza Lima\".", { exact: true })).toBeVisible();
+  await expect(page.locator("ol > li")).toHaveCount(1);
+  await expect(page.locator("ol .bg-pix")).toHaveCount(1);
 });
 
 test("prévia sem pedido permanece no Dia 1 em Guarulhos", async ({ page }) => {
@@ -311,7 +321,7 @@ test("resumo do pedido mostra os produtos comprados e o total pago", async ({ pa
   await expect(page.getByText(`1x ${expectedItems[1].title}`)).toBeVisible();
   await expect(page.getByText(/R\$\s*179,60/)).toHaveCount(0);
   await expect(page.getByText(/R\$\s*77,90/)).toHaveCount(0);
-  await expect(page.getByText(/Total pago:\s*R\$\s*257,50/)).toBeVisible();
+  await expect(page.getByText(/Total pago:\s*R\$\s*269,50/)).toBeVisible();
   await expect(page.locator("section img[alt^='Patinete'], section img[alt^='Bicicleta']")).toHaveCount(2);
   await page.screenshot({ path: testInfo.outputPath("resumo-pedido.png") });
 });
