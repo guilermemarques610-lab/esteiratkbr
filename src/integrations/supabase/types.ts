@@ -515,6 +515,7 @@ export type Database = {
           tracking_carrier: string | null
           tracking_code: string | null
           tracking_estimated_at: string | null
+          tracking_released_at: string | null
           tracking_url: string | null
           vantra_enabled: boolean
           vantra_items: Json | null
@@ -546,6 +547,7 @@ export type Database = {
           tracking_carrier?: string | null
           tracking_code?: string | null
           tracking_estimated_at?: string | null
+          tracking_released_at?: string | null
           tracking_url?: string | null
           vantra_enabled?: boolean
           vantra_items?: Json | null
@@ -577,6 +579,7 @@ export type Database = {
           tracking_carrier?: string | null
           tracking_code?: string | null
           tracking_estimated_at?: string | null
+          tracking_released_at?: string | null
           tracking_url?: string | null
           vantra_enabled?: boolean
           vantra_items?: Json | null
