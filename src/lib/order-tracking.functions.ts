@@ -26,13 +26,7 @@ export const getCustomerTracking = createServerFn({ method: "POST" })
     const city = typeof customer['cidade'] === "string" ? customer['cidade'].trim().slice(0, 120) || null : null;
     const region = typeof customer['estado'] === "string" ? customer['estado'].trim().slice(0, 2).toUpperCase() || null : null;
     const { findTrackingDestination } = await import("./tracking-geography");
-    let destination = findTrackingDestination(city, region);
-    if (!destination) {
-      // Cidade/UF digitadas não bateram: usa a cidade oficial do CEP do comprador.
-      const { lookupCityByCep } = await import("./cep-lookup.server");
-      const byCep = await lookupCityByCep(customer['cep']);
-      if (byCep) destination = findTrackingDestination(byCep.city, byCep.region);
-    }
+    const destination = findTrackingDestination(city, region);
     try { url = safeTrackingUrl(order.tracking_url ?? ""); } catch { /* legacy unsafe URL is not exposed */ }
     const { getCatalogItem } = await import("@/data/products");
     const items = (Array.isArray(order.items) ? order.items : []).map((i: any) => {
