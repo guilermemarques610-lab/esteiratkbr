@@ -82,7 +82,7 @@ test("aceitar oferta abre um único Pix com os dados reais salvos", async ({ pag
 
   await page.getByRole("button", { name: "SIM! Quero completar minha academia", exact: true }).click();
   await expect(page).toHaveURL(url => url.pathname === "/checkout" && url.searchParams.get("origem") === "oferta");
-  await expect(page.getByRole("heading", { name: "Pedido gerado!", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Código do pagamento", exact: true })).toBeVisible();
   await expect.poll(() => created.length).toBe(1);
 
   expect(created[0].items).toEqual([
@@ -121,7 +121,7 @@ test("aceitar oferta do pop-up também abre o Pix direto", async ({ page }) => {
   await expect(page.getByRole("dialog")).toBeVisible();
   await page.getByRole("button", { name: /SIM! Levo a bicicleta/ }).click();
 
-  await expect(page.getByRole("heading", { name: "Pedido gerado!", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Código do pagamento", exact: true })).toBeVisible();
   await expect.poll(() => created.length).toBe(1);
   expect(created[0].items).toEqual([
     expect.objectContaining({ id: "downsell-bicicleta-spinning", quantity: 1, price: 59.9 }),
@@ -137,7 +137,7 @@ test("sem endereço salvo não gera Pix nem inventa dados", async ({ page }) => 
   await acceptMainOffer(page);
 
   await expect(page.getByRole("dialog")).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Pedido gerado!", exact: true })).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Código do pagamento", exact: true })).toHaveCount(0);
   expect(created).toHaveLength(0);
 });
 

@@ -55,7 +55,7 @@ test("jornada isolada registra formulário, pagamento e Pix sem chamadas reais e
   await page.getByRole("button",{name:"Salvar",exact:true}).click();
   await expect.poll(() => events.some(e => e.name === "CheckoutContinue")).toBe(true);
   await page.getByRole("button",{name:"Fazer pedido",exact:true}).click();
-  await expect(page.getByRole("heading",{name:"Pedido gerado!",exact:true})).toBeVisible();
+  await expect(page.getByRole("heading",{name:"Código do pagamento",exact:true})).toBeVisible();
   await expect.poll(() => events.some(e => e.name === "AddPaymentInfo")).toBe(true);
   await expect.poll(() => events.some(e => e.name === "Etapa:pix_gerado")).toBe(true);
   expect(token).toMatch(/^[a-f0-9]{64}$/);
