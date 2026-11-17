@@ -14,6 +14,7 @@ import { Route as SplatRouteImport } from './routes/$'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AcompanharPedidoRouteImport } from './routes/acompanhar-pedido'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as BicicletaRouteImport } from './routes/bicicleta'
 import { Route as CarrinhoRouteImport } from './routes/carrinho'
 import { Route as CheckoutRouteImport } from './routes/checkout'
 import { Route as Checkout01RouteImport } from './routes/checkout01'
@@ -72,6 +73,11 @@ const AcompanharPedidoRoute = AcompanharPedidoRouteImport.update({
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BicicletaRoute = BicicletaRouteImport.update({
+  id: '/bicicleta',
+  path: '/bicicleta',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CarrinhoRoute = CarrinhoRouteImport.update({
@@ -266,6 +272,7 @@ export interface FileRoutesByFullPath {
   '/$': typeof SplatRoute
   '/acompanhar-pedido': typeof AcompanharPedidoRoute
   '/auth': typeof AuthRoute
+  '/bicicleta': typeof BicicletaRoute
   '/carrinho': typeof CarrinhoRoute
   '/checkout': typeof CheckoutRoute
   '/checkout01': typeof Checkout01Route
@@ -307,6 +314,7 @@ export interface FileRoutesByTo {
   '/$': typeof SplatRoute
   '/acompanhar-pedido': typeof AcompanharPedidoRoute
   '/auth': typeof AuthRoute
+  '/bicicleta': typeof BicicletaRoute
   '/carrinho': typeof CarrinhoRoute
   '/checkout': typeof CheckoutRoute
   '/checkout01': typeof Checkout01Route
@@ -349,6 +357,7 @@ export interface FileRoutesById {
   '/$': typeof SplatRoute
   '/acompanhar-pedido': typeof AcompanharPedidoRoute
   '/auth': typeof AuthRoute
+  '/bicicleta': typeof BicicletaRoute
   '/carrinho': typeof CarrinhoRoute
   '/checkout': typeof CheckoutRoute
   '/checkout01': typeof Checkout01Route
@@ -392,6 +401,7 @@ export interface FileRouteTypes {
     | '/$'
     | '/acompanhar-pedido'
     | '/auth'
+    | '/bicicleta'
     | '/carrinho'
     | '/checkout'
     | '/checkout01'
@@ -433,6 +443,7 @@ export interface FileRouteTypes {
     | '/$'
     | '/acompanhar-pedido'
     | '/auth'
+    | '/bicicleta'
     | '/carrinho'
     | '/checkout'
     | '/checkout01'
@@ -474,6 +485,7 @@ export interface FileRouteTypes {
     | '/$'
     | '/acompanhar-pedido'
     | '/auth'
+    | '/bicicleta'
     | '/carrinho'
     | '/checkout'
     | '/checkout01'
@@ -517,6 +529,7 @@ export interface RootRouteChildren {
   SplatRoute: typeof SplatRoute
   AcompanharPedidoRoute: typeof AcompanharPedidoRoute
   AuthRoute: typeof AuthRoute
+  BicicletaRoute: typeof BicicletaRoute
   CarrinhoRoute: typeof CarrinhoRoute
   CheckoutRoute: typeof CheckoutRoute
   Checkout01Route: typeof Checkout01Route
@@ -583,6 +596,13 @@ declare module '@tanstack/react-router' {
       path: '/auth'
       fullPath: '/auth'
       preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/bicicleta': {
+      id: '/bicicleta'
+      path: '/bicicleta'
+      fullPath: '/bicicleta'
+      preLoaderRoute: typeof BicicletaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/carrinho': {
@@ -869,6 +889,7 @@ const rootRouteChildren: RootRouteChildren = {
   SplatRoute: SplatRoute,
   AcompanharPedidoRoute: AcompanharPedidoRoute,
   AuthRoute: AuthRoute,
+  BicicletaRoute: BicicletaRoute,
   CarrinhoRoute: CarrinhoRoute,
   CheckoutRoute: CheckoutRoute,
   Checkout01Route: Checkout01Route,
