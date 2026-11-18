@@ -398,9 +398,9 @@ export const referenceProducts: Product[] = [
       media185.url,
       media186.url
     ],
-    "price": 89.9,
+    "price": 99.9,
     "originalPrice": 625.0,
-    "discountPercent": 86,
+    "discountPercent": 84,
     "couponText": "Cupom de frete grátis · Sem gasto mínimo",
     "bonusText": "Desconto exclusivo",
     "rating": 5.0,
@@ -560,9 +560,9 @@ export const referenceProducts: Product[] = [
       media182.url,
       media181.url
     ],
-    "price": 89.9,
+    "price": 99.9,
     "originalPrice": 625.0,
-    "discountPercent": 86,
+    "discountPercent": 84,
     "couponText": "Cupom de frete grátis · Sem gasto mínimo",
     "bonusText": "Desconto exclusivo",
     "rating": 5.0,

@@ -7,13 +7,13 @@ describe("order bumps do checkout", () => {
   it("usa os três produtos mais vendidos e a garantia com os preços oficiais", () => {
     assert.deepEqual(orderBumps.map(({ productId, price }) => ({ productId, price })), [
       { productId: "garantia-estendida-12-meses", price: 19.9 },
-      { productId: "ref-20450", price: 89.9 },
+      { productId: "ref-20450", price: 99.9 },
       { productId: "ref-20452", price: 54.66 },
       { productId: "ref-20449", price: 89.8 },
     ]);
     assert.equal(orderBumps.some(item => item.productId === "ref-20451"), false);
     const items = validatePaymentItems(orderBumps.map(({ id }) => ({ id, quantity: 1 })));
-    assert.equal(items.reduce((total, item) => total + Math.round(item.price * 100), 0), 25426);
+    assert.equal(items.reduce((total, item) => total + Math.round(item.price * 100), 0), 26426);
   });
 
   it("não oferece novamente o produto principal, mas mantém um bump adicionado visível", () => {
