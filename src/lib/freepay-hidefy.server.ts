@@ -123,7 +123,8 @@ export async function findFreepayCharge(creds: FreepayCredentials, id: string) {
   const tx = raw?.data ?? raw;
   if (!tx || String(tx.id ?? id) !== id) throw new PixProviderResponseError("invalid_response");
   const status = String(tx.status ?? "").toUpperCase();
-  return { status, paid: status === "PAID", amount: Number(tx.amount ?? 0) / 100 };
+  // A consulta /info devolve o valor em reais (ex.: 99.9), diferente da criação, que recebe centavos.
+  return { status, paid: status === "PAID", amount: Number(tx.amount ?? 0) };
 }
 export async function testFreepayConnection(creds: FreepayCredentials) {
   try { await call(`${providerBases.freepay}/payment-transaction/info/teste-conexao`, { method: "GET", headers: freepayAuth(creds) }); }

@@ -24,7 +24,7 @@ it("FreePay sends cents with shipping as an item, Basic auth and a per-order pos
 });
 
 it("FreePay lookup reports PAID amount in reais", async () => {
-  await withFetch(async () => Response.json({ id: "tx1", status: "PAID", amount: 9740 }), async () => {
+  await withFetch(async () => Response.json({ id: "tx1", status: "PAID", amount: 97.4 }), async () => {
     assert.deepEqual(await findFreepayCharge({ publicKey: "pk", secretKey: "sk", webhookUrl: null }, "tx1"), { status: "PAID", paid: true, amount: 97.4 });
   });
 });
