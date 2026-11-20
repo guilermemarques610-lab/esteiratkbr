@@ -36,8 +36,7 @@ test("compra direta da esteira adiciona e remove order bump no total", async ({ 
   });
   await page.route(/^https:\/\//, route => route.abort());
 
-  await page.goto("/");
-  await page.evaluate(() => {
+  await page.addInitScript(() => {
     window.localStorage.removeItem("store-cart-catalog-v2");
     window.sessionStorage.setItem("lar-checkout-address-v1", JSON.stringify({
       nome: "Teste Automatizado", telefone: "(11) 99999-9999", email: "teste-e2e@example.invalid",
@@ -50,12 +49,12 @@ test("compra direta da esteira adiciona e remove order bump no total", async ({ 
 
   const offers = page.getByRole("heading", { name: "Acho que você vai gostar destas ofertas ;)", exact: true }).locator("..");
   await expect(offers.getByRole("button")).toHaveCount(4);
-  await expect(page.locator("footer")).toContainText("R$ 88,90");
+  await expect(page.locator("footer")).toContainText("R$ 89,95");
 
   const bicycle = offers.getByRole("button", { name: /Bicicleta spinning/ });
   await bicycle.click();
   await expect(bicycle).toHaveAttribute("aria-pressed", "true");
-  await expect(page.locator("footer")).toContainText("R$ 188,80");
+  await expect(page.locator("footer")).toContainText("R$ 189,85");
   await expect.poll(() => page.evaluate(() => {
     const items = JSON.parse(window.sessionStorage.getItem("store-direct-catalog-v2") ?? "[]") as { id: string; quantity: number }[];
     return items.map(({ id, quantity }) => ({ id, quantity }));
@@ -66,7 +65,7 @@ test("compra direta da esteira adiciona e remove order bump no total", async ({ 
 
   await page.screenshot({ path: testInfo.outputPath("checkout-order-bump-adicionado.png") });
   await bicycle.click();
-  await expect(page.locator("footer")).toContainText("R$ 88,90");
+  await expect(page.locator("footer")).toContainText("R$ 89,95");
   await expect(bicycle).toHaveAttribute("aria-pressed", "false");
 
   const warranty = offers.getByRole("button", { name: /Garantia estendida de 12 meses/ });
@@ -75,16 +74,16 @@ test("compra direta da esteira adiciona e remove order bump no total", async ({ 
   await warranty.evaluate(element => element.scrollIntoView({ block: "center" }));
   await warranty.screenshot({ path: testInfo.outputPath("garantia-estendida.png") });
   await warranty.click();
-  await expect(page.locator("footer")).toContainText("R$ 108,80");
+  await expect(page.locator("footer")).toContainText("R$ 109,85");
   await warranty.click();
-  await expect(page.locator("footer")).toContainText("R$ 88,90");
+  await expect(page.locator("footer")).toContainText("R$ 89,95");
 
   await bicycle.click();
   await page.getByRole("button", { name: "Fazer pedido", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Código do pagamento", exact: true })).toBeVisible();
-  expect(paymentInput.amount).toBe(188.8);
+  expect(Math.round(paymentInput.amount * 100)).toBe(18985);
   expect(paymentInput.items).toEqual([
-    { id: "ref-20455-0", title: "Esteira Elétrica Ergométrica Ginástica Corrida Dobrável — 120V", price: 88.9, quantity: 1 },
+    { id: "ref-20455-0", title: "Esteira Elétrica Ergométrica Ginástica Corrida Dobrável — 120V", price: 89.95, quantity: 1 },
     { id: "order-bump-ref-20450", title: "Bicicleta spinning", price: 99.9, quantity: 1 },
   ]);
   expect(paymentInput.shippingFee).toBe(0);
