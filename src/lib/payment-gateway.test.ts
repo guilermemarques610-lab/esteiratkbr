@@ -6,13 +6,13 @@ import { ironpayCredentialsFromRow, getIronpayCredentials } from "./ironpay.serv
 import { existingPixResult } from "./payment-providers";
 
 describe("payment configuration reads", () => {
-  it("validates Kirvus multi-product checkout with free, 17.50 and 25.50 shipping", async () => {
+  it("validates Kirvus multi-product checkout with free, 12.90 and 19.90 shipping", async () => {
     const row = { provider: "kirvus", public_key: "local-public", secret_key: "local-secret", webhook_url: null };
     const chain = { select: () => chain, eq: () => chain, maybeSingle: async () => ({ data: row }) };
     const gateway = await getPaymentGateway({ from: () => chain } as unknown as Parameters<typeof getPaymentGateway>[0]);
     assert.ok(gateway);
     assert.equal(gateway.provider, "kirvus");
-    for (const shippingFee of [0, 17.5, 25.5]) {
+    for (const shippingFee of [0, 12.9, 19.9]) {
       const input = { amount: 180 + shippingFee, shippingFee,
         customer: { nome: "Teste Local", email: "local@example.com", cpf: "529.982.247-25" },
         items: [{ id: "ref-20449", title: "A", price: 50, quantity: 2 }, { id: "ref-20455", title: "B", price: 80, quantity: 1 }] };
@@ -79,7 +79,7 @@ describe("payment configuration reads", () => {
         const chain = { select: () => chain, eq: () => chain, maybeSingle: async () => ({ data: row }) };
         const gateway = await getPaymentGateway({ from: () => chain } as unknown as Parameters<typeof getPaymentGateway>[0]);
         assert.ok(gateway);
-        for (const shippingFee of [0, 17.5, 25.5]) {
+        for (const shippingFee of [0, 12.9, 19.9]) {
           let calls = 0;
           globalThis.fetch = async (url, init) => {
             calls++;

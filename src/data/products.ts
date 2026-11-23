@@ -73,8 +73,8 @@ export const currency = (v: number) => v.toLocaleString("pt-BR", { style: "curre
 export interface ShippingOption { id: string; titulo: string; preco: number; dias: number; }
 /** Opções de frete oficiais — o servidor recalcula o valor a partir daqui. */
 export const shippingOptions: ShippingOption[] = [
-  { id: "0", titulo: "JadLog", preco: 25.5, dias: 2 },
-  { id: "1", titulo: "Sedex-Express", preco: 17.5, dias: 4 },
+  { id: "0", titulo: "JadLog", preco: 19.9, dias: 2 },
+  { id: "1", titulo: "Sedex-Express", preco: 12.9, dias: 4 },
   { id: "2", titulo: "Correio", preco: 0, dias: 7 },
 ];
 
