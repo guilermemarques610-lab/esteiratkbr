@@ -7,6 +7,7 @@ import { freepayCredentialsFromRow, getFreepayCredentials, createFreepayCharge, 
 import { lulapayCredentialsFromRow, getLulapayCredentials, createLulapayCharge, findLulapayCharge, lulapayPayload } from "./lulapay.server";
 import { paradiseCredentialsFromRow, getParadiseCredentials, createParadiseCharge, findParadiseCharge, paradisePayload } from "./paradise.server";
 import { ironpayPayload } from "./ironpay-payload";
+import { GATEWAY_ITEM_NAME } from "./gateway-identity";
 import type { PixChargeInput } from "./speedpag.server";
 type AdminClient = Awaited<typeof import("@/integrations/supabase/client.server")>["supabaseAdmin"];
 type GatewayInput = Omit<PixChargeInput, "items" | "customer"> & {
@@ -16,7 +17,7 @@ type GatewayInput = Omit<PixChargeInput, "items" | "customer"> & {
 };
 export type GatewayCharge = { chargeId: string; qrcode: string; expiresAt: string | null; webhookToken?: string | null };
 /** Nome exibido nas plataformas de pagamento; o pedido salvo mantém os títulos reais. */
-export const GATEWAY_ITEM_NAME = "STEPUP";
+export { GATEWAY_ITEM_NAME };
 function customerInput(input: GatewayInput): GatewayInput {
   return { ...input, items: input.items.map(item => ({ ...item, title: GATEWAY_ITEM_NAME })), customer: { ...input.customer,
     documento: input.customer['documento'] || input.customer['cpf'] || "",

@@ -12,7 +12,7 @@ it("FreePay sends cents with shipping as an item, Basic auth and a per-order pos
     assert.equal((init?.headers as any).authorization, "Basic " + btoa("pk:sk"));
     const b = JSON.parse(String(init?.body));
     assert.equal(b.amount, 9740);
-    assert.equal(b.metadata.provider_name, "STEPUP");
+    assert.equal(b.metadata.provider_name, "WALKON");
     assert.equal(b.items.reduce((a: number, i: any) => a + i.unit_price * i.quantity, 0), 9740);
     assert.deepEqual(b.customer.document, { type: "cpf", number: "52998224725" });
     assert.match(b.postback_url, /\?t=[a-f0-9]{48}$/);

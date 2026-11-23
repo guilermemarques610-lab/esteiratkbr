@@ -93,7 +93,7 @@ describe("payment configuration reads", () => {
               assert.equal(endpoint.search, "");
               assert.equal(new Headers(init?.headers).get("Authorization"), `Basic ${btoa("local-speed-public:local-speed-secret")}`);
               assert.equal(body.items.length, 2);
-              assert.deepEqual(body.items.map((item: { title: string }) => item.title), ["STEPUP", "STEPUP"]);
+              assert.deepEqual(body.items.map((item: { title: string }) => item.title), ["WALKON", "WALKON"]);
               assert.equal(body.shipping.fee, Math.round(shippingFee * 100));
               assert.equal(body.customer.document.number, "52998224725");
               return Response.json({ id: 1, pix: { qrcode: "speed-pix" } });
@@ -102,7 +102,7 @@ describe("payment configuration reads", () => {
             assert.equal(endpoint.searchParams.get("api_token"), "local-iron-token");
             assert.equal(new Headers(init?.headers).has("Authorization"), false);
             assert.equal(body.cart.length, 2);
-            assert.deepEqual(body.cart.map((item: { title: string }) => item.title), ["STEPUP", "STEPUP"]);
+            assert.deepEqual(body.cart.map((item: { title: string }) => item.title), ["WALKON", "WALKON"]);
             assert.equal(body.cart[1].product_hash, "product-b");
             return Response.json({ hash: "iron-charge", pix: { pix_qr_code: "iron-pix" } });
           };

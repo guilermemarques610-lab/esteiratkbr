@@ -1,5 +1,6 @@
 import { requirePaymentCustomer } from "./payment-customer";
 import { providerBases } from "./payment-providers";
+import { GATEWAY_ITEM_NAME } from "./gateway-identity";
 /**
  * FreePay (https://www.freepaybrasil.com/docs) e HideFy (doc enviado pelo lojista).
  * Ambas cobram em centavos inteiros. Server-only: chaves nunca chegam ao navegador.
@@ -102,7 +103,7 @@ export function freepayPayload(input: PixInput) {
       document: { type: doc.length > 11 ? "cnpj" : "cpf", number: doc }, phone: digits(input.customer.telefone),
     },
     items: lines, pix: { expires_in_days: 1 },
-    metadata: { provider_name: "STEPUP", order_id: input.externalRef },
+    metadata: { provider_name: GATEWAY_ITEM_NAME, order_id: input.externalRef },
   };
 }
 export async function createFreepayCharge(creds: FreepayCredentials, input: PixInput) {

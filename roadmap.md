@@ -48,3 +48,5 @@
 - [x] Corrigir a informação sobre pagamentos e comprovantes: hoje (14/11 em São Paulo) há 21 aprovados, todos verificados; 215 é o acumulado de pedidos marcados como pagos desde 04/11, não o total diário. Nenhum comprovante anexado.
 - [x] Explicar por que alguns destinos não são reconhecidos e capturar a tela real do rastreio nesse estado: a busca exige cidade + UF compatíveis com a lista de municípios; captura feita com resposta isolada, sem consultar ou alterar pedidos.
 - [x] Voltar o percurso do /rastreio ao comportamento anterior à consulta por CEP, preservando o endereço /rastreio e os links privados dos pedidos já pagos. 37 testes unitários e fluxo privado de rastreio aprovados; nenhum pedido ou acesso alterado.
+
+- [x] Trocar o nome enviado às gateways de STEPUP para **WALKON** (títulos de itens e metadados de todas as plataformas); 223 testes aprovados, build OK e Pix de teste na Paradise confirmou `description: "WALKON"`.

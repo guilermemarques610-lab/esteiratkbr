@@ -38,7 +38,7 @@ describe("Kirvus Pay", () => {
     assert.equal(body.amount, 127.2);
     assert.equal(body.shippingFee, 17.5);
     assert.equal(body.identifier, "order-1");
-    assert.equal(body.metadata.provider, "STEPUP");
+    assert.equal(body.metadata.provider, "WALKON");
     assert.equal(body.client.document, "52998224725");
     assert.equal(body.client.phone, "11988887777");
   });

@@ -24,6 +24,6 @@ describe("order bumps do checkout", () => {
 
   it("abre a lista com a garantia e a arte enviada", () => {
     assert.equal(orderBumps[0]?.id, "order-bump-garantia-estendida-12-meses");
-    assert.match(orderBumps[0]?.image ?? "", /^\/__l5e\/assets-v1\/[\w-]+\/garantia-estendida-12-meses\.webp$/);
+    assert.match(orderBumps[0]?.image ?? "", /^\/__l5e\/assets-v1\/[\w-]+\/garantia-estendida-12-meses-selo\.webp$/);
   });
 });

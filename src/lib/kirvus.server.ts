@@ -1,5 +1,6 @@
 import { requirePaymentCustomer } from "./payment-customer";
 import { providerBases } from "./payment-providers";
+import { GATEWAY_ITEM_NAME } from "./gateway-identity";
 /**
  * Kirvus Pay (Pix). Docs: https://app.kirvuspay.com.br/docs/v1
  * - Base: https://app.kirvuspay.com.br/api/v1
@@ -129,7 +130,7 @@ export function kirvusPayload(input: KirvusInput) {
       document: digits(input.customer.documento),
     },
     products,
-    metadata: { provider: "STEPUP", orderId: input.externalRef },
+    metadata: { provider: GATEWAY_ITEM_NAME, orderId: input.externalRef },
     ...(input.postbackUrl ? { callbackUrl: input.postbackUrl } : {}),
   };
 }
