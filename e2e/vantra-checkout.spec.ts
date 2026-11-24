@@ -1,5 +1,6 @@
 import { test, expect, type Route } from "@playwright/test";
 import { fromJSON } from "seroval";
+import { mockEmptyImportedCatalog } from "./catalog-mock";
 const transaction = "gateway_Exact-ID_123";
 function functionName(route: Route) {
   const id = new URL(route.request().url()).pathname.split("/").pop() ?? "";
@@ -9,6 +10,7 @@ test("tracker atrasado, checkout único, ID exato e campanha preservada até Obr
   const calls: { kind:string; value:unknown }[]=[];
   await context.exposeBinding("captureVantra",(_,kind:string,value:unknown)=>{calls.push({kind,value});});
   await context.route(/^https:\/\//,r=>r.abort());
+  await mockEmptyImportedCatalog(context);
   await context.route("https://vantratrack.com/tracker.js", async route => {
     await route.fulfill({contentType:"application/javascript",body:`setTimeout(()=>{window.Vantra={track:n=>window.captureVantra('track',n),linkOrder:v=>window.captureVantra('link',v)}},500)`});
   });

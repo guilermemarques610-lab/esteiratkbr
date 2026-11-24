@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { fromJSON } from "seroval";
+import { mockEmptyImportedCatalog } from "./catalog-mock";
 
 test("envia comprovante do pedido sem confirmar o Pix", async ({ page }, testInfo) => {
   const orderId = "11111111-1111-4111-8111-111111111111";
@@ -27,6 +28,7 @@ test("envia comprovante do pedido sem confirmar o Pix", async ({ page }, testInf
   });
   await page.route("**/test-receipt-upload", async route => { expect(route.request().method()).toBe("PUT"); uploaded = true; await route.fulfill({ status: 200, body: "{}" }); });
   await page.route(/^https:\/\//, route => route.abort());
+  await mockEmptyImportedCatalog(page);
   await page.goto("/checkout");
   await page.evaluate(() => {
     localStorage.setItem("store-cart-catalog-v2", JSON.stringify([{ id: "ref-20455", quantity: 1 }]));
