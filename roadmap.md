@@ -1,4 +1,6 @@
 # Tarefas (08/11/2026)
+- [x] Ordenar checkout: nome, telefone, e-mail e CPF primeiro; depois CEP com preenchimento automático e foco no número da residência.
+- [x] Adicionar vendas por produto na visão geral do admin: unidades e pedidos separados, somente pagamentos verificados no período selecionado, variantes agrupadas e atualização automática existente preservada.
 - [x] Ajustar tela Pix conforme referência, instruções em quatro passos e envio privado de comprovante associado ao pedido, sem confirmar pagamento pelo anexo. Limite 30 MB, JPG/PNG/WEBP/PDF; administrador consulta pelo botão nos últimos Pix. Testes isolados de envio e confirmação aprovados, sem emissão de cobrança real.
 
 - [x] Corrigir /acompanhar-pedido: busca central por e-mail normalizado somente entre pagamentos verificados, sem armazenamento local; pedidos antigos incluídos, múltiplas compras separadas, acesso HMAC revogável e limite real de 5 tentativas/e-mail/hora + 40/IP/hora sem salvar dados brutos. Novos pedidos sempre recebem hash no servidor. 93/93 pedidos pagos recuperáveis e com código; Ana encontrada em sessão limpa com LA925440148BR/Nova Lima-MG, e-mail inexistente e duas compras reais separadas validados; 27 testes unitários, 4 e2e, typecheck e build OK.

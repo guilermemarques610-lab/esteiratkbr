@@ -13,6 +13,7 @@ import { GatewaySwitcher } from "@/components/admin/GatewaySwitcher";
 import { PaymentReceiptLink } from "@/components/admin/PaymentReceiptLink";
 import { presellJourney } from "@/lib/presell-journey";
 import { checkoutOutcomes, entryCounts, scrollBands, type PanelVisitor } from "@/lib/admin-journey-panels";
+import { productSales } from "@/lib/admin-product-sales";
 
 export const Route = createFileRoute("/_authenticated/admin/")({
   head: () => ({ meta: [
@@ -170,6 +171,7 @@ function AdminOverview() {
     ? Math.round((pagosCoorte.length / pedidosPeriodo.length) * 100)
     : 0;
   const ticketMedio = pagosPeriodo.length ? faturamentoPeriodo / pagosPeriodo.length : 0;
+  const vendasPorProduto = productSales(list, since, until);
 
 
   // ── Funil de etapas alcançadas por visitante ──────────────────────
@@ -456,6 +458,36 @@ function AdminOverview() {
         <MetricCard icon={CheckCircle2} title="Pix pagos" value={String(pagosPeriodo.length)} hint={`${conversaoPeriodo}% dos gerados`} success />
         <MetricCard icon={Banknote} title="Faturamento" value={currency(faturamentoPeriodo)} hint={`Recebido ${periodLabel.toLowerCase()}`} success />
         <MetricCard icon={Activity} title="Conversão da loja" value={pctFino(paidVisitors.size, total)} hint="Visitantes que pagaram ÷ visitantes" />
+      </section>
+
+      <section aria-labelledby="product-sales-title" className="border-y border-border py-5">
+        <div className="flex items-center gap-2">
+          <ShoppingBag className="size-4 text-brand" />
+          <h2 id="product-sales-title" className="font-display text-lg font-bold">Vendas por produto</h2>
+        </div>
+        <p className="mt-1 text-[12px] text-muted-foreground">Pagamentos aprovados · {periodLabel} · Todas as variantes</p>
+        {vendasPorProduto.length === 0 ? (
+          <p className="py-6 text-[13px] text-muted-foreground">Nenhuma venda aprovada neste período.</p>
+        ) : (
+          <table className="mt-4 w-full text-[13px]">
+            <thead className="text-[11px] text-muted-foreground">
+              <tr className="border-b border-border">
+                <th scope="col" className="pb-3 text-left font-medium">Produto</th>
+                <th scope="col" className="pb-3 pl-3 text-right font-medium">Unidades vendidas</th>
+                <th scope="col" className="pb-3 pl-3 text-right font-medium">Pedidos pagos</th>
+              </tr>
+            </thead>
+            <tbody>
+              {vendasPorProduto.map((row) => (
+                <tr key={row.name} className="border-b border-border last:border-0">
+                  <th scope="row" className="py-3 text-left font-medium">{row.name}</th>
+                  <td className="py-3 pl-3 text-right font-bold tabular-nums">{row.units}</td>
+                  <td className="py-3 pl-3 text-right tabular-nums">{row.orders}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
       </section>
 
       <section className="grid gap-3 sm:grid-cols-3">

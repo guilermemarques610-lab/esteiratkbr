@@ -311,8 +311,8 @@ export function CheckoutPage({ variant = "02" }: { variant?: "01" | "02" }) {
   useEffect(() => {
     if (!addressOpen) return;
     const timer = window.setTimeout(() => {
-      const cep = document.getElementById("cep");
-      if (cep instanceof HTMLInputElement) cep.focus({ preventScroll: true });
+      const nome = document.getElementById("nome");
+      if (nome instanceof HTMLInputElement) nome.focus({ preventScroll: true });
     }, 0);
     return () => window.clearTimeout(timer);
   }, [addressOpen]);
@@ -1309,41 +1309,6 @@ export function CheckoutPage({ variant = "02" }: { variant?: "01" | "02" }) {
 
             <div className="flex-1 overflow-y-auto pb-5">
               <div className="px-4 pb-1.5 pt-3">
-                <p className="text-xs font-semibold text-foreground">Comece pelo CEP</p>
-                <p className="mt-0.5 text-[11px] text-muted-foreground">A rua, o bairro e a cidade serão preenchidos para você.</p>
-              </div>
-              <div className="bg-background">
-                <div className="border-b border-muted px-4 py-3">
-                  <FieldLabel htmlFor="cep">CEP</FieldLabel>
-                  <input
-                    id="cep"
-                    inputMode="numeric"
-                    autoComplete="postal-code"
-                    autoFocus={!saved}
-                    maxLength={9}
-                    placeholder="Ex.: 01001-000"
-                    className={ttkInput}
-                    value={form.cep}
-                    onChange={(e) => {
-                      const masked = maskCep(e.target.value);
-                      setField("cep", masked);
-                      void lookupCep(masked);
-                    }}
-                    onBlur={() => {
-                      blurField("cep");
-                      void lookupCep(form.cep);
-                    }}
-                  />
-                  {cepMsg && (
-                    <small className={`mt-1 block text-[11px] ${cepMsg.kind === "ok" ? "text-success" : cepMsg.kind === "error" ? "text-destructive" : "text-muted-foreground"}`}>
-                      {cepMsg.text}
-                    </small>
-                  )}
-                  {errors.cep && <small className="mt-1 block text-[11px] font-medium text-destructive">{errors.cep}</small>}
-                </div>
-              </div>
-
-              <div className="px-4 pb-1.5 pt-3">
                 <p className="text-xs font-medium text-muted-foreground">
                   Informações de contato
                 </p>
@@ -1417,6 +1382,58 @@ export function CheckoutPage({ variant = "02" }: { variant?: "01" | "02" }) {
                 </p>
               </div>
               <div className="bg-background">
+                <div className="border-b border-muted px-4 py-3">
+                  <FieldLabel htmlFor="cep">CEP</FieldLabel>
+                  <input
+                    id="cep"
+                    inputMode="numeric"
+                    autoComplete="postal-code"
+                    maxLength={9}
+                    placeholder="Ex.: 01001-000"
+                    className={ttkInput}
+                    value={form.cep}
+                    onChange={(e) => {
+                      const masked = maskCep(e.target.value);
+                      setField("cep", masked);
+                      void lookupCep(masked);
+                    }}
+                    onBlur={() => {
+                      blurField("cep");
+                      void lookupCep(form.cep);
+                    }}
+                  />
+                  {cepMsg && (
+                    <small className={`mt-1 block text-[11px] ${cepMsg.kind === "ok" ? "text-success" : cepMsg.kind === "error" ? "text-destructive" : "text-muted-foreground"}`}>
+                      {cepMsg.text}
+                    </small>
+                  )}
+                  {errors.cep && <small className="mt-1 block text-[11px] font-medium text-destructive">{errors.cep}</small>}
+                </div>
+                <div className="border-b border-muted">
+                  <Field
+                    id="numero"
+                    label="Número da residência"
+                    placeholder="Ex.: 123"
+                    value={form.numero}
+                    error={errors.numero}
+                    onChange={(v) => setField("numero", v)}
+                    onBlur={() => { if (form.numero.trim()) blurField("numero"); }}
+                    readOnly={semNumero}
+                    last
+                  />
+                  <label className="mx-4 mb-3 flex w-fit cursor-pointer items-center gap-2 text-xs font-medium text-foreground">
+                    <input
+                      type="checkbox"
+                      className="size-4 accent-brand"
+                      checked={semNumero}
+                      onChange={(event) => {
+                        setField("numero", event.target.checked ? "S/N" : "");
+                        if (!event.target.checked) requestAnimationFrame(() => document.getElementById("numero")?.focus());
+                      }}
+                    />
+                    Meu endereço não tem número
+                  </label>
+                </div>
                 <div className="grid grid-cols-2 gap-4 border-b border-muted px-4 py-3">
                   <div>
                     <FieldLabel htmlFor="estado">Estado / UF</FieldLabel>
@@ -1466,31 +1483,6 @@ export function CheckoutPage({ variant = "02" }: { variant?: "01" | "02" }) {
                   onChange={(v) => setField("endereco", v)}
                   onBlur={() => blurField("endereco")}
                 />
-                <div className="border-b border-muted">
-                  <Field
-                    id="numero"
-                    label="Número da residência"
-                    placeholder="Ex.: 123"
-                    value={form.numero}
-                    error={errors.numero}
-                    onChange={(v) => setField("numero", v)}
-                    onBlur={() => blurField("numero")}
-                    readOnly={semNumero}
-                    last
-                  />
-                  <label className="mx-4 mb-3 flex w-fit cursor-pointer items-center gap-2 text-xs font-medium text-foreground">
-                    <input
-                      type="checkbox"
-                      className="size-4 accent-brand"
-                      checked={semNumero}
-                      onChange={(event) => {
-                        setField("numero", event.target.checked ? "S/N" : "");
-                        if (!event.target.checked) requestAnimationFrame(() => document.getElementById("numero")?.focus());
-                      }}
-                    />
-                    Meu endereço não tem número
-                  </label>
-                </div>
                 <Field
                   id="complemento"
                   label="Complemento (opcional)"

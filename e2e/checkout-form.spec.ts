@@ -33,7 +33,7 @@ function respond(route: Route, result: unknown) {
   });
 }
 
-test("Android no TikTok começa pelo CEP e conclui com nome simples e endereço sem número", async ({ page }, testInfo) => {
+test("Android no TikTok começa pelo contato, passa do CEP ao número e conclui o pedido", async ({ page }, testInfo) => {
   let paymentInput: any;
   const pageErrors: string[] = [];
   page.on("pageerror", error => pageErrors.push(error.message));
@@ -68,13 +68,7 @@ test("Android no TikTok começa pelo CEP e conclui com nome simples e endereço 
   await expect(dialog).toBeVisible();
   await expect(page.getByText("Preencha agora as informações do seu endereço para receber a sua compra")).toHaveCount(0);
   await expect(dialog.getByText("Passo 1 de 2", { exact: true })).toBeVisible();
-  await expect(page.locator("#cep")).toBeFocused();
-
-  await page.locator("#cep").fill("01001000");
-  await expect(page.locator("#endereco")).toHaveValue("Praça da Sé");
-  await expect(page.locator("#bairro")).toHaveValue("Sé");
-  await expect(page.locator("#cidade")).toHaveValue("São Paulo");
-  await expect(page.locator("#estado")).toHaveValue("SP");
+  await expect(page.locator("#nome")).toBeFocused();
 
   await page.locator("#nome").fill("Madalena");
   await page.locator("#telefone").fill("11999999999");
@@ -86,6 +80,14 @@ test("Android no TikTok começa pelo CEP e conclui com nome simples e endereço 
   await page.locator("#cpf").fill("52998224725");
   await expect(page.locator("#cpf")).toHaveValue("529.982.247-25");
   await expect(page.locator("#cpf-error")).toHaveCount(0);
+
+  await page.locator("#cep").fill("01001000");
+  await expect(page.locator("#endereco")).toHaveValue("Praça da Sé");
+  await expect(page.locator("#bairro")).toHaveValue("Sé");
+  await expect(page.locator("#cidade")).toHaveValue("São Paulo");
+  await expect(page.locator("#estado")).toHaveValue("SP");
+
+  await expect(page.locator("#numero")).toBeFocused();
 
   await page.getByLabel("Meu endereço não tem número").check();
   await expect(page.locator("#numero")).toHaveValue("S/N");
