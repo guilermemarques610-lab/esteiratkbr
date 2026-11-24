@@ -50,7 +50,17 @@ test("compra direta da esteira adiciona e remove order bump no total", async ({ 
   await page.goto("/checkout");
 
   const offers = page.getByRole("heading", { name: "Acho que você vai gostar destas ofertas ;)", exact: true }).locator("..");
-  await expect(offers.getByRole("button")).toHaveCount(4);
+  await expect(offers.getByRole("button")).toHaveCount(5);
+  await expect(page.locator("footer")).toContainText("R$ 89,95");
+
+  const airConditioner = offers.getByRole("button", { name: /Ar Condicionado Split LG Inverter 9000 BTUs/ });
+  await expect(airConditioner).toContainText("R$ 129,90");
+  await expect(airConditioner).toContainText("R$ 1.590,00");
+  await airConditioner.click();
+  await expect(airConditioner).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator("footer")).toContainText("R$ 219,85");
+  await airConditioner.click();
+  await expect(airConditioner).toHaveAttribute("aria-pressed", "false");
   await expect(page.locator("footer")).toContainText("R$ 89,95");
 
   const bicycle = offers.getByRole("button", { name: /Bicicleta spinning/ });

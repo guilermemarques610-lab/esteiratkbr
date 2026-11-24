@@ -1,6 +1,7 @@
 import { referenceProducts } from "./reference-products";
 import { catalogItemFromProduct, getRegisteredCatalogItem, registeredImportedProducts } from "@/lib/imported-catalog";
 import garantiaEstendidaImg from "@/assets/garantia-estendida-12-meses-selo.webp.asset.json";
+import arCondicionado9000Img from "@/assets/ar-condicionado-lg/ar-condicionado-lg-01.jpg.asset.json";
 import review1Photo1 from "@/assets/cooktop/reviews/review-1-1.webp.asset.json";
 import review1Photo2 from "@/assets/cooktop/reviews/review-1-2.webp.asset.json";
 import review1Photo3 from "@/assets/cooktop/reviews/review-1-3.webp.asset.json";
@@ -210,6 +211,16 @@ export const orderBumps: OrderBump[] = [
       image,
     }];
   }),
+  // Ar-condicionado 9000 BTUs: o produto mora no banco, então o bump repete preço e arte
+  // para o pagamento fechar mesmo se o catálogo importado ainda não tiver carregado.
+  {
+    id: "order-bump-ref-20456",
+    productId: "ref-20456",
+    title: "Ar Condicionado Split LG Inverter 9000 BTUs",
+    price: 129.9,
+    originalPrice: 1590,
+    image: arCondicionado9000Img.url,
+  },
 ];
 
 /** Oculta o bump quando o mesmo produto já é o item principal do checkout. */
