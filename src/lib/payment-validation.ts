@@ -1,11 +1,14 @@
-import { getCatalogItem, shippingOptions } from "@/data/products";
+import { getCatalogItem, shippingOptions, type Product } from "@/data/products";
+import { catalogItemFromProduct } from "./imported-catalog";
 import { MAX_ITEM_QUANTITY } from "./quantity";
 
-export function validatePaymentItems(items: { id: string; quantity: number }[]) {
+export function validatePaymentItems(items: { id: string; quantity: number }[], importedProducts: Product[] = []) {
   if (!Array.isArray(items) || items.length < 1 || items.length > 40) throw new Error("Carrinho inválido.");
   const ids = new Set<string>();
   return items.map((item) => {
-    const canonical = typeof item?.id === "string" ? getCatalogItem(item.id) : undefined;
+    const canonical = typeof item?.id === "string"
+      ? getCatalogItem(item.id) ?? importedProducts.map((product) => catalogItemFromProduct(product, item.id)).find(Boolean)
+      : undefined;
     if (!canonical || ids.has(item.id)) throw new Error("Produto inválido no pedido.");
     if (!Number.isInteger(item.quantity) || item.quantity < 1 || item.quantity > MAX_ITEM_QUANTITY) throw new Error("Quantidade inválida.");
     ids.add(item.id);

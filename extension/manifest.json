@@ -1,0 +1,11 @@
+{
+  "manifest_version": 3,
+  "name": "Clonador TikTok Shop → Loja",
+  "version": "2.4.0",
+  "description": "Clona produtos do TikTok Shop para a sua loja em 1 clique.",
+  "permissions": ["activeTab", "scripting", "storage"],
+  "host_permissions": ["*://*.tiktok.com/*", "*://*.tiktokshop.com/*", "https://*/*"],
+  "action": { "default_popup": "popup.html", "default_title": "Clonador TikTok Shop" },
+  "background": { "service_worker": "background.js" },
+  "content_scripts": [{ "matches": ["*://*.tiktok.com/*", "*://*.tiktokshop.com/*"], "js": ["extract.js", "content.js"], "run_at": "document_idle" }]
+}

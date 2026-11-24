@@ -652,6 +652,87 @@ export type Database = {
         }
         Relationships: []
       }
+      products: {
+        Row: {
+          category: string
+          created_at: string
+          delivery_date: string
+          description: string | null
+          differentials: Json
+          discount_percent: number
+          free_shipping: boolean
+          id: string
+          images: Json
+          offers: Json
+          original_price: number | null
+          price: number
+          rating: number
+          rating_count: number
+          reviews: Json
+          shipping_fee: number
+          short_name: string | null
+          sold_count: number
+          source_url: string | null
+          specs: Json
+          store_name: string | null
+          title: string
+          variations: Json
+          warranty: Json
+        }
+        Insert: {
+          category?: string
+          created_at?: string
+          delivery_date?: string
+          description?: string | null
+          differentials?: Json
+          discount_percent?: number
+          free_shipping?: boolean
+          id: string
+          images?: Json
+          offers?: Json
+          original_price?: number | null
+          price: number
+          rating?: number
+          rating_count?: number
+          reviews?: Json
+          shipping_fee?: number
+          short_name?: string | null
+          sold_count?: number
+          source_url?: string | null
+          specs?: Json
+          store_name?: string | null
+          title: string
+          variations?: Json
+          warranty?: Json
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          delivery_date?: string
+          description?: string | null
+          differentials?: Json
+          discount_percent?: number
+          free_shipping?: boolean
+          id?: string
+          images?: Json
+          offers?: Json
+          original_price?: number | null
+          price?: number
+          rating?: number
+          rating_count?: number
+          reviews?: Json
+          shipping_fee?: number
+          short_name?: string | null
+          sold_count?: number
+          source_url?: string | null
+          specs?: Json
+          store_name?: string | null
+          title?: string
+          variations?: Json
+          warranty?: Json
+        }
+        Relationships: []
+      }
       store_config: {
         Row: {
           content: Json

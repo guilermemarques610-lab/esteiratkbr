@@ -36,7 +36,9 @@ import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authentic
 import { Route as AuthenticatedAdminApiRouteImport } from './routes/_authenticated/admin.api'
 import { Route as AuthenticatedAdminCatalogoRouteImport } from './routes/_authenticated/admin.catalogo'
 import { Route as AuthenticatedAdminEmailsRouteImport } from './routes/_authenticated/admin.emails'
+import { Route as AuthenticatedAdminImportarRouteImport } from './routes/_authenticated/admin.importar'
 import { Route as AuthenticatedAdminPagamentosRouteImport } from './routes/_authenticated/admin.pagamentos'
+import { Route as ApiPublicCloneImportRouteImport } from './routes/api/public/clone-import'
 import { Route as LovableEmailEventsRouteImport } from './routes/lovable/email/events'
 import { Route as ApiPublicCronEmailsRouteImport } from './routes/api/public/cron/emails'
 import { Route as ApiPublicJobsVantraRetryRouteImport } from './routes/api/public/jobs/vantra-retry'
@@ -187,12 +189,23 @@ const AuthenticatedAdminEmailsRoute =
     path: '/emails',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
+const AuthenticatedAdminImportarRoute =
+  AuthenticatedAdminImportarRouteImport.update({
+    id: '/importar',
+    path: '/importar',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
 const AuthenticatedAdminPagamentosRoute =
   AuthenticatedAdminPagamentosRouteImport.update({
     id: '/pagamentos',
     path: '/pagamentos',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
+const ApiPublicCloneImportRoute = ApiPublicCloneImportRouteImport.update({
+  id: '/api/public/clone-import',
+  path: '/api/public/clone-import',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LovableEmailEventsRoute = LovableEmailEventsRouteImport.update({
   id: '/lovable/email/events',
   path: '/lovable/email/events',
@@ -293,7 +306,9 @@ export interface FileRoutesByFullPath {
   '/admin/api': typeof AuthenticatedAdminApiRoute
   '/admin/catalogo': typeof AuthenticatedAdminCatalogoRoute
   '/admin/emails': typeof AuthenticatedAdminEmailsRoute
+  '/admin/importar': typeof AuthenticatedAdminImportarRoute
   '/admin/pagamentos': typeof AuthenticatedAdminPagamentosRoute
+  '/api/public/clone-import': typeof ApiPublicCloneImportRoute
   '/lovable/email/events': typeof LovableEmailEventsRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
   '/api/public/cron/emails': typeof ApiPublicCronEmailsRoute
@@ -334,7 +349,9 @@ export interface FileRoutesByTo {
   '/admin/api': typeof AuthenticatedAdminApiRoute
   '/admin/catalogo': typeof AuthenticatedAdminCatalogoRoute
   '/admin/emails': typeof AuthenticatedAdminEmailsRoute
+  '/admin/importar': typeof AuthenticatedAdminImportarRoute
   '/admin/pagamentos': typeof AuthenticatedAdminPagamentosRoute
+  '/api/public/clone-import': typeof ApiPublicCloneImportRoute
   '/lovable/email/events': typeof LovableEmailEventsRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
   '/api/public/cron/emails': typeof ApiPublicCronEmailsRoute
@@ -378,7 +395,9 @@ export interface FileRoutesById {
   '/_authenticated/admin/api': typeof AuthenticatedAdminApiRoute
   '/_authenticated/admin/catalogo': typeof AuthenticatedAdminCatalogoRoute
   '/_authenticated/admin/emails': typeof AuthenticatedAdminEmailsRoute
+  '/_authenticated/admin/importar': typeof AuthenticatedAdminImportarRoute
   '/_authenticated/admin/pagamentos': typeof AuthenticatedAdminPagamentosRoute
+  '/api/public/clone-import': typeof ApiPublicCloneImportRoute
   '/lovable/email/events': typeof LovableEmailEventsRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
   '/api/public/cron/emails': typeof ApiPublicCronEmailsRoute
@@ -422,7 +441,9 @@ export interface FileRouteTypes {
     | '/admin/api'
     | '/admin/catalogo'
     | '/admin/emails'
+    | '/admin/importar'
     | '/admin/pagamentos'
+    | '/api/public/clone-import'
     | '/lovable/email/events'
     | '/admin/'
     | '/api/public/cron/emails'
@@ -463,7 +484,9 @@ export interface FileRouteTypes {
     | '/admin/api'
     | '/admin/catalogo'
     | '/admin/emails'
+    | '/admin/importar'
     | '/admin/pagamentos'
+    | '/api/public/clone-import'
     | '/lovable/email/events'
     | '/admin'
     | '/api/public/cron/emails'
@@ -506,7 +529,9 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/api'
     | '/_authenticated/admin/catalogo'
     | '/_authenticated/admin/emails'
+    | '/_authenticated/admin/importar'
     | '/_authenticated/admin/pagamentos'
+    | '/api/public/clone-import'
     | '/lovable/email/events'
     | '/_authenticated/admin/'
     | '/api/public/cron/emails'
@@ -546,6 +571,7 @@ export interface RootRouteChildren {
   Verificacao02Route: typeof Verificacao02Route
   Verificacao03Route: typeof Verificacao03Route
   VerificarRoute: typeof VerificarRoute
+  ApiPublicCloneImportRoute: typeof ApiPublicCloneImportRoute
   LovableEmailEventsRoute: typeof LovableEmailEventsRoute
   ApiPublicCronEmailsRoute: typeof ApiPublicCronEmailsRoute
   ApiPublicJobsVantraRetryRoute: typeof ApiPublicJobsVantraRetryRoute
@@ -752,12 +778,26 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminEmailsRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
+    '/_authenticated/admin/importar': {
+      id: '/_authenticated/admin/importar'
+      path: '/importar'
+      fullPath: '/admin/importar'
+      preLoaderRoute: typeof AuthenticatedAdminImportarRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
     '/_authenticated/admin/pagamentos': {
       id: '/_authenticated/admin/pagamentos'
       path: '/pagamentos'
       fullPath: '/admin/pagamentos'
       preLoaderRoute: typeof AuthenticatedAdminPagamentosRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/api/public/clone-import': {
+      id: '/api/public/clone-import'
+      path: '/api/public/clone-import'
+      fullPath: '/api/public/clone-import'
+      preLoaderRoute: typeof ApiPublicCloneImportRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/lovable/email/events': {
       id: '/lovable/email/events'
@@ -857,6 +897,7 @@ interface AuthenticatedAdminRouteChildren {
   AuthenticatedAdminApiRoute: typeof AuthenticatedAdminApiRoute
   AuthenticatedAdminCatalogoRoute: typeof AuthenticatedAdminCatalogoRoute
   AuthenticatedAdminEmailsRoute: typeof AuthenticatedAdminEmailsRoute
+  AuthenticatedAdminImportarRoute: typeof AuthenticatedAdminImportarRoute
   AuthenticatedAdminPagamentosRoute: typeof AuthenticatedAdminPagamentosRoute
   AuthenticatedAdminIndexRoute: typeof AuthenticatedAdminIndexRoute
 }
@@ -865,6 +906,7 @@ const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
   AuthenticatedAdminApiRoute: AuthenticatedAdminApiRoute,
   AuthenticatedAdminCatalogoRoute: AuthenticatedAdminCatalogoRoute,
   AuthenticatedAdminEmailsRoute: AuthenticatedAdminEmailsRoute,
+  AuthenticatedAdminImportarRoute: AuthenticatedAdminImportarRoute,
   AuthenticatedAdminPagamentosRoute: AuthenticatedAdminPagamentosRoute,
   AuthenticatedAdminIndexRoute: AuthenticatedAdminIndexRoute,
 }
@@ -906,6 +948,7 @@ const rootRouteChildren: RootRouteChildren = {
   Verificacao02Route: Verificacao02Route,
   Verificacao03Route: Verificacao03Route,
   VerificarRoute: VerificarRoute,
+  ApiPublicCloneImportRoute: ApiPublicCloneImportRoute,
   LovableEmailEventsRoute: LovableEmailEventsRoute,
   ApiPublicCronEmailsRoute: ApiPublicCronEmailsRoute,
   ApiPublicJobsVantraRetryRoute: ApiPublicJobsVantraRetryRoute,

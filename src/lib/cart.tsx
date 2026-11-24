@@ -7,7 +7,8 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { getCatalogItem } from "@/data/products";
+import { getCatalogItem, product as defaultProduct } from "@/data/products";
+import { fetchImportedProducts } from "./imported-catalog";
 import { normalizeQuantity } from "./quantity";
 
 export interface CartItem {
@@ -41,7 +42,7 @@ interface CartContextValue {
   endDirectPurchase: () => void;
 }
 
-import { previewStorageKey } from "@/lib/editor-preview";
+import { isEditorPreview, previewStorageKey } from "@/lib/editor-preview";
 const CartContext = createContext<CartContextValue | null>(null);
 const STORAGE_KEY = "store-cart-catalog-v2";
 const DIRECT_KEY = "store-direct-catalog-v2";
@@ -54,30 +55,40 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
-    const read = (storage: Storage, key: string) => {
-      try {
-        const raw = storage.getItem(key);
-        if (!raw) return null;
-        const parsed = JSON.parse(raw);
-        if (!Array.isArray(parsed)) return null;
-        return parsed.flatMap((entry) => {
-          const canonical = getCatalogItem(entry?.id);
-          if (!canonical) return [];
-          return [{ id: canonical.id, title: canonical.title, image: canonical.image,
-            price: canonical.price, originalPrice: canonical.originalPrice,
-            quantity: normalizeQuantity(Number(entry.quantity)) }];
-        });
-      } catch {
-        return null;
+    let alive = true;
+    const hydrate = async () => {
+      // Produtos importados precisam estar registrados antes de normalizar o carrinho salvo.
+      if (!isEditorPreview()) {
+        try { await fetchImportedProducts(defaultProduct); } catch { /* O catálogo fixo continua disponível. */ }
       }
+      if (!alive) return;
+      const read = (storage: Storage, key: string) => {
+        try {
+          const raw = storage.getItem(key);
+          if (!raw) return null;
+          const parsed = JSON.parse(raw);
+          if (!Array.isArray(parsed)) return null;
+          return parsed.flatMap((entry) => {
+            const canonical = getCatalogItem(entry?.id);
+            if (!canonical) return [];
+            return [{ id: canonical.id, title: canonical.title, image: canonical.image,
+              price: canonical.price, originalPrice: canonical.originalPrice,
+              quantity: normalizeQuantity(Number(entry.quantity)) }];
+          });
+        } catch {
+          return null;
+        }
+      };
+      let cart: CartItem[] | null = null;
+      let dir: CartItem[] | null = null;
+      try { cart = read(window.localStorage, previewStorageKey(STORAGE_KEY)); } catch { /* Storage access itself may be blocked. */ }
+      try { dir = read(window.sessionStorage, previewStorageKey(DIRECT_KEY)); } catch { /* Keep purchase usable without storage. */ }
+      if (cart) setItems(cart);
+      if (dir) setDirect(dir);
+      setLoaded(true);
     };
-    let cart: CartItem[] | null = null;
-    let dir: CartItem[] | null = null;
-    try { cart = read(window.localStorage, previewStorageKey(STORAGE_KEY)); } catch { /* Storage access itself may be blocked. */ }
-    try { dir = read(window.sessionStorage, previewStorageKey(DIRECT_KEY)); } catch { /* Keep purchase usable without storage. */ }
-    if (cart) setItems(cart);
-    if (dir) setDirect(dir);
-    setLoaded(true);
+    void hydrate();
+    return () => { alive = false; };
   }, []);
 
   useEffect(() => {

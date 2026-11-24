@@ -1,4 +1,5 @@
 import { referenceProducts } from "./reference-products";
+import { catalogItemFromProduct, getRegisteredCatalogItem, registeredImportedProducts } from "@/lib/imported-catalog";
 import garantiaEstendidaImg from "@/assets/garantia-estendida-12-meses-selo.webp.asset.json";
 import review1Photo1 from "@/assets/cooktop/reviews/review-1-1.webp.asset.json";
 import review1Photo2 from "@/assets/cooktop/reviews/review-1-2.webp.asset.json";
@@ -56,15 +57,15 @@ export interface StoreProduct {
 }
 export interface CreatorVideo { name: string; video: string; videoMp4: string; avatar: string; thumb: string; embedUrl?: string; source?: "manufacturer" | "product"; }
 export interface Review { name: string; date: string; stars: number; text: string; avatar: string; avatarColor: string; photos: string[]; video?: string; videoPoster?: string; likes?: string; attributes?: string[]; sellerReply?: string; }
-export interface Variation { name: string; image: string; images: string[]; }
+export interface Variation { name: string; image: string; images: string[]; price?: number; originalPrice?: number; }
 export interface Product {
   category?: string;
   /** Nome curto do produto, usado em listas do painel e no histórico de e-mails. */
   shortName?: string;
-  sourceUrl?: string;
-  reviewsOrigin?: string;
-  reviewsSourceStoreTotal?: number;
-  id: string; title: string; images: string[]; discountPercent: number; price: number; originalPrice: number; couponText: string; bonusText: string; rating: number; ratingCount: number; soldCount: number; deliveryDate: string; shippingFee: number; freeShipping: boolean; variations: Variation[]; offers: { title: string; description: string; tone: "mint" | "pink" }[]; creatorVideos: CreatorVideo[]; reviewsTotal: number; reviewsAverage: number; reviewsWithMedia: string; reviewsBreakdown: { stars: number; count: string }[]; reviews: Review[]; store: { name: string; storeReviews: string; soldCount: string; responseRate: string; onTimeRate: string; avatarColor: string; logo?: string; }; moreFromStore: StoreProduct[]; description: string[]; specs: { label: string; value: string }[]; differentials: string[]; warranty: string[]; recommendations: StoreProduct[];
+  sourceUrl?: string | undefined;
+  reviewsOrigin?: string | undefined;
+  reviewsSourceStoreTotal?: number | undefined;
+  id: string; title: string; images: string[]; discountPercent: number; price: number; originalPrice: number; couponText: string; bonusText: string; rating: number; ratingCount: number; soldCount: number; deliveryDate: string; shippingFee: number; freeShipping: boolean; variations: Variation[]; offers: { title: string; description: string; tone: "mint" | "pink" }[]; creatorVideos: CreatorVideo[]; reviewsTotal: number; reviewsAverage: number; reviewsWithMedia: string; reviewsBreakdown: { stars: number; count: string }[]; reviews: Review[]; store: { name: string; storeReviews: string; soldCount: string; responseRate: string; onTimeRate: string; avatarColor: string; logo?: string; }; moreFromStore: StoreProduct[]; description: string[]; specs: { label: string; value: string }[]; differentials: string[]; warranty: string[]; recommendations: StoreProduct[]; mainOptionLabel?: string; optionGroups?: { name: string; values: string[] }[];
 }
 export interface OrderBump { id: string; productId: string; title: string; price: number; originalPrice: number; image: string; kind?: "warranty"; }
 export interface ComboOption { id: string; title: string; subtitle: string; price: number; originalPrice: number; image: string; }
@@ -227,7 +228,8 @@ export const getProduct = (id?: string): Product | undefined =>
 
 /** Suggestions share the live storefront catalog, never legacy or unrelated offers. */
 export function getStoreSuggestions(currentId: string) {
-  const recommendations: StoreProduct[] = products.map((item) => ({
+  const catalog = [...products, ...registeredImportedProducts().filter((imported) => !products.some((item) => item.id === imported.id))];
+  const recommendations: StoreProduct[] = catalog.map((item) => ({
     id: item.id,
     title: item.title,
     price: item.price,
@@ -242,12 +244,10 @@ export function getStoreSuggestions(currentId: string) {
 
 export function getCatalogItem(id: string) {
   for (const item of [...products, product]) {
-    if (item.id === id) return { ...item, image: item.images[0] ?? "" };
-    const index = item.variations.findIndex((_, i) => id === `${item.id}-${i}`);
-    const variant = item.variations[index];
-    if (variant) return { ...item, id, title: `${item.title} — ${variant.name}`, image: variant.image };
+    const match = catalogItemFromProduct(item, id);
+    if (match) return match;
   }
-  return orderBumps.find((item) => item.id === id) ?? upsellOffers.find((item) => item.id === id);
+  return getRegisteredCatalogItem(id) ?? orderBumps.find((item) => item.id === id) ?? upsellOffers.find((item) => item.id === id);
 }
 
 /** Ofertas pós-compra com preço próprio; o pagamento valida por este preço. */

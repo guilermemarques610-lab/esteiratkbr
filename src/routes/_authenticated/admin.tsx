@@ -8,6 +8,7 @@ import {
   CreditCard,
   ExternalLink,
   Gauge,
+  Import,
   LogOut,
   Mail,
   Menu,
@@ -54,6 +55,7 @@ function AdminLayout() {
     { to: "/admin/api", label: "API de pagamentos", icon: Zap },
     { to: "/admin/emails", label: "E-mails e rastreio", icon: Mail },
     { to: "/admin/catalogo", label: "Catálogo privado", icon: LayoutGrid },
+    { to: "/admin/importar", label: "Importar do TikTok", icon: Import },
   ] as const;
 
   const currentLabel = tabs.find((tab) => pathname === tab.to)?.label ?? "Painel";

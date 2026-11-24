@@ -92,6 +92,9 @@ export function ProductPage({ product = getProduct(STORE_ENTRY_PRODUCT_ID) ?? de
   const [sheetQty, setSheetQty] = useState(1);
   const [sheetMode, setSheetMode] = useState<"cart" | "buy">("cart");
   const [variation, setVariation] = useState(0);
+  const [extraSel, setExtraSel] = useState<Record<string, number>>({});
+  const extraLabel = (product.optionGroups ?? []).map((g) => g.values[extraSel[g.name] ?? 0]).filter(Boolean).join(", ");
+  const extraCode = (product.optionGroups ?? []).reduce((acc, g) => acc * 100 + (extraSel[g.name] ?? 0), 0);
   const [descExpanded, setDescExpanded] = useState(false);
   const [reviewsExpanded, setReviewsExpanded] = useState(false);
   const [reviewVideoOpen, setReviewVideoOpen] = useState<string | null>(null);
@@ -171,6 +174,10 @@ export function ProductPage({ product = getProduct(STORE_ENTRY_PRODUCT_ID) ?? de
   };
 
   const selectedColor = product.variations[variation] ?? product.variations[0];
+  // Opções podem ter preço próprio (ex.: 9000 x 12000 BTUs); sem preço, vale o do produto.
+  const unitPrice = selectedColor?.price ?? product.price;
+  const unitOriginal = selectedColor?.originalPrice ?? product.originalPrice;
+  const unitDiscount = selectedColor?.price != null && unitOriginal > 0 ? Math.round((1 - unitPrice / unitOriginal) * 100) : product.discountPercent;
   const galleryImages =
     selectedColor?.images && selectedColor.images.length > 0
       ? selectedColor.images
@@ -200,18 +207,18 @@ export function ProductPage({ product = getProduct(STORE_ENTRY_PRODUCT_ID) ?? de
   };
 
   const colorItem = () => ({
-    id: `${product.id}-${variation}`,
-    title: `${product.title} — ${selectedColor?.name ?? ""}`,
+    id: `${product.id}-${product.optionGroups?.length ? variation * 100 ** product.optionGroups.length + extraCode : variation}`,
+    title: `${product.title} — ${selectedColor?.name ?? ""}${extraLabel ? `, ${extraLabel}` : ""}`,
     image: galleryImages[0] ?? product.images[0] ?? "",
-    price: product.price,
-    originalPrice: product.originalPrice,
+    price: unitPrice,
+    originalPrice: unitOriginal,
   });
 
   const addCurrent = (qty = 1) => {
     endDirectPurchase();
     const item = colorItem();
     addItem(item, qty);
-    trackAddToCart({ id: item.id, title: item.title, price: product.price, quantity: qty });
+    trackAddToCart({ id: item.id, title: item.title, price: unitPrice, quantity: qty });
     setAdded(true);
     if (addedTimer.current) clearTimeout(addedTimer.current);
     addedTimer.current = setTimeout(() => setAdded(false), 3200);
@@ -224,7 +231,7 @@ export function ProductPage({ product = getProduct(STORE_ENTRY_PRODUCT_ID) ?? de
     startDirectPurchase(item, qty);
     // A slow/blocked tracking request must never trap a buyer on the offer.
     void trackInitiateCheckout([
-      { id: item.id, title: item.title, price: product.price, quantity: qty },
+      { id: item.id, title: item.title, price: unitPrice, quantity: qty },
     ]).catch(() => {});
     try {
       await navigate({ to: "/checkout", search: (prev) => prev });
@@ -333,6 +340,7 @@ export function ProductPage({ product = getProduct(STORE_ENTRY_PRODUCT_ID) ?? de
                   height={1024}
                   loading={i === 0 ? "eager" : "lazy"}
                   decoding="async"
+                  referrerPolicy="no-referrer"
                   {...(i === 0 ? { fetchPriority: "high" as const } : {})}
                 />
               </div>
@@ -348,12 +356,17 @@ export function ProductPage({ product = getProduct(STORE_ENTRY_PRODUCT_ID) ?? de
 
         {/* Price banner */}
         <div className="reference-price-band relative aspect-[1774/308] w-full overflow-hidden">
-          <img src={referencePriceBand.url} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full" />
+          <img
+            src={referencePriceBand.url}
+            alt=""
+            aria-hidden="true"
+            className="absolute inset-0 h-full w-full"
+          />
           <Button variant="ghost" aria-label="Oficial · 100% autêntico · Devoluções gratuitas" onClick={() => setProtectionOpen(true)} className="absolute inset-0 h-full w-full rounded-none hover:bg-transparent" />
           <div className="pointer-events-none absolute inset-0">
-            <span className="absolute left-[2.8%] top-[23%] flex h-[33%] w-[12.8%] items-center justify-center text-[12px] font-extrabold leading-none text-deal-badge-foreground">-{product.discountPercent}%</span>
-            <span data-editor-field="product-price" data-editor-product={product.id} data-editor-label="preço" className="absolute left-[22%] top-[23%] flex h-[33%] items-center gap-1 whitespace-nowrap text-[18px] font-bold leading-none text-deal-foreground">{currency(product.price)}<Ticket className="h-5 w-5" /></span>
-            <span className="absolute left-[3.6%] top-[69%] text-[11px] leading-none text-deal-muted line-through">{currency(product.originalPrice)}</span>
+            <span className="absolute left-[2.8%] top-[23%] flex h-[33%] w-[12.8%] items-center justify-center text-[12px] font-extrabold leading-none text-deal-badge-foreground">-{unitDiscount}%</span>
+            <span data-editor-field="product-price" data-editor-product={product.id} data-editor-label="preço" className="absolute left-[22%] top-[23%] flex h-[33%] items-center gap-1 whitespace-nowrap text-[18px] font-bold leading-none text-deal-foreground">{currency(unitPrice)}<Ticket className="h-5 w-5" /></span>
+            <span className="absolute left-[3.6%] top-[69%] text-[11px] leading-none text-deal-muted line-through">{currency(unitOriginal)}</span>
           </div>
         </div>
 
@@ -365,11 +378,13 @@ export function ProductPage({ product = getProduct(STORE_ENTRY_PRODUCT_ID) ?? de
               {product.couponText}
             </span>
           </span>
-          <span className="flex shrink-0 items-center gap-1 rounded-[3px] bg-coupon-bg px-2 py-0.5">
-            <span className="whitespace-nowrap text-[3cqw] font-medium text-coupon-fg">
-              {product.bonusText} ›
+          {product.bonusText && (
+            <span className="flex shrink-0 items-center gap-1 rounded-[3px] bg-coupon-bg px-2 py-0.5">
+              <span className="whitespace-nowrap text-[3cqw] font-medium text-coupon-fg">
+                {product.bonusText} ›
+              </span>
             </span>
-          </span>
+          )}
         </div>
 
 
@@ -441,7 +456,7 @@ export function ProductPage({ product = getProduct(STORE_ENTRY_PRODUCT_ID) ?? de
             className="h-10 w-10 shrink-0 rounded-lg bg-muted object-cover"
           />
           <span className="min-w-0 flex-1">
-            <span className="block truncate text-sm font-semibold">{selectedColor?.name}</span>
+            <span className="block truncate text-sm font-semibold">{selectedColor?.name}{extraLabel ? `, ${extraLabel}` : ""}</span>
             <span className="block text-xs text-muted-foreground">
               {product.variations.length === 1 ? "Modelo disponível" : `${product.variations.length} opções disponíveis`}
             </span>
@@ -479,6 +494,7 @@ export function ProductPage({ product = getProduct(STORE_ENTRY_PRODUCT_ID) ?? de
         <div className="h-px bg-border" />
 
         {/* Ofertas */}
+        {product.offers.length > 0 && (
         <section
           className="px-4 py-3"
           ref={(el) => {
@@ -510,9 +526,7 @@ export function ProductPage({ product = getProduct(STORE_ENTRY_PRODUCT_ID) ?? de
             ))}
           </div>
         </section>
-
-
-
+        )}
 
         {/* Tabs */}
         <nav className="no-scrollbar sticky top-[53px] z-20 flex gap-5 overflow-x-auto border-b border-border bg-background px-4 pt-2">
@@ -687,7 +701,7 @@ export function ProductPage({ product = getProduct(STORE_ENTRY_PRODUCT_ID) ?? de
 
         {/* Avaliações da loja */}
         <section className="px-4 pb-4">
-          {product.store.storeReviews && <button onClick={() => scrollTo("Opiniões")} className="flex w-full items-center text-left">
+          {product.store?.storeReviews && <button onClick={() => scrollTo("Opiniões")} className="flex w-full items-center text-left">
             <div>
               <h2 className="text-[15px] font-bold">
                 Avaliações da loja ({product.store.storeReviews})
@@ -698,7 +712,7 @@ export function ProductPage({ product = getProduct(STORE_ENTRY_PRODUCT_ID) ?? de
             </div>
             <ChevronRight className="ml-auto h-4 w-4 shrink-0 text-muted-foreground" />
           </button>}
-          {(Number(product.reviewsWithMedia) > 0 || product.reviewsBreakdown.length > 0) && <div className="no-scrollbar mt-3 flex gap-2 overflow-x-auto">
+          {(Number(product.reviewsWithMedia || 0) > 0 || (product.reviewsBreakdown?.length || 0) > 0) && <div className="no-scrollbar mt-3 flex gap-2 overflow-x-auto">
             <span className="flex shrink-0 items-center gap-1.5 rounded-md bg-muted px-3 py-1.5 text-[11px] font-semibold">
               <Camera className="h-3.5 w-3.5 text-muted-foreground" />
               Inclui imagens ou vídeos ({product.reviewsWithMedia})
@@ -979,15 +993,15 @@ export function ProductPage({ product = getProduct(STORE_ENTRY_PRODUCT_ID) ?? de
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-1.5">
                   <span className="rounded-md bg-brand px-1.5 py-0.5 text-[13px] font-bold text-brand-foreground">
-                    -{product.discountPercent}%
+                    -{unitDiscount}%
                   </span>
                   <span className="text-[13px] text-brand">A partir de</span>
                   <span className="text-xl font-extrabold leading-none text-brand">
-                    {currency(product.price)}
+                    {currency(unitPrice)}
                   </span>
                 </div>
                 <p className="mt-1 text-[13px] text-muted-foreground line-through">
-                  {currency(product.originalPrice)}
+                  {currency(unitOriginal)}
                 </p>
                 <span className="mt-1.5 inline-flex items-center gap-1 rounded bg-brand-soft px-2 py-0.5 text-[11px] font-bold text-brand">
                   <TicketIcon className="h-3 w-3" /> Desconto exclusivo
@@ -1006,7 +1020,7 @@ export function ProductPage({ product = getProduct(STORE_ENTRY_PRODUCT_ID) ?? de
 
             <div className="mt-4">
               <p className="text-[13px] font-bold">
-                {product.variations.length === 1 ? "Modelo:" : "Escolha a opção:"}{" "}
+                {product.mainOptionLabel ? `${product.mainOptionLabel}:` : product.variations.length === 1 ? "Modelo:" : "Escolha a opção:"}{" "}
                 <span className="font-normal text-muted-foreground">{selectedColor?.name}</span>
               </p>
               <div className="mt-2 grid grid-cols-2 gap-2">
@@ -1033,6 +1047,25 @@ export function ProductPage({ product = getProduct(STORE_ENTRY_PRODUCT_ID) ?? de
                 ))}
               </div>
             </div>
+
+            {(product.optionGroups ?? []).map((g) => (
+              <div key={g.name} className="mt-4">
+                <p className="text-[13px] font-bold">
+                  {g.name}: <span className="font-normal text-muted-foreground">{g.values[extraSel[g.name] ?? 0]}</span>
+                </p>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {g.values.map((val, i) => (
+                    <button
+                      key={val}
+                      onClick={() => setExtraSel((s) => ({ ...s, [g.name]: i }))}
+                      className={`min-w-20 rounded-md border px-4 py-1.5 text-[13px] ${(extraSel[g.name] ?? 0) === i ? "border-2 border-foreground font-bold" : "border-border"}`}
+                    >
+                      {val}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ))}
 
             <div className="mt-4 flex items-center justify-between">
               <span className="text-[13px] font-bold">Quantidade</span>

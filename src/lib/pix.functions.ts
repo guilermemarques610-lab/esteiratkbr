@@ -5,6 +5,8 @@ import { trackingAccessHashForOrder, trackingAccessMatches } from "./order-track
 import { nextRotationGateway, shouldRotatePixProvider } from "./pix-rotation";
 import { existingPixResult, kirvusMayCheck, KIRVUS_CHECK_INTERVAL_MS, LOOKUP_INTERVAL_MS, publicSiteUrl } from "./payment-providers";
 import { purchaseMetadata, consolidatedVantraItems } from "./vantra-model";
+import { getCatalogItem, product as defaultProduct, type Product } from "@/data/products";
+import { toImportedProduct } from "./imported-catalog";
 
 /**
  * Cobrança Pix da loja.
@@ -12,7 +14,7 @@ import { purchaseMetadata, consolidatedVantraItems } from "./vantra-model";
  * Sem plataforma ativa, retorna indisponibilidade sem criar pedido demonstrativo.
  *
  * Segurança: preços e frete NUNCA vêm do navegador — o servidor recalcula tudo
- * a partir do catálogo (src/data/products.ts) e rejeita itens desconhecidos.
+ * a partir do catálogo fixo ou dos produtos importados e rejeita itens desconhecidos.
  */
 
 export type PixItemInput = { id: string; title: string; quantity: number; price: number };
@@ -50,14 +52,9 @@ const round2 = (v: number) => Math.round(v * 100) / 100;
 
 export const criarCobrancaPix = createServerFn({ method: "POST" })
   .inputValidator((input: CriarPixInput) => {
-    const validatedItems = validatePaymentItems(input?.items);
+    if (!Array.isArray(input?.items) || input.items.length < 1 || input.items.length > 40) throw new Error("Carrinho inválido.");
     const shipping = resolveShipping(input.shippingId, input.shippingFee);
     const shippingFee = shipping.preco;
-
-    const amount = round2(
-      validatedItems.reduce((acc, item) => acc + item.price * item.quantity, 0) + shippingFee,
-    );
-    if (amount <= 0 || amount > 100000) throw new Error("Valor do pedido inválido.");
 
     return {
       sessionId: text(input.sessionId, 100) || "anon",
@@ -65,9 +62,8 @@ export const criarCobrancaPix = createServerFn({ method: "POST" })
       trackingToken: /^[a-f0-9]{64}$/.test(input.trackingToken ?? "") ? input.trackingToken : null,
       parentOrder: input.parentOrder,
       campaignParams: Object.fromEntries(Object.entries(input.campaignParams ?? {}).filter(([k,v]) => k.length <= 100 && typeof v === "string").map(([k,v]) => [k, v.slice(0,512)])),
-      amount,
       shippingFee,
-      items: validatedItems,
+      items: input.items.map((item) => ({ id: text(item?.id, 120), quantity: item?.quantity })),
       customer: Object.fromEntries(
         Object.entries(input?.customer ?? {}).map(([key, value]) => [
           text(key, 40),
@@ -83,6 +79,16 @@ export const criarCobrancaPix = createServerFn({ method: "POST" })
       aviso: "Confira os dados indicados no endereço para gerar o Pix.", fieldErrors,
     };
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const missingIds = [...new Set(data.items.map((item) => item.id).filter((id) => !getCatalogItem(id)).map((id) => id.replace(/-\d+$/, "")))];
+    const importedProducts: Product[] = [];
+    if (missingIds.length) {
+      const { data: rows, error } = await supabaseAdmin.from("products").select("*").in("id", missingIds);
+      if (error) throw new Error("Não foi possível validar os produtos do pedido.");
+      importedProducts.push(...(rows ?? []).map((row) => toImportedProduct(row, defaultProduct)));
+    }
+    const items = validatePaymentItems(data.items, importedProducts);
+    const amount = round2(items.reduce((acc, item) => acc + item.price * item.quantity, 0) + data.shippingFee);
+    if (amount <= 0 || amount > 100000) throw new Error("Valor do pedido inválido.");
     const { getPaymentGateway, paymentFailureStatus, paymentFailureCategory } = await import("@/lib/payment-gateway.server");
     let gateway = await getPaymentGateway(supabaseAdmin);
     if (!gateway) {
@@ -95,25 +101,25 @@ export const criarCobrancaPix = createServerFn({ method: "POST" })
       };
     }
 
-    try { gateway.validate({ amount: data.amount, shippingFee: data.shippingFee, items: data.items, customer: data.customer }); }
+    try { gateway.validate({ amount: amount, shippingFee: data.shippingFee, items: items, customer: data.customer }); }
     catch (error) { return { orderId: null, qrcode: null, expiresAt: null, real: false, aviso: error instanceof Error ? error.message : "Confira os dados de pagamento." }; }
     // A database unique key is the concurrency boundary, not the button state.
     const attempt = data.paymentAttempt || crypto.randomUUID();
-    const metadata = purchaseMetadata(data.items);
+    const metadata = purchaseMetadata(items);
     let parentTransactionId: string | null = null;
     if (data.parentOrder && metadata.role !== "front") {
       const { data: parent } = await supabaseAdmin.from("pix_orders").select("charge_id,status,payment_verified_at,tracking_access_hash,purchase_role").eq("id", data.parentOrder.id).maybeSingle();
       if (parent?.status === "pago" && parent.payment_verified_at && parent.purchase_role === "front" && await trackingAccessMatches(data.parentOrder.trackingToken, parent.tracking_access_hash)) parentTransactionId = parent.charge_id;
     }
-    const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(JSON.stringify([data.sessionId, attempt, data.items, data.shippingFee, data.customer])));
+    const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(JSON.stringify([data.sessionId, attempt, items, data.shippingFee, data.customer])));
     const key = Array.from(new Uint8Array(digest), (n) => n.toString(16).padStart(2, "0")).join("");
     const { data: created, error } = await supabaseAdmin.from("pix_orders").insert({
-      session_id: data.sessionId, amount: data.amount, items: data.items,
+      session_id: data.sessionId, amount: amount, items: items,
       customer: data.customer, provider: gateway.provider, email: data.customer['email'] || null,
       payment_attempt_key: key, payment_creation_state: "creating",
       vantra_enabled: true, purchase_role: metadata.role, offer_index: metadata.offerIndex ?? null,
       parent_transaction_id: parentTransactionId, campaign_params: data.campaignParams,
-      vantra_items: consolidatedVantraItems(data.items, data.shippingFee),
+      vantra_items: consolidatedVantraItems(items, data.shippingFee),
       tracking_access_hash: await trackingAccessHashForOrder(data.trackingToken),
     }).select("id").single();
     if (error?.code === "23505") {
@@ -135,8 +141,8 @@ export const criarCobrancaPix = createServerFn({ method: "POST" })
     tried.add(gateway.provider);
     try {
       const charge = await gateway.create({
-        amount: data.amount,
-        items: data.items,
+        amount: amount,
+        items: items,
         shippingFee: data.shippingFee,
         customer: {
           ...data.customer,
@@ -172,7 +178,7 @@ export const criarCobrancaPix = createServerFn({ method: "POST" })
       const [{ notifyPushcut }, { finishNoncriticalTask }] = await Promise.all([
         import("@/lib/pushcut.server"), import("@/lib/background-task.server"),
       ]);
-      await finishNoncriticalTask((background) => notifyPushcut("gerado", { amount: data.amount }, background ? 3000 : 500));
+      await finishNoncriticalTask((background) => notifyPushcut("gerado", { amount: amount }, background ? 3000 : 500));
       const { deliverVantra } = await import("./vantra-delivery.server");
       // Without a background lifetime the outbox retry delivers it; never hold the Pix screen for Vantra.
       await finishNoncriticalTask(async (background) => { if (background) await deliverVantra(supabaseAdmin, process.env['VANTRA_WEBHOOK_URL'], id); });
@@ -193,7 +199,7 @@ export const criarCobrancaPix = createServerFn({ method: "POST" })
       // Rodízio: só troca de plataforma quando a falha confirma que nenhuma cobrança foi criada.
       if (shouldRotatePixProvider(status, category)) {
         const next = await nextRotationGateway(tried, (p) => getPaymentGateway(supabaseAdmin, p), {
-          amount: data.amount, shippingFee: data.shippingFee, items: data.items, customer: data.customer,
+          amount: amount, shippingFee: data.shippingFee, items: items, customer: data.customer,
         });
         if (next) {
           const { error: switchError } = await supabaseAdmin.from("pix_orders")

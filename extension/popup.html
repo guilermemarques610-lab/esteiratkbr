@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8" />
+<style>
+  body{width:320px;margin:0;padding:16px;font:13px system-ui,sans-serif;background:#111318;color:#e8e8ea}
+  h1{font-size:15px;margin:0 0 4px} p{color:#9aa0a6;margin:0 0 12px}
+  label{display:block;font-weight:600;margin:10px 0 4px}
+  input{width:100%;box-sizing:border-box;padding:8px;border-radius:8px;border:1px solid #2c2f36;background:#1a1d23;color:#fff}
+  button{width:100%;margin-top:10px;padding:10px;border:0;border-radius:8px;font-weight:700;cursor:pointer}
+  .main{background:#fe2c55;color:#fff} .sec{background:#2c2f36;color:#fff}
+  #msg{margin-top:10px;min-height:16px} .ok{color:#34d399} .err{color:#f87171}
+</style></head>
+<body>
+  <h1>Clonador TikTok Shop</h1>
+  <p>Clona o produto aberto direto para a sua loja.</p>
+  <label for="url">Endereço da loja</label>
+  <input id="url" placeholder="https://sualoja.lovable.app" />
+  <label for="key">Chave de importação</label>
+  <input id="key" type="password" placeholder="Cole a chave salva no projeto" />
+  <button id="save" class="sec">Salvar e testar conexão</button>
+  <button id="run" class="main">⚡ Clonar produto desta aba</button>
+  <button id="copy" class="sec">Copiar produto (para colar no painel)</button>
+  <div id="msg"></div>
+  <script src="popup.js"></script>
+</body></html>

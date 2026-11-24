@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { products } from "@/data/products";
+import { product, products, type Product } from "@/data/products";
 import { validatePaymentItems, resolveShipping, paymentAmountMatches } from "./payment-validation";
 
 describe("authoritative checkout values", () => {
@@ -32,6 +32,22 @@ describe("authoritative checkout values", () => {
     assert.equal(paymentAmountMatches(84.9, 84.9), true);
     assert.equal(paymentAmountMatches(84.9, 84.89), false);
     assert.equal(paymentAmountMatches(84.9, 0), false);
+  });
+  it("charges the imported 9000 BTUs air conditioner at R$ 129.90", () => {
+    const airConditioner: Product = { ...product, id: "ref-ar-condicionado", price: 129.9, originalPrice: 3753.2, variations: [
+      { name: "9000 BTUs", image: "/__l5e/9000.jpg", images: ["/__l5e/9000.jpg"], price: 129.9, originalPrice: 3753.2 },
+      { name: "12000 BTUs", image: "/__l5e/12000.jpg", images: ["/__l5e/12000.jpg"], price: 149.9, originalPrice: 4331 },
+    ] };
+    const [item] = validatePaymentItems([{ id: "ref-ar-condicionado-0", quantity: 1 }], [airConditioner]);
+    assert.equal(item?.price, 129.9);
+  });
+  it("charges the imported 12000 BTUs air conditioner at R$ 149.90", () => {
+    const airConditioner: Product = { ...product, id: "ref-ar-condicionado", price: 129.9, originalPrice: 3753.2, variations: [
+      { name: "9000 BTUs", image: "/__l5e/9000.jpg", images: ["/__l5e/9000.jpg"], price: 129.9, originalPrice: 3753.2 },
+      { name: "12000 BTUs", image: "/__l5e/12000.jpg", images: ["/__l5e/12000.jpg"], price: 149.9, originalPrice: 4331 },
+    ] };
+    const [item] = validatePaymentItems([{ id: "ref-ar-condicionado-1", quantity: 1 }], [airConditioner]);
+    assert.equal(item?.price, 149.9);
   });
   it("keeps all four distinct cart products and charges shipping once for the order", () => {
     const items = validatePaymentItems(["ref-20455-0", "ref-20449-0", "ref-20454-0", "ref-20452-0"].map((id) => ({ id, quantity: 1 })));

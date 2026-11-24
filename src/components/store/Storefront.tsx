@@ -5,6 +5,8 @@ import { useDialogFocus } from "@/lib/dialog-focus";
 import { StoreInfoDialog } from "./StoreInfoDialog";
 import { BadgeCheck, ChevronLeft, House, LayoutList, LayoutGrid, Search, Share2, ShoppingBag, ShoppingCart, Star, X } from "lucide-react";
 import { currency, product as legacyProduct, products, type Product } from "@/data/products";
+import { fetchImportedProducts } from "@/lib/imported-catalog";
+import { isEditorPreview } from "@/lib/editor-preview";
 import { Button } from "@/components/ui/button";
 import { StoreLogo } from "./StoreLogo";
 import { OfficialTags } from "./OfficialTags";
@@ -63,8 +65,18 @@ export function Storefront() {
   const [popup, setPopup] = useState(false);
   useDialogFocus(popup);
   const countdown = useDayCountdown();
-  const categories = [...new Set(products.map((item) => item.category ?? "Outros"))];
-  const visible = products.filter((item) => item.title.toLocaleLowerCase("pt-BR").includes(query.toLocaleLowerCase("pt-BR")) && (!category || item.category === category));
+  const [dbProducts, setDbProducts] = useState<Product[]>([]);
+  useEffect(() => {
+    if (isEditorPreview()) return;
+    let alive = true;
+    void fetchImportedProducts(legacyProduct)
+      .then((items) => { if (alive) setDbProducts(items); })
+      .catch(() => { /* sem acesso ao banco: mostra só o catálogo fixo */ });
+    return () => { alive = false; };
+  }, []);
+  const allProducts = [...products, ...dbProducts.filter((item) => !products.some((fixed) => fixed.id === item.id))];
+  const categories = [...new Set(allProducts.map((item) => item.category ?? "Outros"))];
+  const visible = allProducts.filter((item) => item.title.toLocaleLowerCase("pt-BR").includes(query.toLocaleLowerCase("pt-BR")) && (!category || item.category === category));
   if (sort === 3) visible.sort((a, b) => a.price - b.price);
   if (sort === 1) visible.sort((a, b) => b.soldCount - a.soldCount);
   if (sort === 2) visible.reverse();
@@ -166,7 +178,7 @@ export function Storefront() {
                 <button onClick={() => setTab(1)} className="text-xs text-muted-foreground">Ver mais ›</button>
               </div>
               <div className="no-scrollbar mt-3 flex gap-3 overflow-x-auto pb-1">
-                {products.map((item) => <Link key={item.id} to={PRODUCT_PATH} search={(prev) => ({ ...prev, id: item.id })} className="w-[70%] shrink-0 overflow-hidden rounded-lg border border-border bg-card">
+                {allProducts.map((item) => <Link key={item.id} to={PRODUCT_PATH} search={(prev) => ({ ...prev, id: item.id })} className="w-[70%] shrink-0 overflow-hidden rounded-lg border border-border bg-card">
                   <div className="relative"><img src={item.images[0]} alt={item.title} width={512} height={512} decoding="async" className="aspect-square w-full object-contain" loading={item.id === product.id ? "eager" : "lazy"} fetchPriority={item.id === product.id ? "high" : "auto"} /><span className="absolute left-2 top-2 rounded-md bg-brand px-2 py-1 text-xs font-bold text-brand-foreground">-{item.discountPercent}%</span></div>
                   <div className="p-3"><p className="line-clamp-2 text-sm leading-snug"><OfficialTags />{item.title}</p><PriceTags product={item} /><Rating product={item} /><p className="mt-2 text-xl font-bold text-brand">{currency(item.price)}</p><p className="text-xs text-muted-foreground line-through">{currency(item.originalPrice)}</p></div>
                 </Link>)}
@@ -201,7 +213,7 @@ export function Storefront() {
             </div>
           </section>
         ) : (
-          <div className="divide-y divide-border px-3">{categories.map((name) => <Button key={name} variant="ghost" className="h-14 w-full justify-between rounded-none" onClick={() => { setCategory(name); setTab(1); }}>{name}<span>{products.filter((item) => item.category === name).length} produtos ›</span></Button>)}<Button variant="ghost" className="w-full" onClick={() => { setCategory(""); setTab(1); }}>Todos os produtos</Button></div>
+          <div className="divide-y divide-border px-3">{categories.map((name) => <Button key={name} variant="ghost" className="h-14 w-full justify-between rounded-none" onClick={() => { setCategory(name); setTab(1); }}>{name}<span>{allProducts.filter((item) => item.category === name).length} produtos ›</span></Button>)}<Button variant="ghost" className="w-full" onClick={() => { setCategory(""); setTab(1); }}>Todos os produtos</Button></div>
         )}
 
         <p className="px-3 pt-6 text-center text-[11px] text-muted-foreground">Pagamento 100% seguro · Devolução gratuita em 30 dias</p>
