@@ -4,7 +4,7 @@ import { product as baseProduct } from "@/data/products";
 import { toImportedProduct, type ImportedProductRow } from "./imported-catalog";
 
 const row = {
-  id: "ref-ar-condicionado-split-lg-ai-smar-7413",
+  id: "ref-20456",
   title: "Ar Condicionado LG",
   short_name: "Ar LG",
   images: ["/__l5e/assets-v1/teste/ar-9000.jpg"],
