@@ -50,3 +50,4 @@
 - [x] Voltar o percurso do /rastreio ao comportamento anterior à consulta por CEP, preservando o endereço /rastreio e os links privados dos pedidos já pagos. 37 testes unitários e fluxo privado de rastreio aprovados; nenhum pedido ou acesso alterado.
 
 - [x] Trocar o nome enviado às gateways de STEPUP para **WALKON** (títulos de itens e metadados de todas as plataformas); 223 testes aprovados, build OK e Pix de teste na Paradise confirmou `description: "WALKON"`.
+- [x] Enviar toda nova confirmação paga de qualquer gateway ao endpoint walkon1 com token exclusivamente no servidor e sem repetir em confirmações concorrentes; 225 testes aprovados. As 450 vendas pagas existentes foram tentadas uma a uma com 150 ms de pausa, sem alterar pagamentos ou gerar cobranças: 0 aceitas e 450 recusadas pelo WALKON (400 recusas HTTP 402 confirmadas na retomada; as 50 primeiras já tinham falhado). Reenvio depende de o WALKON aceitar a senha compartilhada.
