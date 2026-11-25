@@ -192,9 +192,9 @@ export const orderBumps: OrderBump[] = [
   {
     id: "order-bump-garantia-estendida-12-meses",
     productId: "garantia-estendida-12-meses",
-    title: "Garantia estendida de 12 meses + Danos ",
-    price: 19.9,
-    originalPrice: 19.9,
+    title: "Garantia estendida de 12 meses + Danos",
+    price: 12.9,
+    originalPrice: 12.9,
     image: garantiaEstendidaImg.url,
     kind: "warranty",
   },
