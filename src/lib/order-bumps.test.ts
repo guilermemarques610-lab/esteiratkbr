@@ -8,9 +8,9 @@ describe("order bumps do checkout", () => {
     assert.deepEqual(orderBumps.map(({ productId, price }) => ({ productId, price })), [
       { productId: "garantia-estendida-12-meses", price: 12.9 },
       { productId: "ref-20450", price: 99.9 },
+      { productId: "ref-20456", price: 129.9 },
       { productId: "ref-20452", price: 54.66 },
       { productId: "ref-20449", price: 89.8 },
-      { productId: "ref-20456", price: 129.9 },
     ]);
     assert.equal(orderBumps.some(item => item.productId === "ref-20451"), false);
     const items = validatePaymentItems(orderBumps.map(({ id }) => ({ id, quantity: 1 })));
@@ -27,7 +27,7 @@ describe("order bumps do checkout", () => {
 
   it("não oferece novamente o produto principal, mas mantém um bump adicionado visível", () => {
     assert.equal(orderBumpsForItems([{ id: "ref-20455-0" }]).length, 5);
-    assert.deepEqual(orderBumpsForItems([{ id: "ref-20450-0" }]).map(item => item.productId), ["garantia-estendida-12-meses", "ref-20452", "ref-20449", "ref-20456"]);
+    assert.deepEqual(orderBumpsForItems([{ id: "ref-20450-0" }]).map(item => item.productId), ["garantia-estendida-12-meses", "ref-20456", "ref-20452", "ref-20449"]);
     assert.equal(orderBumpsForItems([{ id: "ref-20455-0" }, { id: "order-bump-ref-20450" }]).length, 5);
   });
 

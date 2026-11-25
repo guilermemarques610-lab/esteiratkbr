@@ -75,9 +75,9 @@ export const currency = (v: number) => v.toLocaleString("pt-BR", { style: "curre
 export interface ShippingOption { id: string; titulo: string; preco: number; dias: number; }
 /** Opções de frete oficiais — o servidor recalcula o valor a partir daqui. */
 export const shippingOptions: ShippingOption[] = [
-  { id: "0", titulo: "JadLog", preco: 19.9, dias: 2 },
-  { id: "1", titulo: "Sedex-Express", preco: 12.9, dias: 4 },
   { id: "2", titulo: "Correio", preco: 0, dias: 7 },
+  { id: "1", titulo: "Sedex-Express", preco: 9.57, dias: 4 },
+  { id: "0", titulo: "JadLog", preco: 16.92, dias: 2 },
 ];
 
 const cooktopImages = [cooktopImage1.url, cooktopImage2.url, cooktopImage3.url, cooktopImage4.url, cooktopImage5.url, cooktopImage6.url];
@@ -198,7 +198,7 @@ export const orderBumps: OrderBump[] = [
     image: garantiaEstendidaImg.url,
     kind: "warranty",
   },
-  ...bestSellingBumpProducts.flatMap((productId) => {
+  ...bestSellingBumpProducts.slice(0, 1).flatMap((productId) => {
     const item = referenceProducts.find((product) => product.id === productId);
     const image = item?.variations[0]?.image ?? item?.images[0];
     if (!item || !image) return [];
@@ -221,6 +221,19 @@ export const orderBumps: OrderBump[] = [
     originalPrice: 1590,
     image: arCondicionado9000Img.url,
   },
+  ...bestSellingBumpProducts.slice(1).flatMap((productId) => {
+    const item = referenceProducts.find((product) => product.id === productId);
+    const image = item?.variations[0]?.image ?? item?.images[0];
+    if (!item || !image) return [];
+    return [{
+      id: `order-bump-${productId}`,
+      productId,
+      title: item.shortName ?? item.title,
+      price: item.price,
+      originalPrice: item.originalPrice,
+      image,
+    }];
+  }),
 ];
 
 /** Oculta o bump quando o mesmo produto já é o item principal do checkout. */
