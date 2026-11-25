@@ -54,6 +54,15 @@ export const getStonePixAuditReport = createServerFn({ method: "POST" })
     }
 
     const count = (outcome: StoneAuditOutcome) => rows.filter(row => row.outcome === outcome).length;
+    const divergences = rows.filter(row => isStoneDivergence(row.outcome)).slice(0, 50);
+    const { data: orderDates, error: orderDatesError } = divergences.length
+      ? await context.supabase
+        .from("pix_orders")
+        .select("id,created_at")
+        .in("id", divergences.map(row => row.order_id))
+      : { data: [], error: null };
+    if (orderDatesError) throw new Error("Não foi possível ler as datas dos pedidos.");
+    const createdAtByOrder = new Map(orderDates.map(order => [order.id, order.created_at]));
     return {
       eligible: eligible ?? 0,
       audited: rows.length,
@@ -64,6 +73,6 @@ export const getStonePixAuditReport = createServerFn({ method: "POST" })
       amountMismatch: count("amount_mismatch"),
       failed: count("check_failed"),
       lastCheckedAt: rows[0]?.checked_at ?? null,
-      divergences: rows.filter(row => isStoneDivergence(row.outcome)).slice(0, 50),
+      divergences: divergences.map(row => ({ ...row, orderCreatedAt: createdAtByOrder.get(row.order_id) ?? null })),
     };
   });

@@ -103,11 +103,12 @@ export function StonePixAuditPanel() {
             <h3 className="text-sm font-bold">Últimas divergências</h3>
             {data.divergences.length ? (
               <div className="mt-3 overflow-x-auto">
-                <table className="w-full min-w-[760px] text-left text-[12px]">
-                  <thead className="text-muted-foreground"><tr className="border-b border-border"><th className="py-2 pr-3 font-medium">Pedido</th><th className="py-2 pr-3 font-medium">Gateway</th><th className="py-2 pr-3 font-medium">Na loja</th><th className="py-2 pr-3 font-medium">Na Stone</th><th className="py-2 pr-3 font-medium">Valores</th><th className="py-2 pr-3 font-medium">Resultado</th><th className="py-2 font-medium">Conferido</th></tr></thead>
+                <table className="w-full min-w-[880px] text-left text-[12px]">
+                  <thead className="text-muted-foreground"><tr className="border-b border-border"><th className="py-2 pr-3 font-medium">Pedido</th><th className="py-2 pr-3 font-medium">Pedido feito</th><th className="py-2 pr-3 font-medium">Gateway</th><th className="py-2 pr-3 font-medium">Na loja</th><th className="py-2 pr-3 font-medium">Na Stone</th><th className="py-2 pr-3 font-medium">Valores</th><th className="py-2 pr-3 font-medium">Resultado</th><th className="py-2 font-medium">Conferido</th></tr></thead>
                   <tbody>{data.divergences.map(row => (
                     <tr key={row.order_id} className="border-b border-border/60 align-top">
                       <td className="py-3 pr-3 font-mono">{row.order_id.slice(0, 8)}</td>
+                      <td className="py-3 pr-3 whitespace-nowrap">{date(row.orderCreatedAt)}</td>
                       <td className="py-3 pr-3 capitalize">{row.provider}</td>
                       <td className="py-3 pr-3">{statusLabels[row.order_status] ?? row.order_status}</td>
                       <td className="py-3 pr-3">{statusLabels[row.stone_status ?? ""] ?? row.stone_status ?? "—"}</td>
