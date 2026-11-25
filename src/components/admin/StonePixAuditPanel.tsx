@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { AlertTriangle, CheckCircle2, RefreshCw, ShieldAlert } from "lucide-react";
+import { RefreshCw, ShieldAlert } from "lucide-react";
 import { getStonePixAuditReport, runStonePixAudit } from "@/lib/stone-pix-audit.functions";
 import type { StoneAuditOutcome } from "@/lib/stone-pix-audit";
 
@@ -43,7 +43,6 @@ export function StonePixAuditPanel() {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["admin", "stone-pix-audit"] }),
   });
   const data = report.data;
-  const divergent = (data?.paidMissingLocally ?? 0) + (data?.paidMissingStone ?? 0) + (data?.amountMismatch ?? 0);
 
   return (
     <section className="admin-card space-y-5 p-5" aria-labelledby="stone-audit-title">
@@ -80,23 +79,40 @@ export function StonePixAuditPanel() {
 
       {data ? (
         <>
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-            <article className="rounded-xl border border-border bg-muted/30 p-4"><p className="text-[11px] text-muted-foreground">Pix Stone identificados</p><p className="mt-1 text-2xl font-bold">{data.eligible}</p></article>
-            <article className="rounded-xl border border-border bg-muted/30 p-4"><p className="text-[11px] text-muted-foreground">Já conferidos</p><p className="mt-1 text-2xl font-bold">{data.audited}</p><p className="text-[11px] text-muted-foreground">{Math.max(0, data.eligible - data.audited)} aguardando</p></article>
-            <article className="rounded-xl border border-border bg-muted/30 p-4"><p className="text-[11px] text-muted-foreground">Divergências</p><p className={`mt-1 text-2xl font-bold ${divergent ? "text-destructive" : "text-success"}`}>{divergent}</p></article>
-            <article className="rounded-xl border border-border bg-muted/30 p-4"><p className="text-[11px] text-muted-foreground">Falhas de consulta</p><p className="mt-1 text-2xl font-bold">{data.failed}</p></article>
-          </div>
+          <div className="space-y-5 rounded-2xl border border-border bg-muted/20 p-5">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <h3 className="text-sm font-bold">Auditoria de gateways</h3>
+                <p className="mt-1 text-[11px] text-muted-foreground">Todo o histórico auditado</p>
+              </div>
+              <span className="rounded-full border border-success/30 bg-success/10 px-2.5 py-1 text-[10px] font-semibold text-success">Dados reais</span>
+            </div>
 
-          <div className="grid gap-2 text-[12px] sm:grid-cols-3">
-            <p className="rounded-lg bg-destructive/10 p-3"><strong>{data.paidMissingLocally}</strong> pagos na Stone e pendentes aqui</p>
-            <p className="rounded-lg bg-destructive/10 p-3"><strong>{data.paidMissingStone}</strong> pagos aqui e não concluídos na Stone</p>
-            <p className="rounded-lg bg-destructive/10 p-3"><strong>{data.amountMismatch}</strong> com valor diferente</p>
-          </div>
+            <div className="grid grid-cols-2 gap-x-5 gap-y-6">
+              <div><p className="text-[12px] text-muted-foreground">PIX monitorados</p><p className="mt-1 text-3xl font-bold tracking-tight">{data.audited.toLocaleString("pt-BR")}</p></div>
+              <div><p className="text-[12px] text-muted-foreground">Pagos na processadora</p><p className="mt-1 text-3xl font-bold tracking-tight">{data.paidProcessor.toLocaleString("pt-BR")}</p></div>
+              <div><p className="text-[12px] text-muted-foreground">Pagos no gateway/loja</p><p className="mt-1 text-3xl font-bold tracking-tight">{data.paidGateway.toLocaleString("pt-BR")}</p></div>
+              <div><p className="text-[12px] text-muted-foreground">Vendas divergentes</p><p className={`mt-1 text-3xl font-bold tracking-tight ${data.divergent ? "text-destructive" : "text-success"}`}>{data.divergent.toLocaleString("pt-BR")}</p></div>
+            </div>
 
-          <div className="flex flex-wrap gap-4 border-y border-border py-3 text-[12px] text-muted-foreground">
-            <span className="inline-flex items-center gap-1.5"><CheckCircle2 className="size-3.5 text-success" /> {data.matchedPaid} pagos coincidem</span>
-            <span>{data.matchedUnpaid} não pagos coincidem</span>
-            <span className="inline-flex items-center gap-1.5"><AlertTriangle className="size-3.5" /> Falha de consulta não conta como desvio</span>
+            <div className="border-t border-border pt-4">
+              <p className="text-[12px] text-muted-foreground">Valor pago na processadora e não reconhecido pelo gateway/loja</p>
+              <p className="mt-2 text-3xl font-bold tracking-tight text-destructive">{money(data.missingProcessorCents)}</p>
+            </div>
+
+            <div className="border-t border-border pt-4">
+              <div className="flex items-center justify-between gap-3 text-[12px]">
+                <span className="text-muted-foreground">Percentual de divergência entre pagamentos</span>
+                <strong>{data.divergencePercent.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%</strong>
+              </div>
+              <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-success" aria-hidden="true">
+                <div className="h-full bg-destructive" style={{ width: `${Math.min(100, Math.max(0, data.divergencePercent))}%` }} />
+              </div>
+              <div className="mt-3 flex flex-wrap justify-between gap-2 text-[11px] text-muted-foreground">
+                <span>{data.matchedPaid} pagos coincidem · {data.matchedUnpaid} não pagos coincidem</span>
+                <span>{data.failed} {data.failed === 1 ? "falha" : "falhas"} de consulta · não contam como desvio</span>
+              </div>
+            </div>
           </div>
 
           <div>

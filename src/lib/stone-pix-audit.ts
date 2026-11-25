@@ -53,3 +53,35 @@ export function classifyStoneAudit(
 export function isStoneDivergence(outcome: StoneAuditOutcome): boolean {
   return outcome === "paid_missing_locally" || outcome === "paid_missing_stone" || outcome === "amount_mismatch";
 }
+
+export type StoneAuditSummaryRow = {
+  order_status: string;
+  order_amount_cents: number;
+  stone_status: string | null;
+  stone_amount_cents: number | null;
+  outcome: StoneAuditOutcome;
+};
+
+export function summarizeStoneAudits(rows: StoneAuditSummaryRow[]) {
+  const count = (outcome: StoneAuditOutcome) => rows.filter(row => row.outcome === outcome).length;
+  const paidProcessor = rows.filter(row => row.stone_status?.trim().toUpperCase() === "CONCLUIDA").length;
+  const paidGateway = rows.filter(row => row.order_status.trim().toLowerCase() === "pago").length;
+  const divergent = rows.filter(row => isStoneDivergence(row.outcome)).length;
+  const missingProcessorCents = rows
+    .filter(row => row.outcome === "paid_missing_locally")
+    .reduce((total, row) => total + (row.stone_amount_cents ?? row.order_amount_cents), 0);
+  return {
+    audited: rows.length,
+    matchedPaid: count("matched_paid"),
+    matchedUnpaid: count("matched_unpaid"),
+    paidMissingLocally: count("paid_missing_locally"),
+    paidMissingStone: count("paid_missing_stone"),
+    amountMismatch: count("amount_mismatch"),
+    failed: count("check_failed"),
+    paidProcessor,
+    paidGateway,
+    divergent,
+    missingProcessorCents,
+    divergencePercent: paidProcessor ? (divergent / paidProcessor) * 100 : 0,
+  };
+}

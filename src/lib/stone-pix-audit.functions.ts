@@ -3,7 +3,7 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
-import { isStoneDivergence, type StoneAuditOutcome } from "./stone-pix-audit";
+import { isStoneDivergence, summarizeStoneAudits, type StoneAuditOutcome } from "./stone-pix-audit";
 
 async function requireAdmin(supabase: SupabaseClient<Database>, userId: string) {
   const { data: admin, error } = await supabase.rpc("has_role", { _user_id: userId, _role: "admin" });
@@ -53,7 +53,7 @@ export const getStonePixAuditReport = createServerFn({ method: "POST" })
       if (!page || page.length < 1000) break;
     }
 
-    const count = (outcome: StoneAuditOutcome) => rows.filter(row => row.outcome === outcome).length;
+    const summary = summarizeStoneAudits(rows);
     const divergences = rows.filter(row => isStoneDivergence(row.outcome)).slice(0, 50);
     const { data: orderDates, error: orderDatesError } = divergences.length
       ? await context.supabase
@@ -65,13 +65,7 @@ export const getStonePixAuditReport = createServerFn({ method: "POST" })
     const createdAtByOrder = new Map(orderDates.map(order => [order.id, order.created_at]));
     return {
       eligible: eligible ?? 0,
-      audited: rows.length,
-      matchedPaid: count("matched_paid"),
-      matchedUnpaid: count("matched_unpaid"),
-      paidMissingLocally: count("paid_missing_locally"),
-      paidMissingStone: count("paid_missing_stone"),
-      amountMismatch: count("amount_mismatch"),
-      failed: count("check_failed"),
+      ...summary,
       lastCheckedAt: rows[0]?.checked_at ?? null,
       divergences: divergences.map(row => ({ ...row, orderCreatedAt: createdAtByOrder.get(row.order_id) ?? null })),
     };

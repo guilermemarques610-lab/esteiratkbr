@@ -1,6 +1,6 @@
 import { it } from "node:test";
 import assert from "node:assert/strict";
-import { classifyStoneAudit, extractStoneLocationId, STONE_DISCOVERY_URL, stoneAmountToCents } from "./stone-pix-audit";
+import { classifyStoneAudit, extractStoneLocationId, STONE_DISCOVERY_URL, stoneAmountToCents, summarizeStoneAudits } from "./stone-pix-audit";
 import { createStoneClient, StoneLookupError } from "./stone-pix-audit.server";
 
 const locationId = "01a2105e-d80b-706d-b5fb-66c20321dbbf";
@@ -25,6 +25,30 @@ it("diferencia pagamentos coincidentes, desvio de status e valor divergente", ()
   assert.equal(classifyStoneAudit("pago", 9990, "CONCLUIDA", 9990), "matched_paid");
   assert.equal(classifyStoneAudit("gerado", 9990, "ATIVA", 9990), "matched_unpaid");
   assert.equal(classifyStoneAudit("gerado", 9990, "CONCLUIDA", 8990), "amount_mismatch");
+});
+
+it("resume pagamentos, desvios e valor não reconhecido sem contar falhas como desvio", () => {
+  assert.deepEqual(summarizeStoneAudits([
+    { order_status: "pago", stone_status: "CONCLUIDA", order_amount_cents: 10000, stone_amount_cents: 10000, outcome: "matched_paid" },
+    { order_status: "gerado", stone_status: "CONCLUIDA", order_amount_cents: 5000, stone_amount_cents: 5000, outcome: "paid_missing_locally" },
+    { order_status: "gerado", stone_status: "ATIVA", order_amount_cents: 2000, stone_amount_cents: 2000, outcome: "matched_unpaid" },
+    { order_status: "pago", stone_status: "ATIVA", order_amount_cents: 3000, stone_amount_cents: 3000, outcome: "paid_missing_stone" },
+    { order_status: "pago", stone_status: "CONCLUIDA", order_amount_cents: 4000, stone_amount_cents: 4500, outcome: "amount_mismatch" },
+    { order_status: "gerado", stone_status: null, order_amount_cents: 1000, stone_amount_cents: null, outcome: "check_failed" },
+  ]), {
+    audited: 6,
+    matchedPaid: 1,
+    matchedUnpaid: 1,
+    paidMissingLocally: 1,
+    paidMissingStone: 1,
+    amountMismatch: 1,
+    failed: 1,
+    paidProcessor: 3,
+    paidGateway: 3,
+    divergent: 3,
+    missingProcessorCents: 5000,
+    divergencePercent: 100,
+  });
 });
 
 function base64Url(value: Uint8Array | string) {
