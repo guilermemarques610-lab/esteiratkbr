@@ -733,6 +733,50 @@ export type Database = {
         }
         Relationships: []
       }
+      stone_pix_audits: {
+        Row: {
+          checked_at: string
+          error_category: string | null
+          order_amount_cents: number
+          order_id: string
+          order_status: string
+          outcome: string
+          provider: string
+          stone_amount_cents: number | null
+          stone_status: string | null
+        }
+        Insert: {
+          checked_at?: string
+          error_category?: string | null
+          order_amount_cents: number
+          order_id: string
+          order_status: string
+          outcome: string
+          provider: string
+          stone_amount_cents?: number | null
+          stone_status?: string | null
+        }
+        Update: {
+          checked_at?: string
+          error_category?: string | null
+          order_amount_cents?: number
+          order_id?: string
+          order_status?: string
+          outcome?: string
+          provider?: string
+          stone_amount_cents?: number | null
+          stone_status?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "stone_pix_audits_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: true
+            referencedRelation: "pix_orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       store_config: {
         Row: {
           content: Json
@@ -956,6 +1000,17 @@ export type Database = {
           id: string
           items: Json
           tracking_access_hash: string
+        }[]
+      }
+      get_stone_pix_audit_batch: {
+        Args: { _limit: number }
+        Returns: {
+          amount: number
+          charge_id: string
+          id: string
+          pix_qrcode: string
+          provider: string
+          status: string
         }[]
       }
       has_role: {

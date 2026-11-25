@@ -3,6 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { TikTokPixelCard } from "@/components/admin/TikTokPixelCard";
+import { StonePixAuditPanel } from "@/components/admin/StonePixAuditPanel";
 import { CreditCard, ShieldCheck } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/admin/pagamentos")({
@@ -130,6 +131,8 @@ function AdminPagamentos() {
           <li>• Cada pedido finalizado entra no painel como "Pix gerado".</li>
         </ul>
       </section>
+
+      <StonePixAuditPanel />
 
       <section className="admin-card p-5">
         <div className="flex items-center gap-2"><CreditCard className="size-4 text-brand" /><h2 className="text-base font-bold">Cadastrar plataforma de Pix</h2></div>

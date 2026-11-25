@@ -1,4 +1,5 @@
 # Tarefas (08/11/2026)
+- [x] Automatizar auditoria Stone dos Pix: conferência periódica de hora em hora e botão administrativo; apenas avisar no admin quando a Stone indicar pagamento que não consta como pago na loja, sem confirmar, estornar ou alterar pedidos/valores automaticamente. Resposta JWS validada com chaves oficiais; 25 pedidos reais conferidos sem divergências/falhas e zero pedidos alterados.
 - [x] Ordenar checkout: nome, telefone, e-mail e CPF primeiro; depois CEP com preenchimento automático e foco no número da residência.
 - [x] Adicionar vendas por produto na visão geral do admin: unidades e pedidos separados, somente pagamentos verificados no período selecionado, variantes agrupadas e atualização automática existente preservada.
 - [x] Ajustar tela Pix conforme referência, instruções em quatro passos e envio privado de comprovante associado ao pedido, sem confirmar pagamento pelo anexo. Limite 30 MB, JPG/PNG/WEBP/PDF; administrador consulta pelo botão nos últimos Pix. Testes isolados de envio e confirmação aprovados, sem emissão de cobrança real.

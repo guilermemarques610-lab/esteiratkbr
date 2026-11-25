@@ -141,6 +141,13 @@
       "when": 1795533452355,
       "tag": "0019_create_imported_products_catalog",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1795572941238,
+      "tag": "0020_create_stone_pix_audit",
+      "breakpoints": true
     }
   ]
 }

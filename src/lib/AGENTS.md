@@ -18,3 +18,4 @@
 - Pix responses never wait on Vantra delivery inline; without a background lifetime the outbox retry delivers it, so the QR code appears as soon as the provider answers.
 - Payment receipts use a private bucket and one capability-authorized reservation per order; validate size, MIME and signature, never approve payment from an attachment.
 - Pix provider rotation (pix-rotation.ts) switches the same order to the next configured provider only when the failure confirms no charge was created (4xx or acquirer unavailable, never buyer-data errors or ambiguous 5xx/timeouts) to avoid duplicate charges.
+- Stone Pix audit is read-only: validate RS256 JWS against pinned Stone discovery keys and store only comparison metadata, because the public payload contains recipient PII and audit alerts must never mutate orders.
