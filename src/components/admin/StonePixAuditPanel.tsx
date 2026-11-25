@@ -1,6 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { RefreshCw, ShieldAlert } from "lucide-react";
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { stoneAuditPeriods, stoneAuditPeriodSchema, type StoneAuditPeriodInput } from "@/lib/stone-audit-period";
 import { getStonePixAuditReport, runStonePixAudit } from "@/lib/stone-pix-audit.functions";
 import type { StoneAuditOutcome } from "@/lib/stone-pix-audit";
 
@@ -30,12 +33,20 @@ function date(value: string | null) {
 }
 
 export function StonePixAuditPanel() {
+  const [filter, setFilter] = useState<StoneAuditPeriodInput>({ period: "hoje" });
+  const [customOpen, setCustomOpen] = useState(false);
+  const [start, setStart] = useState("");
+  const [end, setEnd] = useState("");
+  const custom = stoneAuditPeriodSchema.safeParse({ period: "custom", start, end });
+  const periodLabel = filter.period === "custom"
+    ? `${filter.start.split("-").reverse().join("/")} a ${filter.end.split("-").reverse().join("/")}`
+    : stoneAuditPeriods.find(period => period.value === filter.period)?.label;
   const queryClient = useQueryClient();
   const getReport = useServerFn(getStonePixAuditReport);
   const runAudit = useServerFn(runStonePixAudit);
   const report = useQuery({
-    queryKey: ["admin", "stone-pix-audit"],
-    queryFn: () => getReport(),
+    queryKey: ["admin", "stone-pix-audit", filter],
+    queryFn: () => getReport({ data: filter }),
     staleTime: 15_000,
   });
   const mutation = useMutation({
@@ -57,7 +68,7 @@ export function StonePixAuditPanel() {
           </p>
           <p className="mt-1 text-[12px] text-muted-foreground">Rotina automática de hora em hora · última conferência: {date(data?.lastCheckedAt ?? null)}</p>
         </div>
-        <button
+        <Button
           type="button"
           disabled={mutation.isPending}
           onClick={() => mutation.mutate()}
@@ -65,7 +76,34 @@ export function StonePixAuditPanel() {
         >
           <RefreshCw className={`size-4 ${mutation.isPending ? "animate-spin" : ""}`} />
           {mutation.isPending ? "Conferindo..." : "Conferir 25 agora"}
-        </button>
+        </Button>
+      </div>
+
+      <div className="space-y-3">
+        <div className="flex flex-wrap gap-2" aria-label="Período dos desvios">
+          {stoneAuditPeriods.map(period => (
+            <Button key={period.value} size="sm" variant={(period.value === "custom" ? customOpen : !customOpen && filter.period === period.value) ? "default" : "outline"}
+              aria-pressed={period.value === "custom" ? customOpen : !customOpen && filter.period === period.value}
+              onClick={() => {
+                setCustomOpen(period.value === "custom");
+                if (period.value !== "custom") setFilter({ period: period.value });
+              }}>
+              {period.label}
+            </Button>
+          ))}
+        </div>
+        {customOpen ? (
+          <form className="flex flex-wrap items-end gap-3" onSubmit={event => { event.preventDefault(); if (custom.success) setFilter(custom.data); }}>
+            <label className="space-y-1 text-xs">Data inicial
+              <input type="date" value={start} max={end || undefined} onChange={event => setStart(event.target.value)} className="block h-9 max-w-full rounded-md border border-input bg-background px-3 text-sm" required />
+            </label>
+            <label className="space-y-1 text-xs">Data final
+              <input type="date" value={end} min={start || undefined} onChange={event => setEnd(event.target.value)} className="block h-9 max-w-full rounded-md border border-input bg-background px-3 text-sm" required />
+            </label>
+            <Button type="submit" disabled={!custom.success}>Aplicar</Button>
+          </form>
+        ) : null}
+        <p className="text-xs text-muted-foreground">Pedidos feitos: {periodLabel} · horário de Brasília</p>
       </div>
 
       {report.isLoading ? <p className="text-[13px] text-muted-foreground">Carregando conferências...</p> : null}
@@ -83,7 +121,7 @@ export function StonePixAuditPanel() {
             <div className="flex items-start justify-between gap-3">
               <div>
                 <h3 className="text-sm font-bold">Auditoria de gateways</h3>
-                <p className="mt-1 text-[11px] text-muted-foreground">Todo o histórico auditado</p>
+                <p className="mt-1 text-[11px] text-muted-foreground">Pedidos feitos: {periodLabel}</p>
               </div>
               <span className="rounded-full border border-success/30 bg-success/10 px-2.5 py-1 text-[10px] font-semibold text-success">Dados reais</span>
             </div>

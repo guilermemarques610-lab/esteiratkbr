@@ -1,4 +1,5 @@
 # Tarefas (08/11/2026)
+- [x] Filtrar resumo e lista de desvios por data original do pedido: Hoje, Ontem, 7 dias, 30 dias e intervalo personalizado em Brasília, sem alterar pagamentos; 22 testes passaram e todos os filtros foram verificados no painel autenticado com dados reais.
 - [x] Automatizar auditoria Stone dos Pix: conferência periódica de hora em hora e botão administrativo; apenas avisar no admin quando a Stone indicar pagamento que não consta como pago na loja, sem confirmar, estornar ou alterar pedidos/valores automaticamente. Resposta JWS validada com chaves oficiais; 25 pedidos reais conferidos sem divergências/falhas e zero pedidos alterados.
 - [x] Ordenar checkout: nome, telefone, e-mail e CPF primeiro; depois CEP com preenchimento automático e foco no número da residência.
 - [x] Adicionar vendas por produto na visão geral do admin: unidades e pedidos separados, somente pagamentos verificados no período selecionado, variantes agrupadas e atualização automática existente preservada.
