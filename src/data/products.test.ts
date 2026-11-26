@@ -45,14 +45,14 @@ it("bicicleta custa R$ 79,90 na oferta e R$ 59,90 no pop-up de recusa", () => {
   const items = validatePaymentItems([{ id: UPSELL_BIKE_ID, quantity: 1 }, { id: DOWNSELL_BIKE_ID, quantity: 1 }]);
   assert.equal(items[0]?.price, 79.9);
   assert.equal(items[1]?.price, 59.9);
-  assert.equal(getCatalogItem("ref-20450-0")?.price, 99.9);
+  assert.equal(getCatalogItem("ref-20450-0")?.price, 77.9);
 });
 
 it("PartyBox custa R$ 69,90 na oferta e R$ 49,90 no pop-up de recusa", () => {
   const items = validatePaymentItems([{ id: UPSELL_OFFER_ID, quantity: 1 }, { id: DOWNSELL_BOX_ID, quantity: 1 }]);
   assert.equal(items[0]?.price, 69.9);
   assert.equal(items[1]?.price, 49.9);
-  assert.equal(getCatalogItem("ref-20454-0")?.price, 76.2);
+  assert.equal(getCatalogItem("ref-20454-0")?.price, 77.9);
 });
 
 it("mini JBL sai pelo preço padrão da loja, R$ 47,20, e R$ 29,90 no pop-up de recusa", () => {

@@ -53,8 +53,8 @@ describe("authoritative checkout values", () => {
     const items = validatePaymentItems(["ref-20455-0", "ref-20449-0", "ref-20454-0", "ref-20452-0"].map((id) => ({ id, quantity: 1 })));
     assert.equal(items.length, 4);
     const subtotal = items.reduce((sum, item) => sum + Math.round(item.price * 100) * item.quantity, 0);
-    assert.equal(subtotal, 31061);
-    assert.equal(subtotal + Math.round(resolveShipping("2").preco * 100), 31061);
+    assert.equal(subtotal, 30041);
+    assert.equal(subtotal + Math.round(resolveShipping("2").preco * 100), 30041);
     assert.equal(subtotal + Math.round(resolveShipping("1").preco * 100), 32018);
     assert.equal(subtotal + Math.round(resolveShipping("0").preco * 100), 32753);
   });

@@ -7,14 +7,14 @@ describe("order bumps do checkout", () => {
   it("usa os três produtos mais vendidos, a garantia e o ar de 9000 BTUs com os preços oficiais", () => {
     assert.deepEqual(orderBumps.map(({ productId, price }) => ({ productId, price })), [
       { productId: "garantia-estendida-12-meses", price: 12.9 },
-      { productId: "ref-20450", price: 99.9 },
+      { productId: "ref-20450", price: 77.9 },
       { productId: "ref-20456", price: 129.9 },
       { productId: "ref-20452", price: 54.66 },
-      { productId: "ref-20449", price: 89.8 },
+      { productId: "ref-20449", price: 77.9 },
     ]);
     assert.equal(orderBumps.some(item => item.productId === "ref-20451"), false);
     const items = validatePaymentItems(orderBumps.map(({ id }) => ({ id, quantity: 1 })));
-    assert.equal(items.reduce((total, item) => total + Math.round(item.price * 100), 0), 38716);
+    assert.equal(items.reduce((total, item) => total + Math.round(item.price * 100), 0), 35326);
   });
 
   it("oferece o ar de 9000 BTUs com o preço riscado de 1.590,00", () => {
