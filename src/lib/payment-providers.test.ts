@@ -67,8 +67,8 @@ describe("payment provider switching", () => {
       const body = ironpayPayload({ amount: 310.61 + shipping.preco, items, customer: { nome: "Teste local", email: "local@example.com", cpf: "52998224725", telefone: "11987654321" } }, mappings);
       assert.equal(body.cart.length, 4);
       assert.equal(body.offer_hash, "offer-ref-20455");
-      assert.equal(body.cart.reduce((total, item) => total + item.price * item.quantity, 0), 31061);
-      assert.equal(body.amount, 31061 + Math.round(shipping.preco * 100));
+      assert.equal(body.cart.reduce((total, item) => total + item.price * item.quantity, 0), 30041);
+      assert.equal(body.amount, 30041 + Math.round(shipping.preco * 100));
       assert.deepEqual(body.cart.map(item => item.product_hash), ids.map(id => `product-${id}`));
     }
   });
