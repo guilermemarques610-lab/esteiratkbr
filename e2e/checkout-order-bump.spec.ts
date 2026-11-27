@@ -1,6 +1,5 @@
 import { expect, test, type Route } from "@playwright/test";
 import { fromJSON } from "seroval";
-import { mockEmptyImportedCatalog } from "./catalog-mock";
 
 function functionName(route: Route): string {
   const id = new URL(route.request().url()).pathname.split("/").pop() ?? "";
@@ -36,7 +35,6 @@ test("compra direta da esteira adiciona e remove order bump no total", async ({ 
     });
   });
   await page.route(/^https:\/\//, route => route.abort());
-  await mockEmptyImportedCatalog(page);
 
   await page.addInitScript(() => {
     window.localStorage.removeItem("store-cart-catalog-v2");

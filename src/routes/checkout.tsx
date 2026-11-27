@@ -22,7 +22,6 @@ import { StoreLogo } from "@/components/store/StoreLogo";
 import { paymentCustomerErrors } from "@/lib/payment-customer";
 import { useDialogFocus } from "@/lib/dialog-focus";
 import { readCheckoutAddress, saveCheckoutAddress } from "@/lib/checkout-address";
-import { checkoutNameError } from "@/lib/checkout-form";
 import { saveLastOrder, saveTrackingCandidate, readPaidOrders } from "@/lib/last-order";
 import { getPostPurchaseDestination } from "@/lib/post-purchase-flow";
 import { copyTextToClipboard } from "@/lib/clipboard";
@@ -183,7 +182,8 @@ function validarCampo(id: FieldId, raw: string): string | null {
     if (nums.length < 10 || nums.length > 11) return "Telefone incompleto. Use (DDD) + número.";
     if (+nums.slice(0, 2) < 11) return "DDD inválido.";
   } else if (id === "nome") {
-    return checkoutNameError(raw);
+    if (!v) return "Informe seu nome completo.";
+    if (v.split(/\s+/).filter((p) => p.length >= 2).length < 2) return "Digite nome e sobrenome.";
   } else if (id === "cpf") {
     const nums = v.replace(/\D/g, "");
     if (!nums) return "Informe seu CPF.";
@@ -297,25 +297,25 @@ export function CheckoutPage({ variant = "02" }: { variant?: "01" | "02" }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Quem ainda não salvou endereço já entra no formulário, sem um aviso
-  // obrigatório antes. Ofertas diretas continuam usando os dados salvos.
-  const autoAddressOpened = useRef(false);
+  // Aviso fixo de endereço: aparece no primeiro toque/rolagem da pessoa
+  // e só some depois que o endereço é salvo (ela não consegue dispensá-lo).
+  const [avisoEndereco, setAvisoEndereco] = useState(false);
   useEffect(() => {
-    if (!addressLoaded || saved || placed || origem === "oferta" || autoAddressOpened.current) return;
-    autoAddressOpened.current = true;
-    passo("Etapa:endereco_aberto");
-    setAddressOpen(true);
+    if (saved || placed) return;
+    const ativar = () => {
+      setAvisoEndereco((v) => {
+        if (!v) passo("Etapa:aviso_endereco_mostrado");
+        return true;
+      });
+    };
+    window.addEventListener("touchstart", ativar, { passive: true });
+    window.addEventListener("wheel", ativar, { passive: true });
+    return () => {
+      window.removeEventListener("touchstart", ativar);
+      window.removeEventListener("wheel", ativar);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [addressLoaded, saved, placed, origem]);
-
-  useEffect(() => {
-    if (!addressOpen) return;
-    const timer = window.setTimeout(() => {
-      const nome = document.getElementById("nome");
-      if (nome instanceof HTMLInputElement) nome.focus({ preventScroll: true });
-    }, 0);
-    return () => window.clearTimeout(timer);
-  }, [addressOpen]);
+  }, [saved, placed]);
 
   // Gera a imagem do QR Code do copia e cola (só no navegador).
   useEffect(() => {
@@ -403,16 +403,12 @@ export function CheckoutPage({ variant = "02" }: { variant?: "01" | "02" }) {
   const shippingCost = shippingOption ? shippingOption.preco : 0;
   const total = subtotal + shippingCost;
   const itemsLabel = `${count} ${count === 1 ? "item" : "itens"}`;
-  const semNumero = ["SN", "S/N"].includes(form.numero.trim().toUpperCase());
   const checkoutOffers = useMemo(() => orderBumpsForItems(items), [items]);
 
   const setField = (id: FieldId, value: string) => {
     if (value.trim()) { passo("FormStarted"); passo(`Campo:${id}`); }
     setForm((f) => ({ ...f, [id]: value }));
-    setErrors((current) => ({
-      ...current,
-      [id]: current[id] ? validarCampo(id, value) ?? undefined : undefined,
-    }));
+    setErrors((e) => ({ ...e, [id]: undefined }));
   };
 
   const blurField = (id: FieldId) => {
@@ -798,18 +794,7 @@ export function CheckoutPage({ variant = "02" }: { variant?: "01" | "02" }) {
           <div className="w-11" />
         </header>
 
-        <main className="pb-52 pt-12">
-          {saved && (
-            <div className="bg-background px-4 pb-2 pt-3" aria-label="Etapa 2 de 2: pagamento">
-              <div className="flex items-center justify-between text-[11px] font-semibold">
-                <span>Passo 2 de 2</span>
-                <span className="text-muted-foreground">Revise e gere seu Pix</span>
-              </div>
-              <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-muted">
-                <div className="h-full w-full rounded-full bg-success" />
-              </div>
-            </div>
-          )}
+        <main className="pb-44 pt-12">
           {/* ENDEREÇO */}
           <section className="mt-2 bg-background">
             {!saved ? (
@@ -1244,10 +1229,6 @@ export function CheckoutPage({ variant = "02" }: { variant?: "01" | "02" }) {
 
         {/* FOOTER FIXO */}
         <footer className="fixed bottom-0 left-1/2 z-40 w-full max-w-md -translate-x-1/2 bg-background shadow-[0_-2px_12px_rgba(0,0,0,.1)]">
-          <div className="flex items-center justify-center gap-4 border-b border-muted px-4 py-1.5 text-[10px] font-semibold text-muted-foreground">
-            <span className="flex items-center gap-1"><ShieldCheck className="size-3.5 text-success" /> Compra segura</span>
-            <span className="flex items-center gap-1"><Check className="size-3.5 text-success" /> Devolução gratuita</span>
-          </div>
           <div className="flex items-center gap-1.5 bg-brand-soft px-4 py-2">
             <span className="flex items-center gap-1.5 text-[11px] font-medium text-destructive">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -1281,6 +1262,37 @@ export function CheckoutPage({ variant = "02" }: { variant?: "01" | "02" }) {
         </footer>
       </div>
 
+      {/* AVISO FIXO: preencher endereço (não pode ser dispensado) */}
+      {avisoEndereco && !saved && !placed && !addressOpen && (
+        <div className="fixed inset-0 z-[250] flex items-center justify-center bg-black/55 px-6">
+          <div className="w-full max-w-sm rounded-2xl bg-background p-6 text-center shadow-2xl">
+            <div className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-teal-soft text-teal-strong">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z" />
+                <circle cx="12" cy="10" r="3" />
+              </svg>
+            </div>
+            <h2 className="mt-4 text-[17px] font-bold leading-snug">
+              Preencha agora as informações do seu endereço para receber a sua compra
+            </h2>
+            <p className="mt-2 text-[13px] text-muted-foreground">
+              Leva menos de 1 minuto e é só preencher uma vez.
+            </p>
+            <button
+              onClick={() => {
+                setAvisoEndereco(false);
+                passo("Etapa:aviso_endereco_clicado");
+                passo("Etapa:endereco_aberto");
+                setAddressOpen(true);
+              }}
+              className="mt-5 w-full rounded-full bg-success py-3.5 text-[15px] font-bold text-white shadow-lg"
+            >
+              Preencher endereço
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* TELA DE ENDEREÇO */}
       {addressOpen && (
         <div role="dialog" aria-modal="true" aria-label="Endereço de envio" className="fixed inset-0 z-[300] bg-page">
@@ -1300,16 +1312,6 @@ export function CheckoutPage({ variant = "02" }: { variant?: "01" | "02" }) {
               </h2>
             </div>
 
-            <div className="shrink-0 bg-background px-4 pb-3 pt-2">
-              <div className="flex items-center justify-between text-[11px] font-semibold">
-                <span>Passo 1 de 2</span>
-                <span className="text-muted-foreground">Depois é só gerar o Pix</span>
-              </div>
-              <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-muted">
-                <div className="h-full w-1/2 rounded-full bg-success" />
-              </div>
-            </div>
-
             <div className="flex-1 overflow-y-auto pb-5">
               <div className="px-4 pb-1.5 pt-3">
                 <p className="text-xs font-medium text-muted-foreground">
@@ -1319,8 +1321,8 @@ export function CheckoutPage({ variant = "02" }: { variant?: "01" | "02" }) {
               <div className="bg-background">
                 <Field
                   id="nome"
-                  label="Nome"
-                  placeholder="Ex.: Maria"
+                  label="Nome completo"
+                  placeholder="Ex.: Maria Silva"
                   value={form.nome}
                   error={errors.nome}
                   onChange={(v) => setField("nome", v)}
@@ -1355,28 +1357,8 @@ export function CheckoutPage({ variant = "02" }: { variant?: "01" | "02" }) {
                   error={errors.email}
                   onChange={(v) => setField("email", v)}
                   onBlur={() => blurField("email")}
+                  last
                 />
-                <div className="px-4 py-3">
-                  <FieldLabel htmlFor="cpf">CPF / CNPJ</FieldLabel>
-                  <input
-                    id="cpf"
-                    inputMode="numeric"
-                    autoComplete="off"
-                    maxLength={18}
-                    placeholder="Ex.: 123.456.789-09"
-                    className={ttkInput}
-                    value={form.cpf}
-                    onChange={(e) => setField("cpf", maskCpfCnpj(e.target.value))}
-                    onBlur={() => blurField("cpf")}
-                    aria-invalid={Boolean(errors.cpf)}
-                    aria-describedby={errors.cpf ? "cpf-error" : undefined}
-                  />
-                  {errors.cpf ? (
-                    <small id="cpf-error" role="alert" className="block text-[11px] font-medium text-destructive">{errors.cpf}</small>
-                  ) : (
-                    <small className="mt-1 block text-[11px] text-muted-foreground">Necessário para gerar o Pix.</small>
-                  )}
-                </div>
               </div>
 
               <div className="px-4 pb-1.5 pt-3">
@@ -1390,7 +1372,6 @@ export function CheckoutPage({ variant = "02" }: { variant?: "01" | "02" }) {
                   <input
                     id="cep"
                     inputMode="numeric"
-                    autoComplete="postal-code"
                     maxLength={9}
                     placeholder="Ex.: 01001-000"
                     className={ttkInput}
@@ -1406,36 +1387,21 @@ export function CheckoutPage({ variant = "02" }: { variant?: "01" | "02" }) {
                     }}
                   />
                   {cepMsg && (
-                    <small className={`mt-1 block text-[11px] ${cepMsg.kind === "ok" ? "text-success" : cepMsg.kind === "error" ? "text-destructive" : "text-muted-foreground"}`}>
+                    <small
+                      className={`mt-1 block text-[11px] ${
+                        cepMsg.kind === "ok"
+                          ? "text-success"
+                          : cepMsg.kind === "error"
+                            ? "text-destructive"
+                            : "text-muted-foreground"
+                      }`}
+                    >
                       {cepMsg.text}
                     </small>
                   )}
-                  {errors.cep && <small className="mt-1 block text-[11px] font-medium text-destructive">{errors.cep}</small>}
-                </div>
-                <div className="border-b border-muted">
-                  <Field
-                    id="numero"
-                    label="Número da residência"
-                    placeholder="Ex.: 123"
-                    value={form.numero}
-                    error={errors.numero}
-                    onChange={(v) => setField("numero", v)}
-                    onBlur={() => { if (form.numero.trim()) blurField("numero"); }}
-                    readOnly={semNumero}
-                    last
-                  />
-                  <label className="mx-4 mb-3 flex w-fit cursor-pointer items-center gap-2 text-xs font-medium text-foreground">
-                    <input
-                      type="checkbox"
-                      className="size-4 accent-brand"
-                      checked={semNumero}
-                      onChange={(event) => {
-                        setField("numero", event.target.checked ? "S/N" : "");
-                        if (!event.target.checked) requestAnimationFrame(() => document.getElementById("numero")?.focus());
-                      }}
-                    />
-                    Meu endereço não tem número
-                  </label>
+                  {errors.cep && (
+                    <small className="mt-1 block text-[11px] font-medium text-destructive">{errors.cep}</small>
+                  )}
                 </div>
                 <div className="grid grid-cols-2 gap-4 border-b border-muted px-4 py-3">
                   <div>
@@ -1487,6 +1453,15 @@ export function CheckoutPage({ variant = "02" }: { variant?: "01" | "02" }) {
                   onBlur={() => blurField("endereco")}
                 />
                 <Field
+                  id="numero"
+                  label="Número da residência"
+                  placeholder={'Ex.: 123 — escreva "s/n" se não tiver'}
+                  value={form.numero}
+                  error={errors.numero}
+                  onChange={(v) => setField("numero", v)}
+                  onBlur={() => blurField("numero")}
+                />
+                <Field
                   id="complemento"
                   label="Complemento (opcional)"
                   placeholder="Ex.: Apto 42, Bloco B"
@@ -1494,6 +1469,33 @@ export function CheckoutPage({ variant = "02" }: { variant?: "01" | "02" }) {
                   onChange={(v) => setField("complemento", v)}
                   last
                 />
+              </div>
+
+              <div className="px-4 pb-1.5 pt-3">
+                <p className="text-xs font-medium text-muted-foreground">Informações fiscais</p>
+              </div>
+              <div className="bg-background">
+                <div className="border-b border-muted px-4 py-3">
+                  <FieldLabel htmlFor="cpf">CPF / CNPJ</FieldLabel>
+                  <input
+                    id="cpf"
+                    inputMode="numeric"
+                    maxLength={18}
+                    placeholder="Ex.: 123.456.789-09"
+                    className={ttkInput}
+                    value={form.cpf}
+                    onChange={(e) => setField("cpf", maskCpfCnpj(e.target.value))}
+                    onBlur={() => blurField("cpf")}
+                  />
+                  {errors.cpf && (
+                    <small className="block text-[11px] font-medium text-destructive">{errors.cpf}</small>
+                  )}
+                </div>
+                <div className="px-4 py-3">
+                  <p className="text-xs text-muted-foreground">
+                    Necessário para gerar o Pix.
+                  </p>
+                </div>
               </div>
 
               <p className="px-6 py-4 text-center text-xs leading-relaxed text-muted-foreground">
@@ -1576,7 +1578,6 @@ function Field({
   last,
   inputMode,
   maxLength,
-  readOnly,
 }: {
   id: FieldId;
   type?: string;
@@ -1589,7 +1590,6 @@ function Field({
   last?: boolean;
   inputMode?: "numeric";
   maxLength?: number;
-  readOnly?: boolean;
 }) {
   return (
     <div className={`px-4 py-3 ${last ? "" : "border-b border-muted"}`}>
@@ -1604,7 +1604,6 @@ function Field({
         type={type}
         inputMode={inputMode}
         maxLength={maxLength}
-        readOnly={readOnly}
         placeholder={placeholder}
         className={ttkInput}
         value={value}

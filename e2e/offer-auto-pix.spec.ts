@@ -1,6 +1,5 @@
 import { expect, test, type Page, type Route } from "@playwright/test";
 import { fromJSON } from "seroval";
-import { mockEmptyImportedCatalog } from "./catalog-mock";
 
 const address = {
   nome: "Teste Automatizado",
@@ -63,7 +62,6 @@ async function isolate(page: Page, created: any[], paid = false) {
     return respond(route, null);
   });
   await page.route(/^https:\/\//, route => route.abort());
-  await mockEmptyImportedCatalog(page);
 }
 
 async function acceptMainOffer(page: Page) {

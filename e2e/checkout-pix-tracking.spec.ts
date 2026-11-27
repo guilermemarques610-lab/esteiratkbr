@@ -1,6 +1,5 @@
 import { expect, test, type Page, type Route } from "@playwright/test";
 import { fromJSON } from "seroval";
-import { mockEmptyImportedCatalog } from "./catalog-mock";
 
 const orderId = "11111111-1111-4111-8111-111111111111";
 const trackingCode = "LA987654321BR";
@@ -116,7 +115,6 @@ test("Pix pendente e aprovado leva ao rastreio com os dados do pedido", async ({
 
   // Não envia eventos para TikTok, Clarity, CEP ou qualquer serviço externo.
   await page.route(/^https:\/\//, route => route.abort());
-  await mockEmptyImportedCatalog(page);
 
   await page.goto("/rastreio");
   await page.evaluate(items => {
