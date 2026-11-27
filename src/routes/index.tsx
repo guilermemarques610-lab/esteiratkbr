@@ -1,6 +1,6 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { StockCheckPresell } from "@/components/presell/StockCheckPresell";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 
+/** The site root opens the public storefront, preserving campaign parameters. */
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
@@ -13,5 +13,12 @@ export const Route = createFileRoute("/")({
       { name: "robots", content: "noindex" },
     ],
   }),
-  component: StockCheckPresell,
+  beforeLoad: ({ location }) => {
+    throw redirect({
+      to: "/loja",
+      search: Object.fromEntries(new URLSearchParams(location.searchStr)) as never,
+      hash: location.hash.replace(/^#/, ""),
+    });
+  },
+  component: () => null,
 });
