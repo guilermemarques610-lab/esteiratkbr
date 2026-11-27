@@ -4,7 +4,7 @@ import bannerAsset from "@/assets/cartinha.png";
 
 export interface EditorBanner { id: string; title: string; imageUrl: string; link: string }
 export interface EditorCoupon { id: string; title: string; description: string; value: string }
-export interface EditorVariation { name: string; image: string; images: string[] }
+export interface EditorVariation { name: string; image: string; images: string[]; price?: number; originalPrice?: number }
 export interface EditorSpec { label: string; value: string }
 
 export interface StoreEditorProduct {
@@ -109,7 +109,7 @@ function fromCatalog(product: Product): StoreEditorProduct {
     visible: true,
     purchaseReady: true,
     isDraft: false,
-    variations: product.variations.map((variation) => ({ name: variation.name, image: variation.image, images: [...variation.images] })),
+    variations: product.variations.map((variation) => ({ name: variation.name, image: variation.image, images: [...variation.images], ...(variation.price ? { price: variation.price } : {}), ...(variation.originalPrice ? { originalPrice: variation.originalPrice } : {}) })),
     recommendations: product.recommendations.map((item) => item.id),
   };
 }
@@ -183,7 +183,15 @@ function normalizeProduct(value: unknown, base?: StoreEditorProduct): StoreEdito
   const price = Math.max(0, money(number(input.price, fallback.price)));
   const variations = Array.isArray(input.variations) ? input.variations.flatMap((item: any) => {
     if (!isRecord(item)) return [];
-    return [{ name: text(item["name"], "Variação"), image: text(item["image"]), images: strings(item["images"]) }];
+    const price = number(item["price"], 0);
+    const originalPrice = number(item["originalPrice"], 0);
+    return [{
+      name: text(item["name"], "Variação"),
+      image: text(item["image"]),
+      images: strings(item["images"]),
+      ...(price > 0 ? { price: money(price) } : {}),
+      ...(originalPrice > 0 ? { originalPrice: money(originalPrice) } : {}),
+    }];
   }) : fallback.variations.map((item) => ({ ...item, images: [...item.images] }));
   return {
     id: fallback.id,

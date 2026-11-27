@@ -32,9 +32,9 @@ function useDayCountdown() {
 function PriceTags({ product }: { product: Product }) {
   return (
     <div className="mt-1 flex flex-wrap items-center gap-1">
-      <span className="inline-flex items-center gap-0.5 rounded-sm bg-brand-soft px-1 py-0.5 text-[10px] font-bold text-brand-soft-foreground">
+      {product.discountPercent > 0 && <span className="inline-flex items-center gap-0.5 rounded-sm bg-brand-soft px-1 py-0.5 text-[10px] font-bold text-brand-soft-foreground">
         <img src={ticketImg} alt="" className="h-3 w-auto" /> {product.discountPercent}% OFF
-      </span>
+      </span>}
       <span className="rounded-sm bg-teal-border px-1 py-0.5 text-[10px] font-semibold text-teal-fg">Frete grátis</span>
     </div>
   );
@@ -179,8 +179,8 @@ export function Storefront() {
               </div>
               <div className="no-scrollbar mt-3 flex gap-3 overflow-x-auto pb-1">
                 {allProducts.map((item) => <Link key={item.id} to={PRODUCT_PATH} search={(prev) => ({ ...prev, id: item.id })} className="w-[70%] shrink-0 overflow-hidden rounded-lg border border-border bg-card">
-                  <div className="relative"><img src={item.images[0]} alt={item.title} width={512} height={512} decoding="async" className="aspect-square w-full object-contain" loading={item.id === product.id ? "eager" : "lazy"} fetchPriority={item.id === product.id ? "high" : "auto"} /><span className="absolute left-2 top-2 rounded-md bg-brand px-2 py-1 text-xs font-bold text-brand-foreground">-{item.discountPercent}%</span></div>
-                  <div className="p-3"><p className="line-clamp-2 text-sm leading-snug"><OfficialTags />{item.title}</p><PriceTags product={item} /><Rating product={item} /><p className="mt-2 text-xl font-bold text-brand">{currency(item.price)}</p><p className="text-xs text-muted-foreground line-through">{currency(item.originalPrice)}</p></div>
+                  <div className="relative"><img src={item.images[0]} alt={item.title} width={512} height={512} decoding="async" className="aspect-square w-full object-contain" loading={item.id === product.id ? "eager" : "lazy"} fetchPriority={item.id === product.id ? "high" : "auto"} />{item.discountPercent > 0 && <span className="absolute left-2 top-2 rounded-md bg-brand px-2 py-1 text-xs font-bold text-brand-foreground">-{item.discountPercent}%</span>}</div>
+                  <div className="p-3"><p className="line-clamp-2 text-sm leading-snug"><OfficialTags />{item.title}</p><PriceTags product={item} /><Rating product={item} /><p className="mt-2 text-xl font-bold text-brand">{currency(item.price)}</p>{item.originalPrice > item.price && <p className="text-xs text-muted-foreground line-through">{currency(item.originalPrice)}</p>}</div>
                 </Link>)}
               </div>
             </section>
@@ -205,7 +205,7 @@ export function Storefront() {
                 <div className={list ? "min-w-0 flex-1" : "p-2"}>
                   <Link to={PRODUCT_PATH} search={(prev) => ({ ...prev, id: item.id })} className="line-clamp-2 text-sm font-semibold leading-snug" data-editor-field="product-title" data-editor-product={item.id} data-editor-label="título do produto"><OfficialTags />{item.title}</Link>
                   <PriceTags product={item} /><Rating product={item} />
-                  <div className="mt-2 flex flex-wrap items-end justify-between gap-2"><div><p className="text-lg font-bold text-brand">{currency(item.price)}</p><p className="text-[11px] text-muted-foreground line-through">{currency(item.originalPrice)}</p></div>
+                  <div className="mt-2 flex flex-wrap items-end justify-between gap-2"><div><p className="text-lg font-bold text-brand">{currency(item.price)}</p>{item.originalPrice > item.price && <p className="text-[11px] text-muted-foreground line-through">{currency(item.originalPrice)}</p>}</div>
                     <Button asChild size="sm" className="bg-brand text-brand-foreground"><Link to={PRODUCT_PATH} search={(prev) => ({ ...prev, id: item.id })}><Search className="h-4 w-4" /> Ver produto</Link></Button>
                   </div>
                 </div>

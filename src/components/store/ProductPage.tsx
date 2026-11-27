@@ -364,9 +364,9 @@ export function ProductPage({ product = getProduct(STORE_ENTRY_PRODUCT_ID) ?? de
           />
           <Button variant="ghost" aria-label="Oficial · 100% autêntico · Devoluções gratuitas" onClick={() => setProtectionOpen(true)} className="absolute inset-0 h-full w-full rounded-none hover:bg-transparent" />
           <div className="pointer-events-none absolute inset-0">
-            <span className="absolute left-[2.8%] top-[23%] flex h-[33%] w-[12.8%] items-center justify-center text-[12px] font-extrabold leading-none text-deal-badge-foreground">-{unitDiscount}%</span>
+            {unitDiscount > 0 && <span className="absolute left-[2.8%] top-[23%] flex h-[33%] w-[12.8%] items-center justify-center text-[12px] font-extrabold leading-none text-deal-badge-foreground">-{unitDiscount}%</span>}
             <span data-editor-field="product-price" data-editor-product={product.id} data-editor-label="preço" className="absolute left-[22%] top-[23%] flex h-[33%] items-center gap-1 whitespace-nowrap text-[18px] font-bold leading-none text-deal-foreground">{currency(unitPrice)}<Ticket className="h-5 w-5" /></span>
-            <span className="absolute left-[3.6%] top-[69%] text-[11px] leading-none text-deal-muted line-through">{currency(unitOriginal)}</span>
+            {unitOriginal > unitPrice && <span className="absolute left-[3.6%] top-[69%] text-[11px] leading-none text-deal-muted line-through">{currency(unitOriginal)}</span>}
           </div>
         </div>
 
@@ -780,9 +780,9 @@ export function ProductPage({ product = getProduct(STORE_ENTRY_PRODUCT_ID) ?? de
                 <p className="mt-1.5 text-[15px] font-bold">
                   {currency(item.price)}
                 </p>
-                <span className="mt-0.5 inline-block rounded bg-brand-soft px-1 text-[10px] font-bold text-brand">
+                {item.originalPrice > item.price && <span className="mt-0.5 inline-block rounded bg-brand-soft px-1 text-[10px] font-bold text-brand">
                   -{Math.round((1 - item.price / item.originalPrice) * 100)}%
-                </span>
+                </span>}
               </Link>
             ))}
           </div>
@@ -992,17 +992,17 @@ export function ProductPage({ product = getProduct(STORE_ENTRY_PRODUCT_ID) ?? de
               />
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="rounded-md bg-brand px-1.5 py-0.5 text-[13px] font-bold text-brand-foreground">
+                  {unitDiscount > 0 && <span className="rounded-md bg-brand px-1.5 py-0.5 text-[13px] font-bold text-brand-foreground">
                     -{unitDiscount}%
-                  </span>
+                  </span>}
                   <span className="text-[13px] text-brand">A partir de</span>
                   <span className="text-xl font-extrabold leading-none text-brand">
                     {currency(unitPrice)}
                   </span>
                 </div>
-                <p className="mt-1 text-[13px] text-muted-foreground line-through">
+                {unitOriginal > unitPrice && <p className="mt-1 text-[13px] text-muted-foreground line-through">
                   {currency(unitOriginal)}
-                </p>
+                </p>}
                 <span className="mt-1.5 inline-flex items-center gap-1 rounded bg-brand-soft px-2 py-0.5 text-[11px] font-bold text-brand">
                   <TicketIcon className="h-3 w-3" /> Desconto exclusivo
                 </span>
@@ -1148,9 +1148,9 @@ export function ProductPage({ product = getProduct(STORE_ENTRY_PRODUCT_ID) ?? de
                         <p className="line-clamp-2 text-xs">{item.title}</p>
                         <p className="mt-1 text-sm font-bold text-brand">
                           {currency(item.price)}{" "}
-                          <span className="text-xs font-normal text-muted-foreground line-through">
+                          {item.originalPrice > item.price && <span className="text-xs font-normal text-muted-foreground line-through">
                             {currency(item.originalPrice)}
-                          </span>
+                          </span>}
                         </p>
                         <div className="mt-1 flex items-center gap-2">
                           <button
@@ -1466,9 +1466,9 @@ function RecommendationCard({ item, currentProductId, onChoose }: { item: StoreP
         <div className="mt-1 flex items-end justify-between">
           <div>
             <p className="text-[15px] font-extrabold text-brand">{currency(item.price)}</p>
-            <p className="text-[10px] text-muted-foreground line-through">
+            {item.originalPrice > item.price && <p className="text-[10px] text-muted-foreground line-through">
               {currency(item.originalPrice)}
-            </p>
+            </p>}
           </div>
           <Button variant="ghost" size="icon"
             aria-label={`Escolher opções de ${item.title}`}

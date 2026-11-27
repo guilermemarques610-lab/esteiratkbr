@@ -1,5 +1,5 @@
 {
-  "pricingStatus": "pending",
+  "pricingStatus": "defined",
   "variants": [
     {
       "heightMeters": 1.8,
@@ -18,7 +18,8 @@
       "sourceUrl": "https://www.mercadolivre.com.br/p/MLB51763291",
       "detailsSourceUrl": "https://www.luvinco.com.br/arvore-tradicional/arvore-de-natal-pinheiro-canadense-luxo-1-80m-800-galhos-tradicional-verde-imperial-premium-grande-cheia-luvinco",
       "sourceStatus": "manufacturer-confirmed",
-      "price": null
+      "price": 79.9,
+      "originalPrice": 79.9
     },
     {
       "heightMeters": 2.1,
@@ -33,7 +34,7 @@
       ],
       "sourceUrl": "https://www.mercadolivre.com.br/p/MLB26051427",
       "sourceStatus": "buyer-provided",
-      "price": null,
+      "price": 89.9,
       "description": "Árvore de Natal Pinheiro Verde 2,10 m com 1.100 galhos, de montagem fácil.\n\nCom 2,10 metros de altura e aproximadamente 1,10 metro de diâmetro, este pinheiro oferece espaço para montar composições com bolas, luzes e outros elementos decorativos.\n\nVISUAL CHEIO PARA SUA DECORAÇÃO\nA distribuição dos 1.100 galhos permite abrir e modelar a árvore de acordo com a composição desejada, criando uma base ampla para receber diferentes estilos de decoração natalina.\n\nESTRUTURA EM PVC E FERRO\nA combinação de PVC nos galhos com estrutura metálica oferece sustentação para a montagem da árvore e permite que ela seja desmontada após o período natalino para facilitar o armazenamento.\n\nPARA DIFERENTES AMBIENTES\nPode ser utilizada na decoração de salas, escritórios, lojas, recepções, ambientes comerciais e outros espaços compatíveis com suas dimensões.\n\nMONTAGEM\nApós montar a estrutura, abra e distribua os galhos gradualmente até atingir o formato desejado. Em seguida, personalize a árvore com os enfeites de sua preferência.\n\nCONTEÚDO DA COMPRA\n01 Árvore de Natal Pinheiro Verde 2,10 m. Os enfeites decorativos não constam como itens inclusos.",
       "details": {
         "altura": "210 cm",
@@ -47,7 +48,8 @@
         "peso": "aproximadamente 4,8 kg",
         "luzes": false,
         "enfeitesInclusos": false
-      }
+      },
+      "originalPrice": 89.9
     },
     {
       "heightMeters": 2.4,
@@ -66,7 +68,8 @@
       "sourceUrl": "https://www.mercadolivre.com.br/p/MLB51714544",
       "detailsSourceUrl": "https://www.luvinco.com.br/arvore-tradicional/arvore-de-natal-pinheiro-canadense-luxo-2-40m-1500-galhos-tradicional-verde-imperial-premium-grande-cheia-luvinco",
       "sourceStatus": "manufacturer-confirmed",
-      "price": null
+      "price": 99.9,
+      "originalPrice": 99.9
     }
   ],
   "editorProduct": {
@@ -91,8 +94,8 @@
       "/__l5e/assets-v1/37bc7eba-e864-433a-85c3-7173e3c89ee2/arvore210-photo4.webp"
     ],
     "description": "Pinheiro artificial verde tradicional para decorar seu ambiente no Natal. Escolha entre três alturas: 1,80 m, 2,10 m e 2,40 m.\n\n1,80 m — LuvinCo Pinheiro Canadense Luxo, com 800 galhos. Folhagem de PVC verde, galhos dobráveis e base metálica inclusa. Indicado para ambientes internos. Vendido sem enfeites.\n\n2,10 m — Pinheiro verde com 1.100 galhos e montagem fácil. Altura de 210 cm e diâmetro aproximado de 1,10 m, com galhos de PVC e estrutura de ferro. Estrutura desmontável, que facilita a montagem e o armazenamento após o Natal. Não acompanha luzes nem enfeites.\n\n2,40 m — LuvinCo Pinheiro Canadense Luxo, com 1.500 galhos. Folhagem de PVC verde imperial, galhos dobráveis e base metálica reforçada inclusa. Montagem prática e armazenamento compacto.\n\nEm todas as opções, abra e distribua os galhos após a montagem para formar a copa. As fotos decoradas são ilustrativas; os enfeites não acompanham o produto.",
-    "price": 0,
-    "originalPrice": 0,
+    "price": 79.9,
+    "originalPrice": 79.9,
     "discountPercent": 0,
     "tags": [],
     "category": "Casa e decoração",
@@ -173,7 +176,9 @@
           "/__l5e/assets-v1/a7bbdcc6-f505-418a-9705-c12705a5ef5e/luvinco180-photo6.webp",
           "/__l5e/assets-v1/90e39c71-d726-4e3f-b51d-b1960704b106/luvinco180-photo7.webp",
           "/__l5e/assets-v1/d806c5ad-25f5-4972-a4a4-4d2d19bb913c/luvinco180-photo8.webp"
-        ]
+        ],
+        "price": 79.9,
+        "originalPrice": 79.9
       },
       {
         "name": "2,10 m",
@@ -184,7 +189,9 @@
           "/__l5e/assets-v1/61782c72-6d6b-4c1e-ba4c-b9b3ce9de2da/arvore210-photo1.webp",
           "/__l5e/assets-v1/89c743a8-04ca-41f1-ae27-9f70b26f5724/arvore210-photo3.webp",
           "/__l5e/assets-v1/37bc7eba-e864-433a-85c3-7173e3c89ee2/arvore210-photo4.webp"
-        ]
+        ],
+        "price": 89.9,
+        "originalPrice": 89.9
       },
       {
         "name": "2,40 m",
@@ -198,7 +205,9 @@
           "/__l5e/assets-v1/12fbef5d-b70b-4d5c-a876-a9919be63ef7/luvinco180-photo5.webp",
           "/__l5e/assets-v1/27ff60a0-1cf7-4bf9-b820-cd70e7ee48d9/luvinco180-photo2.webp",
           "/__l5e/assets-v1/a7bbdcc6-f505-418a-9705-c12705a5ef5e/luvinco180-photo6.webp"
-        ]
+        ],
+        "price": 99.9,
+        "originalPrice": 99.9
       }
     ],
     "recommendations": []
