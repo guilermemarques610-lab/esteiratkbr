@@ -1,5 +1,6 @@
 # Tarefas (08/11/2026)
 - [ ] Definir preços das três árvores e liberar o produto para compra — usuário decidiu definir os preços depois.
+- [x] Completar a árvore de 2,10 m no rascunho do editor: cinco fotos (montagem por encaixe, infográfico de medidas, montagem em 3 etapas, detalhe dos galhos e a foto enviada), descrição com 1.100 galhos, 210 cm de altura, diâmetro aproximado de 1,10 m, galhos de PVC com estrutura de ferro, base de ferro desmontável, peso aproximado de 4,8 kg e aviso de que luzes e enfeites não acompanham o produto. Produto segue escondido e sem compra liberada.
 - [x] Filtrar resumo e lista de desvios por data original do pedido: Hoje, Ontem, 7 dias, 30 dias e intervalo personalizado em Brasília, sem alterar pagamentos; 22 testes passaram e todos os filtros foram verificados no painel autenticado com dados reais.
 - [x] Automatizar auditoria Stone dos Pix: conferência periódica de hora em hora e botão administrativo; apenas avisar no admin quando a Stone indicar pagamento que não consta como pago na loja, sem confirmar, estornar ou alterar pedidos/valores automaticamente. Resposta JWS validada com chaves oficiais; 25 pedidos reais conferidos sem divergências/falhas e zero pedidos alterados.
 - [x] Ordenar checkout: nome, telefone, e-mail e CPF primeiro; depois CEP com preenchimento automático e foco no número da residência.
