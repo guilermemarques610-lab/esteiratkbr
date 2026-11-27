@@ -1,4 +1,7 @@
 # Tarefas (08/11/2026)
+- [x] Preparar rascunho da árvore de Natal no editor existente, com opções 1,80 m / 2,10 m / 2,40 m, descrição e 11 fotos oficiais das versões LuvinCo; salvo e reaberto no painel, sem alterar a loja publicada ou liberar compras. Oito testes passaram.
+- [ ] Completar fotos e descrição verificada da árvore de 2,10 m — bloqueado pela verificação do Mercado Livre; solicitado envio das fotos e descrição ao usuário.
+- [ ] Definir preços das três árvores e liberar o produto para compra — usuário decidiu definir os preços depois.
 - [x] Filtrar resumo e lista de desvios por data original do pedido: Hoje, Ontem, 7 dias, 30 dias e intervalo personalizado em Brasília, sem alterar pagamentos; 22 testes passaram e todos os filtros foram verificados no painel autenticado com dados reais.
 - [x] Automatizar auditoria Stone dos Pix: conferência periódica de hora em hora e botão administrativo; apenas avisar no admin quando a Stone indicar pagamento que não consta como pago na loja, sem confirmar, estornar ou alterar pedidos/valores automaticamente. Resposta JWS validada com chaves oficiais; 25 pedidos reais conferidos sem divergências/falhas e zero pedidos alterados.
 - [x] Ordenar checkout: nome, telefone, e-mail e CPF primeiro; depois CEP com preenchimento automático e foco no número da residência.
