@@ -140,6 +140,11 @@ export function kirvusPayload(input: KirvusInput) {
 
 const FAILED = new Set(["FAILED", "REJECTED", "CANCELED"]);
 
+/** Paid orders must still reconcile subsequent refunds and lost disputes. */
+export function shouldCheckKirvusNotification(orderStatus: string, event: string) {
+  return orderStatus !== "pago" || ["TRANSACTION_REFUNDED", "TRANSACTION_CHARGED_BACK"].includes(event.toUpperCase());
+}
+
 export async function createKirvusCharge(creds: KirvusCredentials, input: KirvusInput) {
   let payload: any;
   try {

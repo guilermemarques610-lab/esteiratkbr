@@ -1,4 +1,5 @@
 # Tarefas (08/11/2026)
+- [x] Corrigir reversões por MED da Korvex para a Vantra: conferir status/valor no provedor mesmo após pagamento, enviar contestação perdida como reversão idempotente e testar sem eventos reais; MED em análise não está documentado como evento de venda única.
 - [x] Criar kit de 140 enfeites por R$ 29,90 como único order bump da árvore, com imagem enviada; ofertas dos demais produtos preservadas. 36 testes e checkout isolado de seleção/remoção aprovados; total de R$ 79,90 para R$ 109,80, sem cobranças reais.
 - [x] Marcar os cinco depoimentos com 5 estrelas; manter ícones neutros para não atribuir fotos de outros compradores a esses autores.
 - [x] Adicionar cinco depoimentos enviados com nove fotos e um vídeo; exibir 800/1.100/1.500 galhos por tamanho e ajustar avaliações conforme image-37 usando média real 5,0 de cinco depoimentos. Nove testes aprovados; fotos, vídeo e seleção verificados no computador e celular.
