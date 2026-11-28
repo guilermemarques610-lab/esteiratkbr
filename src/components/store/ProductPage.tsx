@@ -51,6 +51,7 @@ import mainVideo from "@/assets/cooktop/video-principal.mp4.asset.json";
 import mainVideoCover from "@/assets/cooktop/video-principal-capa.jpg.asset.json";
 import { ProductReviewSummary } from "./ProductReviewSummary";
 import { christmasTreeOptionLabel } from "@/lib/christmas-tree-options";
+import { christmasTreeReviewReference } from "@/lib/christmas-tree-review-reference";
 
 
 function Stars({ value, className }: { value: number; className?: string }) {
@@ -404,9 +405,9 @@ export function ProductPage({ product = getProduct(STORE_ENTRY_PRODUCT_ID) ?? de
           </div>
           {product.ratingCount > 0 && <p className="mt-1.5 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-muted-foreground">
             <Star className="h-3.5 w-3.5 fill-star text-star" />
-            <span className="text-foreground">{product.rating.toFixed(1)}</span>
-            <span className="text-brand">({product.ratingCount}{product.reviewsOrigin ? " com fotos" : ""})</span>
-            {product.reviewsOrigin && <span>· {product.reviewsTotal} avaliações no total</span>}
+            <span className="text-foreground">{product.id === "ref-20457" ? "4,9/5" : product.rating.toFixed(1)}</span>
+            <span className="text-brand">({product.id === "ref-20457" ? `${christmasTreeReviewReference.count.toLocaleString("pt-BR")} avaliações` : `${product.ratingCount}${product.reviewsOrigin ? " com fotos" : ""}`})</span>
+            {product.reviewsOrigin && product.id !== "ref-20457" && <span>· {product.reviewsTotal} avaliações no total</span>}
             <span>{product.soldCount} vendidos</span>
             <span>{product.reviewsOrigin ? "Dados da loja de referência" : "Avaliações do produto. Lar Achadinhos"}</span>
           </p>}

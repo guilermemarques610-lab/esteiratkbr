@@ -3,6 +3,16 @@ import { it } from "node:test";
 import reviews from "@/data/christmas-tree-reviews.json";
 import { toImportedProduct, type ImportedProductRow } from "./imported-catalog";
 import { product as base } from "@/data/products";
+import { christmasTreeReviewReference } from "./christmas-tree-review-reference";
+
+it("mantém a nota de referência da árvore em 4,9/5", () => {
+  assert.equal(christmasTreeReviewReference.rating, 4.9);
+});
+
+it("mantém o total de referência em 9.506 separado dos cinco depoimentos", () => {
+  assert.equal(christmasTreeReviewReference.count, 9506);
+  assert.equal(reviews.length, 5);
+});
 
 it("preserva os cinco depoimentos de cinco estrelas e suas mídias", () => {
   assert.equal(reviews.length, 5);
