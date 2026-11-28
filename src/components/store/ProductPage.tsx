@@ -28,6 +28,7 @@ import {
   Trash2,
   Truck,
   Video,
+  UserRound,
   X,
 } from "lucide-react";
 import { currency, getProduct, getStoreSuggestions, product as defaultProduct, type Product, type StoreProduct } from "@/data/products";
@@ -48,6 +49,8 @@ import { shareStoreLink } from "@/lib/store-share";
 import { StoreInfoDialog } from "./StoreInfoDialog";
 import mainVideo from "@/assets/cooktop/video-principal.mp4.asset.json";
 import mainVideoCover from "@/assets/cooktop/video-principal-capa.jpg.asset.json";
+import { ProductReviewSummary } from "./ProductReviewSummary";
+import { christmasTreeOptionLabel } from "@/lib/christmas-tree-options";
 
 
 function Stars({ value, className }: { value: number; className?: string }) {
@@ -588,6 +591,7 @@ export function ProductPage({ product = getProduct(STORE_ENTRY_PRODUCT_ID) ?? de
             sectionRefs.current["Opiniões"] = el;
           }}
         >
+          {product.id === "ref-20457" ? <ProductReviewSummary product={product} /> : <>
           <h2 className="text-base font-bold">Avaliações dos clientes ({product.reviewsTotal})</h2>
           {product.reviewsOrigin && <p className="mt-1 text-xs text-muted-foreground">{product.reviewsOrigin}</p>}
           {product.reviewsOrigin && <p className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground"><Camera className="size-3.5" /> {product.reviewsWithMedia} avaliações com fotos nesta amostra</p>}
@@ -599,7 +603,7 @@ export function ProductPage({ product = getProduct(STORE_ENTRY_PRODUCT_ID) ?? de
             <Stars value={product.reviewsAverage} />
             {product.reviewsSourceStoreTotal && <span className="text-xs text-muted-foreground">{product.reviewsSourceStoreTotal >= 1000 ? `${Math.floor(product.reviewsSourceStoreTotal / 1000)} mil` : product.reviewsSourceStoreTotal} avaliações na loja</span>}
           </div>
-
+          </>}
 
           <ul className="mt-4 space-y-5">
             {visibleReviews.map((r, idx) => (
@@ -617,7 +621,7 @@ export function ProductPage({ product = getProduct(STORE_ENTRY_PRODUCT_ID) ?? de
                       className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-xs font-bold text-background"
                       style={{ backgroundColor: r.avatarColor }}
                     >
-                      {r.name[0]?.toUpperCase()}
+                      {product.id === "ref-20457" ? <UserRound className="size-4" aria-hidden /> : r.name[0]?.toUpperCase()}
                     </span>
                   )}
                   <p className="truncate text-[13px] font-semibold">{r.name}</p>
@@ -1025,11 +1029,11 @@ export function ProductPage({ product = getProduct(STORE_ENTRY_PRODUCT_ID) ?? de
               </p>
               <div className="mt-2 grid grid-cols-2 gap-2">
                 {product.variations.map((v, i) => (
-                  <button
+                  <Button variant="ghost"
                     key={v.name}
                     data-testid={`color-${i}`}
                     onClick={() => selectColor(i)}
-                    className={`flex items-center gap-2 rounded-lg border p-1.5 pr-2 text-left text-[11px] ${
+                    className={`flex h-auto items-center gap-2 whitespace-normal rounded-lg border p-1.5 pr-2 text-left text-[11px] ${
                       variation === i
                         ? "border-2 border-brand font-bold text-brand"
                         : "border-border"
@@ -1042,8 +1046,8 @@ export function ProductPage({ product = getProduct(STORE_ENTRY_PRODUCT_ID) ?? de
                       decoding="async"
                       className="h-10 w-10 rounded object-cover"
                     />
-                    <span className="min-w-0 flex-1 leading-tight">{v.name}</span>
-                  </button>
+                    <span className="min-w-0 flex-1 leading-tight">{christmasTreeOptionLabel(product.id, v.name)}</span>
+                  </Button>
                 ))}
               </div>
             </div>

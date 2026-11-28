@@ -20,6 +20,9 @@ type ImportedReview = {
   text?: unknown;
   avatar?: unknown;
   photos?: unknown;
+  video?: unknown;
+  videoPoster?: unknown;
+  source?: unknown;
 };
 
 const registry = new Map<string, Product>();
@@ -77,6 +80,8 @@ export function toImportedProduct(row: ImportedProductRow, baseProduct: Product)
     const text = textValue(review.text, 600);
     const stars = numberValue(review.stars);
     if (!text || stars < 1 || stars > 5) return [];
+    const video = imageList([review.video])[0];
+    const videoPoster = imageList([review.videoPoster])[0];
     return [{
       name: textValue(review.name, 60) || "Comprador",
       date: textValue(review.date, 80),
@@ -85,6 +90,8 @@ export function toImportedProduct(row: ImportedProductRow, baseProduct: Product)
       avatar: imageList([review.avatar])[0] ?? "",
       avatarColor: "var(--muted-foreground)",
       photos: imageList(review.photos),
+      ...(video ? { video } : {}),
+      ...(videoPoster ? { videoPoster } : {}),
     }];
   });
   const rating = Math.min(5, Math.max(1, numberValue(row.rating, 4.8)));
@@ -123,7 +130,7 @@ export function toImportedProduct(row: ImportedProductRow, baseProduct: Product)
     reviewsAverage: rating,
     reviewsWithMedia: String(reviews.filter((review) => review.photos.length).length),
     reviewsBreakdown: [],
-    reviewsOrigin: reviews.length ? "Avaliações de clientes" : undefined,
+    reviewsOrigin: reviews.length ? (textValue(list<ImportedReview>(row.reviews)[0]?.source, 160) || "Avaliações de clientes") : undefined,
     reviewsSourceStoreTotal: undefined,
     store: {
       ...baseProduct.store,

@@ -157,9 +157,15 @@
         "value": "Não inclusos"
       }
     ],
-    "rating": 0,
-    "reviewsTotal": 0,
-    "reviewHighlights": [],
+    "rating": 5,
+    "reviewsTotal": 5,
+    "reviewHighlights": [
+      "Sensacional! produto de ótima qualidade. Estou muito satisfeito, a árvore tem muitos galhos e fica bem cheia. Bem decorada ficou imponente. A mesma árvore é vendia em lojas físicas por pelo menos r$ 500,00. O material é de ótima qualidade. Não veio nenhum galho que rado e os fiapos que soltaram fora muito poucos.",
+      "Segue fotos de antes depois! árvore perfeita! ótimo custo benefício!.",
+      "A árvore é super estruturada, além de ser linda e cheia!.",
+      "Gostei muito , veio bem cheia e realmente e bem grande.",
+      "A árvore é muito bonita e grande. Tem 1. 500 galhos, e sim eu contei os galhos kkkkk, fui abrindo parte por parte, contando, anotando, depois somei tudo. Na foto não dar para perceber bem o tamanho, mais ela é bem robusta, tem a circunferência 2,80 na primeira fila de galhos de baixo, pode ser um pouco maior se medir certinho. É bem cheia, se abrir os galhos direitinho fica muito preenchida."
+    ],
     "visible": false,
     "purchaseReady": false,
     "isDraft": true,
