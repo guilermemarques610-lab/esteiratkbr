@@ -19,7 +19,7 @@
       "detailsSourceUrl": "https://www.luvinco.com.br/arvore-tradicional/arvore-de-natal-pinheiro-canadense-luxo-1-80m-800-galhos-tradicional-verde-imperial-premium-grande-cheia-luvinco",
       "sourceStatus": "manufacturer-confirmed",
       "price": 79.9,
-      "originalPrice": 79.9
+      "originalPrice": 379.99
     },
     {
       "heightMeters": 2.1,
@@ -49,7 +49,7 @@
         "luzes": false,
         "enfeitesInclusos": false
       },
-      "originalPrice": 89.9
+      "originalPrice": 419.9
     },
     {
       "heightMeters": 2.4,
@@ -69,7 +69,7 @@
       "detailsSourceUrl": "https://www.luvinco.com.br/arvore-tradicional/arvore-de-natal-pinheiro-canadense-luxo-2-40m-1500-galhos-tradicional-verde-imperial-premium-grande-cheia-luvinco",
       "sourceStatus": "manufacturer-confirmed",
       "price": 99.9,
-      "originalPrice": 99.9
+      "originalPrice": 449.9
     }
   ],
   "editorProduct": {
@@ -95,8 +95,8 @@
     ],
     "description": "Pinheiro artificial verde tradicional para decorar seu ambiente no Natal. Escolha entre três alturas: 1,80 m, 2,10 m e 2,40 m.\n\n1,80 m — LuvinCo Pinheiro Canadense Luxo, com 800 galhos. Folhagem de PVC verde, galhos dobráveis e base metálica inclusa. Indicado para ambientes internos. Vendido sem enfeites.\n\n2,10 m — Pinheiro verde com 1.100 galhos e montagem fácil. Altura de 210 cm e diâmetro aproximado de 1,10 m, com galhos de PVC e estrutura de ferro. Estrutura desmontável, que facilita a montagem e o armazenamento após o Natal. Não acompanha luzes nem enfeites.\n\n2,40 m — LuvinCo Pinheiro Canadense Luxo, com 1.500 galhos. Folhagem de PVC verde imperial, galhos dobráveis e base metálica reforçada inclusa. Montagem prática e armazenamento compacto.\n\nEm todas as opções, abra e distribua os galhos após a montagem para formar a copa. As fotos decoradas são ilustrativas; os enfeites não acompanham o produto.",
     "price": 79.9,
-    "originalPrice": 79.9,
-    "discountPercent": 0,
+    "originalPrice": 379.99,
+    "discountPercent": 79,
     "tags": [],
     "category": "Casa e decoração",
     "features": [
@@ -178,7 +178,7 @@
           "/__l5e/assets-v1/d806c5ad-25f5-4972-a4a4-4d2d19bb913c/luvinco180-photo8.webp"
         ],
         "price": 79.9,
-        "originalPrice": 79.9
+        "originalPrice": 379.99
       },
       {
         "name": "2,10 m",
@@ -191,7 +191,7 @@
           "/__l5e/assets-v1/37bc7eba-e864-433a-85c3-7173e3c89ee2/arvore210-photo4.webp"
         ],
         "price": 89.9,
-        "originalPrice": 89.9
+        "originalPrice": 419.9
       },
       {
         "name": "2,40 m",
@@ -207,7 +207,7 @@
           "/__l5e/assets-v1/a7bbdcc6-f505-418a-9705-c12705a5ef5e/luvinco180-photo6.webp"
         ],
         "price": 99.9,
-        "originalPrice": 99.9
+        "originalPrice": 449.9
       }
     ],
     "recommendations": []

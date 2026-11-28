@@ -7,7 +7,7 @@ import { validatePaymentItems } from "./payment-validation";
 
 /**
  * Espelha a linha do catálogo da loja: uma única árvore com três alturas,
- * cada uma com preço próprio e sem preço riscado.
+ * cada uma com preço de venda e referência próprios.
  */
 const row = {
   id: "ref-20457",
@@ -15,8 +15,8 @@ const row = {
   short_name: "Árvore de Natal",
   images: ["/__l5e/assets-v1/teste/arvore-180.webp"],
   price: 79.9,
-  original_price: 79.9,
-  discount_percent: 0,
+  original_price: 379.99,
+  discount_percent: 79,
   rating: 5,
   rating_count: 0,
   sold_count: 0,
@@ -66,9 +66,10 @@ describe("preços da árvore de Natal", () => {
     ]);
   });
 
-  it("sem preço riscado, nenhuma altura mostra desconto", () => {
+  it("preserva os preços de referência definidos para cada altura", () => {
     const product = toImportedProduct(row, baseProduct);
-    assert.equal(product.discountPercent, 0);
-    assert.equal(product.variations.every((variation) => (variation.originalPrice ?? variation.price) === variation.price), true);
+    assert.equal(product.originalPrice, 379.99);
+    assert.deepEqual(product.variations.map((variation) => variation.originalPrice), [379.99, 419.9, 449.9]);
+    assert.deepEqual(draft.variants.map((variant) => variant.originalPrice), [379.99, 419.9, 449.9]);
   });
 });

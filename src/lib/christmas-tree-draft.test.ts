@@ -12,7 +12,7 @@ describe("Christmas tree preparation", () => {
   it("prices each height at the agreed amount", () => {
     assert.deepEqual(draft.variants.map((variant) => variant.price), [79.9, 89.9, 99.9]);
     assert.deepEqual(draft.editorProduct.variations.map((variation) => variation.price), [79.9, 89.9, 99.9]);
-    assert.deepEqual(draft.editorProduct.variations.map((variation) => variation.originalPrice), [79.9, 89.9, 99.9]);
+    assert.deepEqual(draft.editorProduct.variations.map((variation) => variation.originalPrice), [379.99, 419.9, 449.9]);
   });
 
   it("keeps the editor stub outside purchases", () => {
