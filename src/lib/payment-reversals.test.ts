@@ -10,7 +10,7 @@ test("paid orders still reconcile Korvex MED reversals and refunds", () => {
   assert.equal(shouldCheckKirvusNotification("pendente", "TRANSACTION_PAID"), true);
 });
 
-function fixture(verified = true, failReversal = false) {
+function fixture(verified = true, failReversal = false, deliver = false) {
   const reversals = new Map<string, Record<string, unknown>>();
   const paid = { transaction_id: "exact_KORVEX-123", payload: { transaction_id: "exact_KORVEX-123", status: "paid", amount: 109.8, currency: "BRL" } };
   const client = {
@@ -34,7 +34,7 @@ function fixture(verified = true, failReversal = false) {
       };
       return query;
     },
-    rpc: async () => ({ data: [...reversals.values()].map(row => ({ id: "reversal-123", attempts: 1, payload: row["payload"] })), error: null }),
+    rpc: async () => ({ data: deliver ? [...reversals.values()].map(row => ({ id: "reversal-123", attempts: 1, payload: row["payload"] })) : [], error: null }),
   };
   return { client: client as unknown as Parameters<typeof observePayment>[0], reversals };
 }
@@ -71,7 +71,7 @@ test("Korvex verified CHARGED_BACK travels through observation and delivery to V
   const originalFetch = globalThis.fetch;
   const originalUrl = process.env["VANTRA_WEBHOOK_URL"];
   const sent: unknown[] = [];
-  const { client } = fixture();
+  const { client } = fixture(true, false, true);
   try {
     process.env["VANTRA_WEBHOOK_URL"] = "https://vantratrack.com/isolated-test";
     globalThis.fetch = async (input, options) => {
