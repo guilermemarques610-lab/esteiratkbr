@@ -49,7 +49,6 @@ import { shareStoreLink } from "@/lib/store-share";
 import { StoreInfoDialog } from "./StoreInfoDialog";
 import mainVideo from "@/assets/cooktop/video-principal.mp4.asset.json";
 import mainVideoCover from "@/assets/cooktop/video-principal-capa.jpg.asset.json";
-import { ProductReviewSummary } from "./ProductReviewSummary";
 import { christmasTreeOptionLabel } from "@/lib/christmas-tree-options";
 import { christmasTreeReviewReference } from "@/lib/christmas-tree-review-reference";
 
@@ -592,19 +591,17 @@ export function ProductPage({ product = getProduct(STORE_ENTRY_PRODUCT_ID) ?? de
             sectionRefs.current["Opiniões"] = el;
           }}
         >
-          {product.id === "ref-20457" ? <ProductReviewSummary product={product} /> : <>
-          <h2 className="text-base font-bold">Avaliações dos clientes ({product.reviewsTotal})</h2>
-          {product.reviewsOrigin && <p className="mt-1 text-xs text-muted-foreground">{product.reviewsOrigin}</p>}
+          <h2 className="text-base font-bold">Avaliações dos clientes ({product.id === "ref-20457" ? christmasTreeReviewReference.count.toLocaleString("pt-BR") : product.reviewsTotal})</h2>
+          {product.reviewsOrigin && <p className="mt-1 text-xs text-muted-foreground">{product.id === "ref-20457" ? "Avaliações publicadas na loja de referência" : product.reviewsOrigin}</p>}
           {product.reviewsOrigin && <p className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground"><Camera className="size-3.5" /> {product.reviewsWithMedia} avaliações com fotos nesta amostra</p>}
           <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
             <span className="text-xl font-bold">
-              {product.reviewsAverage.toFixed(1)}
+              {product.id === "ref-20457" ? christmasTreeReviewReference.rating.toLocaleString("pt-BR") : product.reviewsAverage.toFixed(1)}
               <span className="text-xs font-normal text-muted-foreground">/5</span>
             </span>
-            <Stars value={product.reviewsAverage} />
+            <Stars value={product.id === "ref-20457" ? christmasTreeReviewReference.rating : product.reviewsAverage} />
             {product.reviewsSourceStoreTotal && <span className="text-xs text-muted-foreground">{product.reviewsSourceStoreTotal >= 1000 ? `${Math.floor(product.reviewsSourceStoreTotal / 1000)} mil` : product.reviewsSourceStoreTotal} avaliações na loja</span>}
           </div>
-          </>}
 
           <ul className="mt-4 space-y-5">
             {visibleReviews.map((r, idx) => (
