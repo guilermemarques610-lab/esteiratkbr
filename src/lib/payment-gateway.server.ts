@@ -43,6 +43,14 @@ export async function getPaymentGateway(client: AdminClient, orderProvider?: unk
       create: (input: GatewayInput): Promise<GatewayCharge> => createKirvusCharge(creds, customerInput(input)),
       find: (id: string) => findKirvusCharge(creds, id) };
   }
+  if (provider === "korvex") {
+    const creds = isOrder ? await getKirvusCredentials(client, false, "korvex") : kirvusCredentialsFromRow(activeRow, "korvex");
+    if (!creds) return null;
+    return { provider, webhookUrl: creds.webhookUrl,
+      validate: (input: GatewayInput) => { kirvusPayload({ ...customerInput(input), externalRef: "validation" }); },
+      create: (input: GatewayInput): Promise<GatewayCharge> => createKirvusCharge(creds, customerInput(input)),
+      find: (id: string) => findKirvusCharge(creds, id) };
+  }
   if (provider === "freepay") {
     const creds = isOrder ? await getFreepayCredentials(client) : freepayCredentialsFromRow(activeRow);
     if (!creds) return null;

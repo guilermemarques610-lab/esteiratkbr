@@ -148,6 +148,13 @@
       "when": 1795572941238,
       "tag": "0020_create_stone_pix_audit",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1795883975020,
+      "tag": "0021_allow_korvex_provider",
+      "breakpoints": true
     }
   ]
 }

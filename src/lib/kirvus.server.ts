@@ -53,30 +53,33 @@ export class KirvusResponseError extends Error {
   }
 }
 
-export type KirvusCredentials = { publicKey: string; secretKey: string; webhookUrl: string | null };
+/** Korvex (https://api.korvexgateway.com/v1/docs) usa o mesmo contrato da Kirvus; muda só a base e as chaves. */
+export type KirvusFamily = "kirvus" | "korvex";
+export type KirvusCredentials = { publicKey: string; secretKey: string; webhookUrl: string | null; provider?: KirvusFamily };
 
 export function kirvusCredentialsFromRow(data: {
   provider?: string | null; public_key: string | null; secret_key: string | null; webhook_url: string | null;
-} | null): KirvusCredentials | null {
-  if (!data || data.provider !== "kirvus") return null;
-  const publicKey = data.public_key?.trim() || process.env['KIRVUS_PUBLIC_KEY']?.trim();
-  const secretKey = data.secret_key?.trim() || process.env['KIRVUS_SECRET_KEY']?.trim();
+} | null, provider: KirvusFamily = "kirvus"): KirvusCredentials | null {
+  if (!data || data.provider !== provider) return null;
+  const env = provider === "korvex" ? "KORVEX" : "KIRVUS";
+  const publicKey = data.public_key?.trim() || process.env[`${env}_PUBLIC_KEY`]?.trim();
+  const secretKey = data.secret_key?.trim() || process.env[`${env}_SECRET_KEY`]?.trim();
   if (!publicKey || !secretKey) return null;
-  return { publicKey, secretKey, webhookUrl: data.webhook_url || null };
+  return { publicKey, secretKey, webhookUrl: data.webhook_url || null, provider };
 }
 
-export async function getKirvusCredentials(client: AdminClient, onlyEnabled = true) {
-  let query = client.from("payment_apis").select("provider,public_key,secret_key,webhook_url").eq("provider", "kirvus");
+export async function getKirvusCredentials(client: AdminClient, onlyEnabled = true, provider: KirvusFamily = "kirvus") {
+  let query = client.from("payment_apis").select("provider,public_key,secret_key,webhook_url").eq("provider", provider);
   if (onlyEnabled) query = query.eq("enabled", true);
   const { data, error } = await query.order("created_at", { ascending: false }).limit(1).maybeSingle();
-  if (error) throw new Error("Não foi possível ler as credenciais Kirvus. Nenhuma cobrança foi enviada.");
-  return kirvusCredentialsFromRow(data);
+  if (error) throw new Error("Não foi possível ler as credenciais da plataforma. Nenhuma cobrança foi enviada.");
+  return kirvusCredentialsFromRow(data, provider);
 }
 
 async function request(creds: KirvusCredentials, path: string, init: { method: "GET" | "POST"; body?: unknown }) {
   let response: Response;
   try {
-    response = await fetch(`${providerBases.kirvus}${path}`, {
+    response = await fetch(`${providerBases[creds.provider ?? "kirvus"]}${path}`, {
       method: init.method, redirect: "manual", signal: AbortSignal.timeout(20000),
       headers: { "x-public-key": creds.publicKey, "x-secret-key": creds.secretKey, "Content-Type": "application/json", Accept: "application/json" },
       ...(init.body === undefined ? {} : { body: JSON.stringify(init.body) }),
@@ -173,7 +176,7 @@ export async function findKirvusCharge(creds: KirvusCredentials, transactionId: 
 
 export async function testKirvusConnection(creds: KirvusCredentials) {
   await request(creds, "/gateway/producer/credentials", { method: "GET" });
-  return { ok: true, mensagem: "Conexão Kirvus aprovada. A emissão do Pix será confirmada no primeiro pedido." };
+  return { ok: true, mensagem: `Conexão ${creds.provider === "korvex" ? "Korvex" : "Kirvus"} aprovada. A emissão do Pix será confirmada no primeiro pedido.` };
 }
 
 /** Comparação em tempo constante do token de aviso. */

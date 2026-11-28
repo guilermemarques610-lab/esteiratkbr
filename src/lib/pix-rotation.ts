@@ -1,5 +1,5 @@
 /** Ordem do rodízio de plataformas Pix quando a ativa recusa a emissão. */
-export const PIX_ROTATION_ORDER = ["kirvus", "hidefy", "paradise", "lulapay", "freepay"] as const;
+export const PIX_ROTATION_ORDER = ["kirvus", "hidefy", "paradise", "lulapay", "freepay", "korvex"] as const;
 
 /** Falhas de dados do comprador não mudam de plataforma: a próxima recusaria igual. */
 const CUSTOMER_DATA_CATEGORIES = new Set(["invalid_document", "invalid_email", "invalid_phone", "amount_mismatch"]);

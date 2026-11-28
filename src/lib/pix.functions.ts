@@ -217,15 +217,17 @@ export const criarCobrancaPix = createServerFn({ method: "POST" })
         }
       }
       await supabaseAdmin.from("pix_orders").update({ payment_creation_state: rejected ? "rejected" : "unknown" }).eq("id", id);
-      const fieldErrors = gateway.provider === "kirvus" && rejected
-        ? category === "invalid_document" ? { cpf: "A Kirvus recusou o CPF/CNPJ. Confira o documento informado." }
-        : category === "invalid_email" ? { email: "A Kirvus recusou o e-mail. Confira o endereço informado." }
+      const kName = gateway.provider === "korvex" ? "Korvex" : "Kirvus";
+      const kFamily = gateway.provider === "kirvus" || gateway.provider === "korvex";
+      const fieldErrors = kFamily && rejected
+        ? category === "invalid_document" ? { cpf: `A ${kName} recusou o CPF/CNPJ. Confira o documento informado.` }
+        : category === "invalid_email" ? { email: `A ${kName} recusou o e-mail. Confira o endereço informado.` }
         : undefined : undefined;
-      const kirvusNotice = gateway.provider === "kirvus" && rejected
+      const kirvusNotice = kFamily && rejected
         ? fieldErrors ? "Confira os dados indicados no endereço para gerar o Pix."
-        : category === "invalid_phone" ? "A Kirvus recusou o telefone. Confira o número com DDD no endereço."
-        : category === "invalid_callback" ? "O endereço de confirmação da Kirvus precisa ser corrigido pela loja."
-        : category === "account_unavailable" ? "A conta da loja está indisponível na Kirvus. Entre em contato com a loja."
+        : category === "invalid_phone" ? `A ${kName} recusou o telefone. Confira o número com DDD no endereço.`
+        : category === "invalid_callback" ? `O endereço de confirmação da ${kName} precisa ser corrigido pela loja.`
+        : category === "account_unavailable" ? `A conta da loja está indisponível na ${kName}. Entre em contato com a loja.`
         : null : null;
       const otherNotice = (gateway.provider === "freepay" || gateway.provider === "hidefy" || gateway.provider === "lulapay" || gateway.provider === "paradise")
         ? category === "invalid_document" ? "A plataforma recusou o CPF/CNPJ. Confira o documento informado."
@@ -289,7 +291,7 @@ export const consultarPagamentoPix = createServerFn({ method: "POST" })
         .select("id").maybeSingle();
       if (!claimed) return { status: order.status, paid: false };
     }
-    if (order.provider === "freepay" || order.provider === "hidefy" || order.provider === "lulapay" || order.provider === "paradise") {
+    if (order.provider === "freepay" || order.provider === "hidefy" || order.provider === "lulapay" || order.provider === "paradise" || order.provider === "korvex") {
       // Shared per-key rate limits: one lookup per order every 15 s, claimed atomically.
       const stale = new Date(Date.now() - LOOKUP_INTERVAL_MS).toISOString();
       const { data: claimed } = await supabaseAdmin.from("pix_orders")

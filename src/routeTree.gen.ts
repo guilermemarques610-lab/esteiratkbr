@@ -47,6 +47,7 @@ import { Route as ApiPublicWebhooksFreepayRouteImport } from './routes/api/publi
 import { Route as ApiPublicWebhooksHidefyRouteImport } from './routes/api/public/webhooks/hidefy'
 import { Route as ApiPublicWebhooksIronpayRouteImport } from './routes/api/public/webhooks/ironpay'
 import { Route as ApiPublicWebhooksKirvusRouteImport } from './routes/api/public/webhooks/kirvus'
+import { Route as ApiPublicWebhooksKorvexRouteImport } from './routes/api/public/webhooks/korvex'
 import { Route as ApiPublicWebhooksLulapayRouteImport } from './routes/api/public/webhooks/lulapay'
 import { Route as ApiPublicWebhooksParadiseRouteImport } from './routes/api/public/webhooks/paradise'
 import { Route as ApiPublicWebhooksSpeedpagRouteImport } from './routes/api/public/webhooks/speedpag'
@@ -251,6 +252,11 @@ const ApiPublicWebhooksKirvusRoute = ApiPublicWebhooksKirvusRouteImport.update({
   path: '/api/public/webhooks/kirvus',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicWebhooksKorvexRoute = ApiPublicWebhooksKorvexRouteImport.update({
+  id: '/api/public/webhooks/korvex',
+  path: '/api/public/webhooks/korvex',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicWebhooksLulapayRoute =
   ApiPublicWebhooksLulapayRouteImport.update({
     id: '/api/public/webhooks/lulapay',
@@ -325,6 +331,7 @@ export interface FileRoutesByFullPath {
   '/api/public/webhooks/hidefy': typeof ApiPublicWebhooksHidefyRoute
   '/api/public/webhooks/ironpay': typeof ApiPublicWebhooksIronpayRoute
   '/api/public/webhooks/kirvus': typeof ApiPublicWebhooksKirvusRoute
+  '/api/public/webhooks/korvex': typeof ApiPublicWebhooksKorvexRoute
   '/api/public/webhooks/lulapay': typeof ApiPublicWebhooksLulapayRoute
   '/api/public/webhooks/paradise': typeof ApiPublicWebhooksParadiseRoute
   '/api/public/webhooks/speedpag': typeof ApiPublicWebhooksSpeedpagRoute
@@ -369,6 +376,7 @@ export interface FileRoutesByTo {
   '/api/public/webhooks/hidefy': typeof ApiPublicWebhooksHidefyRoute
   '/api/public/webhooks/ironpay': typeof ApiPublicWebhooksIronpayRoute
   '/api/public/webhooks/kirvus': typeof ApiPublicWebhooksKirvusRoute
+  '/api/public/webhooks/korvex': typeof ApiPublicWebhooksKorvexRoute
   '/api/public/webhooks/lulapay': typeof ApiPublicWebhooksLulapayRoute
   '/api/public/webhooks/paradise': typeof ApiPublicWebhooksParadiseRoute
   '/api/public/webhooks/speedpag': typeof ApiPublicWebhooksSpeedpagRoute
@@ -416,6 +424,7 @@ export interface FileRoutesById {
   '/api/public/webhooks/hidefy': typeof ApiPublicWebhooksHidefyRoute
   '/api/public/webhooks/ironpay': typeof ApiPublicWebhooksIronpayRoute
   '/api/public/webhooks/kirvus': typeof ApiPublicWebhooksKirvusRoute
+  '/api/public/webhooks/korvex': typeof ApiPublicWebhooksKorvexRoute
   '/api/public/webhooks/lulapay': typeof ApiPublicWebhooksLulapayRoute
   '/api/public/webhooks/paradise': typeof ApiPublicWebhooksParadiseRoute
   '/api/public/webhooks/speedpag': typeof ApiPublicWebhooksSpeedpagRoute
@@ -463,6 +472,7 @@ export interface FileRouteTypes {
     | '/api/public/webhooks/hidefy'
     | '/api/public/webhooks/ironpay'
     | '/api/public/webhooks/kirvus'
+    | '/api/public/webhooks/korvex'
     | '/api/public/webhooks/lulapay'
     | '/api/public/webhooks/paradise'
     | '/api/public/webhooks/speedpag'
@@ -507,6 +517,7 @@ export interface FileRouteTypes {
     | '/api/public/webhooks/hidefy'
     | '/api/public/webhooks/ironpay'
     | '/api/public/webhooks/kirvus'
+    | '/api/public/webhooks/korvex'
     | '/api/public/webhooks/lulapay'
     | '/api/public/webhooks/paradise'
     | '/api/public/webhooks/speedpag'
@@ -553,6 +564,7 @@ export interface FileRouteTypes {
     | '/api/public/webhooks/hidefy'
     | '/api/public/webhooks/ironpay'
     | '/api/public/webhooks/kirvus'
+    | '/api/public/webhooks/korvex'
     | '/api/public/webhooks/lulapay'
     | '/api/public/webhooks/paradise'
     | '/api/public/webhooks/speedpag'
@@ -593,6 +605,7 @@ export interface RootRouteChildren {
   ApiPublicWebhooksHidefyRoute: typeof ApiPublicWebhooksHidefyRoute
   ApiPublicWebhooksIronpayRoute: typeof ApiPublicWebhooksIronpayRoute
   ApiPublicWebhooksKirvusRoute: typeof ApiPublicWebhooksKirvusRoute
+  ApiPublicWebhooksKorvexRoute: typeof ApiPublicWebhooksKorvexRoute
   ApiPublicWebhooksLulapayRoute: typeof ApiPublicWebhooksLulapayRoute
   ApiPublicWebhooksParadiseRoute: typeof ApiPublicWebhooksParadiseRoute
   ApiPublicWebhooksSpeedpagRoute: typeof ApiPublicWebhooksSpeedpagRoute
@@ -869,6 +882,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicWebhooksKirvusRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/webhooks/korvex': {
+      id: '/api/public/webhooks/korvex'
+      path: '/api/public/webhooks/korvex'
+      fullPath: '/api/public/webhooks/korvex'
+      preLoaderRoute: typeof ApiPublicWebhooksKorvexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/webhooks/lulapay': {
       id: '/api/public/webhooks/lulapay'
       path: '/api/public/webhooks/lulapay'
@@ -978,6 +998,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicWebhooksHidefyRoute: ApiPublicWebhooksHidefyRoute,
   ApiPublicWebhooksIronpayRoute: ApiPublicWebhooksIronpayRoute,
   ApiPublicWebhooksKirvusRoute: ApiPublicWebhooksKirvusRoute,
+  ApiPublicWebhooksKorvexRoute: ApiPublicWebhooksKorvexRoute,
   ApiPublicWebhooksLulapayRoute: ApiPublicWebhooksLulapayRoute,
   ApiPublicWebhooksParadiseRoute: ApiPublicWebhooksParadiseRoute,
   ApiPublicWebhooksSpeedpagRoute: ApiPublicWebhooksSpeedpagRoute,

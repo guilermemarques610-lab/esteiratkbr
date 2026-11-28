@@ -104,6 +104,7 @@ function PaymentSettings() {
           </div>
           <p className="mt-2 text-sm text-muted-foreground">E-mail obrigatório. CPF/CNPJ opcional; a emissão depende da aceitação da IronPay.</p>
         </div>}
+        {provider === "korvex" && <p className="text-sm text-muted-foreground sm:col-span-2">No painel da Korvex, abra Integrações → API → Gerar credencial e copie a chave pública (pk_live_…) e a chave secreta. A confirmação do pagamento chega pelo aviso abaixo; use o endereço do site publicado.</p>}
         {provider === "kirvus" && <p className="text-sm text-muted-foreground sm:col-span-2">Copie a chave pública e a chave secreta em Kirvus Pay → Painel → Gateway. A confirmação do pagamento chega pelo aviso abaixo; use o endereço do site publicado.</p>}
         {provider === "freepay" && <p className="text-sm text-muted-foreground sm:col-span-2">Copie a chave pública e a chave secreta em FreePay → Credenciais API. O aviso de pagamento é enviado sozinho em cada Pix, com um código de segurança por pedido; não precisa cadastrar nada no painel da FreePay.</p>}
         {provider === "lulapay" && <p className="text-sm font-medium sm:col-span-2">Na LulaPay, abra API e gere o token gwk_. Cole acima e salve. Cada Pix já recebe automaticamente o endereço de aviso abaixo; o pagamento só é confirmado depois de uma consulta segura à LulaPay.</p>}

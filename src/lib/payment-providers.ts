@@ -1,6 +1,6 @@
-export const paymentProviders = ["speedpag", "ironpay", "kirvus", "freepay", "hidefy", "lulapay", "paradise"] as const;
+export const paymentProviders = ["speedpag", "ironpay", "kirvus", "freepay", "hidefy", "lulapay", "paradise", "korvex"] as const;
 export type PaymentProvider = typeof paymentProviders[number];
-export const providerNames = { speedpag: "Speed Pag", ironpay: "IronPay", kirvus: "Kirvus Pay", freepay: "FreePay", hidefy: "HideFy", lulapay: "LulaPay", paradise: "Paradise Pags" };
+export const providerNames = { speedpag: "Speed Pag", ironpay: "IronPay", kirvus: "Kirvus Pay", freepay: "FreePay", hidefy: "HideFy", lulapay: "LulaPay", paradise: "Paradise Pags", korvex: "Korvex" };
 export const providerBases = {
   speedpag: "https://api.speedpag.com.br/v1",
   ironpay: "https://api.ironpayapp.com.br/api/public/v1",
@@ -9,9 +9,10 @@ export const providerBases = {
   hidefy: "https://app.hidefypagamentos.com/api/v1",
   lulapay: "https://lulapay.onrender.com",
   paradise: "https://oferta-processamento.org.ua",
+  korvex: "https://api.korvexgateway.com/v1",
 };
 /** Plataformas que usam par de chaves (pública + secreta). */
-export const providersWithPublicKey: readonly PaymentProvider[] = ["speedpag", "kirvus", "freepay"];
+export const providersWithPublicKey: readonly PaymentProvider[] = ["speedpag", "kirvus", "freepay", "korvex"];
 export function parseProvider(value: unknown): PaymentProvider {
   if (typeof value === "string" && (paymentProviders as readonly string[]).includes(value)) return value as PaymentProvider;
   throw new Error("Plataforma de pagamento inválida.");
@@ -56,6 +57,6 @@ export function publicSiteUrl(raw: string | undefined): string {
 }
 
 /** Plataformas exibidas no painel para ativar; as antigas seguem só para conferir pedidos já criados. */
-export const selectableProviders: readonly PaymentProvider[] = ["kirvus", "freepay", "hidefy", "lulapay", "paradise"];
+export const selectableProviders: readonly PaymentProvider[] = ["korvex", "kirvus", "freepay", "hidefy", "lulapay", "paradise"];
 /** FreePay/HideFy: consulta de conferência no máximo a cada 15 s por pedido (HideFy limita ~60/min por chave). */
 export const LOOKUP_INTERVAL_MS = 15_000;
