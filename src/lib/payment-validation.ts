@@ -1,9 +1,14 @@
-import { getCatalogItem, shippingOptions, type Product } from "@/data/products";
+import { getCatalogItem, orderBumps, shippingOptions, type Product } from "@/data/products";
 import { catalogItemFromProduct } from "./imported-catalog";
 import { MAX_ITEM_QUANTITY } from "./quantity";
 
 export function validatePaymentItems(items: { id: string; quantity: number }[], importedProducts: Product[] = []) {
   if (!Array.isArray(items) || items.length < 1 || items.length > 40) throw new Error("Carrinho inválido.");
+  for (const offer of orderBumps) {
+    if (offer.onlyForProductId && items.some((item) => item.id === offer.id) && !items.some((item) => item.id === offer.onlyForProductId || item.id.replace(/-\d+$/, "") === offer.onlyForProductId)) {
+      throw new Error("Oferta indisponível para este produto.");
+    }
+  }
   const ids = new Set<string>();
   return items.map((item) => {
     const canonical = typeof item?.id === "string"

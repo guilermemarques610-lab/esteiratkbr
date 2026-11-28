@@ -1086,18 +1086,19 @@ export function CheckoutPage({ variant = "02" }: { variant?: "01" | "02" }) {
               const inCart = items.some((item) => item.id === offer.id);
               const discountPercent = Math.max(0, Math.round((1 - offer.price / offer.originalPrice) * 100));
               return (
-                <button
+                <Button
                   type="button"
                   key={offer.id}
+                  variant="ghost"
                   aria-pressed={inCart}
                   onClick={() => inCart
                     ? removeItem(offer.id)
                     : addOrderItem({ id: offer.id, title: offer.title, image: offer.image, price: offer.price, originalPrice: offer.originalPrice })}
-                  className={`w-full overflow-hidden rounded-lg border text-left ${inCart ? "border-brand bg-brand-soft" : offer.kind === "warranty" ? "border-2 border-brand bg-background" : "border-border bg-background"}`}
+                  className={`h-auto w-full whitespace-normal p-0 overflow-hidden rounded-lg border text-left ${inCart ? "border-brand bg-brand-soft" : offer.kind === "warranty" ? "border-2 border-brand bg-background" : "border-border bg-background"}`}
                 >
                   <span className="relative flex items-center gap-3 p-3">
                     <span className="absolute right-2 top-2 rounded bg-brand px-2 py-0.5 text-[10px] font-bold text-brand-foreground">
-                      {offer.kind === "warranty" ? "Recomendado" : `${discountPercent}% OFF`}
+                      {offer.kind === "warranty" || discountPercent === 0 ? "Recomendado" : `${discountPercent}% OFF`}
                     </span>
                     <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded border-2 ${inCart ? "border-brand bg-brand" : "border-muted-foreground"}`} aria-hidden="true">
                       {inCart && <Check className="size-3.5 text-brand-foreground" strokeWidth={3} />}
@@ -1112,10 +1113,10 @@ export function CheckoutPage({ variant = "02" }: { variant?: "01" | "02" }) {
                       {offer.kind === "warranty" ? <>
                         <span className="mt-1 block text-[11px] leading-snug text-muted-foreground">Quebrou? A gente troca ou conserta grátis por 12 meses + cobertura contra danos.</span>
                         <span className="mt-0.5 block text-[10px] font-semibold text-success">Menos de {currency(Math.ceil(offer.price / 12 * 100) / 100)} por mês de proteção</span>
-                      </> : <span className="mt-0.5 block text-[10px] text-success">Você economiza {currency(offer.originalPrice - offer.price)}</span>}
+                      </> : discountPercent > 0 && <span className="mt-0.5 block text-[10px] text-success">Você economiza {currency(offer.originalPrice - offer.price)}</span>}
                     </span>
                   </span>
-                </button>
+                </Button>
               );
             })}
           </section>}

@@ -2,10 +2,37 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { orderBumps, orderBumpsForItems } from "@/data/products";
 import { validatePaymentItems } from "./payment-validation";
+import { product } from "@/data/products";
 
 describe("order bumps do checkout", () => {
+  it("oferece somente o kit de Natal para as três alturas da árvore", () => {
+    for (const id of ["ref-20457", "ref-20457-0", "ref-20457-1", "ref-20457-2"]) {
+      assert.deepEqual(orderBumpsForItems([{ id }]).map(item => item.id), ["order-bump-kit-140-enfeites-natal"]);
+    }
+    assert.equal(orderBumpsForItems([{ id: "ref-20457-0" }, { id: "order-bump-kit-140-enfeites-natal" }]).length, 1);
+  });
+
+  it("não oferece o kit em compras de outros produtos", () => {
+    for (const id of ["ref-20455-0", "ref-20450-0", "ref-20456-1"]) {
+      assert.equal(orderBumpsForItems([{ id }]).some(item => item.id === "order-bump-kit-140-enfeites-natal"), false);
+    }
+  });
+
+  it("cobra R$ 29,90 pelo kit junto da árvore e não inventa preço riscado", () => {
+    const tree = { ...product, id: "ref-20457", price: 79.9 };
+    const validated = validatePaymentItems([{ id: tree.id, quantity: 1 }, { id: "order-bump-kit-140-enfeites-natal", quantity: 1 }], [tree]);
+    assert.equal(validated[1]?.price, 29.9);
+    assert.equal(validated.reduce((sum, item) => sum + Math.round(item.price * 100), 0), 10980);
+    assert.equal(orderBumps.find(item => item.id === "order-bump-kit-140-enfeites-natal")?.originalPrice, 29.9);
+  });
+
+  it("recusa o kit sem a árvore no pagamento", () => {
+    assert.throws(() => validatePaymentItems([{ id: "order-bump-kit-140-enfeites-natal", quantity: 1 }]));
+    assert.throws(() => validatePaymentItems([{ id: "ref-20455-0", quantity: 1 }, { id: "order-bump-kit-140-enfeites-natal", quantity: 1 }]));
+  });
   it("usa os três produtos mais vendidos, a garantia e o ar de 9000 BTUs com os preços oficiais", () => {
-    assert.deepEqual(orderBumps.map(({ productId, price }) => ({ productId, price })), [
+    const generalOffers = orderBumps.filter(item => !item.onlyForProductId);
+    assert.deepEqual(generalOffers.map(({ productId, price }) => ({ productId, price })), [
       { productId: "garantia-estendida-12-meses", price: 12.9 },
       { productId: "ref-20450", price: 77.9 },
       { productId: "ref-20456", price: 129.9 },
@@ -13,7 +40,7 @@ describe("order bumps do checkout", () => {
       { productId: "ref-20449", price: 77.9 },
     ]);
     assert.equal(orderBumps.some(item => item.productId === "ref-20451"), false);
-    const items = validatePaymentItems(orderBumps.map(({ id }) => ({ id, quantity: 1 })));
+    const items = validatePaymentItems(generalOffers.map(({ id }) => ({ id, quantity: 1 })));
     assert.equal(items.reduce((total, item) => total + Math.round(item.price * 100), 0), 35326);
   });
 
