@@ -4,6 +4,12 @@ import { product, products, type Product } from "@/data/products";
 import { validatePaymentItems, resolveShipping, paymentAmountMatches } from "./payment-validation";
 
 describe("authoritative checkout values", () => {
+  it("charges both treadmill voltages at R$ 83.90", () => {
+    for (const id of ["ref-20455-0", "ref-20455-1"]) {
+      const [item] = validatePaymentItems([{ id, quantity: 1 }]);
+      assert.equal(item?.price, 83.9);
+    }
+  });
   it("charges JadLog at R$ 16.92 with delivery within 2 business days", () => {
     assert.deepEqual(resolveShipping("0"), { id: "0", titulo: "JadLog", preco: 16.92, dias: 2 });
   });
@@ -53,9 +59,9 @@ describe("authoritative checkout values", () => {
     const items = validatePaymentItems(["ref-20455-0", "ref-20449-0", "ref-20454-0", "ref-20452-0"].map((id) => ({ id, quantity: 1 })));
     assert.equal(items.length, 4);
     const subtotal = items.reduce((sum, item) => sum + Math.round(item.price * 100) * item.quantity, 0);
-    assert.equal(subtotal, 30041);
-    assert.equal(subtotal + Math.round(resolveShipping("2").preco * 100), 30041);
-    assert.equal(subtotal + Math.round(resolveShipping("1").preco * 100), 30998);
-    assert.equal(subtotal + Math.round(resolveShipping("0").preco * 100), 31733);
+    assert.equal(subtotal, 29436);
+    assert.equal(subtotal + Math.round(resolveShipping("2").preco * 100), 29436);
+    assert.equal(subtotal + Math.round(resolveShipping("1").preco * 100), 30393);
+    assert.equal(subtotal + Math.round(resolveShipping("0").preco * 100), 31128);
   });
 });
