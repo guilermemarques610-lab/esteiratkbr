@@ -49,6 +49,7 @@ import { Route as ApiPublicWebhooksIronpayRouteImport } from './routes/api/publi
 import { Route as ApiPublicWebhooksKirvusRouteImport } from './routes/api/public/webhooks/kirvus'
 import { Route as ApiPublicWebhooksKorvexRouteImport } from './routes/api/public/webhooks/korvex'
 import { Route as ApiPublicWebhooksLulapayRouteImport } from './routes/api/public/webhooks/lulapay'
+import { Route as ApiPublicWebhooksPantherpayRouteImport } from './routes/api/public/webhooks/pantherpay'
 import { Route as ApiPublicWebhooksParadiseRouteImport } from './routes/api/public/webhooks/paradise'
 import { Route as ApiPublicWebhooksSpeedpagRouteImport } from './routes/api/public/webhooks/speedpag'
 import { Route as LovableEmailTransactionalPreviewRouteImport } from './routes/lovable/email/transactional/preview'
@@ -263,6 +264,12 @@ const ApiPublicWebhooksLulapayRoute =
     path: '/api/public/webhooks/lulapay',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicWebhooksPantherpayRoute =
+  ApiPublicWebhooksPantherpayRouteImport.update({
+    id: '/api/public/webhooks/pantherpay',
+    path: '/api/public/webhooks/pantherpay',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicWebhooksParadiseRoute =
   ApiPublicWebhooksParadiseRouteImport.update({
     id: '/api/public/webhooks/paradise',
@@ -333,6 +340,7 @@ export interface FileRoutesByFullPath {
   '/api/public/webhooks/kirvus': typeof ApiPublicWebhooksKirvusRoute
   '/api/public/webhooks/korvex': typeof ApiPublicWebhooksKorvexRoute
   '/api/public/webhooks/lulapay': typeof ApiPublicWebhooksLulapayRoute
+  '/api/public/webhooks/pantherpay': typeof ApiPublicWebhooksPantherpayRoute
   '/api/public/webhooks/paradise': typeof ApiPublicWebhooksParadiseRoute
   '/api/public/webhooks/speedpag': typeof ApiPublicWebhooksSpeedpagRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
@@ -378,6 +386,7 @@ export interface FileRoutesByTo {
   '/api/public/webhooks/kirvus': typeof ApiPublicWebhooksKirvusRoute
   '/api/public/webhooks/korvex': typeof ApiPublicWebhooksKorvexRoute
   '/api/public/webhooks/lulapay': typeof ApiPublicWebhooksLulapayRoute
+  '/api/public/webhooks/pantherpay': typeof ApiPublicWebhooksPantherpayRoute
   '/api/public/webhooks/paradise': typeof ApiPublicWebhooksParadiseRoute
   '/api/public/webhooks/speedpag': typeof ApiPublicWebhooksSpeedpagRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
@@ -426,6 +435,7 @@ export interface FileRoutesById {
   '/api/public/webhooks/kirvus': typeof ApiPublicWebhooksKirvusRoute
   '/api/public/webhooks/korvex': typeof ApiPublicWebhooksKorvexRoute
   '/api/public/webhooks/lulapay': typeof ApiPublicWebhooksLulapayRoute
+  '/api/public/webhooks/pantherpay': typeof ApiPublicWebhooksPantherpayRoute
   '/api/public/webhooks/paradise': typeof ApiPublicWebhooksParadiseRoute
   '/api/public/webhooks/speedpag': typeof ApiPublicWebhooksSpeedpagRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
@@ -474,6 +484,7 @@ export interface FileRouteTypes {
     | '/api/public/webhooks/kirvus'
     | '/api/public/webhooks/korvex'
     | '/api/public/webhooks/lulapay'
+    | '/api/public/webhooks/pantherpay'
     | '/api/public/webhooks/paradise'
     | '/api/public/webhooks/speedpag'
     | '/lovable/email/transactional/preview'
@@ -519,6 +530,7 @@ export interface FileRouteTypes {
     | '/api/public/webhooks/kirvus'
     | '/api/public/webhooks/korvex'
     | '/api/public/webhooks/lulapay'
+    | '/api/public/webhooks/pantherpay'
     | '/api/public/webhooks/paradise'
     | '/api/public/webhooks/speedpag'
     | '/lovable/email/transactional/preview'
@@ -566,6 +578,7 @@ export interface FileRouteTypes {
     | '/api/public/webhooks/kirvus'
     | '/api/public/webhooks/korvex'
     | '/api/public/webhooks/lulapay'
+    | '/api/public/webhooks/pantherpay'
     | '/api/public/webhooks/paradise'
     | '/api/public/webhooks/speedpag'
     | '/lovable/email/transactional/preview'
@@ -607,6 +620,7 @@ export interface RootRouteChildren {
   ApiPublicWebhooksKirvusRoute: typeof ApiPublicWebhooksKirvusRoute
   ApiPublicWebhooksKorvexRoute: typeof ApiPublicWebhooksKorvexRoute
   ApiPublicWebhooksLulapayRoute: typeof ApiPublicWebhooksLulapayRoute
+  ApiPublicWebhooksPantherpayRoute: typeof ApiPublicWebhooksPantherpayRoute
   ApiPublicWebhooksParadiseRoute: typeof ApiPublicWebhooksParadiseRoute
   ApiPublicWebhooksSpeedpagRoute: typeof ApiPublicWebhooksSpeedpagRoute
   LovableEmailTransactionalPreviewRoute: typeof LovableEmailTransactionalPreviewRoute
@@ -896,6 +910,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicWebhooksLulapayRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/webhooks/pantherpay': {
+      id: '/api/public/webhooks/pantherpay'
+      path: '/api/public/webhooks/pantherpay'
+      fullPath: '/api/public/webhooks/pantherpay'
+      preLoaderRoute: typeof ApiPublicWebhooksPantherpayRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/webhooks/paradise': {
       id: '/api/public/webhooks/paradise'
       path: '/api/public/webhooks/paradise'
@@ -1000,6 +1021,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicWebhooksKirvusRoute: ApiPublicWebhooksKirvusRoute,
   ApiPublicWebhooksKorvexRoute: ApiPublicWebhooksKorvexRoute,
   ApiPublicWebhooksLulapayRoute: ApiPublicWebhooksLulapayRoute,
+  ApiPublicWebhooksPantherpayRoute: ApiPublicWebhooksPantherpayRoute,
   ApiPublicWebhooksParadiseRoute: ApiPublicWebhooksParadiseRoute,
   ApiPublicWebhooksSpeedpagRoute: ApiPublicWebhooksSpeedpagRoute,
   LovableEmailTransactionalPreviewRoute: LovableEmailTransactionalPreviewRoute,

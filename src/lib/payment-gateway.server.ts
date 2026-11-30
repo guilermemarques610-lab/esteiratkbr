@@ -6,6 +6,7 @@ import { getKirvusCredentials, kirvusCredentialsFromRow, createKirvusCharge, fin
 import { freepayCredentialsFromRow, getFreepayCredentials, createFreepayCharge, findFreepayCharge, freepayPayload, hidefyCredentialsFromRow, getHidefyCredentials, createHidefyCharge, findHidefyCharge, hidefyPayload, PixProviderRequestError, PixProviderResponseError } from "./freepay-hidefy.server";
 import { lulapayCredentialsFromRow, getLulapayCredentials, createLulapayCharge, findLulapayCharge, lulapayPayload } from "./lulapay.server";
 import { paradiseCredentialsFromRow, getParadiseCredentials, createParadiseCharge, findParadiseCharge, paradisePayload } from "./paradise.server";
+import { pantherpayCredentialsFromRow, getPantherpayCredentials, createPantherpayCharge, findPantherpayCharge, pantherpayPayload } from "./pantherpay.server";
 import { ironpayPayload } from "./ironpay-payload";
 import { GATEWAY_ITEM_NAME } from "./gateway-identity";
 import type { PixChargeInput } from "./speedpag.server";
@@ -34,6 +35,14 @@ export async function getPaymentGateway(client: AdminClient, orderProvider?: unk
     if (!data) return null;
     activeRow = data;
     provider = parseProvider(data.provider);
+  }
+  if (provider === "pantherpay") {
+    const creds = isOrder ? await getPantherpayCredentials(client) : pantherpayCredentialsFromRow(activeRow);
+    if (!creds) return null;
+    return { provider, webhookUrl: creds.webhookUrl,
+      validate: (input: GatewayInput) => { pantherpayPayload({ ...customerInput(input), externalRef: "validation" }); },
+      create: (input: GatewayInput): Promise<GatewayCharge> => createPantherpayCharge(creds, customerInput(input)),
+      find: (id: string) => findPantherpayCharge(creds, id) };
   }
   if (provider === "kirvus") {
     const creds = isOrder ? await getKirvusCredentials(client, false) : kirvusCredentialsFromRow(activeRow);

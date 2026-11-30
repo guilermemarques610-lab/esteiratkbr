@@ -155,6 +155,13 @@
       "when": 1795883975020,
       "tag": "0021_allow_korvex_provider",
       "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1796082153860,
+      "tag": "0022_allow_pantherpay_provider",
+      "breakpoints": true
     }
   ]
 }

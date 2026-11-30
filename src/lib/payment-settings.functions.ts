@@ -79,6 +79,12 @@ export const testPaymentProvider = createServerFn({ method: "POST" }).middleware
         if (!creds) return { ok: false, mensagem: "Salve as chaves Kirvus antes de testar." };
         return await testKirvusConnection(creds);
       }
+      if (data.provider === "pantherpay") {
+        const { getPantherpayCredentials, testPantherpayConnection } = await import("./pantherpay.server");
+        const creds = await getPantherpayCredentials(supabaseAdmin);
+        if (!creds) return { ok: false, mensagem: "Salve as duas chaves PantherPay antes de testar." };
+        return await testPantherpayConnection(creds);
+      }
       if (data.provider === "korvex") {
         const { getKirvusCredentials, testKirvusConnection } = await import("./kirvus.server");
         const creds = await getKirvusCredentials(supabaseAdmin, false, "korvex");

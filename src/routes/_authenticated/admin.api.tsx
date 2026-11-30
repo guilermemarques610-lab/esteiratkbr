@@ -10,10 +10,10 @@ import { CheckCircle2, Circle, Radio, Save, ShieldCheck, Zap } from "lucide-reac
 export const Route = createFileRoute("/_authenticated/admin/api")({
   head: () => ({ meta: [
     { title: "API de pagamentos — Lar Achadinhos" },
-    { name: "description", content: "Configure Kirvus Pay, FreePay, HideFy ou LulaPay e escolha a plataforma de Pix da Lar Achadinhos." },
+    { name: "description", content: "Configure PantherPay e as demais gateways e escolha a plataforma de Pix da Lar Achadinhos." },
     { name: "robots", content: "noindex" },
     { property: "og:title", content: "API de pagamentos — Lar Achadinhos" },
-    { property: "og:description", content: "Gerencie Kirvus Pay, FreePay, HideFy e LulaPay no painel da loja." },
+    { property: "og:description", content: "Gerencie PantherPay e as plataformas de pagamento Pix no painel da loja." },
     { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
   ] }), component: PaymentSettings,
 });
@@ -104,6 +104,7 @@ function PaymentSettings() {
           </div>
           <p className="mt-2 text-sm text-muted-foreground">E-mail obrigatório. CPF/CNPJ opcional; a emissão depende da aceitação da IronPay.</p>
         </div>}
+        {provider === "pantherpay" && <p className="text-sm text-muted-foreground sm:col-span-2">Na PantherPay, abra Integrações e copie a chave pública e a chave secreta. Cada Pix leva automaticamente um endereço de aviso protegido; a loja confere o pagamento diretamente na PantherPay antes de aprovar o pedido.</p>}
         {provider === "korvex" && <p className="text-sm text-muted-foreground sm:col-span-2">No painel da Korvex, abra Integrações → API → Gerar credencial e copie a chave pública (pk_live_…) e a chave secreta. A confirmação do pagamento chega pelo aviso abaixo; use o endereço do site publicado.</p>}
         {provider === "kirvus" && <p className="text-sm text-muted-foreground sm:col-span-2">Copie a chave pública e a chave secreta em Kirvus Pay → Painel → Gateway. A confirmação do pagamento chega pelo aviso abaixo; use o endereço do site publicado.</p>}
         {provider === "freepay" && <p className="text-sm text-muted-foreground sm:col-span-2">Copie a chave pública e a chave secreta em FreePay → Credenciais API. O aviso de pagamento é enviado sozinho em cada Pix, com um código de segurança por pedido; não precisa cadastrar nada no painel da FreePay.</p>}
