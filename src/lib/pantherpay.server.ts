@@ -114,8 +114,15 @@ export async function findPantherpayCharge(creds: PantherpayCredentials, id: str
   return { status: tx.status === "chargeback" ? "charged_back" : tx.status, paid, amount: (paid ? tx.paidAmount ?? 0 : tx.amount) / 100 };
 }
 export async function testPantherpayConnection(creds: PantherpayCredentials) {
-  const parsed = z.object({ blocked: z.boolean(), apiBlocked: z.boolean(), permissions: z.object({ isPixAvailable: z.boolean() }) }).safeParse(await call(creds, "/company"));
+  const parsed = z.object({ blocked: z.boolean(), status: z.string().optional(), apiBlocked: z.boolean().optional(), permissions: z.object({ isPixAvailable: z.boolean() }).optional() }).safeParse(await call(creds, "/company"));
   if (!parsed.success) throw new PixProviderResponseError("invalid_response");
-  const ok = !parsed.data.blocked && !parsed.data.apiBlocked && parsed.data.permissions.isPixAvailable;
-  return { ok, mensagem: ok ? "Conexão PantherPay aprovada. Pix liberado na conta; nenhuma cobrança foi criada." : "Conta PantherPay bloqueada ou sem liberação para Pix." };
+  // The live /company response omits permissions despite the documentation.
+  // Authenticate the approved account without claiming unreported Pix permission.
+  const account = parsed.data;
+  const ok = !account.blocked && account.apiBlocked !== true && account.permissions?.isPixAvailable !== false &&
+    (account.permissions?.isPixAvailable === true || account.status === "APPROVED");
+  return { ok, mensagem: ok
+    ? account.permissions?.isPixAvailable === true ? "Conexão PantherPay aprovada. Pix liberado na conta; nenhuma cobrança foi criada."
+      : "Conexão PantherPay aprovada. Chaves válidas e conta aprovada; a emissão do Pix ainda não foi testada."
+    : "Conta PantherPay bloqueada, não aprovada ou sem liberação para Pix." };
 }

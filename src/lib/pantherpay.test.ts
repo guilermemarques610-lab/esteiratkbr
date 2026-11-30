@@ -110,6 +110,15 @@ it("PantherPay uses only its own credentials and preserves historical provider s
   const broken = { from: () => brokenChain } as unknown as Parameters<typeof getPaymentGateway>[0];
   await assert.rejects(getPantherpayCredentials(broken));
 });
+it("PantherPay accepts the actual approved company response without claiming Pix permission", async () => {
+  await withFetch(async () => Response.json({ blocked: false, status: "APPROVED" }), async () => {
+    const result = await testPantherpayConnection(creds);
+    assert.equal(result.ok, true);
+  });
+  for (const company of [{ blocked: false, status: "PENDING" }, { blocked: false }, { blocked: false, status: "APPROVED", permissions: { isPixAvailable: false } }]) {
+    await withFetch(async () => Response.json(company), async () => { assert.equal((await testPantherpayConnection(creds)).ok, false); });
+  }
+});
 it("PantherPay is last in configured fallback rotation", async () => {
   const next = await nextRotationGateway(new Set(["kirvus", "hidefy", "paradise", "lulapay", "freepay", "korvex"]), async provider => ({ provider, validate: () => {} }), input);
   assert.equal(next?.provider, "pantherpay");
