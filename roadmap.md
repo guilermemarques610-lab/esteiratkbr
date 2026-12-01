@@ -1,4 +1,5 @@
 # Tarefas (08/11/2026)
+- [x] Igualar a tela Pix ao projeto Remix of of da esteira: sem QR, copiar código e Ver pedido, mantendo botão vermelho; gateways e confirmação preservadas. Dois testes isolados aprovados com cópia completa, resumo, aprovação e comprovante legado, sem cobranças reais.
 - [x] Integrar PantherPay ao Pix, painel e confirmação segura; chaves conectadas, testes isolados e painel verificados sem cobrança real. HideFy preservada como ativa; emissão real ainda não testada.
 - [x] Gerar Pix Korvex de R$ 5 com o e-mail informado e nome Lucas Santos, sem criar pedido na loja; transação `cmx14eteb05zp01lh0gvsbmiz` emitida com código copia e cola. O código anterior com nome genérico foi descartado e não foi divulgado.
 - [x] Corrigir reversões por MED da Korvex para a Vantra: conferir status/valor no provedor mesmo após pagamento, enviar contestação perdida como reversão idempotente e testar sem eventos reais; MED em análise não está documentado como evento de venda única.

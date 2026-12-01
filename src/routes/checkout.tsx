@@ -669,12 +669,10 @@ export function CheckoutPage({ variant = "02" }: { variant?: "01" | "02" }) {
       <PixTikTokScreen
         total={total}
         pixCode={pixCode}
-        pixImage={pixImage}
         pixAviso={pixAviso}
         copiado={pixCopiado}
         onCopy={copiarPix}
         orderId={orderId}
-        trackingToken={trackingToken.current}
         items={items}
       />
     );
@@ -1626,15 +1624,15 @@ function FieldLabel({ htmlFor, children }: { htmlFor: string; children: ReactNod
 
 /* ── Tela de Pix estilo TikTok Shop (checkout02) ───────────── */
 function PixTikTokScreen({
-  total, pixCode, pixImage, pixAviso, copiado, onCopy, orderId, trackingToken,
+  total, pixCode, pixAviso, copiado, onCopy, orderId, items,
 }: {
-  total: number; pixCode: string | null; pixImage: string | null; pixAviso: string | null; copiado: boolean;
+  total: number; pixCode: string | null; pixAviso: string | null; copiado: boolean;
   onCopy: () => void; orderId: string | null;
-  trackingToken: string | null;
   items: { id: string; title: string; quantity: number; price: number }[];
 }) {
   const [deadline] = useState(() => Date.now() + 24 * 60 * 60 * 1000);
   const [now, setNow] = useState(() => Date.now());
+  const [showOrder, setShowOrder] = useState(false);
   useEffect(() => {
     const t = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(t);
@@ -1649,7 +1647,7 @@ function PixTikTokScreen({
 
   return (
     <div className="relative min-h-screen bg-background text-foreground">
-      <div className="absolute inset-x-0 top-0 h-[360px]" style={{ background: "var(--tts-header-gradient)" }} />
+      <div className="absolute inset-x-0 top-0 h-[360px] bg-[image:var(--tts-header-gradient)]" />
       <div className="relative mx-auto flex min-h-screen max-w-md flex-col px-4 pb-6">
         <header className="relative flex h-14 items-center justify-center">
           <Link to="/loja" aria-label="Voltar" className="absolute left-0 grid h-10 w-10 place-items-center">
@@ -1678,7 +1676,7 @@ function PixTikTokScreen({
           Prazo <span className="font-medium text-foreground">{prazo}</span>
         </p>
 
-        <div className="mt-5 rounded-xl bg-background p-4 shadow-[0_2px_12px_rgba(0,0,0,.08)]">
+        <div className="mt-5 rounded-lg bg-background p-4 shadow-sm">
           <div className="flex items-center gap-3">
             <span className="grid h-8 w-9 place-items-center rounded border border-border">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="var(--pix-logo)"><path d="M12 2l4.2 4.2-4.2 4.2-4.2-4.2zM2 12l4.2-4.2 4.2 4.2-4.2 4.2zm11.6 0l4.2-4.2L22 12l-4.2 4.2zM12 13.6l4.2 4.2L12 22l-4.2-4.2z" /></svg>
@@ -1687,47 +1685,18 @@ function PixTikTokScreen({
           </div>
           {pixCode ? (
             <>
-              <div className="mt-5 text-center">
-                <p className="text-[15px] font-semibold">Escaneie o QR Code para pagar</p>
-                <p className="mt-1 text-[12px] leading-snug text-muted-foreground">
-                  Abra o app do seu banco, escolha Pix e aponte a câmera para o código.
-                </p>
-                <div className="mx-auto mt-4 grid h-[192px] w-[192px] max-w-full place-items-center rounded-xl border border-border bg-background p-2">
-                  {pixImage ? (
-                    <img
-                      src={pixImage}
-                      alt="QR Code do Pix para pagar o pedido"
-                      className="h-full w-full object-contain"
-                    />
-                  ) : (
-                    <p className="text-[12px] text-muted-foreground" role="status">Gerando o QR Code...</p>
-                  )}
-                </div>
-              </div>
-
-              <div className="my-5 flex items-center gap-3" aria-hidden="true">
-                <span className="h-px flex-1 bg-border" />
-                <span className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">ou</span>
-                <span className="h-px flex-1 bg-border" />
-              </div>
-
-              <p className="text-center text-[13px] font-semibold">Prefere copiar e colar?</p>
-              <p id="pix-copy-code" className="mt-3 max-h-24 overflow-y-auto break-all rounded-lg bg-page p-3 text-left text-[11px] leading-relaxed text-muted-foreground select-text">
-                {pixCode}
-              </p>
-              <button
+              <p id="pix-copy-code" className="mt-5 overflow-x-auto whitespace-nowrap text-[22px] font-medium select-text">{pixCode}</p>
+              <Button
                 type="button"
                 onClick={onCopy}
-                className={`mt-3 flex w-full items-center justify-center gap-2 rounded-md py-3 text-[16px] font-semibold ${
-                  copiado ? "bg-pix-copied text-pix-copied-foreground" : "bg-pix-copy text-pix-copy-foreground"
+                variant="ghost"
+                className={`mt-5 h-auto flex w-full items-center justify-center gap-2 rounded-md py-2.5 text-[16px] font-medium ${
+                  copiado ? "bg-pix-copied text-pix-copied-foreground hover:bg-pix-copied" : "bg-pix-copy text-pix-copy-foreground hover:bg-pix-copy"
                 }`}
               >
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="8" y="8" width="12" height="12" rx="2" /><path d="M16 8V6a2 2 0 00-2-2H6a2 2 0 00-2 2v8a2 2 0 002 2h2" /></svg>
-                {copiado ? "Código copiado!" : "Copiar código Pix"}
-              </button>
-              <p className="mt-2 text-center text-[12px] leading-snug text-muted-foreground">
-                No banco, escolha <strong className="font-semibold text-foreground">Pix copia e cola</strong> e cole o código copiado.
-              </p>
+                {copiado ? "Copiado!" : "Copiar"}
+              </Button>
             </>
           ) : (
             <p className="mt-5 text-[13px] text-muted-foreground">{pixAviso ?? "Gerando o código Pix..."}</p>
@@ -1735,8 +1704,39 @@ function PixTikTokScreen({
         </div>
         {pixCode && pixAviso && <p className="mt-3 text-[12px] text-muted-foreground">{pixAviso}</p>}
 
-        {pixCode && <PixPaymentHelp orderId={orderId} token={trackingToken} />}
+        <p className="mt-5 text-[12px] leading-snug">
+          A confirmação é automática — deixe esta tela aberta após pagar.
+        </p>
 
+        <h2 className="mt-10 text-[19px] font-extrabold">Como fazer pagamentos com Pix?</h2>
+        <p className="mt-2 text-[14px] leading-snug">
+          Copie o código de pagamento acima, selecione Pix no seu app de internet ou de banco e cole o código.
+        </p>
+
+        {showOrder && (
+          <div id="pix-order-summary" className="mt-6 rounded-lg border border-border p-4">
+            <p className="text-[13px] font-bold">Itens do pedido{orderId ? ` · ${orderId.slice(0, 8).toUpperCase()}` : ""}</p>
+            <ul className="mt-2 space-y-1">
+              {items.map((item) => (
+                <li key={item.id} className="flex justify-between gap-3 text-[12px]">
+                  <span className="min-w-0 flex-1 truncate text-muted-foreground">{item.title} × {item.quantity}</span>
+                  <span className="font-semibold">{currency(item.price * item.quantity)}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        <Button
+          type="button"
+          onClick={() => setShowOrder((v) => !v)}
+          variant="secondary"
+          aria-expanded={showOrder}
+          aria-controls="pix-order-summary"
+          className={`${showOrder ? "mt-6" : "mt-auto"} h-auto w-full rounded-md py-3 text-[16px] font-medium`}
+        >
+          {showOrder ? "Ocultar pedido" : "Ver pedido"}
+        </Button>
       </div>
     </div>
   );

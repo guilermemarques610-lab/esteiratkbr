@@ -27,12 +27,13 @@ test("envia comprovante do pedido sem confirmar o Pix", async ({ page }, testInf
   });
   await page.route("**/test-receipt-upload", async route => { expect(route.request().method()).toBe("PUT"); uploaded = true; await route.fulfill({ status: 200, body: "{}" }); });
   await page.route(/^https:\/\//, route => route.abort());
-  await page.goto("/checkout");
+  await page.goto("/rastreio");
   await page.evaluate(() => {
     localStorage.setItem("store-cart-catalog-v2", JSON.stringify([{ id: "ref-20455", quantity: 1 }]));
     sessionStorage.setItem("lar-checkout-address-v1", JSON.stringify({ nome: "Teste Automatizado", telefone: "(11) 99999-9999", email: "teste@example.invalid", cep: "01001-000", estado: "SP", cidade: "São Paulo", bairro: "Sé", endereco: "Praça da Sé", numero: "100", complemento: "", cpf: "123.456.789-09" }));
   });
-  await page.reload();
+  await page.goto("/checkout01");
+  await expect(page.getByText("Lar Achadinhos (1 item)", { exact: true })).toBeVisible({ timeout: 20_000 });
   await expect(page.getByRole("button", { name: /Teste •/ })).toBeVisible();
   await page.getByRole("button", { name: "Fazer pedido", exact: true }).click();
   await expect(page.getByRole("img", { name: "QR Code do Pix para pagar o pedido" })).toBeVisible();
@@ -40,7 +41,7 @@ test("envia comprovante do pedido sem confirmar o Pix", async ({ page }, testInf
   await page.getByRole("button", { name: "Enviar comprovante", exact: true }).click();
   await expect(page.getByText("Comprovante recebido.", { exact: true })).toBeVisible();
   expect(uploaded).toBe(true); expect(finished).toBe(true);
-  expect(new URL(page.url()).pathname).toBe("/checkout");
+  expect(new URL(page.url()).pathname).toBe("/checkout01");
   expect(errors).toEqual([]);
   await page.screenshot({ path: testInfo.outputPath("pix-comprovante.png") });
   await page.setViewportSize({ width: 1280, height: 1800 });
