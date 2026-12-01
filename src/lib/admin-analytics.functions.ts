@@ -1,3 +1,4 @@
+import type { Tables } from "@/integrations/supabase/types";
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { analyticsStart, analyticsEnd, ONLINE_WINDOW_MS, type AnalyticsPeriod } from "./analytics-rules";
@@ -14,24 +15,25 @@ export const getAdminAnalytics = createServerFn({ method: "POST" })
     const since = analyticsStart(data.period, now).toISOString();
     const until = analyticsEnd(data.period, now).toISOString();
     const client = context.supabase;
-    const loadSessions = async () => {
-      const rows = [];
-      for (let offset = 0; ; offset += 1000) {
-        const { data: page, error } = await client.from("analytics_sessions").select("*").gte("created_at", since).lt("created_at", until).eq("is_bot", false).eq("is_test", false).order("created_at", { ascending: false }).order("session_id").range(offset, offset + 999);
-        if (error) throw error;
-        rows.push(...(page ?? []));
-        if (!page || page.length < 1000) return rows;
-      }
+    const loadParallel = async <T,>(build: (cols: string, opts?: { count: "exact"; head: true }) => any, cols: string, orderCol: string): Promise<T[]> => {
+      const { count, error: countError } = await build(orderCol, { count: "exact", head: true });
+      if (countError) throw countError;
+      const pages = Math.ceil((count ?? 0) / 1000) + 1;
+      const out: T[][] = new Array(pages);
+      let next = 0;
+      const worker = async () => {
+        while (next < pages) {
+          const i = next++;
+          const { data: page, error } = await build(cols).order("created_at", { ascending: false }).order(orderCol).range(i * 1000, i * 1000 + 999);
+          if (error) throw error;
+          out[i] = (page ?? []) as T[];
+        }
+      };
+      await Promise.all(Array.from({ length: Math.min(8, pages) }, worker));
+      return out.flat();
     };
-    const loadEvents = async () => {
-      const rows = [];
-      for (let offset = 0; ; offset += 1000) {
-        const { data: page, error } = await client.from("analytics_events").select("name,session_id,created_at,path,order_id,source").gte("created_at", since).lt("created_at", until).order("created_at", { ascending: false }).order("id").range(offset, offset + 999);
-        if (error) throw error;
-        rows.push(...(page ?? []));
-        if (!page || page.length < 1000) return rows;
-      }
-    };
+    const loadSessions = () => loadParallel<Tables<"analytics_sessions">>((c, o) => client.from("analytics_sessions").select(c, o).gte("created_at", since).lt("created_at", until).eq("is_bot", false).eq("is_test", false), "*", "session_id");
+    const loadEvents = () => loadParallel<Pick<Tables<"analytics_events">, "name" | "session_id" | "created_at" | "path" | "order_id" | "source">>((c, o) => client.from("analytics_events").select(c, o).gte("created_at", since).lt("created_at", until), "name,session_id,created_at,path,order_id,source", "id");
     const loadOrders = async () => {
       const rows = [];
       for (let offset = 0; ; offset += 1000) {
