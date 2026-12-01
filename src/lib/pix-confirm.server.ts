@@ -28,6 +28,14 @@ export async function confirmOrderPaid(supabaseAdmin: AdminClient, orderId: stri
   if (!order) throw new Error("Pedido não encontrado.");
 
   const { finishNoncriticalTask: finishEmail } = await import("@/lib/background-task.server");
+  const { trackerMode, deliverTrackerOrders } = await import("./trackerorders.server");
+  // Ambiguous settings must not accidentally send to both tracking platforms.
+  let replaceLegacy = true;
+  try {
+    const mode = await trackerMode(supabaseAdmin);
+    replaceLegacy = mode.enabled && mode.replace_legacy;
+    if (mode.enabled) await finishEmail(deliverTrackerOrders(supabaseAdmin, orderId));
+  } catch { console.warn("TrackerOrders delivery unavailable"); }
   const { sendPaidOrderEmail } = await import("@/lib/order-email.server");
   // Stable event key lets the managed service dedupe polling/webhook races.
   // A failed call can retry on reconciliation without resetting payment state.
@@ -42,8 +50,9 @@ export async function confirmOrderPaid(supabaseAdmin: AdminClient, orderId: stri
       import("@/lib/pushcut.server"), import("@/lib/background-task.server"),
     ]);
     await finishNoncriticalTask(notifyPushcut("pago", { amount: Number(order.amount) }));
-    const { sendTrackrOrder } = await import("@/lib/trackr-webhook.server");
-    await finishNoncriticalTask(sendTrackrOrder({
+    if (!replaceLegacy) {
+      const { sendTrackrOrder } = await import("@/lib/trackr-webhook.server");
+      await finishNoncriticalTask(sendTrackrOrder({
       id: order.id,
       amount: Number(order.amount),
       items: order.items,
@@ -51,7 +60,8 @@ export async function confirmOrderPaid(supabaseAdmin: AdminClient, orderId: stri
       email: order.email ?? null,
       paid_at: order.paid_at,
       created_at: order.created_at,
-    }));
+      }));
+    }
   }
 
   const { data: settings } = await supabaseAdmin

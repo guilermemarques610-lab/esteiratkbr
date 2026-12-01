@@ -75,3 +75,6 @@
 
 - [x] Ar-condicionado: 9000 BTUs R$ 97,90 e 12000 BTUs R$ 109,90 (riscados R$ 1.590,00 / R$ 1.690,00 mantidos), com catálogo do banco, oferta do checkout e testes sincronizados.
 - [x] Botão de copiar o Pix em #FD2C54 e símbolo do Pix trocado pelo logo oficial (pétalas + palavra "pix") na linha de pagamento e na tela do Pix.
+
+- [x] Preparar TrackerOrders com confirmação verificada, ID estável, fila privada e tentativas de hora em hora somente com pendências; 38 testes simulados, sem cobranças ou rastreios reais.
+- [ ] Ativar TrackerOrders após publicar: bloqueado pela decisão do lojista sobre substituir o envio atual ou manter os dois; configuração segue desativada para evitar duplicações.

@@ -42,6 +42,7 @@ import { Route as ApiPublicCloneImportRouteImport } from './routes/api/public/cl
 import { Route as LovableEmailEventsRouteImport } from './routes/lovable/email/events'
 import { Route as ApiPublicCronEmailsRouteImport } from './routes/api/public/cron/emails'
 import { Route as ApiPublicJobsStonePixAuditRouteImport } from './routes/api/public/jobs/stone-pix-audit'
+import { Route as ApiPublicJobsTrackerordersRetryRouteImport } from './routes/api/public/jobs/trackerorders-retry'
 import { Route as ApiPublicJobsVantraRetryRouteImport } from './routes/api/public/jobs/vantra-retry'
 import { Route as ApiPublicWebhooksFreepayRouteImport } from './routes/api/public/webhooks/freepay'
 import { Route as ApiPublicWebhooksHidefyRouteImport } from './routes/api/public/webhooks/hidefy'
@@ -225,6 +226,12 @@ const ApiPublicJobsStonePixAuditRoute =
     path: '/api/public/jobs/stone-pix-audit',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicJobsTrackerordersRetryRoute =
+  ApiPublicJobsTrackerordersRetryRouteImport.update({
+    id: '/api/public/jobs/trackerorders-retry',
+    path: '/api/public/jobs/trackerorders-retry',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicJobsVantraRetryRoute =
   ApiPublicJobsVantraRetryRouteImport.update({
     id: '/api/public/jobs/vantra-retry',
@@ -333,6 +340,7 @@ export interface FileRoutesByFullPath {
   '/admin/': typeof AuthenticatedAdminIndexRoute
   '/api/public/cron/emails': typeof ApiPublicCronEmailsRoute
   '/api/public/jobs/stone-pix-audit': typeof ApiPublicJobsStonePixAuditRoute
+  '/api/public/jobs/trackerorders-retry': typeof ApiPublicJobsTrackerordersRetryRoute
   '/api/public/jobs/vantra-retry': typeof ApiPublicJobsVantraRetryRoute
   '/api/public/webhooks/freepay': typeof ApiPublicWebhooksFreepayRoute
   '/api/public/webhooks/hidefy': typeof ApiPublicWebhooksHidefyRoute
@@ -379,6 +387,7 @@ export interface FileRoutesByTo {
   '/admin': typeof AuthenticatedAdminIndexRoute
   '/api/public/cron/emails': typeof ApiPublicCronEmailsRoute
   '/api/public/jobs/stone-pix-audit': typeof ApiPublicJobsStonePixAuditRoute
+  '/api/public/jobs/trackerorders-retry': typeof ApiPublicJobsTrackerordersRetryRoute
   '/api/public/jobs/vantra-retry': typeof ApiPublicJobsVantraRetryRoute
   '/api/public/webhooks/freepay': typeof ApiPublicWebhooksFreepayRoute
   '/api/public/webhooks/hidefy': typeof ApiPublicWebhooksHidefyRoute
@@ -428,6 +437,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
   '/api/public/cron/emails': typeof ApiPublicCronEmailsRoute
   '/api/public/jobs/stone-pix-audit': typeof ApiPublicJobsStonePixAuditRoute
+  '/api/public/jobs/trackerorders-retry': typeof ApiPublicJobsTrackerordersRetryRoute
   '/api/public/jobs/vantra-retry': typeof ApiPublicJobsVantraRetryRoute
   '/api/public/webhooks/freepay': typeof ApiPublicWebhooksFreepayRoute
   '/api/public/webhooks/hidefy': typeof ApiPublicWebhooksHidefyRoute
@@ -477,6 +487,7 @@ export interface FileRouteTypes {
     | '/admin/'
     | '/api/public/cron/emails'
     | '/api/public/jobs/stone-pix-audit'
+    | '/api/public/jobs/trackerorders-retry'
     | '/api/public/jobs/vantra-retry'
     | '/api/public/webhooks/freepay'
     | '/api/public/webhooks/hidefy'
@@ -523,6 +534,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/api/public/cron/emails'
     | '/api/public/jobs/stone-pix-audit'
+    | '/api/public/jobs/trackerorders-retry'
     | '/api/public/jobs/vantra-retry'
     | '/api/public/webhooks/freepay'
     | '/api/public/webhooks/hidefy'
@@ -571,6 +583,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/'
     | '/api/public/cron/emails'
     | '/api/public/jobs/stone-pix-audit'
+    | '/api/public/jobs/trackerorders-retry'
     | '/api/public/jobs/vantra-retry'
     | '/api/public/webhooks/freepay'
     | '/api/public/webhooks/hidefy'
@@ -613,6 +626,7 @@ export interface RootRouteChildren {
   LovableEmailEventsRoute: typeof LovableEmailEventsRoute
   ApiPublicCronEmailsRoute: typeof ApiPublicCronEmailsRoute
   ApiPublicJobsStonePixAuditRoute: typeof ApiPublicJobsStonePixAuditRoute
+  ApiPublicJobsTrackerordersRetryRoute: typeof ApiPublicJobsTrackerordersRetryRoute
   ApiPublicJobsVantraRetryRoute: typeof ApiPublicJobsVantraRetryRoute
   ApiPublicWebhooksFreepayRoute: typeof ApiPublicWebhooksFreepayRoute
   ApiPublicWebhooksHidefyRoute: typeof ApiPublicWebhooksHidefyRoute
@@ -861,6 +875,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicJobsStonePixAuditRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/jobs/trackerorders-retry': {
+      id: '/api/public/jobs/trackerorders-retry'
+      path: '/api/public/jobs/trackerorders-retry'
+      fullPath: '/api/public/jobs/trackerorders-retry'
+      preLoaderRoute: typeof ApiPublicJobsTrackerordersRetryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/jobs/vantra-retry': {
       id: '/api/public/jobs/vantra-retry'
       path: '/api/public/jobs/vantra-retry'
@@ -1014,6 +1035,7 @@ const rootRouteChildren: RootRouteChildren = {
   LovableEmailEventsRoute: LovableEmailEventsRoute,
   ApiPublicCronEmailsRoute: ApiPublicCronEmailsRoute,
   ApiPublicJobsStonePixAuditRoute: ApiPublicJobsStonePixAuditRoute,
+  ApiPublicJobsTrackerordersRetryRoute: ApiPublicJobsTrackerordersRetryRoute,
   ApiPublicJobsVantraRetryRoute: ApiPublicJobsVantraRetryRoute,
   ApiPublicWebhooksFreepayRoute: ApiPublicWebhooksFreepayRoute,
   ApiPublicWebhooksHidefyRoute: ApiPublicWebhooksHidefyRoute,

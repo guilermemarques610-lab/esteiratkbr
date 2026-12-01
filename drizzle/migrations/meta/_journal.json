@@ -183,6 +183,27 @@
       "when": 1796090737772,
       "tag": "0025_migration",
       "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1796103637639,
+      "tag": "0026_trackerorders_verified_outbox",
+      "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "7",
+      "when": 1796103712576,
+      "tag": "0027_trackerorders_retry_lifecycle",
+      "breakpoints": true
+    },
+    {
+      "idx": 28,
+      "version": "7",
+      "when": 1796103850959,
+      "tag": "0028_trackerorders_least_privilege",
+      "breakpoints": true
     }
   ]
 }

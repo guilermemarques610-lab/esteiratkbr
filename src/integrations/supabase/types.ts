@@ -828,6 +828,71 @@ export type Database = {
         }
         Relationships: []
       }
+      tracker_order_deliveries: {
+        Row: {
+          attempts: number
+          created_at: string
+          delivered_at: string | null
+          external_order_id: string
+          last_error: string | null
+          locked_until: string | null
+          next_attempt_at: string
+          order_id: string
+          state: string
+          tracking_code: string | null
+        }
+        Insert: {
+          attempts?: number
+          created_at?: string
+          delivered_at?: string | null
+          external_order_id: string
+          last_error?: string | null
+          locked_until?: string | null
+          next_attempt_at?: string
+          order_id: string
+          state?: string
+          tracking_code?: string | null
+        }
+        Update: {
+          attempts?: number
+          created_at?: string
+          delivered_at?: string | null
+          external_order_id?: string
+          last_error?: string | null
+          locked_until?: string | null
+          next_attempt_at?: string
+          order_id?: string
+          state?: string
+          tracking_code?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tracker_order_deliveries_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: true
+            referencedRelation: "pix_orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      tracker_order_settings: {
+        Row: {
+          enabled: boolean
+          id: string
+          replace_legacy: boolean
+        }
+        Insert: {
+          enabled?: boolean
+          id?: string
+          replace_legacy?: boolean
+        }
+        Update: {
+          enabled?: boolean
+          id?: string
+          replace_legacy?: boolean
+        }
+        Relationships: []
+      }
       tracking_lookup_limits: {
         Row: {
           attempts: number
@@ -960,6 +1025,27 @@ export type Database = {
         Returns: Json
       }
       claim_admin: { Args: never; Returns: boolean }
+      claim_tracker_orders: {
+        Args: { _order_id?: string }
+        Returns: {
+          attempts: number
+          created_at: string
+          delivered_at: string | null
+          external_order_id: string
+          last_error: string | null
+          locked_until: string | null
+          next_attempt_at: string
+          order_id: string
+          state: string
+          tracking_code: string | null
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "tracker_order_deliveries"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
       claim_vantra_deliveries: {
         Args: { _order_id?: string }
         Returns: {
