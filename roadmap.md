@@ -80,4 +80,4 @@
 - [x] Preparar TrackerOrders com confirmação verificada, ID estável, fila privada e tentativas de hora em hora somente com pendências; 38 testes simulados, sem cobranças ou rastreios reais.
 - [x] Adicionar seleção exclusiva de plataforma de rastreio em E-mails e rastreio → Plataformas; Trackr BR preservada como ativa, TrackerOrders disponível, seleção administrativa atômica e plataforma fixa por compra confirmada. 44 testes aprovados; manutenção da seleção real validada no admin autenticado e troca completa simulada sem envios reais, no computador e celular.
 
-- [ ] Conectar suportiktkk.shop apenas como remetente dos e-mails de rastreio, sem alterar o endereço da loja nem o domínio principal.
+- [ ] Conectar suportiktkk.shop apenas como remetente dos e-mails de rastreio, sem alterar o endereço da loja nem o domínio principal — infraestrutura configurada em notify.suportiktkk.shop, modelos validados e 11 testes aprovados sem envios reais; aguardando somente a verificação do DNS, que pode levar até 72 horas.
