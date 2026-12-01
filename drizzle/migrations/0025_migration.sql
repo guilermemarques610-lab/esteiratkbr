@@ -1,0 +1,10 @@
+drop policy if exists "admins read order email sends" on public.order_email_sends;
+create policy "admins read order email sends" on public.order_email_sends for select to authenticated using ((select public.has_role((select auth.uid()), 'admin'::app_role)));
+drop policy if exists "admin_payment_observations" on public.payment_observations;
+create policy "admin_payment_observations" on public.payment_observations for select to authenticated using ((select public.has_role((select auth.uid()), 'admin'::app_role)));
+drop policy if exists "admins read pix orders" on public.pix_orders;
+create policy "admins read pix orders" on public.pix_orders for select to authenticated using ((select public.has_role((select auth.uid()), 'admin'::app_role)));
+drop policy if exists "admins update pix orders" on public.pix_orders;
+create policy "admins update pix orders" on public.pix_orders for update to authenticated using ((select public.has_role((select auth.uid()), 'admin'::app_role))) with check ((select public.has_role((select auth.uid()), 'admin'::app_role)));
+drop policy if exists "admins read presence" on public.presence;
+create policy "admins read presence" on public.presence for select to authenticated using ((select public.has_role((select auth.uid()), 'admin'::app_role)));

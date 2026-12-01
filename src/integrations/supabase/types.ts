@@ -955,6 +955,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_analytics_rows: {
+        Args: { _since: string; _until: string }
+        Returns: Json
+      }
       claim_admin: { Args: never; Returns: boolean }
       claim_vantra_deliveries: {
         Args: { _order_id?: string }

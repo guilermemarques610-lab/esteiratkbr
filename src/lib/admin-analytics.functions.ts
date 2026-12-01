@@ -15,25 +15,6 @@ export const getAdminAnalytics = createServerFn({ method: "POST" })
     const since = analyticsStart(data.period, now).toISOString();
     const until = analyticsEnd(data.period, now).toISOString();
     const client = context.supabase;
-    const loadParallel = async <T,>(build: (cols: string, opts?: { count: "exact"; head: true }) => any, cols: string, orderCol: string): Promise<T[]> => {
-      const { count, error: countError } = await build(orderCol, { count: "exact", head: true });
-      if (countError) throw countError;
-      const pages = Math.ceil((count ?? 0) / 1000) + 1;
-      const out: T[][] = new Array(pages);
-      let next = 0;
-      const worker = async () => {
-        while (next < pages) {
-          const i = next++;
-          const { data: page, error } = await build(cols).order("created_at", { ascending: false }).order(orderCol).range(i * 1000, i * 1000 + 999);
-          if (error) throw error;
-          out[i] = (page ?? []) as T[];
-        }
-      };
-      await Promise.all(Array.from({ length: Math.min(8, pages) }, worker));
-      return out.flat();
-    };
-    const loadSessions = () => loadParallel<Tables<"analytics_sessions">>((c, o) => client.from("analytics_sessions").select(c, o).gte("created_at", since).lt("created_at", until).eq("is_bot", false).eq("is_test", false), "session_id,visitor_id,browser,attribution,created_at,last_seen,entry_path,referrer,utm_source,utm_campaign,utm_content,ttclid,device,max_stage,stage_rank,max_scroll,seconds,country,region,city,is_bot", "session_id");
-    const loadEvents = () => loadParallel<Pick<Tables<"analytics_events">, "name" | "session_id" | "created_at" | "path" | "order_id" | "source">>((c, o) => client.from("analytics_events").select(c, o).gte("created_at", since).lt("created_at", until), "name,session_id,created_at,path,order_id,source", "id");
     const loadOrders = async () => {
       const rows = [];
       for (let offset = 0; ; offset += 1000) {
@@ -59,7 +40,13 @@ export const getAdminAnalytics = createServerFn({ method: "POST" })
         seen.add(key); return true;
       });
     };
-    const [sessions, rawEvents, orders, presence] = await Promise.all([loadSessions(), loadEvents(), loadOrders(), loadPresence()]);
+    // One database scan for sessions + their events: offset pages timed out at tens of thousands of rows.
+    const loadRows = async () => {
+      const { data: rows, error } = await client.rpc("admin_analytics_rows", { _since: since, _until: until });
+      if (error) throw error;
+      return rows as unknown as { sessions: Tables<"analytics_sessions">[]; events: Pick<Tables<"analytics_events">, "name" | "session_id" | "created_at" | "path" | "order_id" | "source">[] };
+    };
+    const [{ sessions, events: rawEvents }, orders, presence] = await Promise.all([loadRows(), loadOrders(), loadPresence()]);
     const valid = new Set(sessions.map(s => s.session_id));
     const orderSessionIds = [...new Set(orders.map(o => o.session_id).filter((id): id is string => Boolean(id)))];
     const excludedOrderSessions = new Set<string>();
