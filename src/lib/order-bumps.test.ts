@@ -35,21 +35,21 @@ describe("order bumps do checkout", () => {
     assert.deepEqual(generalOffers.map(({ productId, price }) => ({ productId, price })), [
       { productId: "garantia-estendida-12-meses", price: 12.9 },
       { productId: "ref-20450", price: 77.9 },
-      { productId: "ref-20456", price: 129.9 },
+      { productId: "ref-20456", price: 97.9 },
       { productId: "ref-20452", price: 54.66 },
       { productId: "ref-20449", price: 77.9 },
     ]);
     assert.equal(orderBumps.some(item => item.productId === "ref-20451"), false);
     const items = validatePaymentItems(generalOffers.map(({ id }) => ({ id, quantity: 1 })));
-    assert.equal(items.reduce((total, item) => total + Math.round(item.price * 100), 0), 35326);
+    assert.equal(items.reduce((total, item) => total + Math.round(item.price * 100), 0), 32126);
   });
 
   it("oferece o ar de 9000 BTUs com o preço riscado de 1.590,00", () => {
     const ar = orderBumps.find(item => item.productId === "ref-20456");
     assert.equal(ar?.id, "order-bump-ref-20456");
-    assert.equal(ar?.price, 129.9);
+    assert.equal(ar?.price, 97.9);
     assert.equal(ar?.originalPrice, 1590);
-    assert.equal(validatePaymentItems([{ id: "order-bump-ref-20456", quantity: 1 }])[0]?.price, 129.9);
+    assert.equal(validatePaymentItems([{ id: "order-bump-ref-20456", quantity: 1 }])[0]?.price, 97.9);
   });
 
   it("não oferece novamente o produto principal, mas mantém um bump adicionado visível", () => {

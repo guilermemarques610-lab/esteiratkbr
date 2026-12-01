@@ -218,7 +218,7 @@ export const orderBumps: OrderBump[] = [
     id: "order-bump-ref-20456",
     productId: "ref-20456",
     title: "Ar Condicionado Split LG Inverter 9000 BTUs",
-    price: 129.9,
+    price: 97.9,
     originalPrice: 1590,
     image: arCondicionado9000Img.url,
   },

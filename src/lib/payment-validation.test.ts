@@ -39,21 +39,21 @@ describe("authoritative checkout values", () => {
     assert.equal(paymentAmountMatches(84.9, 84.89), false);
     assert.equal(paymentAmountMatches(84.9, 0), false);
   });
-  it("charges the imported 9000 BTUs air conditioner at R$ 129.90", () => {
-    const airConditioner: Product = { ...product, id: "ref-20456", price: 129.9, originalPrice: 1590, variations: [
-      { name: "9000 BTUs", image: "/__l5e/9000.jpg", images: ["/__l5e/9000.jpg"], price: 129.9, originalPrice: 1590 },
-      { name: "12000 BTUs", image: "/__l5e/12000.jpg", images: ["/__l5e/12000.jpg"], price: 149.9, originalPrice: 1690 },
+  it("charges the imported 9000 BTUs air conditioner at R$ 97.90", () => {
+    const airConditioner: Product = { ...product, id: "ref-20456", price: 97.9, originalPrice: 1590, variations: [
+      { name: "9000 BTUs", image: "/__l5e/9000.jpg", images: ["/__l5e/9000.jpg"], price: 97.9, originalPrice: 1590 },
+      { name: "12000 BTUs", image: "/__l5e/12000.jpg", images: ["/__l5e/12000.jpg"], price: 109.9, originalPrice: 1690 },
     ] };
     const [item] = validatePaymentItems([{ id: "ref-20456-0", quantity: 1 }], [airConditioner]);
-    assert.equal(item?.price, 129.9);
+    assert.equal(item?.price, 97.9);
   });
-  it("charges the imported 12000 BTUs air conditioner at R$ 149.90", () => {
-    const airConditioner: Product = { ...product, id: "ref-20456", price: 129.9, originalPrice: 1590, variations: [
-      { name: "9000 BTUs", image: "/__l5e/9000.jpg", images: ["/__l5e/9000.jpg"], price: 129.9, originalPrice: 1590 },
-      { name: "12000 BTUs", image: "/__l5e/12000.jpg", images: ["/__l5e/12000.jpg"], price: 149.9, originalPrice: 1690 },
+  it("charges the imported 12000 BTUs air conditioner at R$ 109.90", () => {
+    const airConditioner: Product = { ...product, id: "ref-20456", price: 97.9, originalPrice: 1590, variations: [
+      { name: "9000 BTUs", image: "/__l5e/9000.jpg", images: ["/__l5e/9000.jpg"], price: 97.9, originalPrice: 1590 },
+      { name: "12000 BTUs", image: "/__l5e/12000.jpg", images: ["/__l5e/12000.jpg"], price: 109.9, originalPrice: 1690 },
     ] };
     const [item] = validatePaymentItems([{ id: "ref-20456-1", quantity: 1 }], [airConditioner]);
-    assert.equal(item?.price, 149.9);
+    assert.equal(item?.price, 109.9);
   });
   it("keeps all four distinct cart products and charges shipping once for the order", () => {
     const items = validatePaymentItems(["ref-20455-0", "ref-20449-0", "ref-20454-0", "ref-20452-0"].map((id) => ({ id, quantity: 1 })));
