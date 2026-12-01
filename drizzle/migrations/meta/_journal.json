@@ -162,6 +162,13 @@
       "when": 1796082153860,
       "tag": "0022_allow_pantherpay_provider",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1796083915535,
+      "tag": "0023_migration",
+      "breakpoints": true
     }
   ]
 }

@@ -1,0 +1,3 @@
+create index if not exists analytics_events_created_id_idx on public.analytics_events (created_at desc, id asc);
+create index if not exists analytics_sessions_real_created_idx on public.analytics_sessions (created_at desc, session_id asc) where (not is_bot and not is_test);
+create index if not exists analytics_sessions_excluded_created_idx on public.analytics_sessions (created_at) where (is_bot or is_test);
