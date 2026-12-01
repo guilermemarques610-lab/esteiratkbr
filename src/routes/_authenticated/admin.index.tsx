@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { getAdminAnalytics } from "@/lib/admin-analytics.functions";
+import { getAdminAnalytics, type AdminAnalyticsReport } from "@/lib/admin-analytics.functions";
 import { analyticsStart, analyticsEnd, inAnalyticsWindow, trafficSource, JOURNEY_LABELS, type AnalyticsPeriod } from "@/lib/analytics-rules";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -125,7 +125,10 @@ function AdminOverview() {
   const fetchAnalytics = useServerFn(getAdminAnalytics);
   const report = useQuery({
     queryKey: ["admin", "analytics", period], staleTime: 5_000, refetchInterval: 8_000,
-    queryFn: () => fetchAnalytics({ data: { period: period as AnalyticsPeriod } }),
+    queryFn: async () => {
+      const raw = await fetchAnalytics({ data: { period: period as AnalyticsPeriod } });
+      return JSON.parse(raw) as AdminAnalyticsReport;
+    },
   });
   const since = report.data?.since ?? analyticsStart(period as AnalyticsPeriod).toISOString();
   const until = report.data?.until ?? analyticsEnd(period as AnalyticsPeriod).toISOString();
