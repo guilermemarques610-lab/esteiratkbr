@@ -1094,7 +1094,7 @@ export function CheckoutPage({ variant = "02" }: { variant?: "01" | "02" }) {
                     : addOrderItem({ id: offer.id, title: offer.title, image: offer.image, price: offer.price, originalPrice: offer.originalPrice })}
                   className={`h-auto w-full whitespace-normal p-0 overflow-hidden rounded-lg border text-left ${inCart ? "border-brand bg-brand-soft" : offer.kind === "warranty" ? "border-2 border-brand bg-background" : "border-border bg-background"}`}
                 >
-                  <span className="relative flex items-center gap-3 p-3">
+                  <span className="relative grid w-full min-w-0 grid-cols-[1.25rem_4rem_minmax(0,1fr)] items-center gap-3 p-3 pt-7">
                     <span className="absolute right-2 top-2 rounded bg-brand px-2 py-0.5 text-[10px] font-bold text-brand-foreground">
                       {offer.kind === "warranty" || discountPercent === 0 ? "Recomendado" : `${discountPercent}% OFF`}
                     </span>
@@ -1102,7 +1102,7 @@ export function CheckoutPage({ variant = "02" }: { variant?: "01" | "02" }) {
                       {inCart && <Check className="size-3.5 text-brand-foreground" strokeWidth={3} />}
                     </span>
                     <img src={offer.image} alt={offer.title} className="h-16 w-16 shrink-0 rounded object-contain" draggable={false} />
-                    <span className="min-w-0 flex-1 pt-5">
+                    <span className="min-w-0">
                       <span className="block text-xs font-medium leading-tight text-foreground">{offer.title}</span>
                       <span className="mt-1 flex flex-wrap items-baseline gap-x-1.5">
                         {discountPercent > 0 && <span className="text-xs text-muted-foreground line-through">{currency(offer.originalPrice)}</span>}
