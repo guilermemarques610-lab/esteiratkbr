@@ -72,3 +72,6 @@
 - [x] Adicionar o ar-condicionado do Lojateste012 como produto novo na vitrine, mantendo todos os produtos atuais; oito fotos, descrição, ficha, garantia, cinco avaliações e variantes 9000/12000 BTUs por R$ 129,90/R$ 149,90 recuperados da origem sem consultar seu banco.
 - [x] Reduzir abandono no checkout: aviso bloqueante removido, formulário abre no CEP com preenchimento automático e progresso, nome sem sobrenome aceito, opção Sem número, CPF validado durante a correção e total/segurança no botão fixo. Jornada Android/TikTok isolada até o Pix fictício aprovada; 41 testes unitários e 8 fluxos E2E passaram. Permanecem duas falhas E2E antigas e não relacionadas no funil pós-compra e no link de rastreio.
 - [x] Frete: Correio 1º, Sedex R$ 9,57, JadLog R$ 16,92 por último
+
+- [x] Ar-condicionado: 9000 BTUs R$ 97,90 e 12000 BTUs R$ 109,90 (riscados R$ 1.590,00 / R$ 1.690,00 mantidos), com catálogo do banco, oferta do checkout e testes sincronizados.
+- [x] Botão de copiar o Pix em #FD2C54 e símbolo do Pix trocado pelo logo oficial (pétalas + palavra "pix") na linha de pagamento e na tela do Pix.
