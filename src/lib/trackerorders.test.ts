@@ -11,7 +11,7 @@ const fixture = (): TrackerOrder => ({
   items: [{ title: "Produto simulado", quantity: 1, price: 49.9 }],
 });
 beforeEach(() => {
-  vi.stubEnv("TRACKER_WEBHOOK_KEY", "test-only-webhook");
+  vi.stubEnv("TRACKER_WEBHOOK_KEY", "");
   vi.stubEnv("TRACKER_ANON_KEY", "test-only-anon");
   gateway.find.mockReset().mockResolvedValue({ paid: true, amount: 49.9 });
   gateway.resolve.mockReset().mockResolvedValue({ provider: "korvex", find: gateway.find });
@@ -19,26 +19,33 @@ beforeEach(() => {
 afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); });
 
 describe("TrackerOrders contrato", () => {
-  it("envia ao novo webhook com a chave configurada no servidor, sem seguir redirects", async () => {
+  it("envia à API create-order com Bearer protegido e sem chave na URL ou corpo", async () => {
     const request = vi.fn<typeof fetch>().mockImplementation(async (input, options) => {
       const endpoint = new URL(String(input));
       expect(endpoint.origin).toBe("https://api.trackerorders.online");
-      expect(endpoint.pathname).toBe("/v1/webhook");
-      expect(endpoint.searchParams.get("key")).toBe("test-only-key");
+      expect(endpoint.pathname).toBe("/functions/v1/create-order");
+      expect(endpoint.search).toBe("");
+      expect(new Headers(options?.headers).get("Authorization")).toBe("Bearer test-only");
+      expect(JSON.parse(String(options?.body))).toEqual(trackerPayload(fixture()));
       expect(options?.method).toBe("POST");
       expect(options?.redirect).toBe("manual");
-      return Response.json({ success: true, tracking_code: "TESTCODE" });
+      return Response.json({ tracking_code: "TESTCODE" });
     });
-    expect((await postTrackerOrder(fixture(), { anonKey: "test-only", webhookKey: "test-only-key" }, request)).state).toBe("delivered");
+    expect((await postTrackerOrder(fixture(), { anonKey: "test-only" }, request)).state).toBe("delivered");
     expect(request).toHaveBeenCalledTimes(1);
   });
-  it("envia o endereço completo, telefone brasileiro, CPF numérico e itens reais em string JSON", () => {
+  it("envia nome, e-mail, telefone brasileiro, total e itens reais em string JSON", () => {
     const payload = trackerPayload(fixture());
-    expect(payload.customer_address).toBe("Rua de Teste, 123 - Apto 4 - Centro - São Paulo/SP - CEP 01000000");
+    expect(payload.customer_name).toBe("Comprador Simulado");
+    expect(payload.customer_email).toBe("buyer@example.test");
     expect(payload.customer_phone).toBe("+5511999999999");
-    expect(payload.customer_cpf).toBe("12345678909");
     expect(payload.total_value).toBe(49.9);
     expect(JSON.parse(payload.order_items)).toEqual([{ name: "Produto simulado", qty: 1, price: 49.9 }]);
+  });
+  it("aceita cliente sem telefone, CPF ou endereço conforme campos opcionais da API", () => {
+    const order = fixture(); order.customer = { nome: "Comprador Simulado" };
+    expect(trackerPayload(order).customer_phone).toBeUndefined();
+    expect(trackerPayload(order).customer_email).toBe("buyer@example.test");
   });
   it("não duplica +55 em telefone que já tem país", () => {
     const order = fixture(); order.customer = { ...(order.customer as object), telefone: "+55 (11) 99999-9999" };
@@ -54,6 +61,7 @@ describe("TrackerOrders contrato", () => {
     expect(trackerPaymentAllowed({ ...fixture(), payment_verified_at: null }, { paid: true, amount: 49.9 })).toBe(false);
   });
   it("sucesso e duplicata guardam o mesmo código", () => {
+    expect(trackerResponse(200, { tracking_code: "TESTCODE" })).toEqual({ state: "delivered", trackingCode: "TESTCODE", error: null });
     expect(trackerResponse(200, { success: true, tracking_code: "TESTCODE" })).toEqual({ state: "delivered", trackingCode: "TESTCODE", error: null });
     expect(trackerResponse(200, { duplicate: true, tracking_code: "TESTCODE" }).state).toBe("delivered");
   });
@@ -79,8 +87,8 @@ describe("TrackerOrders contrato", () => {
       if (ids.length === 1) throw new Error("simulated_network_failure");
       return Response.json({ duplicate: true, tracking_code: "TESTCODE" });
     });
-    expect((await postTrackerOrder(fixture(), { anonKey: "test-only", webhookKey: "test-only" }, request)).state).toBe("retry");
-    expect((await postTrackerOrder(fixture(), { anonKey: "test-only", webhookKey: "test-only" }, request)).state).toBe("delivered");
+    expect((await postTrackerOrder(fixture(), { anonKey: "test-only" }, request)).state).toBe("retry");
+    expect((await postTrackerOrder(fixture(), { anonKey: "test-only" }, request)).state).toBe("delivered");
     expect(ids).toEqual(["pix-korvex-synthetic-charge", "pix-korvex-synthetic-charge"]);
   });
 });
@@ -111,7 +119,7 @@ function fakeDatabase(order = fixture()) {
 describe("Fluxo completo simulado de entrega", () => {
   it("webhook e consulta concorrentes fazem apenas um POST após lookup do provedor", async () => {
     const db = fakeDatabase();
-    const post = vi.fn<typeof fetch>().mockResolvedValue(Response.json({ success: true, tracking_code: "TESTCODE" }));
+    const post = vi.fn<typeof fetch>().mockResolvedValue(Response.json({ tracking_code: "TESTCODE" }));
     vi.stubGlobal("fetch", post);
     await Promise.all([deliverTrackerOrders(db.client, "synthetic-order"), deliverTrackerOrders(db.client, "synthetic-order")]);
     expect(gateway.resolve).toHaveBeenCalledWith(db.client, "korvex");

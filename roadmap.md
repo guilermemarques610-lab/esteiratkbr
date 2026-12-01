@@ -1,4 +1,5 @@
 # Tarefas (08/11/2026)
+- [x] Atualizar TrackerOrders para create-order com Bearer, campos do checkout e código retornado; 28 testes simulados aprovados sem consumir TK, seleção de plataforma preservada.
 - [x] Igualar a tela Pix ao projeto Remix of of da esteira: sem QR, copiar código e Ver pedido, mantendo botão vermelho; gateways e confirmação preservadas. Dois testes isolados aprovados com cópia completa, resumo, aprovação e comprovante legado, sem cobranças reais.
 - [x] Integrar PantherPay ao Pix, painel e confirmação segura; chaves conectadas, testes isolados e painel verificados sem cobrança real. HideFy preservada como ativa; emissão real ainda não testada.
 - [x] Gerar Pix Korvex de R$ 5 com o e-mail informado e nome Lucas Santos, sem criar pedido na loja; transação `cmx14eteb05zp01lh0gvsbmiz` emitida com código copia e cola. O código anterior com nome genérico foi descartado e não foi divulgado.

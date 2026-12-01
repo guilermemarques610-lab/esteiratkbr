@@ -3,9 +3,8 @@ type Client = Awaited<typeof import("@/integrations/supabase/client.server")>["s
 
 /** No raw customer/provider responses or credentials are logged or persisted in the outbox. */
 export async function deliverTrackerOrders(client: Client, orderId?: string) {
-  const webhookKey = process.env["TRACKER_WEBHOOK_KEY"];
   const anonKey = process.env["TRACKER_ANON_KEY"];
-  if (!webhookKey || !anonKey) return;
+  if (!anonKey) return;
   const { data: deliveries, error } = await client.rpc("claim_tracker_orders", orderId ? { _order_id: orderId } : {});
   if (error) throw error;
   for (const delivery of deliveries ?? []) {
@@ -21,7 +20,7 @@ export async function deliverTrackerOrders(client: Client, orderId?: string) {
         const { getPaymentGateway } = await import("./payment-gateway.server");
         const gateway = await getPaymentGateway(client, order.provider);
         const charge = gateway?.provider === order.provider ? await gateway.find(order.charge_id) : null;
-        if (charge && trackerPaymentAllowed(order, charge)) result = await postTrackerOrder(order, { webhookKey, anonKey });
+        if (charge && trackerPaymentAllowed(order, charge)) result = await postTrackerOrder(order, { anonKey });
         else if (charge) result = { state: "failed", trackingCode: null, error: "payment_not_verified" };
       }
     } catch { /* Retry verification/network failures without leaking upstream data. */ }
