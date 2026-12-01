@@ -58,15 +58,16 @@ export const getAdminAnalytics = createServerFn({ method: "POST" })
     // Payment events outside the entry cohort still stay in the payment ledger, not visitor actions.
     const events = rawEvents.filter(e => valid.has(e.session_id));
     const { count: excluded } = await client.from("analytics_sessions").select("session_id", { count: "exact", head: true }).gte("created_at", since).lt("created_at", until).or("is_bot.eq.true,is_test.eq.true");
-    const report = { since, until, sessions, events, orders: orders.filter(o => !o.session_id || !excludedOrderSessions.has(o.session_id)), presence, excluded: excluded ?? 0 };
-    // One JSON string instead of a huge object graph: the framework serializer aborts on large row arrays.
+    const { computeAdminOverview } = await import("./admin-overview");
+    const visibleOrders = orders.filter(o => !o.session_id || !excludedOrderSessions.has(o.session_id));
+    const overview = computeAdminOverview({ visitas: sessions as never, acoes: events, list: visibleOrders as never, since, until, excluded: excluded ?? 0 });
+    // Only the reduced totals travel to the browser; raw rows exceeded the serializer limit.
+    const report = { since, until, overview, presence };
     return JSON.stringify(report);
   });
 type AnalyticsHandlerReport = {
-  since: string; until: string; excluded: number;
-  sessions: Record<string, unknown>[];
-  events: { name: string; session_id: string; created_at: string; path: string | null; order_id: string | null; source: string }[];
-  orders: Record<string, any>[];
+  since: string; until: string;
+  overview: import("./admin-overview").AdminOverview;
   presence: { session_id: string; stage: string; path: string | null; last_seen: string }[];
 };
 export type AdminAnalyticsReport = AnalyticsHandlerReport;
