@@ -51,7 +51,7 @@ export function trackerResponse(status: number, body: unknown): TrackerResult {
   if (code && b["success"] !== false && !b["error"]) return { state: "delivered", trackingCode: code, error: null };
   return { state: "retry", trackingCode: null, error: "invalid_response" };
 }
-export async function postTrackerOrder(order: TrackerOrder, config: { anonKey: string }, request: typeof fetch = fetch): Promise<TrackerResult> {
+export async function postTrackerOrder(order: TrackerOrder, config: { anonKey: string; webhookKey: string }, request: typeof fetch = fetch): Promise<TrackerResult> {
   let payload;
   try { payload = trackerPayload(order); }
   catch { return { state: "failed", trackingCode: null, error: "invalid_checkout_data" }; }
@@ -59,8 +59,9 @@ export async function postTrackerOrder(order: TrackerOrder, config: { anonKey: s
     const endpoint = new URL("https://api.trackerorders.online/functions/v1/create-order");
     const response = await request(endpoint.toString(), {
       method: "POST", redirect: "manual", signal: AbortSignal.timeout(8000),
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${config.anonKey}` },
-      body: JSON.stringify(payload),
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${config.anonKey}`, "x-webhook-key": config.webhookKey },
+      // The API rejects the anon key alone with 401; the project webhook_key authorizes order creation.
+      body: JSON.stringify({ ...payload, webhook_key: config.webhookKey }),
     });
     let body: unknown = null;
     try { body = await response.json(); } catch { /* Invalid JSON is not a successful delivery. */ }

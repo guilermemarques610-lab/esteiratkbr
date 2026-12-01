@@ -11,7 +11,7 @@ const fixture = (): TrackerOrder => ({
   items: [{ title: "Produto simulado", quantity: 1, price: 49.9 }],
 });
 beforeEach(() => {
-  vi.stubEnv("TRACKER_WEBHOOK_KEY", "");
+  vi.stubEnv("TRACKER_WEBHOOK_KEY", "test-wh");
   vi.stubEnv("TRACKER_ANON_KEY", "test-only-anon");
   gateway.find.mockReset().mockResolvedValue({ paid: true, amount: 49.9 });
   gateway.resolve.mockReset().mockResolvedValue({ provider: "korvex", find: gateway.find });
@@ -19,19 +19,19 @@ beforeEach(() => {
 afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); });
 
 describe("TrackerOrders contrato", () => {
-  it("envia à API create-order com Bearer protegido e sem chave na URL ou corpo", async () => {
+  it("envia à API create-order com Bearer e webhook_key do projeto, sem chave na URL", async () => {
     const request = vi.fn<typeof fetch>().mockImplementation(async (input, options) => {
       const endpoint = new URL(String(input));
       expect(endpoint.origin).toBe("https://api.trackerorders.online");
       expect(endpoint.pathname).toBe("/functions/v1/create-order");
       expect(endpoint.search).toBe("");
       expect(new Headers(options?.headers).get("Authorization")).toBe("Bearer test-only");
-      expect(JSON.parse(String(options?.body))).toEqual(trackerPayload(fixture()));
+      expect(JSON.parse(String(options?.body))).toEqual({ ...trackerPayload(fixture()), webhook_key: "test-wh" });
       expect(options?.method).toBe("POST");
       expect(options?.redirect).toBe("manual");
       return Response.json({ tracking_code: "TESTCODE" });
     });
-    expect((await postTrackerOrder(fixture(), { anonKey: "test-only" }, request)).state).toBe("delivered");
+    expect((await postTrackerOrder(fixture(), { anonKey: "test-only", webhookKey: "test-wh" }, request)).state).toBe("delivered");
     expect(request).toHaveBeenCalledTimes(1);
   });
   it("envia nome, e-mail, telefone brasileiro, total e itens reais em string JSON", () => {
@@ -87,8 +87,8 @@ describe("TrackerOrders contrato", () => {
       if (ids.length === 1) throw new Error("simulated_network_failure");
       return Response.json({ duplicate: true, tracking_code: "TESTCODE" });
     });
-    expect((await postTrackerOrder(fixture(), { anonKey: "test-only" }, request)).state).toBe("retry");
-    expect((await postTrackerOrder(fixture(), { anonKey: "test-only" }, request)).state).toBe("delivered");
+    expect((await postTrackerOrder(fixture(), { anonKey: "test-only", webhookKey: "test-wh" }, request)).state).toBe("retry");
+    expect((await postTrackerOrder(fixture(), { anonKey: "test-only", webhookKey: "test-wh" }, request)).state).toBe("delivered");
     expect(ids).toEqual(["pix-korvex-synthetic-charge", "pix-korvex-synthetic-charge"]);
   });
 });

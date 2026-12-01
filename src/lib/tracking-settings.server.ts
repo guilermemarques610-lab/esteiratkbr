@@ -9,7 +9,7 @@ export function trackingAvailability(): TrackingAvailability {
   const url = process.env["TRACKR_WEBHOOK_URL"];
   let trackr = false;
   try { trackr = Boolean(url && new URL(url).protocol === "https:"); } catch { /* Not configured. */ }
-  return { trackr, trackerorders: Boolean(process.env["TRACKER_ANON_KEY"]) };
+  return { trackr, trackerorders: Boolean(process.env["TRACKER_ANON_KEY"] && process.env["TRACKER_WEBHOOK_KEY"]) };
 }
 async function authorize(context: Context) {
   const { data, error } = await context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" });
