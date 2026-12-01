@@ -19,6 +19,19 @@ beforeEach(() => {
 afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); });
 
 describe("TrackerOrders contrato", () => {
+  it("envia ao novo webhook com a chave configurada no servidor, sem seguir redirects", async () => {
+    const request = vi.fn<typeof fetch>().mockImplementation(async (input, options) => {
+      const endpoint = new URL(String(input));
+      expect(endpoint.origin).toBe("https://api.trackerorders.online");
+      expect(endpoint.pathname).toBe("/v1/webhook");
+      expect(endpoint.searchParams.get("key")).toBe("test-only-key");
+      expect(options?.method).toBe("POST");
+      expect(options?.redirect).toBe("manual");
+      return Response.json({ success: true, tracking_code: "TESTCODE" });
+    });
+    expect((await postTrackerOrder(fixture(), { anonKey: "test-only", webhookKey: "test-only-key" }, request)).state).toBe("delivered");
+    expect(request).toHaveBeenCalledTimes(1);
+  });
   it("envia o endereço completo, telefone brasileiro, CPF numérico e itens reais em string JSON", () => {
     const payload = trackerPayload(fixture());
     expect(payload.customer_address).toBe("Rua de Teste, 123 - Apto 4 - Centro - São Paulo/SP - CEP 01000000");

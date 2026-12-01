@@ -69,7 +69,9 @@ export async function postTrackerOrder(order: TrackerOrder, config: { webhookKey
   try { payload = trackerPayload(order); }
   catch { return { state: "failed", trackingCode: null, error: "invalid_checkout_data" }; }
   try {
-    const response = await request("https://api.trackerorders.online/functions/v1/create-order", {
+    const endpoint = new URL("https://api.trackerorders.online/v1/webhook");
+    endpoint.searchParams.set("key", config.webhookKey);
+    const response = await request(endpoint.toString(), {
       method: "POST", redirect: "manual", signal: AbortSignal.timeout(8000),
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${config.anonKey}` },
       body: JSON.stringify({ ...payload, webhook_key: config.webhookKey }),
