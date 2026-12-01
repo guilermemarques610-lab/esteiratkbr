@@ -10,6 +10,7 @@ import { summarizeOrderItems } from "@/lib/order-item-summary";
 import { EmailDomainPanel, type FailedSend } from "@/components/admin/EmailDomainPanel";
 import { resendOrderEmail, testActiveOrderEmail } from "@/lib/order-email.functions";
 import { Button } from "@/components/ui/button";
+import { TrackingPlatformPanel } from "@/components/admin/TrackingPlatformPanel";
 
 export const Route = createFileRoute("/_authenticated/admin/emails")({
   head: () => ({ meta: [
@@ -138,7 +139,7 @@ function AdminEmails() {
     },
   });
 
-  const [aba, setAba] = useState<"modelos" | "historico" | "dominio">("modelos");
+  const [aba, setAba] = useState<"plataformas" | "modelos" | "historico" | "dominio">("plataformas");
   const [selId, setSelId] = useState<string | null>(null);
   const lista = templates.data ?? [];
   const selecionado = lista.find((t) => t.id === selId) ?? lista[0] ?? null;
@@ -243,20 +244,24 @@ function AdminEmails() {
 
       <div className="inline-flex flex-wrap gap-1 rounded-xl bg-muted p-1">
         {([
+          ["plataformas", "Plataformas"],
           ["modelos", "Modelos & preview"],
           ["historico", `Histórico (${(sends.data ?? []).length})`],
           ["dominio", "Domínio de envio"],
         ] as const).map(([k, l]) => (
-          <button
+          <Button
             key={k}
             type="button"
+            variant="ghost"
             onClick={() => setAba(k)}
             className={`rounded-lg px-3 py-1.5 text-[12px] font-bold ${aba === k ? "bg-background shadow-sm" : "text-muted-foreground"}`}
           >
             {l}
-          </button>
+          </Button>
         ))}
       </div>
+
+      {aba === "plataformas" && <TrackingPlatformPanel />}
 
       {aba === "modelos" && (
       <section className="space-y-3">

@@ -514,6 +514,7 @@ export type Database = {
           tracking_access_hash: string | null
           tracking_carrier: string | null
           tracking_code: string | null
+          tracking_email_provider: string | null
           tracking_estimated_at: string | null
           tracking_released_at: string | null
           tracking_url: string | null
@@ -546,6 +547,7 @@ export type Database = {
           tracking_access_hash?: string | null
           tracking_carrier?: string | null
           tracking_code?: string | null
+          tracking_email_provider?: string | null
           tracking_estimated_at?: string | null
           tracking_released_at?: string | null
           tracking_url?: string | null
@@ -578,6 +580,7 @@ export type Database = {
           tracking_access_hash?: string | null
           tracking_carrier?: string | null
           tracking_code?: string | null
+          tracking_email_provider?: string | null
           tracking_estimated_at?: string | null
           tracking_released_at?: string | null
           tracking_url?: string | null
@@ -877,16 +880,19 @@ export type Database = {
       }
       tracker_order_settings: {
         Row: {
+          active_provider: string
           enabled: boolean
           id: string
           replace_legacy: boolean
         }
         Insert: {
+          active_provider?: string
           enabled?: boolean
           id?: string
           replace_legacy?: boolean
         }
         Update: {
+          active_provider?: string
           enabled?: boolean
           id?: string
           replace_legacy?: boolean
@@ -1120,6 +1126,10 @@ export type Database = {
         }[]
       }
       select_payment_provider: {
+        Args: { _provider: string }
+        Returns: undefined
+      }
+      select_tracking_email_provider: {
         Args: { _provider: string }
         Returns: undefined
       }

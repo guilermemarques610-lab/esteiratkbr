@@ -1,12 +1,6 @@
 import { postTrackerOrder, trackerExternalId, trackerPaymentAllowed, type TrackerOrder } from "./trackerorders";
 type Client = Awaited<typeof import("@/integrations/supabase/client.server")>["supabaseAdmin"];
 
-export async function trackerMode(client: Client) {
-  const { data, error } = await client.from("tracker_order_settings").select("enabled,replace_legacy").eq("id", "default").single();
-  if (error) throw error;
-  return data;
-}
-
 /** No raw customer/provider responses or credentials are logged or persisted in the outbox. */
 export async function deliverTrackerOrders(client: Client, orderId?: string) {
   const webhookKey = process.env["TRACKER_WEBHOOK_KEY"];
@@ -18,10 +12,10 @@ export async function deliverTrackerOrders(client: Client, orderId?: string) {
     let result: Awaited<ReturnType<typeof postTrackerOrder>> = { state: "retry", trackingCode: null, error: "verification_unavailable" };
     try {
       const { data: saved, error: readError } = await client.from("pix_orders")
-        .select("id,provider,charge_id,status,payment_verified_at,amount,customer,email,items").eq("id", delivery.order_id).single();
+        .select("id,provider,charge_id,status,payment_verified_at,amount,customer,email,items,tracking_email_provider").eq("id", delivery.order_id).single();
       if (readError) throw readError;
       const order: TrackerOrder = { ...saved, amount: Number(saved.amount) };
-      if (order.status !== "pago" || !order.payment_verified_at || !order.provider || !order.charge_id || trackerExternalId(order) !== delivery.external_order_id) {
+      if (saved.tracking_email_provider !== "trackerorders" || order.status !== "pago" || !order.payment_verified_at || !order.provider || !order.charge_id || trackerExternalId(order) !== delivery.external_order_id) {
         result = { state: "failed", trackingCode: null, error: "payment_not_verified" };
       } else {
         const { getPaymentGateway } = await import("./payment-gateway.server");

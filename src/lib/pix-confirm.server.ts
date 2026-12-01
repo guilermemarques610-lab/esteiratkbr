@@ -4,6 +4,7 @@ type AdminClient = Awaited<
   typeof import("@/integrations/supabase/client.server")
 >["supabaseAdmin"];
 import { claimVerifiedPayment } from "./payment-confirmation.server";
+import { trackingEmailAction } from "./tracking-email-providers";
 
 export async function confirmOrderPaid(supabaseAdmin: AdminClient, orderId: string) {
   const verifiedAt = new Date().toISOString();
@@ -21,21 +22,18 @@ export async function confirmOrderPaid(supabaseAdmin: AdminClient, orderId: stri
 
   const { data: order, error: orderError } = await supabaseAdmin
     .from("pix_orders")
-    .select("id, amount, items, customer, email, paid_at, created_at, provider, charge_id")
+    .select("id, amount, items, customer, email, paid_at, created_at, provider, charge_id, tracking_email_provider")
     .eq("id", orderId)
     .maybeSingle();
   if (orderError) throw orderError;
   if (!order) throw new Error("Pedido não encontrado.");
 
   const { finishNoncriticalTask: finishEmail } = await import("@/lib/background-task.server");
-  const { trackerMode, deliverTrackerOrders } = await import("./trackerorders.server");
-  // Ambiguous settings must not accidentally send to both tracking platforms.
-  let replaceLegacy = true;
-  try {
-    const mode = await trackerMode(supabaseAdmin);
-    replaceLegacy = mode.enabled && mode.replace_legacy;
-    if (mode.enabled) await finishEmail(deliverTrackerOrders(supabaseAdmin, orderId));
-  } catch { console.warn("TrackerOrders delivery unavailable"); }
+  const trackingAction = trackingEmailAction(order.tracking_email_provider, claimed);
+  if (trackingAction === "trackerorders") {
+    const { deliverTrackerOrders } = await import("./trackerorders.server");
+    await finishEmail(deliverTrackerOrders(supabaseAdmin, orderId));
+  }
   const { sendPaidOrderEmail } = await import("@/lib/order-email.server");
   // Stable event key lets the managed service dedupe polling/webhook races.
   // A failed call can retry on reconciliation without resetting payment state.
@@ -50,7 +48,7 @@ export async function confirmOrderPaid(supabaseAdmin: AdminClient, orderId: stri
       import("@/lib/pushcut.server"), import("@/lib/background-task.server"),
     ]);
     await finishNoncriticalTask(notifyPushcut("pago", { amount: Number(order.amount) }));
-    if (!replaceLegacy) {
+    if (trackingAction === "trackr") {
       const { sendTrackrOrder } = await import("@/lib/trackr-webhook.server");
       await finishNoncriticalTask(sendTrackrOrder({
       id: order.id,

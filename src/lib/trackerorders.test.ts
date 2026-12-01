@@ -86,7 +86,7 @@ function fakeDatabase(order = fixture()) {
     from: (table: string) => {
       const chain = {
         select: () => chain, eq: () => chain,
-        single: async () => ({ data: order, error: null }),
+        single: async () => ({ data: { ...order, tracking_email_provider: "trackerorders" }, error: null }),
         update: (values: Record<string, unknown>) => { expect(table).toBe("tracker_order_deliveries"); saved.push(values); return chain; },
         then: (resolve: (v: { error: null }) => void) => resolve({ error: null }),
       };

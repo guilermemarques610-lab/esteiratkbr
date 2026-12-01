@@ -204,6 +204,13 @@
       "when": 1796103850959,
       "tag": "0028_trackerorders_least_privilege",
       "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1796104304023,
+      "tag": "0029_tracking_email_provider_selector",
+      "breakpoints": true
     }
   ]
 }
