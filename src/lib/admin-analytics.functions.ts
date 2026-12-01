@@ -32,7 +32,7 @@ export const getAdminAnalytics = createServerFn({ method: "POST" })
       await Promise.all(Array.from({ length: Math.min(8, pages) }, worker));
       return out.flat();
     };
-    const loadSessions = () => loadParallel<Tables<"analytics_sessions">>((c, o) => client.from("analytics_sessions").select(c, o).gte("created_at", since).lt("created_at", until).eq("is_bot", false).eq("is_test", false), "*", "session_id");
+    const loadSessions = () => loadParallel<Tables<"analytics_sessions">>((c, o) => client.from("analytics_sessions").select(c, o).gte("created_at", since).lt("created_at", until).eq("is_bot", false).eq("is_test", false), "session_id,visitor_id,browser,attribution,created_at,last_seen,entry_path,referrer,utm_source,utm_campaign,utm_content,ttclid,device,max_stage,stage_rank,max_scroll,seconds,country,region,city,is_bot", "session_id");
     const loadEvents = () => loadParallel<Pick<Tables<"analytics_events">, "name" | "session_id" | "created_at" | "path" | "order_id" | "source">>((c, o) => client.from("analytics_events").select(c, o).gte("created_at", since).lt("created_at", until), "name,session_id,created_at,path,order_id,source", "id");
     const loadOrders = async () => {
       const rows = [];

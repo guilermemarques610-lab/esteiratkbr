@@ -124,7 +124,7 @@ function AdminOverview() {
   const [selected, setSelected] = useState<SessionRow | null>(null);
   const fetchAnalytics = useServerFn(getAdminAnalytics);
   const report = useQuery({
-    queryKey: ["admin", "analytics", period], staleTime: 5_000, refetchInterval: 8_000,
+    queryKey: ["admin", "analytics", period], staleTime: 5_000, refetchInterval: 30_000,
     queryFn: async () => {
       const raw = await fetchAnalytics({ data: { period: period as AnalyticsPeriod } });
       return JSON.parse(raw) as AdminAnalyticsReport;
@@ -153,7 +153,8 @@ function AdminOverview() {
   const list = orders.data ?? [];
   const visitas = sessions.data ?? [];
   const acoes = events.data ?? [];
-  const visitorKey = (id: string) => visitas.find(v => v.session_id === id)?.visitor_id ?? id;
+  const visitorIds = new Map(visitas.map(v => [v.session_id, v.visitor_id ?? v.session_id]));
+  const visitorKey = (id: string) => visitorIds.get(id) ?? id;
   const visitorSummaries = [...visitas.reduce((map, v) => {
     const key = v.visitor_id ?? v.session_id; const previous = map.get(key);
     // Entrada = primeira página da primeira visita do dia (as linhas vêm da mais nova para a mais antiga).
@@ -183,8 +184,8 @@ function AdminOverview() {
   const chegouCarrinho = reached(["AddToCart"]).size;
   const chegouCheckout = reached(["Etapa:checkout_aberto"]).size;
   const chegouPix = reached(["AddPaymentInfo"]).size;
-  const generatedVisitors = new Set(pedidosPeriodo.filter(o => o.session_id && visitas.some(v => v.session_id === o.session_id)).map(o => visitorKey(o.session_id ?? "")));
-  const paidVisitors = new Set(pagosCoorte.filter(o => o.session_id && visitas.some(v => v.session_id === o.session_id)).map(o => visitorKey(o.session_id ?? "")));
+  const generatedVisitors = new Set(pedidosPeriodo.filter(o => o.session_id && visitorIds.has(o.session_id)).map(o => visitorKey(o.session_id ?? "")));
+  const paidVisitors = new Set(pagosCoorte.filter(o => o.session_id && visitorIds.has(o.session_id)).map(o => visitorKey(o.session_id ?? "")));
   const presell = presellJourney(visitas, acoes, Date.parse(report.data?.until ?? new Date().toISOString()));
   const cohortCount = (values: Set<string>) => [...values].filter(id => presell.arrived.has(id)).length;
   const base = presell.entered.size;

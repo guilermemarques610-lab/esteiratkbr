@@ -22,3 +22,4 @@
 - Pix provider rotation (pix-rotation.ts) switches the same order to the next configured provider only when the failure confirms no charge was created (4xx or acquirer unavailable, never buyer-data errors or ambiguous 5xx/timeouts) to avoid duplicate charges.
 - Stone Pix audit is read-only: validate RS256 JWS against pinned Stone discovery keys and store only comparison metadata, because the public payload contains recipient PII and audit alerts must never mutate orders.
 - Admin analytics returns its report as one JSON string because the server-function serializer aborts on large row arrays.
+- Admin analytics joins events to sessions through Map indexes, never per-row find/filter, because daily volumes (tens of thousands of rows) made the panel quadratic and hang.
