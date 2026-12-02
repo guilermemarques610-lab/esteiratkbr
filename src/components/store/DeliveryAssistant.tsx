@@ -54,7 +54,7 @@ export function DeliveryAssistant({ orderId, token, context }: { orderId: string
             <Button size="sm" variant="outline" onClick={() => setRefund("idle")}>Voltar</Button>
           </div>
         </div>}
-        {refund === "done" && <p className="rounded-xl bg-muted p-3">Você confirmou que deseja pedir o reembolso. Para concluir sua solicitação, entre em contato com o atendimento da loja, que poderá analisar o pedido e orientar você sobre a devolução do valor.</p>}
+        {refund === "done" && <p className="rounded-xl bg-muted p-3">Você confirmou sua solicitação de reembolso. Sua intenção foi registrada aqui e nossa equipe de atendimento fará a análise do pedido, orientando você sobre a devolução do valor. Agradecemos pela compreensão!</p>}
         <div ref={end} />
       </div>
       <form className="flex gap-2 border-t border-border p-3" onSubmit={e => { e.preventDefault(); void send(text); }}>
