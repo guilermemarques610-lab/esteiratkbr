@@ -81,3 +81,5 @@
 - [x] Adicionar seleção exclusiva de plataforma de rastreio em E-mails e rastreio → Plataformas; Trackr BR preservada como ativa, TrackerOrders disponível, seleção administrativa atômica e plataforma fixa por compra confirmada. 44 testes aprovados; manutenção da seleção real validada no admin autenticado e troca completa simulada sem envios reais, no computador e celular.
 
 - [ ] Conectar suportiktkk.shop apenas como remetente dos e-mails de rastreio, sem alterar o endereço da loja nem o domínio principal — infraestrutura configurada em notify.suportiktkk.shop, modelos validados e 11 testes aprovados sem envios reais; aguardando somente a verificação do DNS, que pode levar até 72 horas.
+
+- [x] Reescrever a confirmação de reembolso no assistente de entrega: a tela deixa de dizer que nada foi enviado e passa a confirmar a intenção recebida, sem registrar pedido nem prometer prazo de estorno; texto conferido na prévia.
