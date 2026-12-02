@@ -84,7 +84,7 @@ function useCountdown(seconds: number) {
 export function ProductPage({ product = getProduct(STORE_ENTRY_PRODUCT_ID) ?? defaultProduct, chooseOptions = false }: { product?: Product; chooseOptions?: boolean }) {
   useEditorPreviewVersion();
   const hydrated = useHydrated();
-  const { moreFromStore, recommendations } = getStoreSuggestions(product.id);
+  const { recommendations } = getStoreSuggestions(product.id);
   const TABS = ["Visão geral", ...(product.creatorVideos.length ? ["Conteúdo de criadores"] : []), ...(product.reviews.length ? ["Opiniões"] : []), "Descrição"];
   const hasMainVideo = product.id === defaultProduct.id;
   const [slide, setSlide] = useState(0);
@@ -764,31 +764,6 @@ export function ProductPage({ product = getProduct(STORE_ENTRY_PRODUCT_ID) ?? de
             {product.reviewsOrigin && product.store.soldCount && <p className="px-3 pb-2 text-[10px] text-muted-foreground">Indicadores da loja de referência</p>}
           </div>
         </section>
-
-        {/* Mais desta loja */}
-        {moreFromStore.length > 0 && <section aria-label="Mais desta loja" className="px-4 py-6">
-          <h2 className="text-base font-bold">Mais desta loja</h2>
-          <div className="no-scrollbar mt-3 flex gap-2 overflow-x-auto">
-            {moreFromStore.map((item) => (
-              <Link to="/produto" search={(prev) => nextProductSearch(prev, product.id, item.id)} key={item.id} className="w-[calc((100%-1rem)/3)] shrink-0" aria-label={`Ver ${item.title}`}>
-                <img
-                  src={item.image}
-                  alt={item.title}
-                  loading="lazy"
-                  width={1024}
-                  height={1024}
-                  className="aspect-square w-full rounded-lg bg-muted object-contain"
-                />
-                <p className="mt-1.5 text-[15px] font-bold">
-                  {currency(item.price)}
-                </p>
-                {item.originalPrice > item.price && <span className="mt-0.5 inline-block rounded bg-brand-soft px-1 text-[10px] font-bold text-brand">
-                  -{Math.round((1 - item.price / item.originalPrice) * 100)}%
-                </span>}
-              </Link>
-            ))}
-          </div>
-        </section>}
 
         <div className="h-2 bg-muted" />
 

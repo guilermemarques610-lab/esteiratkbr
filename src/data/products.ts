@@ -274,7 +274,7 @@ export function getStoreSuggestions(currentId: string) {
     offLabel: `${item.discountPercent}% OFF`,
     soldLabel: `${item.rating.toFixed(1)} | ${item.soldCount} vendidos`,
   }));
-  return { moreFromStore: recommendations.filter((item) => item.id !== currentId), recommendations };
+  return { recommendations };
 }
 
 export function getCatalogItem(id: string) {

@@ -28,12 +28,11 @@ describe("Cooktop da referência", () => {
 });
 
 describe("sugestões do catálogo da loja", () => {
-  it("mostra os sete produtos em recomendações de cada página e os outros seis em Mais desta loja", () => {
+  it("mostra os sete produtos do catálogo em recomendações de cada página", () => {
     for (const current of products) {
       const suggestions = getStoreSuggestions(current.id);
       assert.equal(suggestions.recommendations.length, 7);
-      assert.equal(suggestions.moreFromStore.length, 6);
-      assert.equal(suggestions.moreFromStore.some((item) => item.id === current.id), false);
+      assert.equal("moreFromStore" in suggestions, false);
       assert.deepEqual(suggestions.recommendations.map((item) => item.id), products.map((item) => item.id));
       for (const item of suggestions.recommendations) {
         assert.equal(getCatalogItem(`${item.id}-0`)?.price, item.price);
