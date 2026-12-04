@@ -16,6 +16,8 @@ describe("rodízio de Pix", () => {
   });
   it("não troca em falha ambígua nem em dado errado do comprador", () => {
     assert.equal(shouldRotatePixProvider(null, "provider_failure"), false);
+    assert.equal(shouldRotatePixProvider(null, "transport"), false);
+    assert.equal(shouldRotatePixProvider(null, "transport", true), true);
     assert.equal(shouldRotatePixProvider(502, "provider_failure"), false);
     assert.equal(shouldRotatePixProvider(422, "invalid_document"), false);
     assert.equal(shouldRotatePixProvider(422, "provider_failure"), true);

@@ -1,4 +1,5 @@
 # Tarefas (08/11/2026)
+- [x] Diagnosticar falha de comunicação da Paradise e permitir rodízio após consulta autenticada confirmar que a referência não criou cobrança, sem repetir POST ambíguo. Três tentativas reais consultadas sem cobrança criada; conexão e chave válidas; testes de pagamento aprovados sem emitir novos Pix.
 - [x] Atualizar TrackerOrders para create-order com Bearer, campos do checkout e código retornado; 28 testes simulados aprovados sem consumir TK, seleção de plataforma preservada.
 - [x] Igualar a tela Pix ao projeto Remix of of da esteira: sem QR, copiar código e Ver pedido, mantendo botão vermelho; gateways e confirmação preservadas. Dois testes isolados aprovados com cópia completa, resumo, aprovação e comprovante legado, sem cobranças reais.
 - [x] Integrar PantherPay ao Pix, painel e confirmação segura; chaves conectadas, testes isolados e painel verificados sem cobrança real. HideFy preservada como ativa; emissão real ainda não testada.

@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { paradisePayload } from "./paradise.server";
+import { paradisePayload, paradiseReferenceHasNoCharge } from "./paradise.server";
 
 const base = {
   amount: 109.8, shippingFee: 0, externalRef: "ped-1",
@@ -25,5 +25,39 @@ describe("Paradise productHash", () => {
     const body: any = paradisePayload({ ...base, externalRef: "r1" } as any, { [(base as any).items[0].id]: "prod_abc" });
     assert.equal(body.productHash, "prod_abc");
     assert.equal(body.source, undefined);
+  });
+});
+
+describe("Paradise reference lookup after transport failure", () => {
+  const creds = { secretKey: "fixture", webhookUrl: null };
+
+  it("allows rotation only when the authenticated response is an empty array", async () => {
+    const originalFetch = globalThis.fetch;
+    try {
+      globalThis.fetch = (async (input: unknown, init?: RequestInit) => {
+        assert.match(String(input), /action=list_transactions&external_id=pedido-sem-resposta$/);
+        assert.equal(init?.method, "GET");
+        return Response.json([]);
+      }) as typeof fetch;
+      assert.equal(await paradiseReferenceHasNoCharge(creds, "pedido-sem-resposta"), true);
+
+      globalThis.fetch = (async () => Response.json([{ external_id: "pedido-sem-resposta", status: "pending" }])) as typeof fetch;
+      assert.equal(await paradiseReferenceHasNoCharge(creds, "pedido-sem-resposta"), false);
+
+      globalThis.fetch = (async () => Response.json({ data: [] })) as typeof fetch;
+      await assert.rejects(paradiseReferenceHasNoCharge(creds, "pedido-sem-resposta"));
+    } finally {
+      globalThis.fetch = originalFetch;
+    }
+  });
+
+  it("keeps an inconclusive lookup on hold instead of treating it as no charge", async () => {
+    const originalFetch = globalThis.fetch;
+    try {
+      globalThis.fetch = (async () => { throw new TypeError("simulated transport failure"); }) as typeof fetch;
+      await assert.rejects(paradiseReferenceHasNoCharge(creds, "pedido-sem-resposta"));
+    } finally {
+      globalThis.fetch = originalFetch;
+    }
   });
 });

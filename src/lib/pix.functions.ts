@@ -205,8 +205,19 @@ export const criarCobrancaPix = createServerFn({ method: "POST" })
       const rejected = status !== null && status >= 400 && status < 500;
       const category = paymentFailureCategory(error);
       console.warn("Pix creation failed", { provider: gateway.provider, status, category });
+      let confirmedNoCharge = false;
+      if (gateway.provider === "paradise" && status === null && category === "transport") {
+        try {
+          const { getParadiseCredentials, paradiseReferenceHasNoCharge } = await import("./paradise.server");
+          const credentials = await getParadiseCredentials(supabaseAdmin);
+          confirmedNoCharge = credentials ? await paradiseReferenceHasNoCharge(credentials, id) : false;
+          console.warn("Paradise reference checked after transport failure", { orderId: id, noCharge: confirmedNoCharge });
+        } catch {
+          console.warn("Paradise reference check failed; rotation blocked", { orderId: id });
+        }
+      }
       // Rodízio: só troca de plataforma quando a falha confirma que nenhuma cobrança foi criada.
-      if (shouldRotatePixProvider(status, category)) {
+      if (shouldRotatePixProvider(status, category, confirmedNoCharge)) {
         const next = await nextRotationGateway(tried, (p) => getPaymentGateway(supabaseAdmin, p), {
           amount: amount, shippingFee: data.shippingFee, items: items, customer: data.customer,
         });

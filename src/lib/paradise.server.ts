@@ -138,6 +138,16 @@ export async function createParadiseCharge(creds: ParadiseCredentials, input: Pa
   };
 }
 
+/**
+ * Confirma pela referência única que a tentativa não criou cobrança.
+ * Qualquer resposta não vazia ou inválida mantém a tentativa parada, sem rodízio.
+ */
+export async function paradiseReferenceHasNoCharge(creds: ParadiseCredentials, reference: string) {
+  const raw: unknown = await request(creds, `/api/v1/query?action=list_transactions&external_id=${encodeURIComponent(reference)}`, { method: "GET" });
+  if (!Array.isArray(raw)) throw new PixProviderResponseError("invalid_response");
+  return raw.length === 0;
+}
+
 export async function findParadiseCharge(creds: ParadiseCredentials, id: string) {
   const raw: any = await request(creds, `/api/v1/query?action=get_transaction&id=${encodeURIComponent(id)}`, { method: "GET" });
   if (!raw || typeof raw !== "object" || raw.status == null) throw new PixProviderResponseError("invalid_response");

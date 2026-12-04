@@ -4,9 +4,10 @@ export const PIX_ROTATION_ORDER = ["kirvus", "hidefy", "paradise", "lulapay", "f
 /** Falhas de dados do comprador não mudam de plataforma: a próxima recusaria igual. */
 const CUSTOMER_DATA_CATEGORIES = new Set(["invalid_document", "invalid_email", "invalid_phone", "amount_mismatch"]);
 
-/** Troca só quando a resposta confirma que nenhuma cobrança foi criada (recusa 4xx ou adquirente indisponível). */
-export function shouldRotatePixProvider(status: number | null, category: string) {
+/** Troca só quando a resposta ou uma consulta autenticada confirma que nenhuma cobrança foi criada. */
+export function shouldRotatePixProvider(status: number | null, category: string, confirmedNoCharge = false) {
   if (CUSTOMER_DATA_CATEGORIES.has(category)) return false;
+  if (status === null && category === "transport") return confirmedNoCharge;
   if (category === "acquirer_unavailable") return true;
   return status !== null && status >= 400 && status < 500;
 }
