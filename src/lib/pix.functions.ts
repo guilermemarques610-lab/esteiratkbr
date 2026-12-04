@@ -135,7 +135,6 @@ export const criarCobrancaPix = createServerFn({ method: "POST" })
 
     const site = publicSiteUrl(process.env['PUBLIC_SITE_URL']);
     const tried = new Set<string>();
-    const initialProvider = gateway.provider;
     // eslint-disable-next-line no-constant-condition
     while (true) {
     if (!gateway) throw new Error("Plataforma de pagamento indisponível.");
@@ -176,14 +175,7 @@ export const criarCobrancaPix = createServerFn({ method: "POST" })
         })
         .eq("id", id);
       if (saveError) throw new Error("Não foi possível guardar a cobrança.");
-      // Rodízio: após a 1ª falha, a plataforma que emitiu vira a ativa para as próximas vendas.
-      if (gateway.provider !== initialProvider) {
-        const { data: active } = await supabaseAdmin.from("payment_apis").select("provider").eq("enabled", true).maybeSingle();
-        if (active?.provider === initialProvider) {
-          const { error: promoteError } = await supabaseAdmin.rpc("select_payment_provider", { _provider: gateway.provider });
-          console.warn("Pix active provider switched", { from: initialProvider, to: gateway.provider, ok: !promoteError });
-        }
-      }
+      // Rodízio vale só para esta tentativa: a plataforma principal do painel nunca muda sozinha.
       const [{ notifyPushcut }, { finishNoncriticalTask }] = await Promise.all([
         import("@/lib/pushcut.server"), import("@/lib/background-task.server"),
       ]);
