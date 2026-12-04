@@ -86,7 +86,18 @@ async function request(creds: ParadiseCredentials, path: string, init: { method:
 
 export function paradiseProductHash(id: string | undefined, hashes: Record<string, string> = {}) {
   if (!id) return "";
-  return (hashes[id] ?? hashes[id.replace(/-\d+$/, "")] ?? "").trim();
+  const own = (hashes[id] ?? hashes[id.replace(/-\d+$/, "")] ?? "").trim();
+  if (own) return own;
+  // Sem código próprio, usa o código cadastrado mais comum: pedidos com
+  // source=api_externa voltavam 400 da Paradise (ventilador e ar-condicionado).
+  const counts = new Map<string, number>();
+  for (const value of Object.values(hashes)) {
+    const hash = (value ?? "").trim();
+    if (hash) counts.set(hash, (counts.get(hash) ?? 0) + 1);
+  }
+  let best = "";
+  for (const [hash, count] of counts) if (count > (counts.get(best) ?? 0)) best = hash;
+  return best;
 }
 
 export function paradisePayload(input: ParadiseInput, hashes: Record<string, string> = {}) {

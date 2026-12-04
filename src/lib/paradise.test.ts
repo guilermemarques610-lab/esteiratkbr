@@ -26,6 +26,11 @@ describe("Paradise productHash", () => {
     assert.equal(body.productHash, "prod_abc");
     assert.equal(body.source, undefined);
   });
+  it("uses the shared configured hash for a product without its own code", () => {
+    const body: any = paradisePayload({ ...base, externalRef: "r2" } as any, { "ref-1": "prod_geral", "ref-2": "prod_geral", "ref-3": "prod_outro" });
+    assert.equal(body.productHash, "prod_geral");
+    assert.equal(body.source, undefined);
+  });
 });
 
 describe("Paradise reference lookup after transport failure", () => {

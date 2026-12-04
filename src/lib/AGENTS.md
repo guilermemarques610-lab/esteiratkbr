@@ -25,3 +25,4 @@
 - Admin analytics joins events to sessions through Map indexes, never per-row find/filter, because daily volumes (tens of thousands of rows) made the panel quadratic and hang.
 - Tracking email platforms share one admin-authorized atomic selector; pin the selected platform at verified payment and route retries by that immutable order snapshot, never the current setting, to avoid duplicate emails/TK charges. TrackerOrders retains its private outbox, provider rechecks and pending-only hourly retries.
 - TrackerOrders create-order needs the project webhook_key (body + x-webhook-key) besides the Bearer anon key; the anon key alone returns 401.
+- Paradise charges always send a productHash: a product without its own mapping uses the most common configured hash, because source=api_externa was rejected with 400 in production.
