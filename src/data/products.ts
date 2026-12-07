@@ -1,4 +1,5 @@
 import { referenceProducts } from "./reference-products";
+import { frigobarProduct } from "./frigobar";
 import { catalogItemFromProduct, getRegisteredCatalogItem, registeredImportedProducts } from "@/lib/imported-catalog";
 import garantiaEstendidaImg from "@/assets/garantia-estendida-12-meses-selo.webp.asset.json";
 import christmasKitImg from "@/assets/arvores-natal/kit-140-enfeites-natal.webp.asset.json";
@@ -67,7 +68,7 @@ export interface Product {
   sourceUrl?: string | undefined;
   reviewsOrigin?: string | undefined;
   reviewsSourceStoreTotal?: number | undefined;
-  id: string; title: string; images: string[]; discountPercent: number; price: number; originalPrice: number; couponText: string; bonusText: string; rating: number; ratingCount: number; soldCount: number; deliveryDate: string; shippingFee: number; freeShipping: boolean; variations: Variation[]; offers: { title: string; description: string; tone: "mint" | "pink" }[]; creatorVideos: CreatorVideo[]; reviewsTotal: number; reviewsAverage: number; reviewsWithMedia: string; reviewsBreakdown: { stars: number; count: string }[]; reviews: Review[]; store: { name: string; storeReviews: string; soldCount: string; responseRate: string; onTimeRate: string; avatarColor: string; logo?: string; }; moreFromStore: StoreProduct[]; description: string[]; specs: { label: string; value: string }[]; differentials: string[]; warranty: string[]; recommendations: StoreProduct[]; mainOptionLabel?: string; optionGroups?: { name: string; values: string[] }[];
+  id: string; title: string; images: string[]; discountPercent: number; price: number; originalPrice: number; couponText: string; bonusText: string; rating: number; ratingCount: number; soldCount: number; deliveryDate: string; shippingFee: number; freeShipping: boolean; variations: Variation[]; offers: { title: string; description: string; tone: "mint" | "pink" }[]; creatorVideos: CreatorVideo[]; reviewsTotal: number; reviewsAverage: number; reviewsWithMedia: string; reviewsBreakdown: { stars: number; count: string }[]; reviews: Review[]; store: { name: string; storeReviews: string; soldCount: string; responseRate: string; onTimeRate: string; avatarColor: string; logo?: string; }; moreFromStore: StoreProduct[]; description: string[]; descriptionImages?: string[]; specs: { label: string; value: string }[]; differentials: string[]; warranty: string[]; recommendations: StoreProduct[]; mainOptionLabel?: string; optionGroups?: { name: string; values: string[] }[];
 }
 export interface OrderBump { id: string; productId: string; title: string; price: number; originalPrice: number; image: string; kind?: "warranty"; onlyForProductId?: string; }
 export interface ComboOption { id: string; title: string; subtitle: string; price: number; originalPrice: number; image: string; }
@@ -257,7 +258,7 @@ export function orderBumpsForItems(items: readonly { id: string }[]) {
 export const combos: ComboOption[] = [];
 
 /** Public storefront follows the reference; legacy cooktop links remain purchasable. */
-export const products: Product[] = referenceProducts;
+export const products: Product[] = [...referenceProducts, frigobarProduct];
 export const getProduct = (id?: string): Product | undefined =>
   id ? [...products, product].find((item) => item.id === id) : product;
 

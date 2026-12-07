@@ -1,13 +1,14 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { products, getProduct, getCatalogItem } from "./products";
+import { referenceProducts } from "./reference-products";
 
 describe("catálogo completo da referência", () => {
   const prices = [["ref-20449", 77.9], ["ref-20450", 77.9], ["ref-20451", 44.57], ["ref-20452", 54.66], ["ref-20453", 47.2], ["ref-20454", 77.9], ["ref-20455", 83.9]] as const;
-  it("inclui todos os sete produtos sem duplicar", () => {
-    assert.equal(products.length, 7);
-    assert.equal(new Set(products.map((item) => item.id)).size, 7);
-    assert.equal(products.reduce((total, item) => total + item.reviews.length, 0), 34);
+  it("inclui os sete produtos originais e o frigobar sem duplicar", () => {
+    assert.equal(products.length, 8);
+    assert.equal(new Set(products.map((item) => item.id)).size, 8);
+    assert.equal(products.reduce((total, item) => total + item.reviews.length, 0), 49);
   });
   for (const [id, price] of prices) {
     it(`mantém o preço da referência para ${id}`, () => {
@@ -36,12 +37,13 @@ describe("catálogo completo da referência", () => {
     }
   });
   it("mantém a nota geral 4.7 exibida na seção de avaliações da referência", () => {
-    for (const product of products) assert.equal(product.reviewsAverage, 4.7);
+    for (const product of referenceProducts) assert.equal(product.reviewsAverage, 4.7);
   });
   it("resolve todas as opções com foto, título e preço oficiais", () => {
     for (const product of products) {
       for (const [index, variation] of product.variations.entries()) {
-        const item = getCatalogItem(`${product.id}-${index}`);
+        const optionFactor = product.optionGroups?.length ? 100 ** product.optionGroups.length : 1;
+        const item = getCatalogItem(`${product.id}-${index * optionFactor}`);
         assert.equal(item?.price, product.price);
         assert.equal(item?.image, variation.image);
         assert.ok(item?.title.includes(variation.name));
@@ -49,13 +51,13 @@ describe("catálogo completo da referência", () => {
     }
   });
   it("mantém 8829 vendidos na loja de referência, separados das vendas por produto", () => {
-    for (const product of products) assert.equal(product.store.soldCount, "8829");
+    for (const product of referenceProducts) assert.equal(product.store.soldCount, "8829");
   });
   it("mantém 94% de respostas da loja de referência", () => {
-    for (const product of products) assert.equal(product.store.responseRate, "94%");
+    for (const product of referenceProducts) assert.equal(product.store.responseRate, "94%");
   });
   it("mantém 95% de envios pontuais da loja de referência", () => {
-    for (const product of products) assert.equal(product.store.onTimeRate, "95%");
+    for (const product of referenceProducts) assert.equal(product.store.onTimeRate, "95%");
   });
   it("mantém quatro cores da bicicleta e duas voltagens da esteira", () => {
     assert.deepEqual(getProduct("ref-20449")?.variations.map((v) => v.name), ["preta", "Rosa", "azul", "Branca"]);

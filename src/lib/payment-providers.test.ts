@@ -5,13 +5,13 @@ import { ironpayPayload, ironpayStatus } from "./ironpay-payload";
 import { products, shippingOptions } from "@/data/products";
 import { validatePaymentItems } from "./payment-validation";
 describe("payment provider switching", () => {
-  it("keeps all seven products in one IronPay charge with each shipping fee once", () => {
+  it("keeps all eight products in one IronPay charge with each shipping fee once", () => {
     const items = validatePaymentItems(products.map(p => ({ id: `${p.id}-0`, quantity: 1 })));
     const mappings = { offers: Object.fromEntries(products.map(p => [p.id, `local-offer-${p.id}`])), products: Object.fromEntries(products.map(p => [p.id, `local-product-${p.id}`])) };
     const subtotal = items.reduce((sum, item) => sum + Math.round(item.price * 100), 0);
     for (const shipping of shippingOptions) {
       const body = ironpayPayload({ amount: (subtotal + Math.round(shipping.preco * 100)) / 100, items, customer: { nome: "Local", email: "local@example.com", cpf: "52998224725" } }, mappings);
-      assert.equal(body.cart.length, 7);
+      assert.equal(body.cart.length, 8);
       assert.equal(body.cart.reduce((sum, item) => sum + item.price * item.quantity, 0), subtotal);
       assert.equal(body.amount - subtotal, Math.round(shipping.preco * 100));
       assert.deepEqual(body.cart.map(item => item.product_hash), products.map(p => `local-product-${p.id}`));
@@ -39,9 +39,9 @@ describe("payment provider switching", () => {
   it("never fabricates mandatory customer details", () => {
     assert.throws(() => ironpayPayload({ amount: 89.8, items: [{ id: "ref-20449", title: "Produto", price: 89.8, quantity: 1 }], customer: {} }, { offers: {}, products: {} }));
   });
-  it("preserves all seven product tickets, eleven variants, quantities and three shipping totals in IronPay", () => {
-    assert.equal(products.length, 7);
-    assert.equal(products.reduce((n, p) => n + p.variations.length, 0), 11);
+  it("preserves all eight product tickets, thirteen variants, quantities and three shipping totals in IronPay", () => {
+    assert.equal(products.length, 8);
+    assert.equal(products.reduce((n, p) => n + p.variations.length, 0), 13);
     for (const p of products) for (let variant = 0; variant < p.variations.length; variant++) {
       for (const quantity of Array.from({ length: 99 }, (_, i) => i + 1)) for (const shipping of shippingOptions) {
         const items = validatePaymentItems([{ id: `${p.id}-${variant}`, quantity }]);

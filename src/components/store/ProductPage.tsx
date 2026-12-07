@@ -786,6 +786,20 @@ export function ProductPage({ product = getProduct(STORE_ENTRY_PRODUCT_ID) ?? de
               {product.description.map((p, i) => (
                 <p key={i}>{p}</p>
               ))}
+              {product.descriptionImages && product.descriptionImages.length > 0 && (
+                <div className="space-y-3 pt-1">
+                  {product.descriptionImages.map((image, index) => (
+                    <img
+                      key={image}
+                      src={image}
+                      alt={`${product.shortName ?? product.title} — detalhe ${index + 1}`}
+                      loading="lazy"
+                      decoding="async"
+                      className="h-auto w-full rounded-lg border border-border bg-background"
+                    />
+                  ))}
+                </div>
+              )}
             </div>
             {!descExpanded && (
               <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 rounded-b-xl bg-gradient-to-t from-muted/95 to-transparent" />
