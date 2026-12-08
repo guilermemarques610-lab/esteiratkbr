@@ -405,7 +405,7 @@ export function ProductPage({ product = getProduct(STORE_ENTRY_PRODUCT_ID) ?? de
           {product.ratingCount > 0 && <p className="mt-1.5 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-muted-foreground">
             <Star className="h-3.5 w-3.5 fill-star text-star" />
             <span className="text-foreground">{product.id === "ref-20457" ? "4,9/5" : product.rating.toFixed(1)}</span>
-            <span className="text-brand">({product.id === "ref-20457" ? `${christmasTreeReviewReference.count.toLocaleString("pt-BR")} avaliações` : `${product.ratingCount}${product.reviewsOrigin ? " com fotos" : ""}`})</span>
+            <span className="text-brand">({product.id === "ref-20457" ? `${christmasTreeReviewReference.count.toLocaleString("pt-BR")} avaliações` : `${product.ratingCount}${product.reviewsOrigin && Number(product.reviewsWithMedia) > 0 ? " com fotos" : ""}`})</span>
             {product.reviewsOrigin && product.id !== "ref-20457" && <span>· {product.reviewsTotal} avaliações no total</span>}
             <span>{product.soldCount} vendidos</span>
             <span>{product.reviewsOrigin ? "Dados da loja de referência" : "Avaliações do produto. Lar Achadinhos"}</span>
@@ -593,7 +593,7 @@ export function ProductPage({ product = getProduct(STORE_ENTRY_PRODUCT_ID) ?? de
         >
           <h2 className="text-base font-bold">Avaliações dos clientes ({product.id === "ref-20457" ? christmasTreeReviewReference.count.toLocaleString("pt-BR") : product.reviewsTotal})</h2>
           {product.reviewsOrigin && <p className="mt-1 text-xs text-muted-foreground">{product.id === "ref-20457" ? "Avaliações publicadas na loja de referência" : product.reviewsOrigin}</p>}
-          {product.reviewsOrigin && <p className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground"><Camera className="size-3.5" /> {product.reviewsWithMedia} avaliações com fotos nesta amostra</p>}
+          {product.reviewsOrigin && Number(product.reviewsWithMedia) > 0 && <p className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground"><Camera className="size-3.5" /> {product.reviewsWithMedia} avaliações com fotos nesta amostra</p>}
           <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
             <span className="text-xl font-bold">
               {product.id === "ref-20457" ? christmasTreeReviewReference.rating.toLocaleString("pt-BR") : product.reviewsAverage.toFixed(1)}
@@ -696,7 +696,7 @@ export function ProductPage({ product = getProduct(STORE_ENTRY_PRODUCT_ID) ?? de
               className="mt-4 w-full rounded-full border border-border py-2 text-[13px] font-semibold"
               onClick={() => setReviewsExpanded((value) => !value)}
             >
-              {reviewsExpanded ? "Ver menos avaliações" : `Ver todas as ${product.reviews.length} avaliações com imagens e vídeos`}
+              {reviewsExpanded ? "Ver menos avaliações" : `Ver todas as ${product.reviews.length} avaliações${Number(product.reviewsWithMedia) > 0 ? " com imagens e vídeos" : ""}`}
             </button>
           )}
         </section>}
@@ -783,7 +783,11 @@ export function ProductPage({ product = getProduct(STORE_ENTRY_PRODUCT_ID) ?? de
               data-editor-field="product-description" data-editor-product={product.id} data-editor-label="descrição do produto"
               className={`space-y-3 text-[13px] leading-relaxed ${descExpanded ? "" : "max-h-44 overflow-hidden"}`}
             >
-              {product.description.map((p, i) => (
+              {product.description.map((p, i) => p.startsWith("## ") ? (
+                <h3 key={i} className="pt-1 text-sm font-bold">{p.slice(3)}</h3>
+              ) : p.startsWith("• ") ? (
+                <p key={i} className="flex gap-2 pl-1"><span aria-hidden>•</span><span>{p.slice(2)}</span></p>
+              ) : (
                 <p key={i}>{p}</p>
               ))}
               {product.descriptionImages && product.descriptionImages.length > 0 && (
