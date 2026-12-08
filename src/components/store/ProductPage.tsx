@@ -625,7 +625,7 @@ export function ProductPage({ product = getProduct(STORE_ENTRY_PRODUCT_ID) ?? de
                   <p className="truncate text-[13px] font-semibold">{r.name}</p>
                 </div>
                 <Stars value={r.stars} className="mt-1.5" />
-                <p className="mt-0.5 text-[11px] text-review-date">{r.date}</p>
+                {r.date && <p className="mt-0.5 text-[11px] text-review-date">{r.date}</p>}
                 {r.attributes?.map((a) => {
                   const sep = a.indexOf(":");
                   return (
