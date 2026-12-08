@@ -23,7 +23,7 @@ describe("authoritative checkout values", () => {
     for (const product of products) {
       for (let i = 0; i < product.variations.length; i++) {
         const [item] = validatePaymentItems([{ id: `${product.id}-${i}`, quantity: 2 }]);
-        assert.equal(item?.price, product.price);
+        assert.equal(item?.price, product.variations[i]?.price ?? product.price);
         assert.equal(item?.quantity, 2);
       }
     }

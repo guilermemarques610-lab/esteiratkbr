@@ -5,9 +5,9 @@ import { referenceProducts } from "./reference-products";
 
 describe("catálogo completo da referência", () => {
   const prices = [["ref-20449", 77.9], ["ref-20450", 77.9], ["ref-20451", 44.57], ["ref-20452", 54.66], ["ref-20453", 47.2], ["ref-20454", 77.9], ["ref-20455", 83.9]] as const;
-  it("inclui os sete produtos originais e o frigobar sem duplicar", () => {
-    assert.equal(products.length, 8);
-    assert.equal(new Set(products.map((item) => item.id)).size, 8);
+  it("inclui os sete produtos originais o frigobar e o projetor sem duplicar", () => {
+    assert.equal(products.length, 9);
+    assert.equal(new Set(products.map((item) => item.id)).size, 9);
     assert.equal(products.reduce((total, item) => total + item.reviews.length, 0), 49);
   });
   for (const [id, price] of prices) {
@@ -44,7 +44,7 @@ describe("catálogo completo da referência", () => {
       for (const [index, variation] of product.variations.entries()) {
         const optionFactor = product.optionGroups?.length ? 100 ** product.optionGroups.length : 1;
         const item = getCatalogItem(`${product.id}-${index * optionFactor}`);
-        assert.equal(item?.price, product.price);
+        assert.equal(item?.price, variation.price ?? product.price);
         assert.equal(item?.image, variation.image);
         assert.ok(item?.title.includes(variation.name));
       }

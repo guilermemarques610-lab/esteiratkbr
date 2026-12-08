@@ -1,5 +1,6 @@
 import { referenceProducts } from "./reference-products";
 import { frigobarProduct } from "./frigobar";
+import { cardioBeamProduct } from "./cardio-beam";
 import { catalogItemFromProduct, getRegisteredCatalogItem, registeredImportedProducts } from "@/lib/imported-catalog";
 import garantiaEstendidaImg from "@/assets/garantia-estendida-12-meses-selo.webp.asset.json";
 import christmasKitImg from "@/assets/arvores-natal/kit-140-enfeites-natal.webp.asset.json";
@@ -60,7 +61,8 @@ export interface StoreProduct {
 }
 export interface CreatorVideo { name: string; video: string; videoMp4: string; avatar: string; thumb: string; embedUrl?: string; source?: "manufacturer" | "product"; }
 export interface Review { name: string; date: string; stars: number; text: string; avatar: string; avatarColor: string; photos: string[]; video?: string; videoPoster?: string; likes?: string; attributes?: string[]; sellerReply?: string; }
-export interface Variation { name: string; image: string; images: string[]; price?: number; originalPrice?: number; }
+/** `group` junta variações em uma primeira escolha (ex.: tamanho do kit); o nome começa com "<group>: ". */
+export interface Variation { name: string; image: string; images: string[]; price?: number; originalPrice?: number; group?: string; }
 export interface Product {
   category?: string;
   /** Nome curto do produto, usado em listas do painel e no histórico de e-mails. */
@@ -68,7 +70,7 @@ export interface Product {
   sourceUrl?: string | undefined;
   reviewsOrigin?: string | undefined;
   reviewsSourceStoreTotal?: number | undefined;
-  id: string; title: string; images: string[]; discountPercent: number; price: number; originalPrice: number; couponText: string; bonusText: string; rating: number; ratingCount: number; soldCount: number; deliveryDate: string; shippingFee: number; freeShipping: boolean; variations: Variation[]; offers: { title: string; description: string; tone: "mint" | "pink" }[]; creatorVideos: CreatorVideo[]; reviewsTotal: number; reviewsAverage: number; reviewsWithMedia: string; reviewsBreakdown: { stars: number; count: string }[]; reviews: Review[]; store: { name: string; storeReviews: string; soldCount: string; responseRate: string; onTimeRate: string; avatarColor: string; logo?: string; }; moreFromStore: StoreProduct[]; description: string[]; descriptionImages?: string[]; specs: { label: string; value: string }[]; differentials: string[]; warranty: string[]; recommendations: StoreProduct[]; mainOptionLabel?: string; optionGroups?: { name: string; values: string[] }[];
+  id: string; title: string; images: string[]; discountPercent: number; price: number; originalPrice: number; couponText: string; bonusText: string; rating: number; ratingCount: number; soldCount: number; deliveryDate: string; shippingFee: number; freeShipping: boolean; variations: Variation[]; offers: { title: string; description: string; tone: "mint" | "pink" }[]; creatorVideos: CreatorVideo[]; reviewsTotal: number; reviewsAverage: number; reviewsWithMedia: string; reviewsBreakdown: { stars: number; count: string }[]; reviews: Review[]; store: { name: string; storeReviews: string; soldCount: string; responseRate: string; onTimeRate: string; avatarColor: string; logo?: string; }; moreFromStore: StoreProduct[]; description: string[]; descriptionImages?: string[]; specs: { label: string; value: string }[]; differentials: string[]; warranty: string[]; recommendations: StoreProduct[]; mainOptionLabel?: string; variationGroupLabel?: string; optionGroups?: { name: string; values: string[] }[];
 }
 export interface OrderBump { id: string; productId: string; title: string; price: number; originalPrice: number; image: string; kind?: "warranty"; onlyForProductId?: string; }
 export interface ComboOption { id: string; title: string; subtitle: string; price: number; originalPrice: number; image: string; }
@@ -258,7 +260,7 @@ export function orderBumpsForItems(items: readonly { id: string }[]) {
 export const combos: ComboOption[] = [];
 
 /** Public storefront follows the reference; legacy cooktop links remain purchasable. */
-export const products: Product[] = [...referenceProducts, frigobarProduct];
+export const products: Product[] = [...referenceProducts, frigobarProduct, cardioBeamProduct];
 export const getProduct = (id?: string): Product | undefined =>
   id ? [...products, product].find((item) => item.id === id) : product;
 
@@ -271,9 +273,8 @@ export function getStoreSuggestions(currentId: string) {
     price: item.price,
     originalPrice: item.originalPrice,
     image: item.images[0] ?? "",
-    tag: `${item.discountPercent}% OFF`,
-    offLabel: `${item.discountPercent}% OFF`,
-    soldLabel: `${item.rating.toFixed(1)} | ${item.soldCount} vendidos`,
+    ...(item.discountPercent > 0 ? { tag: `${item.discountPercent}% OFF`, offLabel: `${item.discountPercent}% OFF` } : {}),
+    soldLabel: item.soldCount > 0 ? `${item.rating.toFixed(1)} | ${item.soldCount} vendidos` : "",
   }));
   return { recommendations };
 }

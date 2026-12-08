@@ -81,6 +81,16 @@ function useCountdown(seconds: number) {
   return `00:${mm}:${ss}`;
 }
 
+
+/** Linha "![texto](url)" da descrição vira imagem entre os blocos de texto. */
+function descriptionImage(line: string) {
+  const match = line.match(/^!\[([^\]]*)\]\((\S+)\)$/);
+  return match ? { alt: match[1] ?? "", src: match[2]! } : null;
+}
+/** Dentro de um kit, o rótulo dispensa o prefixo do grupo. */
+function variationLabel(v: { name: string; group?: string }) {
+  return v.group && v.name.startsWith(`${v.group}: `) ? v.name.slice(v.group.length + 2) : v.name;
+}
 export function ProductPage({ product = getProduct(STORE_ENTRY_PRODUCT_ID) ?? defaultProduct, chooseOptions = false }: { product?: Product; chooseOptions?: boolean }) {
   useEditorPreviewVersion();
   const hydrated = useHydrated();
@@ -177,6 +187,8 @@ export function ProductPage({ product = getProduct(STORE_ENTRY_PRODUCT_ID) ?? de
   };
 
   const selectedColor = product.variations[variation] ?? product.variations[0];
+  /** Kits (ex.: 1, 2 ou 3 unidades) viram uma primeira escolha; as cores listadas são só as daquele kit. */
+  const variationGroups = [...new Set(product.variations.flatMap((v) => (v.group ? [v.group] : [])))];
   // Opções podem ter preço próprio (ex.: 9000 x 12000 BTUs); sem preço, vale o do produto.
   const unitPrice = selectedColor?.price ?? product.price;
   const unitOriginal = selectedColor?.originalPrice ?? product.originalPrice;
@@ -785,6 +797,8 @@ export function ProductPage({ product = getProduct(STORE_ENTRY_PRODUCT_ID) ?? de
             >
               {product.description.map((p, i) => p.startsWith("## ") ? (
                 <h3 key={i} className="pt-1 text-sm font-bold">{p.slice(3)}</h3>
+              ) : descriptionImage(p) ? (
+                <img key={i} src={descriptionImage(p)!.src} alt={descriptionImage(p)!.alt} loading="lazy" decoding="async" className="h-auto w-full rounded-lg border border-border bg-background" />
               ) : p.startsWith("• ") ? (
                 <p key={i} className="flex gap-2 pl-1"><span aria-hidden>•</span><span>{p.slice(2)}</span></p>
               ) : (
@@ -1013,13 +1027,34 @@ export function ProductPage({ product = getProduct(STORE_ENTRY_PRODUCT_ID) ?? de
               </span>
             </div>
 
+            {variationGroups.length > 1 && (
+              <div className="mt-4">
+                <p className="text-[13px] font-bold">
+                  {product.variationGroupLabel ?? "Opção"}: <span className="font-normal text-muted-foreground">{selectedColor?.group}</span>
+                </p>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {variationGroups.map((group) => (
+                    <button
+                      key={group}
+                      data-testid={`variation-group-${group}`}
+                      aria-pressed={selectedColor?.group === group}
+                      onClick={() => selectColor(product.variations.findIndex((v) => v.group === group))}
+                      className={`min-w-20 rounded-md border px-4 py-1.5 text-[13px] ${selectedColor?.group === group ? "border-2 border-foreground font-bold" : "border-border"}`}
+                    >
+                      {group}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
             <div className="mt-4">
               <p className="text-[13px] font-bold">
                 {product.mainOptionLabel ? `${product.mainOptionLabel}:` : product.variations.length === 1 ? "Modelo:" : "Escolha a opção:"}{" "}
-                <span className="font-normal text-muted-foreground">{selectedColor?.name}</span>
+                <span className="font-normal text-muted-foreground">{selectedColor ? variationLabel(selectedColor) : ""}</span>
               </p>
               <div className="mt-2 grid grid-cols-2 gap-2">
-                {product.variations.map((v, i) => (
+                {product.variations.map((v, i) => v.group !== selectedColor?.group ? null : (
                   <Button variant="ghost"
                     key={v.name}
                     data-testid={`color-${i}`}
@@ -1037,7 +1072,7 @@ export function ProductPage({ product = getProduct(STORE_ENTRY_PRODUCT_ID) ?? de
                       decoding="async"
                       className="h-10 w-10 rounded object-cover"
                     />
-                    <span className="min-w-0 flex-1 leading-tight">{christmasTreeOptionLabel(product.id, v.name)}</span>
+                    <span className="min-w-0 flex-1 leading-tight">{christmasTreeOptionLabel(product.id, variationLabel(v))}</span>
                   </Button>
                 ))}
               </div>
@@ -1445,19 +1480,19 @@ function RecommendationCard({ item, currentProductId, onChoose }: { item: StoreP
           <OfficialTags />
         </div>
         <Link to="/produto" search={(prev) => nextProductSearch(prev, currentProductId, item.id)} className="mt-1 line-clamp-2 text-[12px] font-semibold leading-snug">{item.title}</Link>
-        <span className="mt-1 inline-flex items-center gap-1 rounded bg-brand-soft px-1.5 py-0.5 text-[10px] font-bold text-brand">
+        {item.offLabel && <span className="mt-1 inline-flex items-center gap-1 rounded bg-brand-soft px-1.5 py-0.5 text-[10px] font-bold text-brand">
           <Ticket className="h-2.5 w-2.5" />
           {item.offLabel}
-        </span>
+        </span>}
         <p className="mt-1">
           <span className="rounded bg-mint px-1.5 py-0.5 text-[10px] font-bold text-mint-foreground">
             Frete grátis
           </span>
         </p>
-        <p className="mt-1 flex items-center gap-1 text-[10px] text-muted-foreground">
+        {item.soldLabel && <p className="mt-1 flex items-center gap-1 text-[10px] text-muted-foreground">
           <Star className="h-2.5 w-2.5 fill-star text-star" />
           {item.soldLabel}
-        </p>
+        </p>}
         <div className="mt-1 flex items-end justify-between">
           <div>
             <p className="text-[15px] font-extrabold text-brand">{currency(item.price)}</p>

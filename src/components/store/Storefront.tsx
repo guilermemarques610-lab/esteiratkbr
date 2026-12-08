@@ -41,6 +41,7 @@ function PriceTags({ product }: { product: Product }) {
 }
 
 function Rating({ product }: { product: Product }) {
+  if (product.reviewsTotal === 0 && product.soldCount === 0) return null;
   return (
     <p className="mt-1 flex flex-wrap items-center gap-1 text-[11px] text-muted-foreground">
       <Star className="h-3 w-3 fill-star text-star" /> {product.rating} | {product.reviewsTotal} avaliações | {product.soldCount} vendidos

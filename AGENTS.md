@@ -60,4 +60,5 @@
 - Decode intercepted server-function ids as base64url of "file.ts#name" (falling back to the legacy JSON "export" form) so E2E mocks keep matching after the framework changes its id encoding; an unmatched id silently returns null and fakes a payment failure.
 - Keep images placed inside pointer-drag controls non-draggable (draggable={false} plus user-drag: none); a native image drag fires pointercancel and silently kills the drag gesture.
 - /acompanhar-pedido uses a service-only normalized-email lookup of provider-verified paid orders, issues revocable per-order HMAC capabilities, rate-limits by keyed email/IP hashes, and never depends on browser storage or returns customer/payment records.
-
+- Variations may carry a `group` (e.g. kit size): the option sheet shows groups first and only that group's variations, while cart/checkout ids stay the flat variation index so pricing and validation need no dependent-option logic. Keep title + variation name within the 120-char order title so kit and colours survive in order snapshots.
+- A description line written as `![alt](url)` renders as an image between text blocks; it stays plain text so the store editor round-trips it.
