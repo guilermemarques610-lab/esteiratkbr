@@ -62,9 +62,11 @@ export interface StoreProduct {
 export interface CreatorVideo { name: string; video: string; videoMp4: string; avatar: string; thumb: string; embedUrl?: string; source?: "manufacturer" | "product"; }
 export interface Review { name: string; date: string; stars: number; text: string; avatar: string; avatarColor: string; photos: string[]; video?: string; videoPoster?: string; likes?: string; attributes?: string[]; sellerReply?: string; }
 /** `group` junta variações em uma primeira escolha (ex.: tamanho do kit); o nome começa com "<group>: ". */
-export interface Variation { name: string; image: string; images: string[]; price?: number; originalPrice?: number; group?: string; }
+export interface Variation { name: string; image: string; images: string[]; price?: number; originalPrice?: number; group?: string; /** Cor de cada unidade do kit, quando o cliente escolhe a cor unidade por unidade. */ units?: string[]; }
 export interface Product {
   category?: string;
+  /** Nome da unidade nos kits com cor por unidade (ex.: "Projetor"). */
+  unitLabel?: string;
   /** Nome curto do produto, usado em listas do painel e no histórico de e-mails. */
   shortName?: string;
   sourceUrl?: string | undefined;

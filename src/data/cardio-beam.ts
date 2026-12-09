@@ -41,7 +41,8 @@ const combos: ColorKey[][] = [
 function comboName(combo: ColorKey[]) {
   const counts = new Map<ColorKey, number>();
   for (const key of combo) counts.set(key, (counts.get(key) ?? 0) + 1);
-  if (counts.size === 1) return colors[combo[0]!].name;
+  // Kit de uma cor só diz quantas unidades são, para o pedido não parecer de uma unidade.
+  if (counts.size === 1) return combo.length > 1 ? `${combo.length} × ${colors[combo[0]!].name}` : colors[combo[0]!].name;
   return [...counts.entries()].map(([key, count]) => (count > 1 ? `${count} × ${colors[key].name}` : colors[key].name)).join(" + ");
 }
 
@@ -51,6 +52,7 @@ const variations: Variation[] = combos.map((combo) => {
   return {
     name: `${group}: ${comboName(combo)}`,
     group,
+    units: combo.map((key) => colors[key].name),
     image: images[0]!,
     images: [...images, ...gallery.filter((image) => !images.includes(image))],
     price: cardioBeamPackPrices[combo.length as 1 | 2 | 3],
@@ -80,6 +82,7 @@ export const cardioBeamProduct: Product = {
   freeShipping: true,
   variations,
   variationGroupLabel: "Kit",
+  unitLabel: "Projetor",
   mainOptionLabel: "Cores",
   offers: [{ title: "Cupom de frete grátis", description: "Sem gasto mínimo", tone: "mint" }],
   creatorVideos: [

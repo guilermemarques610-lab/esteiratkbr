@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { getCatalogItem, getProduct } from "./products";
 import { validatePaymentItems } from "@/lib/payment-validation";
+import { emptyUnitPicks, resolveUnitVariation, unitChoices } from "@/lib/unit-selection";
 
 const id = "ref-grixay-cardio-beam";
 
@@ -37,5 +38,31 @@ describe("projetor Cardio Beam", () => {
     assert.equal(product?.reviews.length, 0);
     assert.equal(product?.ratingCount, 0);
     assert.equal(product?.discountPercent, 0);
+  });
+  it("resolve a cor de cada projetor para o kit e o preço certos, em qualquer ordem", () => {
+    const variations = getProduct(id)?.variations ?? [];
+    const colors = unitChoices(variations).map((choice) => choice.name);
+    assert.deepEqual(colors, ["Preto e verde neon", "Branco e azul-claro", "Branco e laranja"]);
+    const prices: Record<number, number> = { 1: 67, 2: 89, 3: 115 };
+    const groups: Record<number, string> = { 1: "1 projetor", 2: "2 projetores", 3: "3 projetores" };
+    const all = (size: number): string[][] => (size === 0 ? [[]] : all(size - 1).flatMap((rest) => colors.map((color) => [...rest, color])));
+    for (const size of [1, 2, 3]) {
+      for (const picks of all(size)) {
+        const index = resolveUnitVariation(variations, groups[size], picks);
+        assert.ok(index >= 0, picks.join(" / "));
+        assert.deepEqual([...(variations[index]?.units ?? [])].sort(), [...picks].sort());
+        const [item] = validatePaymentItems([{ id: `${id}-${index}`, quantity: 1 }]);
+        assert.equal(item?.price, prices[size]);
+      }
+    }
+  });
+
+  it("não libera a compra com cor faltando nem reaproveita cores de outro kit", () => {
+    const variations = getProduct(id)?.variations ?? [];
+    assert.deepEqual(emptyUnitPicks(variations.find((v) => v.group === "3 projetores")), [null, null, null]);
+    assert.deepEqual(emptyUnitPicks(variations.find((v) => v.group === "1 projetor")), [null]);
+    assert.equal(resolveUnitVariation(variations, "2 projetores", ["Preto e verde neon", null]), -1);
+    assert.equal(resolveUnitVariation(variations, "1 projetor", ["Preto e verde neon", "Branco e laranja"]), -1);
+    assert.equal(resolveUnitVariation(variations, "2 projetores", []), -1);
   });
 });

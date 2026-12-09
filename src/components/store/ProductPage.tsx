@@ -32,6 +32,7 @@ import {
   X,
 } from "lucide-react";
 import { currency, getProduct, getStoreSuggestions, product as defaultProduct, type Product, type StoreProduct } from "@/data/products";
+import { emptyUnitPicks, resolveUnitVariation, unitChoices } from "@/lib/unit-selection";
 import { useDialogFocus } from "@/lib/dialog-focus";
 import { useCart } from "@/lib/cart";
 import { useEditorPreviewVersion } from "@/lib/editor-preview";
@@ -105,6 +106,8 @@ export function ProductPage({ product = getProduct(STORE_ENTRY_PRODUCT_ID) ?? de
   const [sheetQty, setSheetQty] = useState(1);
   const [sheetMode, setSheetMode] = useState<"cart" | "buy">("cart");
   const [variation, setVariation] = useState(0);
+  /** Cor escolhida para cada unidade do kit; null enquanto o cliente não escolheu. */
+  const [unitPicks, setUnitPicks] = useState<(string | null)[]>(() => emptyUnitPicks(product.variations[0]));
   const [extraSel, setExtraSel] = useState<Record<string, number>>({});
   const extraLabel = (product.optionGroups ?? []).map((g) => g.values[extraSel[g.name] ?? 0]).filter(Boolean).join(", ");
   const extraCode = (product.optionGroups ?? []).reduce((acc, g) => acc * 100 + (extraSel[g.name] ?? 0), 0);
@@ -193,6 +196,12 @@ export function ProductPage({ product = getProduct(STORE_ENTRY_PRODUCT_ID) ?? de
   const unitPrice = selectedColor?.price ?? product.price;
   const unitOriginal = selectedColor?.originalPrice ?? product.originalPrice;
   const unitDiscount = selectedColor?.price != null && unitOriginal > 0 ? Math.round((1 - unitPrice / unitOriginal) * 100) : product.discountPercent;
+  const perUnit = (selectedColor?.units?.length ?? 0) > 0;
+  const unitOptions = perUnit ? unitChoices(product.variations) : [];
+  const picksComplete = !perUnit || resolveUnitVariation(product.variations, selectedColor?.group, unitPicks) === variation;
+  const unitLabel = product.unitLabel ?? "Unidade";
+  /** Só mostra as cores quando todas foram escolhidas; antes disso, só o kit. */
+  const selectedName = picksComplete ? selectedColor?.name ?? "" : `${selectedColor?.group ?? ""} · escolha ${unitPicks.length > 1 ? "as cores" : "a cor"}`;
   const galleryImages =
     selectedColor?.images && selectedColor.images.length > 0
       ? selectedColor.images
@@ -219,6 +228,22 @@ export function ProductPage({ product = getProduct(STORE_ENTRY_PRODUCT_ID) ?? de
     setSlide(0);
     galleryRef.current?.scrollTo({ left: 0, behavior: "smooth" });
     void import("@/lib/analytics").then((m) => m.logStoreEvent("SelectColor"));
+  };
+
+  /** Troca de kit: os seletores recomeçam vazios, um por unidade, sem herdar cores do kit anterior. */
+  const selectGroup = (group: string) => {
+    if (group === selectedColor?.group) return;
+    const first = product.variations.findIndex((v) => v.group === group);
+    selectColor(first);
+    setUnitPicks(emptyUnitPicks(product.variations[first]));
+  };
+
+  /** Cor de uma unidade: com todas escolhidas, vale a variação do catálogo com essa composição. */
+  const pickUnit = (unit: number, name: string) => {
+    const next = unitPicks.map((pick, i) => (i === unit ? name : pick));
+    setUnitPicks(next);
+    const match = resolveUnitVariation(product.variations, selectedColor?.group, next);
+    if (match >= 0) selectColor(match);
   };
 
   const colorItem = () => ({
@@ -467,11 +492,11 @@ export function ProductPage({ product = getProduct(STORE_ENTRY_PRODUCT_ID) ?? de
           </span>
           <img
             src={selectedColor?.image}
-            alt={selectedColor?.name}
+            alt={selectedName}
             className="h-10 w-10 shrink-0 rounded-lg bg-muted object-cover"
           />
           <span className="min-w-0 flex-1">
-            <span className="block truncate text-sm font-semibold">{selectedColor?.name}{extraLabel ? `, ${extraLabel}` : ""}</span>
+            <span className="block truncate text-sm font-semibold">{selectedName}{extraLabel ? `, ${extraLabel}` : ""}</span>
             <span className="block text-xs text-muted-foreground">
               {product.variations.length === 1 ? "Modelo disponível" : `${product.variations.length} opções disponíveis`}
             </span>
@@ -1012,9 +1037,9 @@ export function ProductPage({ product = getProduct(STORE_ENTRY_PRODUCT_ID) ?? de
                 {unitOriginal > unitPrice && <p className="mt-1 text-[13px] text-muted-foreground line-through">
                   {currency(unitOriginal)}
                 </p>}
-                <span className="mt-1.5 inline-flex items-center gap-1 rounded bg-brand-soft px-2 py-0.5 text-[11px] font-bold text-brand">
+                {unitDiscount > 0 && <span className="mt-1.5 inline-flex items-center gap-1 rounded bg-brand-soft px-2 py-0.5 text-[11px] font-bold text-brand">
                   <TicketIcon className="h-3 w-3" /> Desconto exclusivo
-                </span>
+                </span>}
               </div>
             </div>
 
@@ -1038,7 +1063,7 @@ export function ProductPage({ product = getProduct(STORE_ENTRY_PRODUCT_ID) ?? de
                       key={group}
                       data-testid={`variation-group-${group}`}
                       aria-pressed={selectedColor?.group === group}
-                      onClick={() => selectColor(product.variations.findIndex((v) => v.group === group))}
+                      onClick={() => (perUnit ? selectGroup(group) : selectColor(product.variations.findIndex((v) => v.group === group)))}
                       className={`min-w-20 rounded-md border px-4 py-1.5 text-[13px] ${selectedColor?.group === group ? "border-2 border-foreground font-bold" : "border-border"}`}
                     >
                       {group}
@@ -1048,7 +1073,31 @@ export function ProductPage({ product = getProduct(STORE_ENTRY_PRODUCT_ID) ?? de
               </div>
             )}
 
-            <div className="mt-4">
+            {perUnit && unitPicks.map((pick, unit) => (
+              <div key={`${selectedColor?.group}-${unit}`} className="mt-4" data-testid={`unit-${unit}`}>
+                <p className="text-[13px] font-bold">
+                  {unitPicks.length > 1 ? `${unitLabel} ${unit + 1}` : "Cor"}:{" "}
+                  <span className={`font-normal ${pick ? "text-muted-foreground" : "text-brand"}`}>{pick ?? "escolha a cor"}</span>
+                </p>
+                <div className="mt-2 grid grid-cols-3 gap-2">
+                  {unitOptions.map((option, choice) => (
+                    <button
+                      key={option.name}
+                      type="button"
+                      data-testid={`unit-${unit}-color-${choice}`}
+                      aria-pressed={pick === option.name}
+                      onClick={() => pickUnit(unit, option.name)}
+                      className={`flex min-w-0 flex-col items-center gap-1 rounded-lg border p-1.5 text-center text-[11px] leading-tight ${pick === option.name ? "border-2 border-brand font-bold text-brand" : "border-border"}`}
+                    >
+                      {option.image && <img src={option.image} alt="" loading="lazy" decoding="async" className="aspect-square w-full max-w-16 rounded object-cover" />}
+                      <span className="min-w-0 break-words">{option.name}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ))}
+
+            {!perUnit && <div className="mt-4">
               <p className="text-[13px] font-bold">
                 {product.mainOptionLabel ? `${product.mainOptionLabel}:` : product.variations.length === 1 ? "Modelo:" : "Escolha a opção:"}{" "}
                 <span className="font-normal text-muted-foreground">{selectedColor ? variationLabel(selectedColor) : ""}</span>
@@ -1076,7 +1125,7 @@ export function ProductPage({ product = getProduct(STORE_ENTRY_PRODUCT_ID) ?? de
                   </Button>
                 ))}
               </div>
-            </div>
+            </div>}
 
             {(product.optionGroups ?? []).map((g) => (
               <div key={g.name} className="mt-4">
@@ -1122,8 +1171,9 @@ export function ProductPage({ product = getProduct(STORE_ENTRY_PRODUCT_ID) ?? de
             <button
               data-testid="sheet-add-to-cart"
               className="mt-5 w-full rounded-full bg-brand py-3 text-sm font-bold text-brand-foreground transition active:scale-[0.99] disabled:opacity-70"
-              disabled={busy}
+              disabled={busy || !picksComplete}
               onClick={() => {
+                if (!picksComplete) return;
                 if (sheetMode === "buy") {
                   void buyNow(sheetQty);
                   setSheetOpen(false);
@@ -1135,7 +1185,9 @@ export function ProductPage({ product = getProduct(STORE_ENTRY_PRODUCT_ID) ?? de
                 setSheetQty(1);
               }}
             >
-              {sheetMode === "buy"
+              {!picksComplete
+                ? `Escolha a cor de cada ${unitLabel.toLowerCase()}`
+                : sheetMode === "buy"
                 ? busy
                   ? "Abrindo checkout..."
                   : "Comprar agora"
