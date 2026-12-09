@@ -18,7 +18,7 @@ export const CARDIO_BEAM_PRODUCT_ID = "ref-grixay-cardio-beam";
 /** Preços por kit definidos pelo lojista. */
 export const cardioBeamPackPrices = { 1: 78.9, 2: 89, 3: 115 } as const;
 /** Preço "de" informado pelo lojista para uma unidade; os kits usam esse valor por projetor. */
-export const cardioBeamUnitOriginalPrice = 259.9;
+export const cardioBeamUnitOriginalPrice = 263;
 const originalOf = (size: number) => Math.round(cardioBeamUnitOriginalPrice * size * 100) / 100;
 
 const colors = {

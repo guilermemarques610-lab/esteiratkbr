@@ -33,12 +33,15 @@ describe("projetor Cardio Beam", () => {
     }
   });
 
-  it("mostra 1 projetor de R$ 259,90 por R$ 78,90, com 70% de desconto", () => {
+  it("mostra 1 projetor de R$ 263,00 por R$ 78,90, com 70% de desconto", () => {
     const product = getProduct(id);
     assert.equal(product?.price, 78.9);
-    assert.equal(product?.originalPrice, 259.9);
+    assert.equal(product?.originalPrice, 263);
     assert.equal(product?.discountPercent, 70);
-    assert.equal(product?.variations[0]?.originalPrice, 259.9);
+    assert.equal(product?.variations[0]?.originalPrice, 263);
+    // Riscados dos kits definidos pelo lojista: R$ 526,00 e R$ 789,00.
+    assert.equal(product?.variations.find((v) => v.group === "2 projetores")?.originalPrice, 526);
+    assert.equal(product?.variations.find((v) => v.group === "3 projetores")?.originalPrice, 789);
   });
 
   it("não exibe avaliações que a página original não tem", () => {
