@@ -15,13 +15,13 @@ describe("projetor Cardio Beam", () => {
     assert.equal(groups.filter((group) => group === "3 projetores").length, 10);
   });
 
-  it("cobra R$ 67,00, R$ 89,00 e R$ 115,00 conforme o kit escolhido", () => {
+  it("cobra R$ 78,90, R$ 89,00 e R$ 115,00 conforme o kit escolhido", () => {
     const items = validatePaymentItems([
       { id: `${id}-0`, quantity: 1 },
       { id: `${id}-6`, quantity: 1 },
       { id: `${id}-15`, quantity: 1 },
     ]);
-    assert.deepEqual(items.map((item) => item.price), [67, 89, 115]);
+    assert.deepEqual(items.map((item) => item.price), [78.9, 89, 115]);
     assert.ok(items[1]?.title.includes("2 projetores: Preto e verde neon + Branco e azul-claro"));
     assert.equal(getCatalogItem(`${id}-19`), undefined);
   });
@@ -33,17 +33,24 @@ describe("projetor Cardio Beam", () => {
     }
   });
 
-  it("não exibe avaliações nem desconto que a página original não tem", () => {
+  it("mostra 1 projetor de R$ 259,90 por R$ 78,90, com 70% de desconto", () => {
+    const product = getProduct(id);
+    assert.equal(product?.price, 78.9);
+    assert.equal(product?.originalPrice, 259.9);
+    assert.equal(product?.discountPercent, 70);
+    assert.equal(product?.variations[0]?.originalPrice, 259.9);
+  });
+
+  it("não exibe avaliações que a página original não tem", () => {
     const product = getProduct(id);
     assert.equal(product?.reviews.length, 0);
     assert.equal(product?.ratingCount, 0);
-    assert.equal(product?.discountPercent, 0);
   });
   it("resolve a cor de cada projetor para o kit e o preço certos, em qualquer ordem", () => {
     const variations = getProduct(id)?.variations ?? [];
     const colors = unitChoices(variations).map((choice) => choice.name);
     assert.deepEqual(colors, ["Preto e verde neon", "Branco e azul-claro", "Branco e laranja"]);
-    const prices: Record<number, number> = { 1: 67, 2: 89, 3: 115 };
+    const prices: Record<number, number> = { 1: 78.9, 2: 89, 3: 115 };
     const groups: Record<number, string> = { 1: "1 projetor", 2: "2 projetores", 3: "3 projetores" };
     const all = (size: number): string[][] => (size === 0 ? [[]] : all(size - 1).flatMap((rest) => colors.map((color) => [...rest, color])));
     for (const size of [1, 2, 3]) {

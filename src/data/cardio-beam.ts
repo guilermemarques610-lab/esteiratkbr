@@ -16,7 +16,10 @@ import videoObstaculosCapa from "@/assets/products/cardio-beam/cardio-beam-video
 export const CARDIO_BEAM_PRODUCT_ID = "ref-grixay-cardio-beam";
 
 /** Preços por kit definidos pelo lojista. */
-export const cardioBeamPackPrices = { 1: 67, 2: 89, 3: 115 } as const;
+export const cardioBeamPackPrices = { 1: 78.9, 2: 89, 3: 115 } as const;
+/** Preço "de" informado pelo lojista para uma unidade; os kits usam esse valor por projetor. */
+export const cardioBeamUnitOriginalPrice = 259.9;
+const originalOf = (size: number) => Math.round(cardioBeamUnitOriginalPrice * size * 100) / 100;
 
 const colors = {
   verde: { name: "Preto e verde neon", image: corPretoVerde.url },
@@ -56,8 +59,7 @@ const variations: Variation[] = combos.map((combo) => {
     image: images[0]!,
     images: [...images, ...gallery.filter((image) => !images.includes(image))],
     price: cardioBeamPackPrices[combo.length as 1 | 2 | 3],
-    // Sem preço riscado: igual ao preço, para o carrinho nunca mostrar um "de" menor que o "por".
-    originalPrice: cardioBeamPackPrices[combo.length as 1 | 2 | 3],
+    originalPrice: originalOf(combo.length),
   };
 });
 
@@ -70,8 +72,8 @@ export const cardioBeamProduct: Product = {
   shortName: "Projetor Cardio Beam",
   images: gallery,
   price: cardioBeamPackPrices[1],
-  originalPrice: cardioBeamPackPrices[1],
-  discountPercent: 0,
+  originalPrice: originalOf(1),
+  discountPercent: Math.round((1 - cardioBeamPackPrices[1] / originalOf(1)) * 100),
   couponText: "Cupom de frete grátis · Sem gasto mínimo",
   bonusText: "",
   rating: 0,
